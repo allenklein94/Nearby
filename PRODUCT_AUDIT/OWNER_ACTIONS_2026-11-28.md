@@ -12,7 +12,7 @@ the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all ot
 | 1 | App Store Connect | DONE 2026-11-28: R2 SATISFIED (1.0 Prepare for Submission, no public release; build 87 active; builds <= 86 expired; external group 0 testers / 0 builds) | (recorded) |
 | 1a | App Store Connect | DONE 2026-11-28: age-rating questionnaire, all 7 sections saved, Apple rating 18+ (answers + pre-launch items AR1-AR6, kept OUT of Batch 1: `APP_STORE_AGE_RATING_2026-11-28.md`) | (recorded) |
 | 2 | Terminal | DONE 2026-11-28: sign-up check ALL PASS (disable_signup true, no other providers; email sign-up, new-number phone code, new-address email code each 422 signup_disabled; accounts 10 -> 10; live-test account signs in by password) | (recorded) |
-| 3 | Crossed Paths | A + B are both staged in 0353 (privacy plan section 7); approving 0353's new code approves both. Say "A only" if you want B taken out. Optional now: C = turn off Settings > Notifications > proximity on your accounts | "A+B ok" or "A only" (+ "C done") |
+| 3 | Crossed Paths | DONE 2026-11-28: "A+B ok" (product decision only; scope of B verified, see the runbook) | (recorded) |
 | 4 | Signed-in website | Coastal Coffee pass (section A.2), before 0348 | PASS/FAIL per row |
 | 5 | Your computer | Open the design ZIP's index.html; note any screen you don't like by its number | "D1-D8 approved" or the numbers |
 | 6 | Approval | "Back up now" (first run `! python3 scripts/backup/set-backup-passphrase.py`, hidden input; runbook "Fresh encrypted backup") | sha256 match |
