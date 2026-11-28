@@ -9,7 +9,7 @@ one session kept open for all rows. Rows = OWNER_ACTIONS_2026-11-28.md section A
 | 2 | Home | PASS | ~9:34 AM (Windows taskbar, local) | Today at Coastal Coffee, Community Health, follower updates, public profile, QR code, More tools all visible; no errors or endless loading; zero figures + missing-address prompt expected |
 | 3 | Opportunities | PASS | ~9:35 AM local (estimated) | Your Requests: five counters at 0; "No new opportunities"; Demand near you = not enough local activity; What they're planning = "No occasion demand yet" + the five-person threshold; no errors, endless loading or redirects |
 | 4 | Bookings | PASS with finding (owner, 2026-11-28): page works, no other account's data; B1 = launch blocker | 9:37 AM local | 17 past gatherings, "Downtown runners" (1 member), Most Engaged = Claude (1), Returning customers empty, redemption form loads. "No bookings yet" is NOT in the published site (it is on the unmerged `post-tier1/business-web-only` branch): the test sheet's expectation was wrong |
-| 5 | Offers | | | |
+| 5 | Availability | PASS with finding (owner, 2026-11-28) | | Availability, + Post Availability form, More ways to offer, Promotions, Occasion Packages, Rewards & Offers, Signature Experiences + empty states all load; nothing posted. FINDING W4a: Post Availability form clipped at the top |
 | 6 | Profile edit + save + revert | | | |
 | 7 | Sign out | | | |
 
@@ -76,3 +76,18 @@ Synchronous Publish lock before any async safety check + server-side idempotency
 alone (two legitimate gatherings may match); similar + recurring gatherings stay creatable. Tests: rapid taps, slow
 connection, timeout, simultaneous requests. Review every other creation/submission flow for the same gap and report.
 Historical records unchanged.
+
+## W4a: forms clipped at the top (functional defect, under W4; investigated in source 1b8f0b7dd, 2026-11-28)
+Cause: the Post Availability sheet (`BusinessDashboardScreen` ~7958) is a plain View inside a bottom-anchored overlay
+(`overlay` justifyContent flex-end, `sheet` no maxHeight), with NO ScrollView. When its content (heading, intro line, Title,
+Description, Category search + chips, when, duration, capacity, Post button) is taller than the window, the top is pushed
+off-screen and cannot be scrolled to. Above Description sit the heading, the intro line and the **Title** field, which is
+REQUIRED (`handlePostAvailability` refuses an empty title): on a short window availability cannot be posted at all.
+Same pattern (no scroll container, measured by source scan) in 9 other dashboard sheets: create offer (createModal, 105 lines),
+address (34), **Edit Profile (196)**, signature experience (120), QR (28), business update (40), accept sheet (56),
+alternative sheet (104), decline (51). Scrolling already: Make an Offer, package, auto-reply policy. Which actually clip depends on
+window height + text; each to be checked in the W4 form audit. Fix direction (after Batch 1, not built): one shared sheet
+(max height + inner scroll, keyboard aware) for every business sheet, web + app.
+W4 now also covers: consistent button placement (Add Package right / Create Offer left / Add Signature Experience right),
+secondary-text contrast, desktop content widths, section hierarchy + separation, spacing, and an audit of EVERY business
+website form for clipping and scrolling.
