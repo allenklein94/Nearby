@@ -13,7 +13,7 @@ the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all ot
 | 1a | App Store Connect | DONE 2026-11-28: age-rating questionnaire, all 7 sections saved, Apple rating 18+ (answers + pre-launch items AR1-AR6, kept OUT of Batch 1: `APP_STORE_AGE_RATING_2026-11-28.md`) | (recorded) |
 | 2 | Terminal | DONE 2026-11-28: sign-up check ALL PASS (disable_signup true, no other providers; email sign-up, new-number phone code, new-address email code each 422 signup_disabled; accounts 10 -> 10; live-test account signs in by password) | (recorded) |
 | 3 | Crossed Paths | DONE 2026-11-28: "A+B ok" (product decision only; scope of B verified, see the runbook) | (recorded) |
-| 4 | Signed-in website | Coastal Coffee pass (section A.2), before 0348 | PASS/FAIL per row |
+| 4 | Signed-in website | IN PROGRESS 2026-11-28: baseline rows recorded in `COASTAL_COFFEE_BASELINE_2026-11-28.md` (1 PASS) + website fixes W1-W3 for after Batch 1 | per row |
 | 5 | Your computer | Open the design ZIP's index.html; note any screen you don't like by its number | "D1-D8 approved" or the numbers |
 | 6 | Approval | "Back up now" (first run `! python3 scripts/backup/set-backup-passphrase.py`, hidden input; runbook "Fresh encrypted backup") | sha256 match |
 | 7 | Approval | 0348 code only | the code |
