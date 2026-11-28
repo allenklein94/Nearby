@@ -27,6 +27,7 @@ import { requestDataExport } from '../services/dataExport';
 import { clearNotificationArea } from '../services/notificationArea';
 import { getMyFriendNearbySharing, setFriendNearbySharing } from '../services/friendNearby';
 import { getMyCrossedPathsSharing, setCrossedPathsSharing } from '../services/crossedPathsSharing';
+import { startBackgroundPresenceReporting } from '../services/proximity';
 import { getUserLocation } from '../services/userLocation';
 import { clearMyBehaviorHistory, getMyBehaviorCategories, forgetBehaviorCategory, addLearnedInterestToProfile, removeAddedInterestFromProfile } from '../services/behaviorSignals';
 import { learnedAffinities } from '../utils/learnedAffinity';
@@ -209,6 +210,7 @@ export default function SettingsScreen({ navigation, route }) {
   async function toggleCrossedPaths(on) {
     try {
       setCrossedPathsOn(await setCrossedPathsSharing(on));
+      startBackgroundPresenceReporting().catch(() => {}); // starts or stops the background task to match (presenceConsent.js)
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e });
     }

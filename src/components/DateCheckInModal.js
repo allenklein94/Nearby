@@ -7,6 +7,7 @@ import * as Location from 'expo-location';
 import { createCheckIn, buildShareMessage } from '../services/dateSafety';
 import { startLiveTracking, stopLiveTracking, getMyActiveLiveTrackingSession } from '../services/liveTracking';
 import { getMyEmergencyContacts } from '../services/emergencyContacts';
+import { startBackgroundPresenceReporting } from '../services/proximity';
 import { useTheme } from '../context/ThemeContext';
 import { displayDateTime } from '../i18n/display';
 import { spacing, radius, typography } from '../theme';
@@ -61,6 +62,7 @@ export default function DateCheckInModal({ visible, onClose, matchId, matchName,
       }
       const { sessionId, shareUrl, expiresAt } = await startLiveTracking(3);
       setActiveLiveSession({ id: sessionId, expires_at: expiresAt });
+      startBackgroundPresenceReporting().catch(() => {}); // keeps the background task running for live tracking
       await shareWithContact(t('ui.dateCheckIn.imSharingMyLiveLocation', { shareUrl: shareUrl }));
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handleStartLiveTracking() });

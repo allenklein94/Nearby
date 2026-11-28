@@ -20,3 +20,4 @@ supabase/.temp/
 # node_modules-derived asset paths must not be caught by the node_modules/
 # rule above.
 !docs/business/**
+__pycache__/
