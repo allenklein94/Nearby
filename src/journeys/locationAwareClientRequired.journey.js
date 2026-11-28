@@ -170,6 +170,14 @@ d('journey: an old client of a two-location account can never write for "the sel
     values (v_owner, 'Named gathering', now() + interval '2 days', 40.0, -75.0, 'Coffee', 'x', 'everyone') returning id into v_g;
   reset role;
   ${rec('gathering_named_hosting', `(select hosting_partner_id = v_pa from gatherings where id = v_g)`)}
+  -- 20270437 (B1): the header alone no longer links; Business Mode names the business in the row too
+  ${ownerCtx('v_pa::text', '/gatherings')}
+  set local role authenticated;
+  insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, visibility, hosting_partner_id)
+    values (v_owner, 'Explicit named gathering', now() + interval '2 days', 40.0, -75.0, 'Coffee', 'x', 'everyone', v_pa) returning id into v_g;
+  reset role;
+  ${rec('gathering_explicit_hosting', `(select hosting_partner_id = v_pa from gatherings where id = v_g)`)}
+  ${rec('b1_installed', `(to_regprocedure('private._hosting_business_allowed(uuid,uuid,uuid)') is not null)`)}
   ${asServer}
 
   -- single-location accounts (an owner of C, A-only staff) and a plain customer: nothing changes without a header
@@ -265,8 +273,15 @@ d('journey: an old client of a two-location account can never write for "the sel
 
   test('gatherings: an unnamed request is the person\'s own; a named one is credited to that location; single owner unchanged', () => {
     expect(s.gathering_old_hosting.data).toBeNull();
-    expect(s.gathering_named_hosting.data).toBe(true);
-    expect(s.gathering_single_hosting.data).toBe(true);
+    expect(s.gathering_explicit_hosting.data).toBe(true);
+    if (s.b1_installed.data) {
+      // 20270437 (B1): no business link unless the row names the business; a header or "manages one" alone = personal
+      expect(s.gathering_named_hosting.data).toBeNull();
+      expect(s.gathering_single_hosting.data).toBeNull();
+    } else {
+      expect(s.gathering_named_hosting.data).toBe(true);
+      expect(s.gathering_single_hosting.data).toBe(true);
+    }
   });
 
   test('single-location accounts, customers, signed-out and the service role are unaffected; the header never grants', () => {

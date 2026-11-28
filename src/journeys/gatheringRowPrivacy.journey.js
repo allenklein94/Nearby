@@ -106,8 +106,11 @@ d('journey: a gathering row reaches only the people who may see it, on every dat
     values (v_host, 'J147 invite', now() + interval '1 day', ${LAT}, ${LNG}, 'Coffee', 'journey', 'J147-area', 10, 'invite_only', false) returning id into g_invite;
   insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, wide_area, capacity, visibility, is_public, women_only)
     values (v_host, 'J147 women', now() + interval '1 day', ${LAT}, ${LNG}, 'Coffee', 'journey', 'J147-area', 10, 'everyone', true, true) returning id into g_women;
+  -- fixture: business-hosted, seeded with no signed-in person (20270437 refuses a non-member naming v_p)
+  perform set_config('request.jwt.claims', '', true);
   insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, wide_area, capacity, visibility, is_public, hosting_partner_id)
     values (v_host, 'J147 partnered', now() + interval '1 day', ${LAT}, ${LNG}, 'Coffee', 'journey', 'J147-area', 10, 'friends', false, v_p) returning id into g_partnered;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_host, 'role', 'authenticated')::text, true);
   insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, wide_area, capacity, visibility, is_public)
     values (v_host, 'J147 asked', now() + interval '1 day', ${LAT}, ${LNG}, 'Coffee', 'journey', 'J147-area', 10, 'invite_only', false) returning id into g_asked;
   insert into business_partnership_requests (requester_id, target_type, target_id, partner_id, status)

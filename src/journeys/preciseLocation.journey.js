@@ -334,8 +334,9 @@ d('journey: precise gathering location only for the host and approved attendees,
     expect(data('grants')).toEqual({
       anon_table_select: false, auth_table_select: false,
       // + Google's place ID and the location's provenance (owner 2026-10-22, migration 20270333): private like the point.
-      unreadable_for_anon: ['google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
-      unreadable_for_authenticated: ['google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
+      // + creation_request_id once 20270436 (B3) is installed: insert-only, never readable
+      unreadable_for_anon: [...(data('grants').unreadable_for_anon.includes('creation_request_id') ? ['creation_request_id'] : []), 'google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
+      unreadable_for_authenticated: [...(data('grants').unreadable_for_authenticated.includes('creation_request_id') ? ['creation_request_id'] : []), 'google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
       host_can_still_write_point: true, private_schema_usage: false, secret_readable: false, pin_fn_callable: false,
       old_per_gathering_pin_exists: false,
       count_single_exists: false, anon_distances: false, anon_meetup: false,

@@ -75,8 +75,11 @@ d('journey: Not interested hides one gathering for one person and lowers its kin
 
   perform set_config('request.jwt.claims', json_build_object('sub', v_host, 'role', 'authenticated')::text, true);
   ${LIFT_GATHERING_CREATION_LIMIT}
+  -- fixture: a business-hosted gathering, seeded with no signed-in person (20270437 refuses a non-member naming v_p)
+  perform set_config('request.jwt.claims', '', true);
   insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, wide_area, capacity, visibility, is_public, discoverable, hosting_partner_id)
     values (v_host, 'JNI coffee A', now() + interval '1 day', ${LAT}, ${LNG}, 'Coffee', 'journey', 'JNI-area', 10, 'everyone', true, true, v_p) returning id into g_a;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_host, 'role', 'authenticated')::text, true);
   insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, wide_area, capacity, visibility, is_public, discoverable)
     values (v_host, 'JNI coffee B', now() + interval '2 days', ${LAT}, ${LNG}, 'Coffee', 'journey', 'JNI-area', 10, 'everyone', true, true) returning id into g_b;
   insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, wide_area, capacity, visibility, is_public, discoverable)
