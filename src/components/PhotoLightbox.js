@@ -6,6 +6,7 @@ import { getPhotoComments, addPhotoComment, deletePhotoComment } from '../servic
 import { screenUserContent, blockedByScreening, handledScreeningRefusal } from '../services/userContentScreening';
 import { UGC_KINDS } from '../utils/ugcText';
 import { showSuccessToast } from '../motion';
+import useSubmitLock from '../hooks/useSubmitLock';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const DISMISS_THRESHOLD = 120;
@@ -86,7 +87,13 @@ export default function PhotoLightbox({ visible, photoUri, onClose, photoOwnerId
     lastTapRef.current = now;
   }
 
+  // B3: synchronous lock before any await; a second tap while this runs does nothing.
+  const handleSendLock = useSubmitLock();
   async function handleSend() {
+    if (!handleSendLock.tryAcquire()) return undefined;
+    try { return await handleSendUnlocked(); } finally { handleSendLock.release(); }
+  }
+  async function handleSendUnlocked() {
     if (!draft.trim()) return;
     // 20270373: screened before it's written; 'hold' = posted, seen only by you until a person approves it.
     const check = await screenUserContent([{ text: draft, kind: UGC_KINDS.comment }]);

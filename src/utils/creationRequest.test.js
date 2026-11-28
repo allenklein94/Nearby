@@ -115,3 +115,19 @@ describe('wiring', () => {
     expect(screen.indexOf('setCreationRequestId(randomUUID())')).toBeGreaterThan(screen.indexOf('gatheringDraft.clear();'));
   });
 });
+
+describe('B3 review: every creating flow without a server-side duplicate key takes the lock first', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const LOCKED = {
+    'screens/AskBusinessScreen.js': 'handleSubmit', 'screens/BusinessPartnerApplyScreen.js': 'submit',
+    'components/ChemistryEntryComposer.js': 'handleSubmit', 'components/GoodbyeEntryComposer.js': 'handleSubmit',
+    'screens/RelationshipLegacyScreen.js': 'handleSubmit', 'components/PhotoLightbox.js': 'handleSend',
+    'screens/CompleteProfileScreen.js': 'submit',
+  };
+  test.each(Object.entries(LOCKED))('%s %s', (f, fn) => {
+    const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    expect(src).toContain(`async function ${fn}() {\n    if (!${fn}Lock.tryAcquire()) return undefined;`);
+    expect(src).toContain(`const ${fn}Lock = useSubmitLock();`);
+  });
+});

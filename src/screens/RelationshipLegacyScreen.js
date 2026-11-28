@@ -10,6 +10,7 @@ import { showSuccessToast } from '../motion';
 import { useLanguage } from '../context/LanguageContext';
 import { typography, spacing, radius } from '../theme';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import useSubmitLock from '../hooks/useSubmitLock';
 
 export default function RelationshipLegacyScreen({ route, navigation }) {
   const { matchId, matchName } = route.params;
@@ -23,7 +24,13 @@ export default function RelationshipLegacyScreen({ route, navigation }) {
   const [whatWeWishWeDiscussedEarlier, setWhatWeWishWeDiscussedEarlier] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // B3: synchronous lock before any await; a second tap while this runs does nothing.
+  const handleSubmitLock = useSubmitLock();
   async function handleSubmit() {
+    if (!handleSubmitLock.tryAcquire()) return undefined;
+    try { return await handleSubmitUnlocked(); } finally { handleSubmitLock.release(); }
+  }
+  async function handleSubmitUnlocked() {
     const fields = [whatSurprisedUs, whatAlmostEndedUs, whatMadeUsStronger, whatWeWishWeDiscussedEarlier];
     if (fields.every((f) => !f.trim())) {
       return Alert.alert(t('ui.relationshipLegacy.addAtLeastOneAnswer'), t('ui.relationshipLegacy.shareWhateverFeelsTrueYou'));

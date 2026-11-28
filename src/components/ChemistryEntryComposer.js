@@ -13,6 +13,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { typography, spacing, radius } from '../theme';
 import { showSuccessToast } from '../motion';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import useSubmitLock from '../hooks/useSubmitLock';
 
 export const CHEMISTRY_SIGNALS = [
   { key: 'felt_relaxed', icon: '😌', labelKey: 'relaxed' },
@@ -33,7 +34,13 @@ export default function ChemistryEntryComposer({ initialName = '', onSaved, onCa
   const [noteText, setNoteText] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // B3: synchronous lock before any await; a second tap while this runs does nothing.
+  const handleSubmitLock = useSubmitLock();
   async function handleSubmit() {
+    if (!handleSubmitLock.tryAcquire()) return undefined;
+    try { return await handleSubmitUnlocked(); } finally { handleSubmitLock.release(); }
+  }
+  async function handleSubmitUnlocked() {
     if (!name.trim()) {
       return Alert.alert(t('ui.chemistryDiary.addAName'), t('ui.chemistryDiary.whoIsThisEntryAbout'));
     }

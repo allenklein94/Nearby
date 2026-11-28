@@ -22,6 +22,7 @@ import { QUICK_INTEREST_TAGS } from '../constants/onboardingInterests';
 import { categoryName } from '../i18n/categoryNames';
 import { typography, spacing, radius } from '../theme';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import useSubmitLock from '../hooks/useSubmitLock';
 
 const MIN_AGE = 18;
 const TERMS_URL = 'https://allenklein94.github.io/Nearby/terms.html';
@@ -200,7 +201,13 @@ export default function CompleteProfileScreen() {
     setStep((s) => Math.max(s - 1, 0));
   }
 
+  // B3: synchronous lock before any await; a second tap while this runs does nothing.
+  const submitLock = useSubmitLock();
   async function submit() {
+    if (!submitLock.tryAcquire()) return undefined;
+    try { return await submitUnlocked(); } finally { submitLock.release(); }
+  }
+  async function submitUnlocked() {
     if (!agreedToTerms) {
       form.show('terms', t('ui.onboarding.youMustAgreeToThe'));
       return;

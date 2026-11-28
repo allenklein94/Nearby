@@ -29,6 +29,7 @@ import { LOCATION_MODES, isServiceArea, signupLocationProblem, signupLocationFie
 import { filterCategoryOptions, noCategoryMatch } from '../utils/categorySearch';
 import { spacing, radius, typography } from '../theme';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import useSubmitLock from '../hooks/useSubmitLock';
 
 // 2026-09-06: expanded from a hand-typed 6-value list to the same 15 (then,
 // same day, 19) major categories as CATEGORY_GROUPS (gatheringCategories.js)
@@ -371,7 +372,13 @@ export default function BusinessPartnerApplyScreen({ navigation, route }) {
     return () => { cancelled = true; clearTimeout(t); };
   }, [unlistedText, category]);
 
+  // B3: synchronous lock before any await; a second tap while this runs does nothing.
+  const submitLock = useSubmitLock();
   async function submit() {
+    if (!submitLock.tryAcquire()) return undefined;
+    try { return await submitUnlocked(); } finally { submitLock.release(); }
+  }
+  async function submitUnlocked() {
     if (!businessName.trim()) {
       form.show('name', "Tell us your business's name.");
       return;

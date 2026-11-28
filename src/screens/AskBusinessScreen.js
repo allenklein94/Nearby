@@ -41,6 +41,7 @@ import { getGatheringById } from '../services/gatherings';
 import { gatheringBusinessPartySize } from '../utils/gatheringFullness';
 import { gatheringRequestText, gatheringAskFacts, gatheringAskInputs } from '../utils/gatheringBusinessAsk';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import useSubmitLock from '../hooks/useSubmitLock';
 // Same canonical 26-tag list business_requests.category's own (now-widened)
 // CHECK constraint validates against -- was a separate, independently-
 // drifting 24-tag copy (missing 'Faith & Spirituality' and 'Dating') before
@@ -477,7 +478,13 @@ export default function AskBusinessScreen({ navigation, route }) {
     setNearbyResults(null);
   }
 
+  // B3: synchronous lock before any await; a second tap while this runs does nothing.
+  const handleSubmitLock = useSubmitLock();
   async function handleSubmit() {
+    if (!handleSubmitLock.tryAcquire()) return undefined;
+    try { return await handleSubmitUnlocked(); } finally { handleSubmitLock.release(); }
+  }
+  async function handleSubmitUnlocked() {
     const missing = findMissingField();
     if (missing) {
       form.show(missing.key, t(`ui.askBusiness.missing.${missing.key}.body`));
