@@ -1,5 +1,7 @@
 # What only you can do, and in what order (2026-11-28)
 
+**Order corrected 2026-11-28 (owner): the website pass follows 0348 directly, before 0349. Per-migration gates: `BATCH1_DEPLOYMENT_RUNBOOK_2026-11-28.md`.**
+
 **Updated later on 2026-11-28 (round 4): the short checklist below replaces sections A-G's order.** Sections A-G stay as
 the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all other gates kept), registrations closed
 (already on in Auth, see step 2), 0353 carries 0383's guard, 0384 stays in Phase B, cuisine filter includes gatherings.
@@ -12,10 +14,10 @@ the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all ot
 | 3 | Crossed Paths | A + B are both staged in 0353 (privacy plan section 7); approving 0353's new code approves both. Say "A only" if you want B taken out. Optional now: C = turn off Settings > Notifications > proximity on your accounts | "A+B ok" or "A only" (+ "C done") |
 | 4 | Signed-in website | Coastal Coffee pass (section A.2), before 0348 | PASS/FAIL per row |
 | 5 | Your computer | Open the design ZIP's index.html; note any screen you don't like by its number | "D1-D8 approved" or the numbers |
-| 6 | Approval | "Back up now" (temporary read-only role, encrypted file, you download + match sha256) | sha256 match |
-| 7 | Approval | One message per file: 0348 code, then 0349 (+ `moderate-photo` redeploy) | each code |
-| 8 | Signed-in website | Coastal Coffee pass again, right after 0348 | PASS/FAIL |
-| 9 | Approval | 0350, 0351 (+ its Privacy sentence on main), 0352, 0353, 0354, one code each | each code |
+| 6 | Approval | "Back up now" (first run `! python3 scripts/backup/set-backup-passphrase.py`, hidden input; runbook "Fresh encrypted backup") | sha256 match |
+| 7 | Approval | 0348 code only | the code |
+| 8 | Signed-in website | Coastal Coffee pass again, RIGHT AFTER 0348 and BEFORE anything else; 0349 waits for this PASS | PASS/FAIL |
+| 9 | Approval | 0349 (+ `moderate-photo` redeploy), then 0350, 0351 (+ its Privacy sentence on main), 0352, 0353 (A + B code), 0354, one code each | each code |
 | 10 | Approval | Merge `fix/device-findings-nov27` into main; then the taxonomy sync (`plan` code, exact 3-row difference) | "merge" / the sync code |
 | 11 | EAS (you) | Build 88 from merged main (`eas build --profile production -p ios`), submit, wait for TestFlight processing | build number |
 | 12 | Phone | Tier 1 on build 88 (packet items 0-10); Dating + Friends on two accounts/devices (section D); Manage Subscription (section E) | results |

@@ -65,7 +65,7 @@ async function main() {
       console.log(`PASS existing account signs in (${via})`);
       await client.auth.signOut();
     } catch (e) { ok = false; console.log(`FAIL existing account sign-in: ${e.message}`); }
-  } else console.log('SKIPPED existing account sign-in (no dedicated test account credentials)');
+  } else { ok = false; console.log('NOT CHECKED existing account sign-in (no dedicated test account credentials): the run cannot pass without it'); }
   console.log(ok ? 'ALL PASS: registrations closed, existing sign-in works' : 'NOT PASSED: see FAIL lines');
   process.exit(ok ? 0 : 1);
 }

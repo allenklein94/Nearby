@@ -24,7 +24,7 @@ Tier 1 expected results on build 87 at 0347 (known, fixed by Batch 1, record as 
 Crossed Paths empty; Set as main photo shows an error; Friends Crossed Paths may show people you already passed (0433).
 
 Order on the day: backup (FULL_READ=1 bash scripts/backup/prod-backup-via-login-role.sh) -> encrypt-backup.sh -> owner
-downloads it -> R8 website pass -> per migration: --check, approval, deploy, its checks -> moderate-photo right after 0349.
+downloads it -> R8 website pass -> 0348 (--check, approval, deploy, checks) -> R8 website pass AGAIN, before anything else -> 0349 + moderate-photo -> 0350-0354 one at a time. Corrected 2026-11-28; 0353 deploys only from a checkout carrying the A + B file: see `BATCH1_DEPLOYMENT_RUNBOOK_2026-11-28.md`.
 
 ## Preconditions for the whole batch (all must be true before the first approval)
 1. R2: no public App Store / external-tester copy of build 86 or older (owner, App Store Connect).
