@@ -37,6 +37,17 @@ export function createDraftStore(storage = AsyncStorage, now = () => Date.now())
       if (!userId || !name) return;
       try { await storage.removeItem(draftKey(userId, name)); } catch { /* nothing to do */ }
     },
+    // Every draft this user left on this device, any version (W5, 2026-11-28: website sign-out on a shared computer).
+    // Returns how many were removed; never touches another user's drafts.
+    async clearUser(userId) {
+      if (!userId) return 0;
+      try {
+        const keys = (await storage.getAllKeys()) || [];
+        const mine = keys.filter((k) => typeof k === 'string' && /^draft:v\d+:/.test(k) && k.split(':')[2] === userId);
+        if (mine.length) await storage.multiRemove(mine);
+        return mine.length;
+      } catch { return 0; }
+    },
   };
 }
 

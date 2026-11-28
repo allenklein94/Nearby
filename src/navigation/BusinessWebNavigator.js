@@ -22,6 +22,7 @@ import CommunityDetailScreen from '../screens/CommunityDetailScreen';
 import CommunityChatScreen from '../screens/CommunityChatScreen';
 import ViewProfileScreen from '../screens/ViewProfileScreen';
 import AdminReviewScreen from '../screens/AdminReviewScreen';
+import BusinessSignOutButton from '../components/BusinessSignOutButton';
 
 const Stack = createNativeStackNavigator();
 
@@ -62,7 +63,7 @@ export default function BusinessWebNavigator() {
         ) : (
           <>
             <Stack.Screen name="BusinessWebHome" component={BusinessWebHomeScreen} />
-            <Stack.Screen name="BusinessDashboard" component={BusinessDashboardScreen} options={{ headerShown: true, title: 'Business Dashboard', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
+            <Stack.Screen name="BusinessDashboard" component={BusinessDashboardScreen} options={{ headerShown: true, title: 'Business Dashboard', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, headerRight: () => <BusinessSignOutButton style={{ marginRight: 12 }} /> }} />
             <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
             <Stack.Screen name="BusinessConversation" component={BusinessConversationScreen} options={{ headerShown: true, title: 'Message', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
             <Stack.Screen name="BusinessAIAssistant" component={BusinessAIAssistantScreen} options={{ headerShown: true, title: 'AI Assistant', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
@@ -78,7 +79,7 @@ export default function BusinessWebNavigator() {
             <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
             <Stack.Screen name="CommunityChat" component={CommunityChatScreen} options={({ route }) => ({ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: route.params?.communityName ? `${route.params.communityName} Chat` : 'Community Chat' })} />
             {/* Admin review (20270368 + 20270369): website only; every read/action is an admin-only server function. */}
-            <Stack.Screen name="AdminReview" component={AdminReviewScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Admin review' }} />
+            <Stack.Screen name="AdminReview" component={AdminReviewScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Admin review', headerRight: () => <BusinessSignOutButton style={{ marginRight: 12 }} /> }} />
             <Stack.Screen name="ViewProfile" component={ViewProfileScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Profile' }} />
           </>
         )}

@@ -8,6 +8,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { typography, spacing } from '../theme';
 import NearbyMark from '../components/brand/NearbyMark';
+import BusinessSignOutButton from '../components/BusinessSignOutButton';
 import { supabase } from '../services/supabase';
 import { adminReviewAvailable, probeAdminReview } from '../utils/adminReviewAvailability';
 
@@ -90,7 +91,7 @@ export default function BusinessWebHomeScreen({ navigation }) {
   ) : null;
 
   if (hasBusiness) {
-    return <SafeAreaView style={styles.container}><NearbyMark size={48} style={styles.mark} />{adminLinks}</SafeAreaView>;
+    return <SafeAreaView style={styles.container}><NearbyMark size={48} style={styles.mark} />{adminLinks}<BusinessSignOutButton style={styles.signOut} /></SafeAreaView>;
   }
 
   return (
@@ -103,6 +104,8 @@ export default function BusinessWebHomeScreen({ navigation }) {
         it links to this account automatically if you signed in here with the phone number you
         applied with. If you haven't applied, visit Nearby's business page to get started.
       </Text>
+      {/* W5: a signed-in visitor with no business (or the wrong account on a shared computer) can always sign out. */}
+      <BusinessSignOutButton style={styles.signOut} />
     </SafeAreaView>
   );
 }
@@ -115,4 +118,5 @@ const getStyles = (colors) => StyleSheet.create({
   links: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
   button: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   buttonText: { color: '#fff', fontWeight: '700' },
+  signOut: { marginTop: spacing.xl },
 });

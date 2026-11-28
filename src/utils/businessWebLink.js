@@ -9,7 +9,8 @@ import { notificationDestination } from '../navigation/notificationDestinations'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TYPE = /^[a-z_]{1,64}$/;
-const KEY = 'nearby.businessWebLink';
+export const BUSINESS_WEB_LINK_KEY = 'nearby.businessWebLink';
+const KEY = BUSINESS_WEB_LINK_KEY;
 
 // Routes the business website really registers (navigation/BusinessWebNavigator.js; guard in the test).
 export const BUSINESS_WEB_ROUTES = Object.freeze([
