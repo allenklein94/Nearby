@@ -49,6 +49,6 @@ const styles = StyleSheet.create({
   inner: { height: WEB_HEADER_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg },
   back: { paddingVertical: spacing.xs, paddingRight: spacing.md },
   backText: { fontSize: 15, fontWeight: '600' },
-  title: { flex: 1, fontSize: 17, fontWeight: '700' },
+  title: { flex: 1, fontSize: 16, fontWeight: '700' },
   right: { flexDirection: 'row', alignItems: 'center' },
 });

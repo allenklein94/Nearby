@@ -61,3 +61,6 @@ SELECT id,
     id_verified
    FROM profiles p
   WHERE auth.uid() IS NOT NULL AND (id = auth.uid() OR (photo_verified = true AND profile_hidden = false OR check_is_admin(auth.uid())) AND NOT viewer_blocked_either_way(id));
+
+-- The row view stays owner-only (as 20270382 left it): explicit, so a replace can never widen it.
+revoke all on private.people_rows from public, anon, authenticated;
