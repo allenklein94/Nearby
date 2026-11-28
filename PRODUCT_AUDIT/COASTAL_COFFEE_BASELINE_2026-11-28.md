@@ -6,7 +6,7 @@ one session kept open for all rows. Rows = OWNER_ACTIONS_2026-11-28.md section A
 | # | Test | Result | Time (ET) | Notes |
 |---|---|---|---|---|
 | 1 | Sign in with the phone code | PASS | ~2:32 PM | Phone code accepted; Coastal Coffee dashboard loaded (Home, Opportunities, Bookings, Availability, Profile); no blank page, onboarding or auth error |
-| 2 | Home | | | |
+| 2 | Home | PASS | ~9:34 AM (Windows taskbar, local) | Today at Coastal Coffee, Community Health, follower updates, public profile, QR code, More tools all visible; no errors or endless loading; zero figures + missing-address prompt expected |
 | 3 | Opportunities | | | |
 | 4 | Bookings | | | |
 | 5 | Offers | | | |
@@ -22,3 +22,4 @@ Batch 1 privacy deployment and its regression testing. Each fix = its own websit
 | W1 | The Nearby N on the login / verification screen looks malformed or incomplete | logo asset (web export), its rendering, the N animation on web |
 | W2 | Code input + Verify button stretch almost the full desktop width | centered, responsive auth layout with a max width (sign-in + verification screens) |
 | W3 | Verification text reads "Enter your code" + the phone number | clearer wording, e.g. "Enter the 6-digit code sent to {phone}" (11 languages; native review) |
+| W4 | Desktop business website reads as a stretched phone layout | responsive desktop layout across the business website: content widths, card grids, oversized buttons, spacing, the large fixed header |
