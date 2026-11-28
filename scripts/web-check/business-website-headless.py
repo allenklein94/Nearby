@@ -388,6 +388,47 @@ with sync_playwright() as p:
         r['ctx'].close()
     PERF['on'] = False
 
+    # W1 / W2 / W3 / W4 / W5 (owner, 2026-11-28): desktop layout + sign-in screen + sign-out, at 1440 px and 390 px.
+    BOUNDS = """() => { let l = 1e9, r = 0; for (const el of document.querySelectorAll('body *')) {
+        if (!el.offsetParent || !(el.innerText || '').trim() || el.children.length) continue;
+        const b = el.getBoundingClientRect(); if (b.top < 80 || b.width === 0) continue; l = Math.min(l, b.left); r = Math.max(r, b.right); }
+      return { l, r, w: window.innerWidth }; }"""
+    for width in (1440, 390):
+        tag = f'[W4 {width}px]'
+        r = run(b, f'w4_dashboard_{width}', 'linked', width=width)
+        pg = r['page']
+        try:
+            pg.screenshot(path=f'/out/w4_dashboard_{width}.png', full_page=True)
+            bx = pg.evaluate(BOUNDS)
+            if width > 1040:
+                margin = (width - 1040) / 2
+                check(f'{tag} dashboard content inside one centred 1040 px column', bx['l'] >= margin - 1 and bx['r'] <= width - margin + 1, str(bx))
+            else:
+                check(f'{tag} phone width: content uses the window (no centring)', bx['l'] < 40, str(bx))
+            check(f'{tag} no horizontal page scroll', pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'))
+            check(f'{tag} W5 Sign out in the header', pg.get_by_text('Sign out', exact=False).count() > 0)
+        except Exception as e:
+            check(f'{tag} layout measured', False, str(e)[:160])
+        check(f'{tag} no page errors', not r['errors'], '; '.join(r['errors'][:3]))
+        r['ctx'].close()
+    for width in (1440, 390):
+        tag = f'[W1-W3 sign-in {width}px]'
+        r = run(b, f'w2_login_{width}', 'signedout', width=width)
+        pg = r['page']
+        try:
+            pg.screenshot(path=f'/out/w2_login_{width}.png', full_page=True)
+            inp = pg.locator('input').first.bounding_box()
+            check(f'{tag} W2 phone field at most 420 px wide and centred', inp and inp['width'] <= 421 and abs((inp['x'] + inp['width'] / 2) - width / 2) < 2, str(inp))
+            check(f'{tag} W2 the field keeps a side margin (never touches the window edge)', inp and inp['x'] >= 16 and inp['x'] + inp['width'] <= width - 16, str(inp))
+            grads = pg.evaluate("""() => [...document.querySelectorAll('linearGradient')].map((g) => g.getAttribute('gradientUnits'))""")
+            check(f'{tag} W1 the N gradient is painted in the mark\'s own box on web (userSpaceOnUse)', bool(grads) and all(u == 'userSpaceOnUse' for u in grads), str(grads))
+            lines = pg.evaluate("""() => [...document.querySelectorAll('svg line')].length""")
+            check(f'{tag} W1 the N has its 3 strokes', lines >= 3, str(lines))
+        except Exception as e:
+            check(f'{tag} sign-in measured', False, str(e)[:160])
+        check(f'{tag} no page errors', not r['errors'], '; '.join(r['errors'][:3]))
+        r['ctx'].close()
+
     r = run(b, 'f_bad_link', 'linked', '?n=DROP%20TABLE&r=not-a-uuid')
     check('[tampered link] dashboard still opens, no errors', 'Opportunities' in r['text'] and not r['errors'], '; '.join(r['errors'][:3]))
     r['ctx'].close()

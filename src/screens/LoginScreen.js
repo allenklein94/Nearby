@@ -218,8 +218,9 @@ export default function LoginScreen({ navigation }) {
 }
 
 const getStyles = (colors, shadow) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: spacing.lg, justifyContent: 'center' },
-  column: { width: '100%', maxWidth: 420, alignSelf: 'center' },
+  // SafeAreaView replaces a style's padding with the safe-area insets (web + iOS), so the side padding lives on the column.
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center' },
+  column: { width: '100%', maxWidth: 420 + spacing.lg * 2, alignSelf: 'center', padding: spacing.lg },
   mark: { alignSelf: 'center', marginBottom: spacing.lg },
   icon: { fontSize: 40, textAlign: 'center', marginBottom: spacing.md },
   title: { ...typography.title, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
