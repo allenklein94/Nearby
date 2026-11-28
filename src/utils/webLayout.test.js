@@ -1,0 +1,74 @@
+// W4 (owner, 2026-11-28): desktop layout of the business website. The phone layout must stay untouched, secondary text on
+// the website must meet WCAG AA, and every website screen uses the header aligned to the content column.
+jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
+const fs = require('fs');
+const path = require('path');
+import {
+  webFrameStyle, webSheetStyle, webControlStyle, webReadableColors, webSectionTabStyles,
+  WEB_FRAME_MAX, WEB_SHEET_MAX, WEB_CONTROL_MAX, WEB_TEXT_TERTIARY,
+} from './webLayout';
+import { lightColors, darkColors } from '../theme';
+
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
+describe('W4 web layout helpers', () => {
+  test('off the web every helper leaves the phone layout alone', () => {
+    expect(webFrameStyle(false)).toBeNull();
+    expect(webSheetStyle(false)).toBeNull();
+    expect(webControlStyle(false)).toBeNull();
+    expect(webSectionTabStyles(false)).toBeNull();
+    expect(webReadableColors(lightColors, false, false)).toBe(lightColors);
+  });
+  test('on the web: centred, capped widths in a sensible order', () => {
+    expect(webFrameStyle(true)).toMatchObject({ maxWidth: WEB_FRAME_MAX, alignSelf: 'center' });
+    expect(webSheetStyle(true)).toMatchObject({ maxWidth: WEB_SHEET_MAX, alignSelf: 'center' });
+    expect(webControlStyle(true)).toMatchObject({ maxWidth: WEB_CONTROL_MAX, alignSelf: 'flex-start' });
+    expect(WEB_CONTROL_MAX).toBeLessThan(WEB_SHEET_MAX);
+    expect(WEB_SHEET_MAX).toBeLessThan(WEB_FRAME_MAX);
+  });
+  test('website secondary text meets 4.5:1 on the page and on cards, light and dark (the app palette is unchanged)', () => {
+    expect(contrast(WEB_TEXT_TERTIARY.light, lightColors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(WEB_TEXT_TERTIARY.light, lightColors.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(WEB_TEXT_TERTIARY.dark, darkColors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(WEB_TEXT_TERTIARY.dark, darkColors.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(webReadableColors(lightColors, false, true).textTertiary).toBe(WEB_TEXT_TERTIARY.light);
+    expect(webReadableColors(darkColors, true, true).textTertiary).toBe(WEB_TEXT_TERTIARY.dark);
+    expect(webReadableColors(lightColors, false, true).textPrimary).toBe(lightColors.textPrimary);
+  });
+});
+
+describe('W4 website screens', () => {
+  const nav = read('navigation/BusinessWebNavigator.js');
+  test('every screen with a header uses the aligned website header, never the full-width native one', () => {
+    expect(nav).not.toMatch(/headerShown: true,/);
+    expect(nav).not.toMatch(/headerStyle:/);
+    const screens = nav.match(/<Stack\.Screen name="[A-Za-z]+"/g).length;
+    const withHeader = (nav.match(/webPageOptions\(/g) || []).length;
+    expect(withHeader).toBe(screens - 3); // Login, CompleteProfile, BusinessWebHome draw their own top
+  });
+  test('the page colour fills the whole window (no grey bands beside the column)', () => {
+    expect(nav).toMatch(/<NavigationContainer theme=\{navTheme\}>/);
+    expect(nav).toMatch(/background: colors\.background/);
+  });
+  test('Sign Out stays in the dashboard + admin headers (W5)', () => {
+    expect(nav).toMatch(/webPageOptions\('Business Dashboard', \(\) => <BusinessSignOutButton \/>\)/);
+    expect(nav).toMatch(/webPageOptions\('Admin review', \(\) => <BusinessSignOutButton \/>\)/);
+  });
+  test('the header keeps a screen\'s own headerRight + title (Conversation, CommunityChat, ViewProfile)', () => {
+    const h = read('components/WebPageHeader.js');
+    expect(h).toMatch(/options\.headerRight \? options\.headerRight\(/);
+    expect(h).toMatch(/options\.title \?\? title/);
+  });
+  test('dashboard: desktop tabs, sized picker + notice', () => {
+    const d = read('screens/BusinessDashboardScreen.js');
+    expect(d).toMatch(/styles\.sectionTab, WEB_TABS\?\.tab/);
+    expect(d).toMatch(/styles\.partnerSelector, webControlStyle\(\)/);
+    expect(d).toMatch(/styles\.addressBanner, WEB_BANNER/);
+  });
+});

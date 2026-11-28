@@ -118,7 +118,7 @@ import DemandNearYouCard from '../components/DemandNearYouCard';
 import TellNearbyBusinessCard from '../components/TellNearbyBusinessCard';
 import CreativeLibrarySection from '../components/CreativeLibrarySection';
 import { pickerCreatives } from '../utils/creativeLibrary';
-import { webSheetStyle } from '../utils/webLayout';
+import { webSheetStyle, webControlStyle, webSectionTabStyles } from '../utils/webLayout';
 import { describeDemandSignals } from '../utils/demandSignals';
 import { matchRadarRows, isUnofferedGap, bestUnofferedGap, hasDeclaredOfferedCategory } from '../utils/matchRadarRows';
 import { toggleProfileGroup, profileGroupFor } from '../utils/profileGroups';
@@ -335,6 +335,10 @@ function BusinessOfferMediaPreview({ path, type, colors }) {
 // That reload is a convenience; the protection is the server's (20270426): every REST request names the location this
 // screen shows (services/actingBusiness.js) and is refused once the selection differs, so a stale screen never writes
 // to (or reads) the other location even inside the window before the reload.
+// W4: desktop section tabs + a notice sized to its words on the website (utils/webLayout.js); null on the phone.
+const WEB_TABS = webSectionTabStyles();
+const WEB_BANNER = webControlStyle() ? { alignSelf: 'flex-start', maxWidth: 720 } : null;
+
 export default function BusinessDashboardScreen(props) {
   const [locationKey, setLocationKey] = useState(0);
   // A business push for another location switches first (services/notifications.js) and says so in locationSwitchedTo.
@@ -3860,14 +3864,14 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         </View>
         {/* 20270424: an account with several locations switches here (server-checked); one location = the plain name. */}
         <BusinessLocationSelector onSwitched={onLocationSwitched}>
-          <View style={styles.partnerSelector} accessibilityLabel={selectedPartner?.name ?? t('ui.bizDash1.noBusinessFoundForThisA11y')}>
+          <View style={[styles.partnerSelector, webControlStyle()]} accessibilityLabel={selectedPartner?.name ?? t('ui.bizDash1.noBusinessFoundForThisA11y')}>
             <Text style={styles.partnerSelectorText}>{selectedPartner?.name ?? t('ui.bizDash1.noBusinessFoundForThis')}</Text>
           </View>
         </BusinessLocationSelector>
       </View>
       {selectedPartner && (
         <TouchableOpacity
-          style={[styles.addressBanner, businessLocationNotice(selectedPartner) && { borderColor: colors.primary }]}
+          style={[styles.addressBanner, WEB_BANNER, businessLocationNotice(selectedPartner) && { borderColor: colors.primary }]}
           onPress={() => {
             // An address with no pin yet goes straight to the map; otherwise the address sheet (storefront or service area).
             if (selectedPartner.address && businessLocationNotice(selectedPartner)) { openBusinessPin(selectedPartner.address); return; }
@@ -3886,18 +3890,18 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
           </Text>
         </TouchableOpacity>
       )}
-      <View style={styles.sectionTabs}>
+      <View style={[styles.sectionTabs, WEB_TABS?.row]}>
         {SECTIONS.map((s) => (
           <TouchableOpacity
             key={s.key}
-            style={[styles.sectionTab, section === s.key && styles.sectionTabActive]}
+            style={[styles.sectionTab, WEB_TABS?.tab, section === s.key && styles.sectionTabActive]}
             onPress={() => setSection(s.key)}
             accessibilityLabel={t(`ui.bizDash3.sectionA11y.${s.key}`)}
             accessibilityRole="button"
             accessibilityState={{ selected: section === s.key }}
           >
             <Text style={styles.sectionTabIcon}>{s.icon}</Text>
-            <Text style={[styles.sectionTabLabel, section === s.key && styles.sectionTabLabelActive]}>{t(`ui.bizDash3.section.${s.key}`)}</Text>
+            <Text style={[styles.sectionTabLabel, WEB_TABS?.label, section === s.key && styles.sectionTabLabelActive]}>{t(`ui.bizDash3.section.${s.key}`)}</Text>
           </TouchableOpacity>
         ))}
       </View>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { webControlStyle } from '../utils/webLayout'; // W4: a lone button never spans the desktop column
 import { useLanguage } from '../context/LanguageContext';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, StyleSheet } from 'react-native';
@@ -176,7 +177,7 @@ export default function TellNearbyBusinessCard({ partner, onApplied, onOpenProfi
       />
       {!plan ? (
         <TouchableOpacity
-          style={[styles.primary, (busy || !text.trim()) && disabledButtonStyle(colors)]}
+          style={[styles.primary, webControlStyle(), (busy || !text.trim()) && disabledButtonStyle(colors)]}
           onPress={understand}
           disabled={busy || !text.trim()}
           accessibilityRole="button"

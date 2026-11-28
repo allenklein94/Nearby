@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -24,6 +24,7 @@ import ViewProfileScreen from '../screens/ViewProfileScreen';
 import AdminReviewScreen from '../screens/AdminReviewScreen';
 import BusinessSignOutButton from '../components/BusinessSignOutButton';
 import { webFrameStyle } from '../utils/webLayout';
+import { webPageOptions } from '../components/WebPageHeader';
 
 const Stack = createNativeStackNavigator();
 
@@ -46,14 +47,17 @@ const Stack = createNativeStackNavigator();
 // managed_partner_id check stays the entire gate to the dashboard.
 export default function BusinessWebNavigator() {
   const { session, loading, profileLoading, profileComplete } = useAuth();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  // W4: the whole browser window takes the page colour (no grey bands beside the centred column).
+  const base = isDark ? DarkTheme : DefaultTheme;
+  const navTheme = { ...base, colors: { ...base.colors, background: colors.background, card: colors.background, text: colors.textPrimary, border: colors.border } };
   // An alert email's request link is kept before sign-in and opened after it (utils/businessWebLink.js).
   useState(() => captureBusinessWebLink());
 
   if (loading || (session && profileLoading)) return null;
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navTheme}>
       {/* W4: every website screen sits in one centred desktop column (utils/webLayout.js); narrow windows unchanged. */}
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { ...webFrameStyle(true), backgroundColor: colors.background } }}>
         {!session ? (
@@ -65,24 +69,24 @@ export default function BusinessWebNavigator() {
         ) : (
           <>
             <Stack.Screen name="BusinessWebHome" component={BusinessWebHomeScreen} />
-            <Stack.Screen name="BusinessDashboard" component={BusinessDashboardScreen} options={{ headerShown: true, title: 'Business Dashboard', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, headerRight: () => <BusinessSignOutButton style={{ marginRight: 12 }} /> }} />
-            <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
-            <Stack.Screen name="BusinessConversation" component={BusinessConversationScreen} options={{ headerShown: true, title: 'Message', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
-            <Stack.Screen name="BusinessAIAssistant" component={BusinessAIAssistantScreen} options={{ headerShown: true, title: 'AI Assistant', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
+            <Stack.Screen name="BusinessDashboard" component={BusinessDashboardScreen} options={webPageOptions('Business Dashboard', () => <BusinessSignOutButton />)} />
+            <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} options={webPageOptions('')} />
+            <Stack.Screen name="BusinessConversation" component={BusinessConversationScreen} options={webPageOptions('Message')} />
+            <Stack.Screen name="BusinessAIAssistant" component={BusinessAIAssistantScreen} options={webPageOptions('AI Assistant')} />
 
             {/* Hosting: the same gathering/community screens the app uses (no duplicated logic). */}
-            <Stack.Screen name="CreateGathering" component={CreateGatheringScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Host a Gathering' }} />
-            <Stack.Screen name="EditGathering" component={EditGatheringScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Edit Gathering' }} />
-            <Stack.Screen name="SelectGatheringLocation" component={SelectGatheringLocationScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Set Location' }} />
-            <Stack.Screen name="GatheringDetail" component={GatheringDetailScreen} options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
-            <Stack.Screen name="GatheringChat" component={GatheringChatScreen} options={({ route }) => ({ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: route.params?.gatheringTitle ? `${route.params.gatheringTitle} Chat` : 'Gathering Chat' })} />
-            <Stack.Screen name="CreateCommunity" component={CreateCommunityScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Create Community' }} />
-            <Stack.Screen name="EditCommunity" component={EditCommunityScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Edit Community' }} />
-            <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false }} />
-            <Stack.Screen name="CommunityChat" component={CommunityChatScreen} options={({ route }) => ({ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: route.params?.communityName ? `${route.params.communityName} Chat` : 'Community Chat' })} />
+            <Stack.Screen name="CreateGathering" component={CreateGatheringScreen} options={webPageOptions('Host a Gathering')} />
+            <Stack.Screen name="EditGathering" component={EditGatheringScreen} options={webPageOptions('Edit Gathering')} />
+            <Stack.Screen name="SelectGatheringLocation" component={SelectGatheringLocationScreen} options={webPageOptions('Set Location')} />
+            <Stack.Screen name="GatheringDetail" component={GatheringDetailScreen} options={webPageOptions('')} />
+            <Stack.Screen name="GatheringChat" component={GatheringChatScreen} options={({ route }) => webPageOptions(route.params?.gatheringTitle ? `${route.params.gatheringTitle} Chat` : 'Gathering Chat')} />
+            <Stack.Screen name="CreateCommunity" component={CreateCommunityScreen} options={webPageOptions('Create Community')} />
+            <Stack.Screen name="EditCommunity" component={EditCommunityScreen} options={webPageOptions('Edit Community')} />
+            <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} options={webPageOptions('')} />
+            <Stack.Screen name="CommunityChat" component={CommunityChatScreen} options={({ route }) => webPageOptions(route.params?.communityName ? `${route.params.communityName} Chat` : 'Community Chat')} />
             {/* Admin review (20270368 + 20270369): website only; every read/action is an admin-only server function. */}
-            <Stack.Screen name="AdminReview" component={AdminReviewScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Admin review', headerRight: () => <BusinessSignOutButton style={{ marginRight: 12 }} /> }} />
-            <Stack.Screen name="ViewProfile" component={ViewProfileScreen} options={{ headerShown: true, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary, headerShadowVisible: false, title: 'Profile' }} />
+            <Stack.Screen name="AdminReview" component={AdminReviewScreen} options={webPageOptions('Admin review', () => <BusinessSignOutButton />)} />
+            <Stack.Screen name="ViewProfile" component={ViewProfileScreen} options={webPageOptions('Profile')} />
           </>
         )}
       </Stack.Navigator>
