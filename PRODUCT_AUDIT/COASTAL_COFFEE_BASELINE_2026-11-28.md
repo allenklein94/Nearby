@@ -8,7 +8,7 @@ one session kept open for all rows. Rows = OWNER_ACTIONS_2026-11-28.md section A
 | 1 | Sign in with the phone code | PASS | ~9:32 AM local (estimated; corrected by the owner, earlier figure came from the terminal clock) | Phone code accepted; Coastal Coffee dashboard loaded (Home, Opportunities, Bookings, Availability, Profile); no blank page, onboarding or auth error |
 | 2 | Home | PASS | ~9:34 AM (Windows taskbar, local) | Today at Coastal Coffee, Community Health, follower updates, public profile, QR code, More tools all visible; no errors or endless loading; zero figures + missing-address prompt expected |
 | 3 | Opportunities | PASS | ~9:35 AM local (estimated) | Your Requests: five counters at 0; "No new opportunities"; Demand near you = not enough local activity; What they're planning = "No occasion demand yet" + the five-person threshold; no errors, endless loading or redirects |
-| 4 | Bookings | Page PASS (loads, no errors); data reviewed read-only, see B1-B3; owner to confirm | 9:37 AM local | 17 past gatherings, "Downtown runners" (1 member), Most Engaged = Claude (1), Returning customers empty, redemption form loads. "No bookings yet" is NOT in the published site (it is on the unmerged `post-tier1/business-web-only` branch): the test sheet's expectation was wrong |
+| 4 | Bookings | PASS with finding (owner, 2026-11-28): page works, no other account's data; B1 = launch blocker | 9:37 AM local | 17 past gatherings, "Downtown runners" (1 member), Most Engaged = Claude (1), Returning customers empty, redemption form loads. "No bookings yet" is NOT in the published site (it is on the unmerged `post-tier1/business-web-only` branch): the test sheet's expectation was wrong |
 | 5 | Offers | | | |
 | 6 | Profile edit + save + revert | | | |
 | 7 | Sign out | | | |
@@ -43,3 +43,20 @@ Batch 1 privacy deployment and its regression testing. Each fix = its own websit
   on `post-tier1/business-web-only` (Bookings first + "No bookings yet"), unmerged.
 - **B3:** the 17 past test gatherings + duplicates are old test data; leave them (no production data change without approval).
 - W4 also covers the Bookings tab (owner, 2026-11-28).
+
+## Owner decisions on B1-B3 + W4 (2026-11-28)
+- **B1 = MANDATORY PRE-LAUNCH BLOCKER, HIGH (owner approved the fix; NOT built, NOT deployed; does not interrupt Batch 1).**
+  Personal consumer activity stays separate from business activity even when the person owns or manages a business:
+  no business link from "the creator manages a business" alone; only explicitly business-hosted gatherings (Business Mode)
+  are linked; same separation for communities, attendance, customer engagement, analytics, Most Engaged, returning customers
+  and business messaging eligibility; personal attendance never creates a business/customer relationship; legitimate
+  business-hosted gatherings + authorized customer interactions kept; multiple businesses = the named acting location only;
+  enforced in the database + authorization, not only the UI; existing records reviewed, remediation PROPOSED (never automatic
+  deletion or reclassification); regression tests: personal, business, multiple businesses, unauthorized access.
+- **B2 (medium):** keep the Bookings-first layout + "No bookings yet" on `post-tier1/business-web-only`; integrate after Batch 1, after review.
+- **B3 (medium):** historical records unchanged. Duplicate prevention CHECKED (code reading, 2026-11-28): NOT sufficient.
+  `CreateGatheringScreen` sets `submitting` only AFTER the title/description screening calls return, so the Publish button
+  stays live during those network calls; `submitting` is React state (two taps in one frame both pass); the server has no
+  duplicate check on gathering creation (the creation limit, 0362, staged, caps volume only). Proposed fix (not built): a
+  synchronous ref lock taken before screening + a short server-side same-host/same-title/same-time duplicate refusal.
+- **W4 (high):** comprehensive desktop layout across the whole business website, incl. Bookings.
