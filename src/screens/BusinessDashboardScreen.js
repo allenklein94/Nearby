@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { activityHints } from '../constants/activityLayer';
 import { canRespondToOpportunity } from '../utils/objectLifecycle';
 import { presentRecoverableError } from '../utils/recoverableError';
+import ScrollingSheet from '../components/ScrollingSheet';
 import { isFirstLoad, partnerSettingsKey, settingsChanged, SETTINGS_REFRESH_DELAY_MS } from '../utils/dashboardRefresh';
 import EmptyCopy from '../components/EmptyCopy';
 import { displayAgo, displayClock, displayDateTime, displayDay } from '../i18n/display';
@@ -6818,7 +6819,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{t('ui.bizDash3.newOffer')}</Text>
               <TextInput
                 style={styles.input}
@@ -6914,7 +6915,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setCreateModalVisible(false)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
@@ -6923,7 +6924,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{t('ui.bizDash3.businessAddress')}</Text>
               <Text style={[styles.modalCloseText, { marginBottom: spacing.md }]}>
                 {t('ui.bizDash3.thisDeterminesWhoSeesYour')}
@@ -6971,7 +6972,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setAddressModalVisible(false)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
@@ -6980,7 +6981,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{t('ui.bizDash3.editBusinessProfile')}</Text>
               <TextInput
                 style={styles.input}
@@ -7167,7 +7168,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setEditProfileModalVisible(false)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
@@ -7180,7 +7181,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{editingExperienceId ? t('ui.bizDash3.editExperience') : t('ui.bizDash3.newSignatureExperience')}</Text>
               <TextInput
                 style={styles.input}
@@ -7291,7 +7292,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setExperienceModalVisible(false)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
@@ -7299,7 +7300,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
 
       <Modal visible={qrModalVisible} animationType={modalAnimation('slide')} transparent onRequestClose={() => setQrModalVisible(false)}>
         <View style={styles.overlay}>
-          <View style={[styles.sheet, { alignItems: 'center' }]}>
+          <ScrollingSheet style={styles.sheet} contentContainerStyle={{ alignItems: 'center' }}>
             <Text style={styles.sheetTitle}>{t('ui.bizDash3.shareYourQrCode')}</Text>
             <Text style={[styles.emptyText, { marginBottom: spacing.md }]}>
               {selectedPartner
@@ -7322,14 +7323,14 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
             <TouchableOpacity onPress={() => setQrModalVisible(false)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.closeA11y')} accessibilityRole="button">
               <Text style={styles.modalCloseText}>{t('ui.bizDash3.close')}</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollingSheet>
         </View>
       </Modal>
       <Modal visible={updateModalVisible} animationType={modalAnimation('slide')} transparent onRequestClose={() => setUpdateModalVisible(false)}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{t('ui.bizDash3.postUpdate')}</Text>
               <TextInput
                 style={styles.input}
@@ -7360,7 +7361,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setUpdateModalVisible(false)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
@@ -7922,7 +7923,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       </Modal>
       <Modal visible={!!acceptSheetRequestId} animationType={modalAnimation('slide')} transparent onRequestClose={() => setAcceptSheetRequestId(null)}>
         <View style={styles.overlay}>
-          <View style={styles.sheet}>
+          <ScrollingSheet style={styles.sheet}>
             <Text style={styles.sheetTitle}>{t('ui.bizDash3.whatsYourOffer')}</Text>
             <View style={styles.offerCard}>
               <View style={{ flex: 1 }}>
@@ -7973,7 +7974,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
             <TouchableOpacity onPress={() => setAcceptSheetRequestId(null)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
               <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollingSheet>
         </View>
       </Modal>
       {reviseOfferId ? (
@@ -7989,7 +7990,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{t('ui.bizDash3.offerAnotherTime')}</Text>
               <Text style={[styles.modalCloseText, { marginBottom: spacing.md }]}>
                 {t('ui.bizDash3.pickTheTimeThatWorks')}
@@ -8084,7 +8085,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setAltSheetRequestId(null)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
@@ -8093,7 +8094,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{t('ui.bizDash3.cantAccommodateThisOne')}</Text>
               <Text style={[styles.modalCloseText, { marginBottom: spacing.md }]}>
                 {t('ui.bizDash3.noPenaltyThisJustHelps')}
@@ -8135,7 +8136,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setDeclineModalRequestId(null)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
@@ -8144,7 +8145,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
           <View style={styles.overlay}>
-            <View style={styles.sheet}>
+            <ScrollingSheet style={styles.sheet}>
               <Text style={styles.sheetTitle}>{t('ui.bizDash3.postAvailability')}</Text>
               <Text style={[styles.modalCloseText, { marginBottom: spacing.md }]}>
                 {t('ui.bizDash3.wellMatchThisAgainstOpen')}
@@ -8399,7 +8400,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <TouchableOpacity onPress={() => setPostAvailabilityModalVisible(false)} style={{ marginTop: spacing.md }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
                 <Text style={styles.modalCloseText}>{t('ui.bizDash3.cancel')}</Text>
               </TouchableOpacity>
-            </View>
+            </ScrollingSheet>
           </View>
         </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
