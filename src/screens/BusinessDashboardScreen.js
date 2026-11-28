@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { activityHints } from '../constants/activityLayer';
 import { canRespondToOpportunity } from '../utils/objectLifecycle';
 import { presentRecoverableError } from '../utils/recoverableError';
+import { isFirstLoad, partnerSettingsKey, settingsChanged, SETTINGS_REFRESH_DELAY_MS } from '../utils/dashboardRefresh';
 import EmptyCopy from '../components/EmptyCopy';
 import { displayAgo, displayClock, displayDateTime, displayDay } from '../i18n/display';
 import { bizWindowPhrase } from '../i18n/bizFormat';
@@ -576,6 +577,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
   const [savingExperience, setSavingExperience] = useState(false);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const statsLoadedFor = useRef(null); // W4b: the business id whose stats loaded at least once
   const [loadError, setLoadError] = useState(false);
   const [offers, setOffers] = useState([]);
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -2009,43 +2011,61 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
     }
   }
 
+  // W4b (owner, 2026-11-28): the dashboard reloads on focus or when the business itself changes (its id), never when a
+  // setting on it is saved. Keyed on the whole partner object, every save (each updates selectedPartner) re-ran all of
+  // these loaders and the first one swapped the page for a spinner, so the page jumped to the top. Rules:
+  // utils/dashboardRefresh.js; guard screens/dashboardRefresh.test.js.
+  const partnerId = selectedPartner?.id || null;
   useFocusEffect(
     useCallback(() => {
-      if (selectedPartner) {
-        loadStats(selectedPartner.id);
-        loadOffers(selectedPartner.id);
-        loadGatherings(selectedPartner.id);
-        loadInsights(selectedPartner.id);
-        loadMissedMatchSummary(selectedPartner.id);
-        loadCategoryOutcomes(selectedPartner.id);
-        loadDeclinePatterns(selectedPartner.id);
-        loadCancellationPatterns(selectedPartner.id);
-        loadOfferPerformance(selectedPartner.id);
-        loadMatchFit(selectedPartner.id);
-        loadCommunities(selectedPartner.id);
-        loadGrowth(selectedPartner.id);
+      if (partnerId) {
+        loadStats(partnerId);
+        loadOffers(partnerId);
+        loadGatherings(partnerId);
+        loadInsights(partnerId);
+        loadMissedMatchSummary(partnerId);
+        loadCategoryOutcomes(partnerId);
+        loadDeclinePatterns(partnerId);
+        loadCancellationPatterns(partnerId);
+        loadOfferPerformance(partnerId);
+        loadMatchFit(partnerId);
+        loadCommunities(partnerId);
+        loadGrowth(partnerId);
         // Fetches conversations once and feeds the same result to both
         // consumers, instead of loadConversations/loadNeedsAttention each
         // separately calling getBusinessConversations() for the same data.
-        loadConversations(selectedPartner.id).then((results) => loadNeedsAttention(selectedPartner.id, results));
-        loadTopMembers(selectedPartner.id);
-        loadVisitFrequency(selectedPartner.id);
-        loadDiscoveryStats(selectedPartner.id);
-        loadPartnershipRequests(selectedPartner.id);
-        loadOpportunities(selectedPartner.id);
-        loadOfferSubmissions(selectedPartner.id);
-        loadAggregatedDemand(selectedPartner.id);
-        loadDemandSignals(selectedPartner.id);
-        loadOccasionDemand(selectedPartner.id);
-        loadMyAvailability(selectedPartner.id);
-        loadFulfillmentPolicy(selectedPartner.id);
+        loadConversations(partnerId).then((results) => loadNeedsAttention(partnerId, results));
+        loadTopMembers(partnerId);
+        loadVisitFrequency(partnerId);
+        loadDiscoveryStats(partnerId);
+        loadPartnershipRequests(partnerId);
+        loadOpportunities(partnerId);
+        loadOfferSubmissions(partnerId);
+        loadAggregatedDemand(partnerId);
+        loadDemandSignals(partnerId);
+        loadOccasionDemand(partnerId);
+        loadMyAvailability(partnerId);
+        loadFulfillmentPolicy(partnerId);
         loadMyOccasionPackages();
-        loadReturningCustomers(selectedPartner.id);
-        loadExperiences(selectedPartner.id);
-        loadEntitlements(selectedPartner.id);
+        loadReturningCustomers(partnerId);
+        loadExperiences(partnerId);
+        loadEntitlements(partnerId);
       }
-    }, [selectedPartner])
+    }, [partnerId])
   );
+
+  // A saved setting changes only what reads the business's settings: the match fit. Refreshed quietly, once per burst of
+  // saves, never with the page spinner (utils/dashboardRefresh.js settingsChanged).
+  const lastSettings = useRef(null);
+  useEffect(() => {
+    const next = selectedPartner ? partnerSettingsKey(selectedPartner) : null;
+    const prev = lastSettings.current;
+    lastSettings.current = next;
+    if (!settingsChanged(prev, next)) return undefined;
+    const id = selectedPartner.id;
+    const timer = setTimeout(() => loadMatchFit(id), SETTINGS_REFRESH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [selectedPartner]);
 
   // Business Intelligence Phase 8 (see CLAUDE.md) -- the real, owner-
   // scoped plan read backing every tier-gated preview on this screen.
@@ -3296,16 +3316,20 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
   }
 
   async function loadStats(partnerId) {
-    setLoading(true);
+    // W4b: the page spinner (and the page-wide error) only before this business's first successful load; a refresh keeps
+    // the page mounted where it is, and a failed refresh keeps what is shown (utils/dashboardRefresh.js).
+    const first = isFirstLoad(statsLoadedFor.current, partnerId);
+    if (first) setLoading(true);
     try {
       const { data, error } = await supabase.rpc('get_business_dashboard_stats', { partner_id_param: partnerId });
       if (error) throw error;
       setStats(data?.[0] ?? null);
+      statsLoadedFor.current = partnerId;
       setLoadError(false);
     } catch (e) {
-      setLoadError(true);
+      if (first) setLoadError(true);
     } finally {
-      setLoading(false);
+      if (first) setLoading(false);
     }
   }
 
