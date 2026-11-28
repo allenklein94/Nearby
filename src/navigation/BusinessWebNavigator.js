@@ -23,6 +23,7 @@ import CommunityChatScreen from '../screens/CommunityChatScreen';
 import ViewProfileScreen from '../screens/ViewProfileScreen';
 import AdminReviewScreen from '../screens/AdminReviewScreen';
 import BusinessSignOutButton from '../components/BusinessSignOutButton';
+import { webFrameStyle } from '../utils/webLayout';
 
 const Stack = createNativeStackNavigator();
 
@@ -53,7 +54,8 @@ export default function BusinessWebNavigator() {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {/* W4: every website screen sits in one centred desktop column (utils/webLayout.js); narrow windows unchanged. */}
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { ...webFrameStyle(true), backgroundColor: colors.background } }}>
         {!session ? (
           <Stack.Screen name="Login" component={LoginScreen} />
         ) : !profileComplete ? (

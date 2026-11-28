@@ -118,6 +118,7 @@ import DemandNearYouCard from '../components/DemandNearYouCard';
 import TellNearbyBusinessCard from '../components/TellNearbyBusinessCard';
 import CreativeLibrarySection from '../components/CreativeLibrarySection';
 import { pickerCreatives } from '../utils/creativeLibrary';
+import { webSheetStyle } from '../utils/webLayout';
 import { describeDemandSignals } from '../utils/demandSignals';
 import { matchRadarRows, isUnofferedGap, bestUnofferedGap, hasDeclaredOfferedCategory } from '../utils/matchRadarRows';
 import { toggleProfileGroup, profileGroupFor } from '../utils/profileGroups';
@@ -5614,15 +5615,18 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <>
 {on('offers') && moreOffersOpen && (
 <>
-                <Text style={styles.sectionHeader}>{t('ui.bizDash2.rewardsOffers')}</Text>
-                <TouchableOpacity
-                  style={styles.createOfferButton}
-                  onPress={() => setCreateModalVisible(true)}
-                  accessibilityLabel={t('ui.bizDash2.createANewOfferA11y')}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.createOfferButtonText}>{t('ui.bizDash2.createOffer')}</Text>
-                </TouchableOpacity>
+                {/* W4: same placement as Occasion Packages + Signature Experiences: the add button sits right of its heading. */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg }}>
+                  <Text style={styles.sectionHeader}>{t('ui.bizDash2.rewardsOffers')}</Text>
+                  <TouchableOpacity
+                    style={[styles.smallActionButton, { backgroundColor: colors.primary }]}
+                    onPress={() => setCreateModalVisible(true)}
+                    accessibilityLabel={t('ui.bizDash2.createANewOfferA11y')}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.smallActionButtonText}>{t('ui.bizDash2.createOffer')}</Text>
+                  </TouchableOpacity>
+                </View>
                 {offers.length === 0 ? (
                   <EmptyCopy id="business_offers" />
                 ) : (
@@ -8889,7 +8893,8 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   modalCloseText: { color: colors.primary, fontWeight: '600' },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg },
+  // W4: on the website a sheet is a centred, readable-width form (webSheetStyle); the phone keeps the full-width sheet.
+  sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg, ...webSheetStyle() },
   // Make an Offer (owner 2026-11-22): the sheet holds a shrinking form scroll + the preview dock; it never covers the status bar.
   offerSheet: { maxHeight: '92%' },
   offerSheetScroll: { flexGrow: 0, flexShrink: 1 },
