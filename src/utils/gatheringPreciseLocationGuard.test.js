@@ -14,7 +14,8 @@ const MIGRATIONS = path.join(__dirname, '..', '..', 'supabase', 'migrations');
 const GRANT_MIGRATION = '20270320_gathering_precise_location_security.sql';
 // Owner 2026-10-22 (migration 20270333): Google's place ID locates the meet-up point exactly, so it is private like the
 // point; its provenance label is internal (the owner's terms review), insert-only.
-const PRIVATE_COLUMNS = ['precise_lat', 'precise_lng', 'google_place_id', 'location_source'];
+// creation_request_id (20270436, B3): insert-only on purpose, the host learns it only in a refusal hint.
+const PRIVATE_COLUMNS = ['precise_lat', 'precise_lng', 'google_place_id', 'location_source', 'creation_request_id'];
 
 function walk(d, out = []) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -126,7 +127,7 @@ describe('item 146: precise gathering location is not client-readable', () => {
 
   test('createGathering returns named columns, never `*`', () => {
     const src = sources.find((s) => s.f === path.join('services', 'gatherings.js')).src;
-    expect(src).toMatch(/\.select\(SAFE_GATHERING_FIELDS\)\s*\n\s*\.single\(\);/);
+    expect(src).toMatch(/\.insert\(r\)\.select\(SAFE_GATHERING_FIELDS\)\.single\(\)/);
   });
 
   test('no embed reads gatherings(*); the point appears in client code only where the host writes it', () => {

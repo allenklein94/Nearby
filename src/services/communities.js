@@ -62,13 +62,15 @@ export async function getBusinessCommunities(partnerId) {
   return withCounts;
 }
 
-export async function createCommunity({ name, description, interestTag, isPublic = true }) {
+// hostingPartnerId (B1, 20270437): only from Business Mode's "Create a Community" for the business it shows; the server
+// refuses it unless the creator acts for that business. Omitted = a personal community.
+export async function createCommunity({ name, description, interestTag, isPublic = true, hostingPartnerId = null }) {
   const { data: sessionData } = await supabase.auth.getSession();
   const creatorId = sessionData?.session?.user?.id;
 
   const { data, error } = await supabase
     .from('communities')
-    .insert({ name, description, interest_tag: interestTag, is_public: isPublic, creator_id: creatorId })
+    .insert({ name, description, interest_tag: interestTag, is_public: isPublic, creator_id: creatorId, ...(hostingPartnerId ? { hosting_partner_id: hostingPartnerId } : {}) })
     .select()
     .single();
 

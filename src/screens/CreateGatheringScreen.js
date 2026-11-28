@@ -23,6 +23,8 @@ import { searchNearbyPlacesResult, placesDiscoveryEnabled } from '../services/pl
 import usePlacesDiscovery from '../hooks/usePlacesDiscovery';
 import GoogleMapsAttribution from '../components/GoogleMapsAttribution';
 import { screenUserContent, blockedByScreening, handledScreeningRefusal } from '../services/userContentScreening';
+import { createSubmitLock } from '../utils/creationRequest';
+import { randomUUID } from 'expo-crypto';
 import { UGC_KINDS } from '../utils/ugcText';
 import { getOfferById, getBusinessProfile } from '../services/brandOffers';
 import { businessPlanPrefill } from '../utils/businessPlanPrefill';
@@ -169,6 +171,14 @@ export default function CreateGatheringScreen({ navigation, route }) {
   // Owner 2026-10-27: the Quick Pick Create was opened from ("Dinner"); stored as the gathering's activity at publish.
   const carriedActivity = route.params?.quickStartActivity ?? null;
   const [submitting, setSubmitting] = useState(false);
+  // B1 (20270437): Business Mode's "Host a Gathering" opens Create FOR its business ({ id, name }); every other entry is
+  // personal. fromBusiness (a plan at a business) is a different thing and never makes the gathering the business's.
+  const hostAsBusiness = route.params?.hostAsBusiness?.id ? route.params.hostAsBusiness : null;
+  // B3 (owner, 2026-11-28): the Publish lock is taken synchronously on the first line of submit(), before screening; the
+  // creation-request id is generated once per draft and kept with it, so a retry (even after a restart) can't create a
+  // second gathering (20270436 returns the one already created).
+  const submitLock = useRef(createSubmitLock()).current;
+  const [creationRequestId, setCreationRequestId] = useState(() => randomUUID());
 
   const [visibility, setVisibility] = useState('everyone');
   const [discoverable, setDiscoverable] = useState(true);
@@ -248,6 +258,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
     locationMode, customLocation, placeName: googlePlaceId ? null : placeName,
     locationSource, googlePlaceId, showOnMap, womenOnly, recurrenceRule, capacityOption, capacityCustom,
     askLocalBusinesses, priceLevel, partyType, showGroupInsights, allowAttendeeInvites, hostNotifications, requiresApproval, inviteIds, equipmentProvided, ticketRequired, durationMinutes, genre, format, skillLevel, effortLevel, features, ageMin, ageMax,
+    creationRequestId,
   };
   const gatheringDraft = useFormDraft('gathering', gatheringSnapshot, {
     isEmpty: (d) => !String(d.title ?? '').trim() && !String(d.description ?? '').trim(),
@@ -269,6 +280,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
     setShowGroupInsights(d.showGroupInsights !== false); setAllowAttendeeInvites(d.allowAttendeeInvites !== false);
     setHostNotifications(d.hostNotifications !== false); setRequiresApproval(!!d.requiresApproval);
     setInviteIds(d.inviteIds && typeof d.inviteIds === 'object' ? d.inviteIds : {});
+    if (typeof d.creationRequestId === 'string' && d.creationRequestId) setCreationRequestId(d.creationRequestId);
   }
 
   // fromBusiness: load the perk / business once and fill only what is still empty (a value the person already typed or
@@ -625,6 +637,18 @@ export default function CreateGatheringScreen({ navigation, route }) {
   }
 
   async function submit() {
+    // B3: synchronous, before any await. A second tap while this runs does nothing.
+    if (!submitLock.tryAcquire()) return;
+    setSubmitting(true);
+    try {
+      await runSubmit();
+    } finally {
+      submitLock.release();
+      setSubmitting(false);
+    }
+  }
+
+  async function runSubmit() {
     // Re-run every required check now; earlier step checks are never trusted.
     if (publishProblems(validationForm, STEP_DEFS.map((s) => s.key)).length > 0) return;
     // 20270373: screened before it's written (the database refuses unscreened text); 'hold' = written, seen only by the
@@ -678,9 +702,14 @@ export default function CreateGatheringScreen({ navigation, route }) {
         hostNotifications,
         // The typed ask this was explicitly created from ("Create it yourself"), else nothing. Recording only.
         submissionId: route.params?.quickStartSubmissionId ?? null,
+        creationRequestId,
+        hostingPartnerId: hostAsBusiness?.id ?? null,
       });
       gatheringDraft.clear();
-      recordBehaviorEvent('create', 'gathering', created.id, interestTag);
+      // The next gathering started from this screen is a new intent: it gets a new creation-request id (B3).
+      setCreationRequestId(randomUUID());
+      // A retry that found the gathering already created (B3) records nothing twice.
+      if (!created.alreadyCreated) recordBehaviorEvent('create', 'gathering', created.id, interestTag);
       // A held gathering (20270373) is seen only by its host until approved: no invitations, no "Your gathering is live!".
       if (held) {
         setSubmitting(false);
@@ -1509,6 +1538,10 @@ export default function CreateGatheringScreen({ navigation, route }) {
               <Text style={styles.womenOnlyToggleText}>{hostNotifications ? '✓ ' : ''}{t('ui.gatheringForm.notify')}</Text>
             </TouchableOpacity>
           </>
+        )}
+
+        {stepKey === 'publish' && hostAsBusiness && (
+          <Text style={styles.helperText} accessibilityRole="text">{t('ui.activity.hostedBy', { name: hostAsBusiness.name })}</Text>
         )}
 
         {stepKey === 'publish' && finalProblems.length > 0 && (

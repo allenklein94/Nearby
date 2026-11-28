@@ -8,6 +8,7 @@ import { gatheringLocationProvenance } from '../utils/locationProvenance';
 import { supabase } from './supabase';
 import { readMyProfile } from './myProfile';
 import { randomUUID } from 'expo-crypto';
+import { createWithCreationRequest } from '../utils/creationRequest';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -80,7 +81,7 @@ const SAFE_GATHERING_FIELDS = 'id, host_id, title, description, interest_tag, sc
 // exists, from GatheringDetailScreen's own "Ready to see what's
 // available?" banner (or the existing manual "Ask Local Businesses" link)
 // -- see submitBusinessRequestForGathering() in businessFulfillment.js.
-export async function createGathering({ title, description, interestTag, scheduledAt, isPublic = true, customLocation = null, showOnMap = true, womenOnly = false, recurrenceRule = null, visibility = 'everyone', communityId = null, capacity = null, askLocalBusinesses = false, priceLevel = null, partyType = null, showGroupInsights = true, requiresApproval = false, allowAttendeeInvites = true, hostNotifications = true, discoverable = true, equipmentProvided = null, ticketRequired = false, durationMinutes = null, genre = null, format = null, skillLevel = null, effortLevel = null, features = [], suitedAgeMin = null, suitedAgeMax = null, submissionId = null, locationSource = null, googlePlaceId = null, activity = null }) {
+export async function createGathering({ title, description, interestTag, scheduledAt, isPublic = true, customLocation = null, showOnMap = true, womenOnly = false, recurrenceRule = null, visibility = 'everyone', communityId = null, capacity = null, askLocalBusinesses = false, priceLevel = null, partyType = null, showGroupInsights = true, requiresApproval = false, allowAttendeeInvites = true, hostNotifications = true, discoverable = true, equipmentProvided = null, ticketRequired = false, durationMinutes = null, genre = null, format = null, skillLevel = null, effortLevel = null, features = [], suitedAgeMin = null, suitedAgeMax = null, submissionId = null, locationSource = null, googlePlaceId = null, activity = null, creationRequestId = null, hostingPartnerId = null }) {
   const { data: sessionData } = await supabase.auth.getSession();
   const hostId = sessionData?.session?.user?.id;
 
@@ -95,9 +96,7 @@ export async function createGathering({ title, description, interestTag, schedul
     lng = location.coords.longitude;
   }
 
-  const { data, error } = await supabase
-    .from('gatherings')
-    .insert({
+  const row = {
       host_id: hostId,
       title,
       description,
@@ -141,12 +140,22 @@ export async function createGathering({ title, description, interestTag, schedul
       // Flywheel gap 1: the typed ask this gathering was explicitly created from; the server keeps it only if it is the
       // host's own ask and never lets it change afterwards.
       ...(submissionId ? { submission_id: submissionId } : {}),
-    })
-    // Item 146: named columns, never `*` (precise_lat/lng are not client-readable; a bare select() is refused).
-    .select(SAFE_GATHERING_FIELDS)
-    .single();
-  if (error) throw error;
-  return data;
+      // B1 (20270437): business-hosted only when Business Mode's "Host a Gathering" named its business; the server refuses
+      // it unless the host acts for that business. Omitted = a personal gathering, whatever business the host manages.
+      ...(hostingPartnerId ? { hosting_partner_id: hostingPartnerId } : {}),
+  };
+  // B3 (20270436): the draft's creation-request id makes a retry return the gathering already created (alreadyCreated).
+  // Item 146: named columns, never `*` (precise_lat/lng are not client-readable; a bare select() is refused).
+  return createWithCreationRequest({
+    row,
+    creationRequestId,
+    insert: (r) => supabase.from('gatherings').insert(r).select(SAFE_GATHERING_FIELDS).single(),
+    load: async (id) => {
+      const g = await getGatheringById(id);
+      if (!g) throw new Error('gathering_not_found');
+      return g;
+    },
+  });
 }
 
 const LOCAL_TIER_MAX_MILES = 1;

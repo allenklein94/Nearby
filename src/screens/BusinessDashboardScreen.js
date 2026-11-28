@@ -4419,7 +4419,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   <TouchableOpacity
                     style={[styles.smallActionButton, { backgroundColor: colors.primary, marginTop: spacing.sm }]}
                     onPress={() => {
-                      navigation.navigate('CreateGathering');
+                      // B1 (20270437): created FOR this business; every other Create stays personal.
+                      navigation.navigate('CreateGathering', { hostAsBusiness: { id: selectedPartner?.id, name: selectedPartner?.name } });
                     }}
                     accessibilityLabel={t('ui.bizDash1.hostAGatheringA11y')}
                     accessibilityRole="button"
@@ -4518,7 +4519,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     <TouchableOpacity
                       style={[styles.smallActionButton, { backgroundColor: colors.primary, marginTop: spacing.sm }]}
                       onPress={() => {
-                        navigation.navigate('CreateCommunity');
+                        navigation.navigate('CreateCommunity', { hostAsBusiness: { id: selectedPartner?.id, name: selectedPartner?.name } });
                       }}
                       accessibilityLabel={t('ui.bizDash1.createACommunityA11y')}
                       accessibilityRole="button"

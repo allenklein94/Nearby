@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, Alert, Keyboard, TouchableWithoutFeedback, Image } from 'react-native';
@@ -7,7 +7,7 @@ import FieldError from '../components/FieldError';
 import useFormErrors from '../hooks/useFormErrors';
 import { createCommunity, seedCommunityFromGathering } from '../services/communities';
 import { recordBehaviorEvent } from '../services/behaviorSignals';
-import { getMyManagedPartner } from '../services/brandOffers';
+import { createSubmitLock } from '../utils/creationRequest';
 import { screenUserContent, blockedByScreening, handledScreeningRefusal } from '../services/userContentScreening';
 import { UGC_KINDS } from '../utils/ugcText';
 import { showSuccessToast } from '../motion';
@@ -45,15 +45,25 @@ export default function CreateCommunityScreen({ navigation, route }) {
     }
   }, [route?.params?.quickStartTitle, route?.params?.quickStartCategory]);
 
-  // A business owner's every new community is automatically linked to
-  // their own business (set_community_hosting_partner_from_creator DB
-  // trigger) so it shows up on their Business Dashboard's Community tab --
-  // surfaced here up front so it isn't a surprise on the next screen.
+  // B1 (20270437): a community is the business's only when Business Mode opened Create for that business
+  // (hostAsBusiness); otherwise it is personal, even for someone who manages a business. Said up front.
   useEffect(() => {
-    getMyManagedPartner().then(setManagedPartner);
-  }, []);
+    const b = route?.params?.hostAsBusiness;
+    setManagedPartner(b?.id ? { id: b.id, name: b.name } : null);
+  }, [route?.params?.hostAsBusiness]);
 
+  // B3: synchronous lock before the screening calls; a second tap while it's held does nothing.
+  const submitLock = useRef(createSubmitLock()).current;
   async function submit() {
+    if (!submitLock.tryAcquire()) return;
+    try {
+      await runSubmit();
+    } finally {
+      submitLock.release();
+    }
+  }
+
+  async function runSubmit() {
     if (!name.trim()) {
       form.show('name', t('ui.community.giveYourCommunityAName'));
       return;
@@ -79,6 +89,7 @@ export default function CreateCommunityScreen({ navigation, route }) {
         description: description.trim() || null,
         interestTag,
         isPublic,
+        hostingPartnerId: managedPartner?.id ?? null,
       });
 
       recordBehaviorEvent('create', 'community', community.id, interestTag);
