@@ -71,7 +71,7 @@ def respond(route):
     if tail in ('profiles', 'get_my_profile', 'people_visible_to_me'): return body([PROFILE])
     if tail == 'brand_partners': return body([PARTNER_ROW])
     if tail == 'get_app_version_policy': return body([])
-    if 'gathering' in tail and not any(k in tail for k in ('interest', 'feedback', 'message', 'invite', 'memor', 'count', 'state')):
+    if 'gathering' in tail and not any(k in tail for k in ('interest', 'feedback', 'message', 'invite', 'memor', 'count', 'state', 'question', 'comment', 'photo', 'stor')):
         rows = [dict(x, women_only=True, title='Women-only book club') if mode == 'women' and x['id'].endswith('1') else x for x in GATHERINGS]
         return body(rows)
     return body([])

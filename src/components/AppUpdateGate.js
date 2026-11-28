@@ -61,7 +61,7 @@ function UpdateRequired({ snap }) {
       <View style={styles.inner}>
         <Image source={require('../../assets/branding/splash-mark.png')} style={styles.mark} resizeMode="contain"
           accessibilityIgnoresInvertColors accessible={false} />
-        <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{t('ui.appUpdate.requiredTitle')}</Text>
+        <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">{t('ui.appUpdate.requiredTitle')}</Text>
         <Text style={[styles.body, { color: colors.textSecondary }]}>
           {web ? t('ui.appUpdate.requiredBodyWeb') : t('ui.appUpdate.requiredBody')}
         </Text>
@@ -99,7 +99,7 @@ function OptionalUpdateNotice({ url }) {
     <SafeAreaView pointerEvents="box-none" style={styles.noticeWrap}>
       <View style={[styles.notice, { backgroundColor: colors.surface, borderColor: colors.primaryMuted }]}
         accessibilityLiveRegion="polite">
-        <Text style={[styles.noticeText, { color: colors.text }]}>{t('ui.appUpdate.optionalTitle')}</Text>
+        <Text style={[styles.noticeText, { color: colors.textPrimary }]}>{t('ui.appUpdate.optionalTitle')}</Text>
         {web || url ? (
           <Pressable onPress={() => openUpdate(url)} accessibilityRole="button" hitSlop={8} style={styles.noticeAction}>
             <Text style={[styles.noticeActionText, { color: colors.primary }]}>

@@ -1033,7 +1033,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // premium-gated "Filters" chip -- all three now live inside the one
   // unified FiltersModal, reached from this single summary button.
   freeTonightRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
-  freeTonightTitle: { color: colors.text, fontSize: 14, fontWeight: '700' },
+  freeTonightTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
   freeTonightHint: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
   filtersButton: {
     flexDirection: 'row', alignItems: 'center', gap: 6,

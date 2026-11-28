@@ -2344,7 +2344,7 @@ const getStyles = (colors) => StyleSheet.create({
   planSummaryTitleIcon: { marginRight: spacing.xs },
   planSummaryStatusPill: { backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.sm, paddingVertical: 2 },
   planSummaryStatusPillConfirmed: { backgroundColor: colors.surfaceElevated, borderColor: colors.success },
-  planSummaryStatusPillCancelled: { backgroundColor: colors.dangerMuted ?? colors.surface, borderColor: colors.danger },
+  planSummaryStatusPillCancelled: { backgroundColor: colors.surface, borderColor: colors.danger },
   // Item 91 ("Add a 'Plan Status'" -- CLAUDE.md): two more real tones for
   // the two new mid-progression states (Option Selected / Booking
   // Pending) -- the same warm-amber tint Item 84's occasion preview
@@ -2367,7 +2367,7 @@ const getStyles = (colors) => StyleSheet.create({
   rawText: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.xs },
   timeline: { marginBottom: spacing.lg },
   timelineStep: { marginBottom: spacing.xs },
-  timelineLabel: { ...typography.body, color: colors.text, fontWeight: '600' },
+  timelineLabel: { ...typography.body, color: colors.textPrimary, fontWeight: '600' },
   timelineDetail: { ...typography.caption, color: colors.textSecondary, marginLeft: spacing.lg },
   statusLine: { ...typography.caption, color: colors.textTertiary, fontWeight: '600', marginBottom: spacing.lg },
   emptyText: { ...typography.body, color: colors.textSecondary },
