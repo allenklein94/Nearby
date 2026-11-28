@@ -9,7 +9,7 @@ the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all ot
 ## Sequential checklist
 | # | Where | Do | Tell Claude |
 |---|---|---|---|
-| 1 | App Store Connect | Section A.1 (any public build? builds <= 86 expired? external groups?) | "R2: ..." |
+| 1 | App Store Connect | DONE 2026-11-28: R2 SATISFIED (1.0 Prepare for Submission, no public release; build 87 active; builds <= 86 expired; external group 0 testers / 0 builds) | (recorded) |
 | 2 | Terminal (`! ` prefix) | `SUPABASE_ACCESS_TOKEN=... node scripts/trust-safety/signup-closed-check.js` (proves sign-up refused on every path, your test account still signs in; fictional address/number only) | paste the PASS/FAIL lines |
 | 3 | Crossed Paths | A + B are both staged in 0353 (privacy plan section 7); approving 0353's new code approves both. Say "A only" if you want B taken out. Optional now: C = turn off Settings > Notifications > proximity on your accounts | "A+B ok" or "A only" (+ "C done") |
 | 4 | Signed-in website | Coastal Coffee pass (section A.2), before 0348 | PASS/FAIL per row |
@@ -27,7 +27,10 @@ the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all ot
 Everything below needs your hands, your accounts or your approval. What Claude can do alone is at the end.
 
 ## A. Before Batch 1 (privacy fixes 0348-0354) — about 45 minutes
-1. **App Store Connect (R2).** appstoreconnect.apple.com > Apps > Nearby:
+1. **App Store Connect (R2). DONE 2026-11-28, SATISFIED:** iOS 1.0 in Prepare for Submission (no public release); build 87
+   active; every build <= 86 expired; external Beta Testers group 0 testers, 0 builds. Steps kept for the build-88 re-check
+   (from 0373 the floor is build 88: then every build <= 87 must be expired and `distribution:` recorded in
+   `PRODUCT_AUDIT/evidence/release-compat.md`). appstoreconnect.apple.com > Apps > Nearby:
    - Distribution > iOS App: is any version **Ready for Distribution / on the App Store**? Write the build number, or "none".
    - TestFlight > Builds > iOS: for each build <= 86, is it **Expired**? If not: open it > Expire Build.
    - TestFlight > External Testing: any group with build <= 86? Remove it.

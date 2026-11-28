@@ -198,7 +198,7 @@ Build 87 is compatible with 0348-0372 by design (Wall B starts at 0373). Before 
 | # | Requirement | Status | Who |
 |---|---|---|---|
 | R1 | Build 87 installed on every device that runs Nearby | DONE for the one known device (UA `Nearby/87`); confirm no other phone/simulator has the app | you |
-| R2 | No public App Store / external-tester install of build 86 or older (8.3) | UNKNOWN | you (App Store Connect) |
+| R2 | No public App Store / external-tester install of build 86 or older (8.3) | SATISFIED 2026-11-28 (owner: 1.0 Prepare for Submission, no public release; build 87 active; builds <= 86 expired; external group 0 testers / 0 builds) | you (App Store Connect) |
 | R3 | Tier 1 passes on build 87 against production as it is (0347) | NOT RUN | you, on the iPhone |
 | R4 | Build 87 compatibility test at 0372: a journey running build 87's EXACT queries (2a28c8e8: own profile via `get_my_profile`, sign-up insert/update, profile edit, push register/logout, Friends, Dating, ViewProfile, id_verified retry, report submit, gathering create) on a from-scratch replay at 0347 then 0348-0372. `appVersionCompatibility` today encodes build 86 + an October "new build"; it needs a build-87 block | NOT BUILT | me, isolated replay only |
 | R5 | Fresh drift check: production schema == replay at 0347 (last 2026-10-29) | NOT RUN | me, read-only |
