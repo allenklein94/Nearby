@@ -68,7 +68,7 @@ OWNER_ACTIONS section A.2 rewritten: 5 = the Availability tab; 6 = price level s
 Coffee's price_level, booking_mode, weather_setting, max_group_size are all NULL, read-only 2026-11-28), because the
 description/name save calls `screen-business-content` (AI screening, fails closed without Anthropic credit); 7 = no
 sign-out control exists on the website (no `signOut` in any web-routed screen).
-- **W5 (new, website):** no way to sign out of the business website. Fix with the other website fixes, after Batch 1.
+- **W5 = MANDATORY PRE-LAUNCH SECURITY + USABILITY FIX (owner, 2026-11-28; after Batch 1, NOT built):** no way to sign out of the business website (shared computers). Test 7 = NOT TESTED (sign-out control missing); closing the window is a workaround, never a substitute.
 
 ## B3 approved (owner, 2026-11-28): MANDATORY PRE-LAUNCH RELIABILITY FIX, next build after Batch 1, NOT built, NOT deployed
 Synchronous Publish lock before any async safety check + server-side idempotency via a client-generated creation-request id
