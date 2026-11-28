@@ -80,15 +80,47 @@ describe('cuisine stays a business discovery attribute', () => {
     expect(rail).not.toMatch(/cuisine/i);
     expect(CATEGORY_GROUPS.map((g) => g.label)).not.toEqual(expect.arrayContaining(['Italian']));
   });
-  it('gatherings, communities and Places are not shown under a cuisine; gathering data untouched', () => {
+  it('gatherings, communities and Places are not shown under a cuisine; a gathering reads its cuisine only on its own', () => {
     expect(discover).toMatch(/\{!activeCuisine && \(<>/);
+    // Owner 2026-11-27: a gathering may carry its own cuisine fact (20270435), read and written only through its own
+    // helpers, never in the shared list selects (so no list read depends on the column before it is live).
     const gSvc = fs.readFileSync(path.join(__dirname, '../services/gatherings.js'), 'utf8');
-    expect(gSvc).not.toMatch(/\.cuisine|cuisine:|'cuisine'|cuisine_/); // only a comment mentions it
+    const SAFE = /const SAFE_GATHERING_FIELDS = '([^']+)'/.exec(gSvc)[1];
+    expect(SAFE).not.toMatch(/cuisine/);
+    expect(gSvc).toMatch(/export async function getGatheringCuisine/);
+    expect(gSvc).toMatch(/export async function setGatheringCuisine/);
   });
   it('no new screen or navigation: the chip only sets state, the typed link reopens the same in-place view', () => {
     expect(discover).toMatch(/onPress=\{\(\) => setCuisineFilter\(c\.active \? null : c\.key\)\}/);
     expect(discover).toMatch(/openCuisineContext\(cuisineConstraintFromText/);
     const fn = discover.slice(discover.indexOf('function openCuisineContext'), discover.indexOf('function openTopCategoryContext'));
     expect(fn).not.toMatch(/navigate\(/);
+  });
+});
+
+describe('gatherings join the cuisine filter by their declared cuisine (owner 2026-11-28)', () => {
+  const { applyGatheringCuisine, gatheringDeclaredCuisine } = require('./cuisineFilter');
+  const g = (id, cuisine, title = 'Dinner') => ({ id, interest_tag: 'Foodie', title, ...(cuisine !== undefined ? { cuisine } : {}) });
+  const rows = [g('a', 'italian'), g('b', 'mexican'), g('c', null, 'Italian night'), g('d', undefined, 'Pasta Italian feast'), g('e', 'italian')];
+  it('Italian returns only gatherings that DECLARED Italian, never by title or activity', () => {
+    expect(applyGatheringCuisine(rows, 'italian').map((x) => x.id)).toEqual(['a', 'e']);
+  });
+  it('before 20270435 (no cuisine field on any row) no gathering is ever claimed as a match', () => {
+    const pre = rows.map(({ cuisine, ...rest }) => rest);
+    expect(applyGatheringCuisine(pre, 'italian')).toEqual([]);
+  });
+  it('no constraint = the list unchanged; Other is never a declared cuisine', () => {
+    expect(applyGatheringCuisine(rows, null)).toBe(rows);
+    expect(gatheringDeclaredCuisine({ cuisine: 'other' })).toBeNull();
+  });
+  it('chips count declared gathering cuisines beside business cuisines', () => {
+    const chips = cuisineChips([perk('t', 'japanese')], null, [g('x', 'italian'), g('y', 'italian'), g('z', null, 'Italian')]);
+    expect(chips.map((c) => [c.key, c.count])).toEqual([['italian', 2], ['japanese', 1]]);
+  });
+  it('Discover shows the gathering section only once the server stores cuisine, reading the shared rule', () => {
+    expect(discover).toMatch(/applyGatheringCuisine\(contextCuisineGatheringsAll, activeCuisine\)/);
+    expect(discover).toMatch(/activeCuisine && cuisineGatheringsSupported \?/);
+    expect(discover).toMatch(/attachGatheringCuisines\(/);
+    expect(discover).not.toMatch(/applyGatheringCuisine\([^)]*title/);
   });
 });

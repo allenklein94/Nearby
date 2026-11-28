@@ -4,8 +4,8 @@ Only the copy committed at HEAD counts. One line per kind; a FAIL line, a duplic
 production migration. Update after every release-compat run (scripts/compat/README.md). "through" = the highest database
 version the run covered; deploy.js refuses a migration above it.
 
-next: PASS build 88 @225e5bf3d through 20270434 (runtime 15/15 at 0347, 0354, 0362, 0366, 0369, 0372, 0373, 0381, 0396, 0398, 0406, 0417, 0429, 0432, 0433, 0434; static at 0434 = the same 2 known fallbacks as 0433; local replay; 2026-11-27, /workspaces/.nearby-verify/vp4/compat-b88)
-released: PASS build 87 @2a28c8e85 through 20270372 (runtime 15/15 at 0354-0372; 14/15 at 0347 = the live Dating defect, fixed by 0348; fails from 0373 by design = client floor; 2026-11-27, /workspaces/.nearby-verify/compat/b87-v3)
+next: PASS build 88 @9d047ce36 through 20270435 (runtime 15/15 at 0347 and every boundary 0353, 0354, 0362, 0366, 0369, 0372, 0373, 0381, 0398, 0406, 0417, 0429, 0432, 0433, 0434, 0435; static at 0435 = the same 2 known fallbacks; re-run after 0353 Option B + the presence client gate; local replay; 2026-11-28, /workspaces/.nearby-verify/v502/compat-b88, branch fix/device-findings-nov27)
+released: PASS build 87 @2a28c8e85 through 20270372 (runtime 15/15 at 0353-0372 incl. 0353 Option B; 14/15 at 0347 = the live Dating defect "Browse returns the other opted-in person", fixed by 0348; fails from 0373 by design = client floor; 2026-11-28, /workspaces/.nearby-verify/v502/compat-b87, migrations from 9d047ce36)
 
 The two lines below are required from 20270373 on (client floor: build 88). Record them only when true:
   (template) distribution: PASS build 88 <date> testflight-older: expired appstore-older: never-released (owner checked App Store Connect)

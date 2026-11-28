@@ -84,7 +84,7 @@ import { displayDateTime, displayGatheringDateTime } from '../i18n/display';
 import { useLanguage } from '../context/LanguageContext';
 import useCategoryNames from '../hooks/useCategoryNames';
 import { attendeeTotal, attendingFigure, getGatheringFullness, gatheringBusinessPartySize } from '../utils/gatheringFullness';
-import { gatheringRequestText } from '../utils/gatheringBusinessAsk';
+import { gatheringRequestText, gatheringActivityLabel } from '../utils/gatheringBusinessAsk';
 import { countLabel } from '../utils/plural';
 import { spacing, radius, typography } from '../theme';
 import { gatheringJoinAction } from '../utils/primaryAction';
@@ -824,6 +824,8 @@ export default function GatheringDetailScreen({ route, navigation }) {
               {memoryState.completed ? <Text style={styles.titleCompleted}>{` · ${PLAN_STATUS_META[PLAN_STATUS.COMPLETED].label}`}</Text> : null}
             </Text>
           </View>
+          {/* 2026-11-27: a food gathering's cuisine, its own fact beside the activity (never only the title) */}
+          {gathering.cuisine ? <Text style={styles.metaLine}>{gatheringActivityLabel(gathering, language)}</Text> : null}
           <Text style={styles.metaLine}>
             {displayGatheringDateTime(gathering, language)}{gathering.distanceLabel ? ` · ${gathering.distanceLabel}` : ''}
           </Text>
@@ -1570,7 +1572,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     alignSelf: 'flex-start', backgroundColor: '#ec489920', borderRadius: radius.full,
     paddingHorizontal: spacing.sm, paddingVertical: 2, marginTop: spacing.sm, borderWidth: 1, borderColor: '#ec4899',
   },
-  womenOnlyBadgeText: { color: '#ec4899', fontSize: 11, fontWeight: '700' },
+  womenOnlyBadgeText: { color: colors.womenOnlyText, fontSize: 12, fontWeight: '700' },
   reasonsCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginTop: spacing.md,
@@ -1595,7 +1597,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   vibeDotsRow: { flexDirection: 'row', gap: spacing.xs },
   vibeDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.border, backgroundColor: 'transparent' },
   vibeEndLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  vibeEndLabel: { color: colors.textTertiary, fontSize: 11 },
+  vibeEndLabel: { color: colors.textTertiary, fontSize: 12 },
   beginnerText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600', marginTop: spacing.xs },
   timelineRow: { flexDirection: 'row' },
   timelineDotColumn: { alignItems: 'center', width: 20 },
@@ -1605,10 +1607,10 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   timelineTime: { color: colors.textTertiary, fontSize: 12, fontWeight: '700' },
   timelineLabel: { color: colors.textPrimary, fontSize: 14 },
   perkCard: {
-    backgroundColor: '#f59e0b15', borderRadius: radius.lg, borderWidth: 1, borderColor: '#f59e0b',
+    backgroundColor: colors.warning + '15', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.warning,
     padding: spacing.md,
   },
-  perkKicker: { color: '#f59e0b', fontSize: 11, fontWeight: '700', marginBottom: 2 },
+  perkKicker: { color: colors.warning, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   perkTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   perkSub: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   perkSubLink: { color: colors.primary, fontWeight: '600' },
@@ -1617,7 +1619,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
     padding: spacing.md,
   },
-  businessOfferKicker: { color: colors.primary, fontSize: 11, fontWeight: '700', marginBottom: 2 },
+  businessOfferKicker: { color: colors.primary, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   businessOfferTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   businessOfferSub: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   businessReadyBanner: {
@@ -1625,7 +1627,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     padding: spacing.md,
   },
   businessReadyText: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', marginBottom: 2 },
-  businessReadyCaption: { color: colors.textTertiary, fontSize: 11, marginBottom: spacing.sm },
+  businessReadyCaption: { color: colors.textTertiary, fontSize: 12, marginBottom: spacing.sm },
   businessReadyButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center' },
   businessReadyButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   businessHelpChooser: { marginTop: spacing.sm },
@@ -1639,7 +1641,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
     padding: spacing.md,
   },
-  communityKicker: { color: colors.primary, fontSize: 11, fontWeight: '700', marginBottom: 2 },
+  communityKicker: { color: colors.primary, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   communityTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   communitySub: { color: colors.primary, fontSize: 13, marginTop: 2, fontWeight: '600' },
   organizerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
@@ -1659,7 +1661,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   youreInTitle: { ...typography.headline, color: colors.textPrimary, marginBottom: 4 },
   youreInSub: { color: colors.textSecondary, fontSize: 14, marginBottom: spacing.md },
   sayHelloLink: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  leaveLink: { color: '#ef4444', fontSize: 13, fontWeight: '600' },
+  leaveLink: { color: colors.danger, fontSize: 13, fontWeight: '600' },
   pendingPanel: {
     marginTop: spacing.xl, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, alignItems: 'center',

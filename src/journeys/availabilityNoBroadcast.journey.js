@@ -27,7 +27,8 @@ d('journey: availability never broadcasts by interest; a matching open request s
   update profiles set managed_partner_id = v_p where id = v_o;
   -- the bystander: declared Coffee, right there, discovery and business pushes on, asked for nothing
   update profiles set interests = array['Coffee'], notify_discovery = true, notify_business = true, notification_mutes = '{}' where id = v_b;
-  insert into presence_reports (user_id, area, reported_at) values (v_b, '0.5,0.5', now());
+  -- the app's coarse area (notification_areas): since 20270353 a presence report is stored only for Crossed Paths pool members
+  insert into notification_areas (user_id, area) values (v_b, '0.50,0.50') on conflict (user_id) do update set area = excluded.area, updated_at = now();
   -- the customer: an open Coffee request for 2 right there
   update profiles set notify_business = true, notification_mutes = '{}' where id = v_c;
   insert into business_requests (id, requester_id, raw_text, latitude, longitude, expires_at, status, category, party_size, radius_miles)

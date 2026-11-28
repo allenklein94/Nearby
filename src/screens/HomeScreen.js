@@ -77,11 +77,10 @@ import PlanCard from '../components/PlanCard';
 import { resolveGatheringPlanStatus, resolveGroupPlanStatus, PLAN_STATUS_META } from '../constants/planStatus';
 import { supabase } from '../services/supabase';
 import { readMyProfile } from '../services/myProfile';
-import StartSomethingModal, { CREATE_HUB_OPTIONS } from '../components/StartSomethingModal';
 import SurpriseMeSheet from '../components/SurpriseMeSheet';
 import QuickPicksEditModal from '../components/QuickPicksEditModal';
 import DiningPreferencesPromptModal from '../components/DiningPreferencesPromptModal';
-import { shouldOfferDiningPrompt, personalizeQuickOptions } from '../constants/interestGraph';
+import { shouldOfferDiningPrompt } from '../constants/interestGraph';
 import useMyGoals from '../hooks/useMyGoals';
 import usePlacesToGo from '../hooks/usePlacesToGo';
 import PlacesToGoSection from '../components/PlacesToGoSection';
@@ -116,7 +115,8 @@ import { placeDistanceLabel } from '../services/places';
 import { homeQuickStatRows } from '../utils/homeQuiet';
 import { createFromBusinessParams } from '../utils/businessPlanPrefill';
 import { gatheringActionOpenParams } from '../utils/primaryAction';
-import { disabledButtonStyle } from '../constants/buttonStates';
+import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
+import { openExploreDiscover } from '../utils/discoverEntry';
 
 // Item 137: a destination keeps the time it was offered under (the evening header reads "Tonight", so its chips open Tonight).
 const PERIOD_DATE_FILTER = { morning: 'morning', afternoon: 'afternoon', evening: 'tonight', weekend: 'weekend' };
@@ -270,7 +270,6 @@ export default function HomeScreen({ navigation }) {
   const [loadError, setLoadError] = useState(false);
   const [offersLoadFailed, setOffersLoadFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [startModalVisible, setStartModalVisible] = useState(false);
   const [socialForecast, setSocialForecast] = useState(null);
   // No position at all (permission off/undetermined, no stored fix): nearby sections can't fill, so Home
   // says so and invites turning it on, instead of implying a quiet night.
@@ -1098,9 +1097,6 @@ export default function HomeScreen({ navigation }) {
     setRefreshing(false);
   }
 
-  function closeStartModal() {
-    setStartModalVisible(false);
-  }
 
   function handleQuickAction(item) {
     // Discover-first, unconditionally — every Quick Pick browses what
@@ -2863,7 +2859,11 @@ export default function HomeScreen({ navigation }) {
               accessibilityLabel={quickPickLabel(item, language)}
               accessibilityRole="button"
             >
-              <Ionicons name={iconNameForCategory(item.category)} size={22} color={colors.primary} style={styles.quickActionIcon} />
+              {/* Device test 2026-11-27 (item 24): each tile carries its own category's colour in a small tinted circle
+                  (the same restrained category palette Create's chips use), instead of identical coral outlines. */}
+              <View style={[styles.quickActionIconWrap, { backgroundColor: `${categoryStyleFor(item.category).color}1F` }]}>
+                <Ionicons name={iconNameForCategory(item.category)} size={20} color={categoryStyleFor(item.category).color} />
+              </View>
               <Text style={styles.quickActionLabel}>{quickPickLabel(item, language)}</Text>
             </TouchableOpacity>
           ))}
@@ -2960,40 +2960,13 @@ export default function HomeScreen({ navigation }) {
           </TouchableOpacity>
         )}
 
-        <TouchableOpacity style={styles.browseButton} onPress={() => navigation.navigate('Discover')} accessibilityLabel={t('ui.home.exploreNearbyA11y')} accessibilityRole="button">
+        <TouchableOpacity style={styles.browseButton} onPress={() => openExploreDiscover(navigation)} accessibilityLabel={t('ui.home.exploreNearbyA11y')} accessibilityRole="button">
           <Text style={styles.browseButtonText}>{t('ui.home.exploreNearby')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
-      <TouchableOpacity
-        style={[styles.fab, shadow.button]}
-        onPress={() => setStartModalVisible(true)}
-        activeOpacity={0.85}
-        accessibilityLabel={t('ui.home.startA11y')}
-        accessibilityRole="button"
-      >
-        <Text style={styles.fabText}>{t('ui.home.start')}</Text>
-      </TouchableOpacity>
-
-      {/* Aug 23 2026 (CLAUDE.md): topLevelOptions is now always the fixed
-          CREATE_HUB_OPTIONS set, not the modal's own default fallback
-          (getQuickPrompts()) -- that default is period-flavored, and for
-          the weekend period it's the exact same 3 items (Beach Volleyball/
-          Beach Cleanup/Wine Tasting) already rendered a few sections up in
-          Home's own Quick Picks row. Tapping "+ Start Something" would
-          have opened a sheet showing the identical suggestions Home just
-          showed, one tap away, from the same screen -- a real, confirmed
-          duplication, not a stylistic quibble. CREATE_HUB_OPTIONS is a
-          different, stable category set (Coffee/Dinner/Walk/Sports/Games/
-          Music/Volunteer), matching what the Create tab's own grid shows,
-          so the FAB now genuinely offers something Home's own Quick Picks
-          row didn't already just say. */}
-      <StartSomethingModal
-        visible={startModalVisible}
-        onClose={closeStartModal}
-        navigation={navigation}
-        topLevelOptions={personalizeQuickOptions(CREATE_HUB_OPTIONS, myDeclaredInterests, (t) => categoryStyleFor(t).icon)}
-      />
+      {/* Device test 2026-11-27 (item 23): the floating "+ Start Something" button and its activity sheet moved into the
+          Create tab (its Gathering card opens the same sheet), so Home has one way to start something: the Create tab. */}
       <DiningPreferencesPromptModal
         visible={diningModalVisible}
         onClose={handleDiningDismiss}
@@ -3057,8 +3030,8 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.md, paddingHorizontal: spacing.md, marginRight: spacing.sm,
   },
   intentButton: {
-    backgroundColor: colors.primary, borderRadius: radius.full,
-    paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minWidth: 68, alignItems: 'center', justifyContent: 'center',
+    ...PRIMARY_BUTTON,
+    backgroundColor: colors.primary, paddingHorizontal: spacing.lg, minWidth: 68, alignItems: 'center', justifyContent: 'center',
   },
   intentButtonDisabled: { opacity: 0.5 },
   intentButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
@@ -3118,6 +3091,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.md, paddingHorizontal: spacing.md, marginRight: spacing.sm, minWidth: 84,
   },
   quickActionIcon: { marginBottom: 4 },
+  quickActionIconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   quickActionLabel: { color: colors.textPrimary, fontSize: 12, fontWeight: '600', textAlign: 'center' },
   happeningNowChip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1.5,
@@ -3178,7 +3152,7 @@ const getStyles = (colors) => StyleSheet.create({
   outcomePromptRow: { flexDirection: 'row', justifyContent: 'space-between' },
   outcomePromptButton: { flex: 1, alignItems: 'center', paddingVertical: spacing.xs },
   outcomePromptButtonEmoji: { fontSize: 20, marginBottom: 2 },
-  outcomePromptButtonLabel: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
+  outcomePromptButtonLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
   predictiveActButton: { alignSelf: 'flex-start', paddingVertical: 6 },
   predictiveActButtonText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
   firstRunCard: {
@@ -3198,16 +3172,16 @@ const getStyles = (colors) => StyleSheet.create({
     padding: spacing.md, marginBottom: spacing.lg,
   },
   forecastLabelRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs },
-  forecastLabel: { color: colors.textTertiary, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  forecastLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   forecastValue: { ...typography.headline, color: colors.textPrimary, marginBottom: 2 },
   forecastDetail: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
   weatherSuggestions: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   weatherSuggestionsHeaderRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs },
-  weatherSuggestionsHeader: { color: colors.textTertiary, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  weatherSuggestionsHeader: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   weatherSuggestionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
   weatherSuggestionIcon: { fontSize: 14, marginRight: spacing.xs },
   weatherSuggestionText: { flex: 1, color: colors.textPrimary, fontWeight: '600', fontSize: 13 },
-  weatherSuggestionTime: { color: colors.textTertiary, fontSize: 11, marginLeft: spacing.xs },
+  weatherSuggestionTime: { color: colors.textTertiary, fontSize: 12, marginLeft: spacing.xs },
   sinceAwayBanner: {
     backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg,
   },
@@ -3248,7 +3222,7 @@ const getStyles = (colors) => StyleSheet.create({
   heroScrim: { ...StyleSheet.absoluteFillObject },
   heroEyebrow: {
     position: 'absolute', top: spacing.sm, left: spacing.sm,
-    color: '#FFFFFF', fontSize: 10, fontWeight: '700', letterSpacing: 0.6,
+    color: '#FFFFFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.6,
     backgroundColor: 'rgba(0,0,0,0.32)', paddingHorizontal: spacing.sm, paddingVertical: 3,
     borderRadius: radius.full, overflow: 'hidden',
   },
@@ -3256,7 +3230,7 @@ const getStyles = (colors) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between',
     padding: spacing.md, paddingTop: spacing.xl,
   },
-  heroTitle: { color: '#FFFFFF', fontWeight: '800', fontSize: 17, marginBottom: 2 },
+  heroTitle: { color: '#FFFFFF', fontWeight: '800', fontSize: 16, marginBottom: 2 },
   heroMeta: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '500' },
   heroCta: {
     backgroundColor: colors.primary, borderRadius: radius.full,
@@ -3271,7 +3245,7 @@ const getStyles = (colors) => StyleSheet.create({
   rowCtaGhostText: { color: colors.textPrimary, fontWeight: '600', fontSize: 12 },
   recapCard: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg,
+    backgroundColor: colors.surfaceElevated, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.lg,
   },
   recapSummaryWrap: { flex: 1, marginRight: spacing.sm },
   noticedRow: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: spacing.sm, marginBottom: spacing.md },
@@ -3280,11 +3254,11 @@ const getStyles = (colors) => StyleSheet.create({
   noticedText: { color: colors.textSecondary, fontSize: 13, marginBottom: 2 },
   recapSummary: { color: colors.textPrimary, fontSize: 13 },
   recapLink: { color: colors.primary, fontWeight: '700', fontSize: 13 },
-  trendingCard: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm },
+  trendingCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm },
   trendingTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
   trendingMeta: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
   quietCard: {
-    backgroundColor: colors.surfaceElevated, borderRadius: radius.lg, padding: spacing.lg, alignItems: 'center', marginBottom: spacing.md,
+    backgroundColor: colors.surfaceElevated, borderRadius: radius.lg, padding: spacing.md, alignItems: 'center', marginBottom: spacing.md,
   },
   quietTitle: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.xs },
   quietText: { color: colors.textSecondary, fontSize: 13, textAlign: 'center', lineHeight: 18 },

@@ -93,11 +93,16 @@ function forbiddenStatements(sql) {
 // replayed on staging or the reverse; each database keeps its own private.migration_ledger.
 const approvalVar = (target) => (target === 'staging' ? 'NEARBY_STAGING_APPROVAL' : 'NEARBY_PROD_APPROVAL');
 const approvalToken = (facts, target) => `${target === 'staging' ? 'staging:' : ''}${facts.version}:${facts.sha256}`;
+// Production --check (owner, 2026-11-28): the always-rolled-back test run has its OWN code, so the owner can approve the
+// test without approving the deploy. A check code never deploys (deploy reads only NEARBY_PROD_APPROVAL, and the
+// "check:" prefix never matches the deploy token); a deploy code never runs a check.
+const CHECK_APPROVAL_VAR = 'NEARBY_PROD_CHECK_APPROVAL';
+const checkApprovalToken = (facts) => `check:${facts.version}:${facts.sha256}`;
 
 // Every reason to refuse, before anything is sent. `ledger` = { exists, rows: [{ version, ... }] } read by status SQL.
 // target: the pre-deploy gates guard PRODUCTION only (their evidence comes from non-production runs: staging + local); a
 // missing target counts as production, so it fails closed.
-function preflight({ facts, env, ledger, target }) {
+function preflight({ facts, env, ledger, target, check = false }) {
   const r = [];
   if (!facts.exists) return [`file not found: ${facts.rel}`];
   if (!facts.inMigrationsDir) r.push(`not a migration file under ${MIGRATIONS_DIR}/ named <8 digits>_<name>.sql: ${facts.rel}`);
@@ -109,12 +114,16 @@ function preflight({ facts, env, ledger, target }) {
   }
   forbiddenStatements(facts.content).forEach((w) => r.push(`migration contains ${w}`));
   if (target !== 'local' && target !== 'staging') (facts.gateFailures || []).forEach((w) => r.push(w));
-  const varName = approvalVar(target);
+  const prodCheck = check && target !== 'staging' && target !== 'local';
+  const varName = prodCheck ? CHECK_APPROVAL_VAR : approvalVar(target);
+  const token = prodCheck ? checkApprovalToken(facts) : approvalToken(facts, target);
   const otherVar = approvalVar(target === 'staging' ? 'prod' : 'staging');
   if ((env[otherVar] || '').trim()) r.push(`${otherVar} is set during a ${target === 'staging' ? 'staging' : 'production'} deploy: unset it (approvals never cross environments)`);
+  if (prodCheck && (env.NEARBY_PROD_APPROVAL || '').trim()) r.push('NEARBY_PROD_APPROVAL is set during a --check: unset it (the test run takes only its own check code)');
+  if (!prodCheck && target !== 'staging' && (env[CHECK_APPROVAL_VAR] || '').trim()) r.push(`${CHECK_APPROVAL_VAR} is set during a deploy: unset it (a check code never deploys)`);
   const approval = (env[varName] || '').trim();
-  if (!approval) r.push(`missing approval: set ${varName}=${approvalToken(facts, target)} (the owner's approval of this version + hash)`);
-  else if (approval !== approvalToken(facts, target)) r.push(`approval "${approval}" does not match this migration (${approvalToken(facts, target)})`);
+  if (!approval) r.push(`missing approval: set ${varName}=${token} (the owner's approval of this ${prodCheck ? 'rolled-back test of this' : ''} version + hash)`.replace('this  version', 'this version'));
+  else if (approval !== token) r.push(`approval "${approval}" does not match this migration (${token})`);
   if (!(env.NEARBY_APPROVAL_REF || '').trim()) r.push('missing NEARBY_APPROVAL_REF (where/when the owner approved it)');
   if (!(env.NEARBY_SESSION_ID || '').trim()) r.push('missing NEARBY_SESSION_ID (the deploying session)');
   if (facts.version) {
@@ -138,14 +147,18 @@ values (${lit(facts.version)}, 'deployed', ${lit(facts.sha256)}, ${lit(facts.com
 
 // The ONE apply: migration + ledger row inside one explicit transaction. The row goes last, so a duplicate (primary key)
 // or any error anywhere aborts the whole thing, DDL included; an interruption before COMMIT leaves nothing.
+// Owner (2026-11-28): both modes cap how long they may wait for a lock and how long any one statement may run, set LOCAL so
+// they end with the transaction. A lock not granted in 5 s or a statement over 120 s aborts the whole transaction (nothing
+// commits); app requests then queue behind it for at most that long. idle_in_transaction ends a stalled session.
+const TX_LIMITS_SQL = "set local lock_timeout = '5s';\nset local statement_timeout = '120s';\nset local idle_in_transaction_session_timeout = '30s';";
 function deploySql(facts, env) {
-  return `begin;\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ncommit;\n`;
+  return `begin;\n${TX_LIMITS_SQL}\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ncommit;\n`;
 }
 
 // Verification mode: the same statements, always rolled back (raise at the end, like the journeys), never committed.
 const DRY_RUN_MARK = 'NEARBY_DRY_RUN_OK';
 function dryRunSql(facts, env) {
-  return `begin;\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ndo $nearby_dry$ begin raise exception '${DRY_RUN_MARK}'; end $nearby_dry$;\n`;
+  return `begin;\n${TX_LIMITS_SQL}\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ndo $nearby_dry$ begin raise exception '${DRY_RUN_MARK}'; end $nearby_dry$;\n`;
 }
 
 // Status reads: each one single SELECT, nothing else (status.js sends only these).
@@ -255,6 +268,6 @@ async function readLedger(run) {
 
 module.exports = {
   PREDEPLOY_GATES, predeployGateFailures,
-  LEDGER_MIGRATION, BASELINE_MAX, DRY_RUN_MARK, LEDGER_EXISTS_SQL, LEDGER_ROWS_SQL,
-  migrationFacts, forbiddenStatements, approvalVar, approvalToken, preflight, deploySql, dryRunSql, statusReport, repoMigrations, runner, stagingRunner, readLedger,
+  LEDGER_MIGRATION, BASELINE_MAX, DRY_RUN_MARK, TX_LIMITS_SQL, LEDGER_EXISTS_SQL, LEDGER_ROWS_SQL,
+  migrationFacts, forbiddenStatements, approvalVar, approvalToken, checkApprovalToken, CHECK_APPROVAL_VAR, preflight, deploySql, dryRunSql, statusReport, repoMigrations, runner, stagingRunner, readLedger,
 };

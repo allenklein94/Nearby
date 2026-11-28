@@ -33,13 +33,13 @@ export default function AgeRangePicker({ min, max, onChange, label: labelProp })
       accessibilityState={{ selected }}
       style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]}
     >
-      <Text style={{ color: selected ? '#fff' : colors.text, fontSize: 14 }}>{text}</Text>
+      <Text style={{ color: selected ? '#fff' : colors.textPrimary, fontSize: 14 }}>{text}</Text>
     </TouchableOpacity>
   );
   const summary = ageRangeLabel(min, max);
   return (
     <View>
-      <Text style={{ color: colors.text, fontWeight: '600', marginTop: spacing.md }}>{label}</Text>
+      <Text style={{ color: colors.textPrimary, fontWeight: '600', marginTop: spacing.md }}>{label}</Text>
       <View style={styles.row}>
         {AGE_BANDS.map((b) => chip(b.label, band?.key === b.key, () => (band?.key === b.key ? set(null, null) : set(b.min, b.max)), `band-${b.key}`))}
       </View>

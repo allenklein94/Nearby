@@ -202,7 +202,7 @@ export default function PlanChatScreen({ route, navigation }) {
                   )}
                   <View style={{ maxWidth: '75%' }}>
                     {!isMe && (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         onPress={() => navigation.navigate('ViewProfile', { userId: item.sender_id })}
                         onLongPress={() => setReportTarget({ id: item.sender_id, name: item.profiles?.display_name, content: { type: 'plan_message', id: item.id } })}
                         accessibilityLabel={t('ui.groupChat.viewProfileHoldToReportA11y', { name: item.profiles?.display_name })}
@@ -268,7 +268,7 @@ const getStyles = (colors) => StyleSheet.create({
   messageRowMe: { justifyContent: 'flex-end' },
   avatar: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.surfaceElevated },
   avatarPlaceholder: {},
-  senderName: { fontSize: 11, color: colors.textTertiary, marginBottom: 2, marginLeft: spacing.xs },
+  senderName: { fontSize: 12, color: colors.textTertiary, marginBottom: 2, marginLeft: spacing.xs },
   bubble: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.sm, borderWidth: 1, borderColor: colors.border },
   bubbleMe: { backgroundColor: colors.primary, borderColor: colors.primary },
   bubbleText: { color: colors.textPrimary, fontSize: 14 },

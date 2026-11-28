@@ -1,3 +1,4 @@
+import { writeWithOptionalColumns, isMissingColumnError } from '../utils/optionalProfileColumns';
 import { relatedHobbyFor } from '../constants/hobbyRelations';
 import { completedPlanFor } from '../utils/gatheringCompletion';
 import { TRAVEL_SEARCH_MILES, boundedSearchMiles } from '../constants/searchRadius';
@@ -81,7 +82,7 @@ const SAFE_GATHERING_FIELDS = 'id, host_id, title, description, interest_tag, sc
 // exists, from GatheringDetailScreen's own "Ready to see what's
 // available?" banner (or the existing manual "Ask Local Businesses" link)
 // -- see submitBusinessRequestForGathering() in businessFulfillment.js.
-export async function createGathering({ title, description, interestTag, scheduledAt, isPublic = true, customLocation = null, showOnMap = true, womenOnly = false, recurrenceRule = null, visibility = 'everyone', communityId = null, capacity = null, askLocalBusinesses = false, priceLevel = null, partyType = null, showGroupInsights = true, requiresApproval = false, allowAttendeeInvites = true, hostNotifications = true, discoverable = true, equipmentProvided = null, ticketRequired = false, durationMinutes = null, genre = null, format = null, skillLevel = null, effortLevel = null, features = [], suitedAgeMin = null, suitedAgeMax = null, submissionId = null, locationSource = null, googlePlaceId = null, activity = null, creationRequestId = null, hostingPartnerId = null }) {
+export async function createGathering({ title, description, interestTag, scheduledAt, isPublic = true, customLocation = null, showOnMap = true, womenOnly = false, recurrenceRule = null, visibility = 'everyone', communityId = null, capacity = null, askLocalBusinesses = false, priceLevel = null, partyType = null, showGroupInsights = true, requiresApproval = false, allowAttendeeInvites = true, hostNotifications = true, discoverable = true, equipmentProvided = null, ticketRequired = false, durationMinutes = null, genre = null, format = null, skillLevel = null, effortLevel = null, features = [], suitedAgeMin = null, suitedAgeMax = null, submissionId = null, locationSource = null, googlePlaceId = null, activity = null, cuisine = null, creationRequestId = null, hostingPartnerId = null }) {
   const { data: sessionData } = await supabase.auth.getSession();
   const hostId = sessionData?.session?.user?.id;
 
@@ -96,7 +97,10 @@ export async function createGathering({ title, description, interestTag, schedul
     lng = location.coords.longitude;
   }
 
+  // 2026-11-27: cuisine (20270435) is sent only when there is one, and dropped once if the server predates the column, so
+  // creating a gathering never fails on production before that migration is live.
   const row = {
+      ...(cuisine ? { cuisine } : {}),
       host_id: hostId,
       title,
       description,
@@ -149,13 +153,60 @@ export async function createGathering({ title, description, interestTag, schedul
   return createWithCreationRequest({
     row,
     creationRequestId,
-    insert: (r) => supabase.from('gatherings').insert(r).select(SAFE_GATHERING_FIELDS).single(),
+    insert: (r) => writeWithOptionalColumns((v) => supabase.from('gatherings').insert(v).select(SAFE_GATHERING_FIELDS).single(), r, GATHERING_CUISINE_COLUMNS),
     load: async (id) => {
       const g = await getGatheringById(id);
       if (!g) throw new Error('gathering_not_found');
       return g;
     },
   });
+}
+
+// A gathering's cuisine (20270435), read and written on its own so the shared select list never names a column production
+// may not have yet: missing column = no cuisine (null), never an error the screen shows.
+export const GATHERING_CUISINE_COLUMNS = Object.freeze(['cuisine']);
+export async function getGatheringCuisine(gatheringId) {
+  if (!gatheringId) return null;
+  const { data, error } = await supabase.from('gatherings').select('cuisine').eq('id', gatheringId).maybeSingle();
+  if (error) return null;
+  return data?.cuisine ?? null;
+}
+// Can this server store a gathering's cuisine yet (20270435 live)? Asked once per session (owner 2026-11-28: never let the
+// screen imply a cuisine was saved when it can't be). A missing column = no; a failed read (offline) = not offered this
+// time and asked again next time; only a clean read = yes.
+let cuisineSupport = null;
+export function gatheringCuisineSupported() {
+  if (!cuisineSupport) {
+    cuisineSupport = Promise.resolve(supabase.from('gatherings').select('cuisine').limit(1)).then(({ error }) => {
+      if (!error) return true;
+      if (!isMissingColumnError(error, GATHERING_CUISINE_COLUMNS)) cuisineSupport = null;
+      return false;
+    }, () => { cuisineSupport = null; return false; });
+  }
+  return cuisineSupport;
+}
+export function resetGatheringCuisineSupportForTests() { cuisineSupport = null; }
+
+// Adds each listed gathering's declared cuisine (one read by ids) when the server has the column; otherwise the rows come
+// back unchanged (cuisine unknown, never guessed). Used by Discover's typed asks.
+export async function attachGatheringCuisines(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const ids = list.map((g) => g?.id).filter(Boolean);
+  if (!ids.length || !(await gatheringCuisineSupported())) return list;
+  const { data, error } = await supabase.from('gatherings').select('id, cuisine').in('id', ids);
+  if (error || !Array.isArray(data)) return list;
+  const byId = new Map(data.map((r) => [r.id, r.cuisine ?? null]));
+  return list.map((g) => (byId.has(g.id) ? { ...g, cuisine: byId.get(g.id) } : g));
+}
+
+export async function setGatheringCuisine(gatheringId, cuisine) {
+  const { error, available } = await writeWithOptionalColumns(
+    (values) => supabase.from('gatherings').update(values).eq('id', gatheringId),
+    { cuisine: cuisine ?? null },
+    GATHERING_CUISINE_COLUMNS,
+  );
+  if (error) throw error;
+  return available;
 }
 
 const LOCAL_TIER_MAX_MILES = 1;
@@ -273,12 +324,14 @@ async function enrichGatheringsWithDistanceAndSort(filtered, myLat, myLng, myInt
 // the candidate-id fetch can never grow unbounded with the table. The
 // second query below then only ever selects full row data (with joins) for
 // those bounded candidate ids, not the entire table.
-export async function getNearbyGatherings(tier = 'local') {
+// Device test 2026-11-27: the same read, reporting a failure instead of an empty list, so Discover can show Try Again
+// rather than "nothing nearby" (the UX audit's sibling-read pattern; getNearbyGatherings keeps its [] contract).
+export async function getNearbyGatheringsResult(tier = 'local') {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
 
   const location = await getUserLocation();
-  if (!location) return [];
+  if (!location) return { data: [], error: null };
   const myLat = location.coords.latitude;
   const myLng = location.coords.longitude;
 
@@ -292,10 +345,10 @@ export async function getNearbyGatherings(tier = 'local') {
   });
   if (candidateError) {
     console.error('get_bounded_nearby_gathering_ids error', candidateError);
-    return [];
+    return { data: [], error: candidateError };
   }
   const candidateIds = (candidateRows ?? []).map((r) => r.id);
-  if (candidateIds.length === 0) return [];
+  if (candidateIds.length === 0) return { data: [], error: null };
 
   const { data, error } = await supabase
     .from('gatherings')
@@ -305,11 +358,15 @@ export async function getNearbyGatherings(tier = 'local') {
 
   if (error) {
     console.error('getNearbyGatherings error', error);
-    return [];
+    return { data: [], error };
   }
 
   const filtered = applyGatheringVisibilityFilters(data ?? [], context);
-  return enrichGatheringsWithDistanceAndSort(filtered, myLat, myLng, context.myInterests, tier);
+  return { data: enrichGatheringsWithDistanceAndSort(filtered, myLat, myLng, context.myInterests, tier), error: null };
+}
+
+export async function getNearbyGatherings(tier = 'local') {
+  return (await getNearbyGatheringsResult(tier)).data;
 }
 
 // Real, indexed, server-side search — used by DiscoverHubScreen's search box
@@ -1054,6 +1111,8 @@ export async function getGatheringById(gatheringId) {
     console.error('getGatheringById error', error);
     return null;
   }
+  // 2026-11-27: the cuisine (20270435) on its own read, so a server without the column reads as none.
+  data.cuisine = await getGatheringCuisine(gatheringId);
 
   const { data: myProfile } = userId
     ? await readMyProfile('interests')

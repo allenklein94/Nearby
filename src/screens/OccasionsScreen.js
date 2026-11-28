@@ -40,7 +40,8 @@ import { guessOccasionTypeFromEventTitle, formatCalendarEventDateLabel, filterUp
 import LoadErrorState from '../components/LoadErrorState';
 import { useTheme } from '../context/ThemeContext';
 import { typography, spacing, radius } from '../theme';
-import { disabledButtonStyle } from '../constants/buttonStates';
+import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
+import { localDateKey } from '../utils/whenPresets'; // the LOCAL day (never the UTC day)
 
 // Sep 14 2026 (CLAUDE.md, "global onboarding -> product wiring" master
 // plan, Phase H) -- a real Occasions CRUD screen, same shape/scope as
@@ -249,7 +250,7 @@ export default function OccasionsScreen({ navigation, route }) {
   // planning yet.
   async function handleSaveEventAsOccasion(event) {
     setHandlingEventId(event.id);
-    const isoDate = new Date(event.startDate).toISOString().slice(0, 10);
+    const isoDate = localDateKey(new Date(event.startDate));
     const result = await addOccasion({
       occasionType: guessOccasionTypeFromEventTitle(event.title),
       title: event.title,
@@ -618,7 +619,6 @@ export default function OccasionsScreen({ navigation, route }) {
 
           {occasions.length === 0 && (
             <FadeInState opportunity style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>📅</Text>
               <EmptyCopy id="occasions" />
               {/* Item 134: an empty state that animates into an invitation needs a real action. */}
               <TouchableOpacity
@@ -904,7 +904,7 @@ export default function OccasionsScreen({ navigation, route }) {
               </View>
               <Text style={{ color: colors.textPrimary }}>{t('ui.occasions.repeatsEveryYear2')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.addButton, (submitting) && disabledButtonStyle(colors)]} onPress={handleAdd} disabled={submitting} activeOpacity={0.85}>
+            <TouchableOpacity accessibilityRole="button" style={[styles.addButton, (submitting) && disabledButtonStyle(colors)]} onPress={handleAdd} disabled={submitting} activeOpacity={0.85}>
               <Text style={styles.addButtonText}>{submitting ? t('ui.occasions.adding') : t('ui.occasions.addOccasion')}</Text>
             </TouchableOpacity>
           </View>
@@ -945,7 +945,7 @@ export default function OccasionsScreen({ navigation, route }) {
                 })
               )}
             </ScrollView>
-            <TouchableOpacity style={styles.addButton} onPress={saveCalendarSelection} activeOpacity={0.85}>
+            <TouchableOpacity accessibilityRole="button" style={styles.addButton} onPress={saveCalendarSelection} activeOpacity={0.85}>
               <Text style={styles.addButtonText}>{t('ui.occasions.saveSelection')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={{ alignItems: 'center', marginTop: spacing.sm, paddingVertical: spacing.sm }} onPress={() => setShowCalendarPicker(false)} accessibilityRole="button" accessibilityLabel={t('ui.occasions.cancelA11y')}>
@@ -991,7 +991,7 @@ const getStyles = (colors) => StyleSheet.create({
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm },
   chip: {
-    paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: radius.full,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated,
   },
   chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
@@ -1004,11 +1004,11 @@ const getStyles = (colors) => StyleSheet.create({
   },
   recurRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm, paddingVertical: spacing.xs },
   checkbox: {
-    width: 20, height: 20, borderRadius: 4, borderWidth: 1.5, borderColor: colors.border,
+    width: 20, height: 20, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
-  addButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xs },
+  addButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xs },
   addButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   calendarSectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },
   calendarManageLink: { color: colors.primary, fontWeight: '600', fontSize: 13 },

@@ -89,7 +89,10 @@ describe('AI success -> AI wins, rules fill only the gaps', () => {
 describe('Create Gathering stays short', () => {
   it('asks no energy, commitment, occasion or activity question, and Who stays editable on Details', () => {
     const screen = fs.readFileSync(path.join(__dirname, '../screens/CreateGatheringScreen.js'), 'utf8');
-    expect(screen).not.toMatch(/energy_?level|setEnergy|commitment|setOccasion|setActivit/i);
+    // setActivityListOpen only opens the existing category list (item 7 compact row), never a new question; any other
+    // setActivit* (a new activity question) still fails. The one optional refinement Create offers is the cuisine row for a
+    // food category (owner, 2026-11-27: a stored fact, never required, never asked for other categories).
+    expect(screen).not.toMatch(/energy_?level|setEnergy|commitment|setOccasion|setActivit(?!yListOpen)/i);
     expect(screen).toMatch(/onPress=\{\(\) => \{ Haptics\.selectionAsync\(\); setPartyType\(option\.key\); \}\}/);
   });
 });

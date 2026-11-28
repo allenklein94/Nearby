@@ -127,7 +127,13 @@ describe('item 146: precise gathering location is not client-readable', () => {
 
   test('createGathering returns named columns, never `*`', () => {
     const src = sources.find((s) => s.f === path.join('services', 'gatherings.js')).src;
-    expect(src).toMatch(/\.insert\(r\)\.select\(SAFE_GATHERING_FIELDS\)\.single\(\)/);
+    // 2026-11-28 integration: B3's createWithCreationRequest wraps the insert; the insert still goes through
+    // writeWithOptionalColumns (drops cuisine on an older server) and selects the named safe columns only.
+    const fn = src.slice(src.indexOf('export async function createGathering'), src.indexOf('export const GATHERING_CUISINE_COLUMNS'));
+    expect(fn).toMatch(/supabase\.from\('gatherings'\)\.insert\(v\)\.select\(SAFE_GATHERING_FIELDS\)\.single\(\)/);
+    expect(fn).toMatch(/writeWithOptionalColumns\(/);
+    expect(fn).toMatch(/createWithCreationRequest\(/);
+    expect(fn).not.toMatch(/select\(\s*['"`]\*/);
   });
 
   test('no embed reads gatherings(*); the point appears in client code only where the host writes it', () => {

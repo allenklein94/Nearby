@@ -32,7 +32,9 @@ import { FRIEND_DEFAULT_ORDER, FRIEND_DEFAULT_VISIBLE } from '../constants/quick
 import { useTheme } from '../context/ThemeContext';
 import { typography, spacing, radius } from '../theme';
 import { orderForTonight } from '../utils/meetTonight';
-import { disabledButtonStyle } from '../constants/buttonStates';
+import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
+import { Ionicons } from '@expo/vector-icons';
+import { FUNCTIONAL_ICON_SIZE, switchToIcon } from '../constants/functionalIcons';
 
 // Taxonomy audit Phase 3 (CLAUDE.md, Aug 25 2026): the 3 real distance
 // buckets get_friend_discovery_candidates() already returns -- never a
@@ -300,9 +302,9 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
     ...(interestFilters.length > 2 ? [`+${interestFilters.length - 2}`] : []),
     ...(distanceFilter ? [distanceFilter] : []),
     ...(verifiedOnlyFilter ? [t('ui.friends.verified')] : []),
-    ...(onlineOnlyFilter ? ['Online'] : []),
+    ...(onlineOnlyFilter ? [t('ui.friends.online')] : []),
   ];
-  const filterSummary = filterSummaryParts.length > 0 ? filterSummaryParts.join(' · ') : 'All';
+  const filterSummary = filterSummaryParts.length > 0 ? filterSummaryParts.join(' · ') : t('ui.requestPartner.all'); // translated (was English-only, device test 2026-11-27)
 
   // Reused identically across every render branch below so the screen
   // never again reads as blank -- the native header (headerTransparent,
@@ -314,13 +316,16 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
   const Header = () => (
     <View style={styles.header}>
       <View style={styles.headerRow}>
-        {!embedded ? (
-          <Text style={styles.headerTitle} accessibilityRole="header">
-            {tr('ui.friends.friends')}
-          </Text>
-        ) : (
-          <View style={{ flex: 1 }} />
-        )}
+        {/* Device test 2026-11-27 (item 16): the same header layout as Dating (DiscoveryScreen.js): title area, then one
+            right-hand icon group with the same spacing; Friends' own On switch stays last in that group. */}
+        <View style={{ flex: 1 }}>
+          {!embedded && (
+            <Text style={styles.headerTitle} accessibilityRole="header">
+              {tr('ui.friends.friends')}
+            </Text>
+          )}
+        </View>
+        <View style={styles.headerIconsRow}>
         {enabled && (
           <TouchableOpacity
             onPress={toggleViewStyle}
@@ -328,7 +333,7 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
             accessibilityLabel={viewStyle === 'cards' ? t('ui.dating.currentlyOnCardViewSwitchA11y') : t('ui.dating.currentlyOnListViewSwitchA11y')}
             accessibilityRole="button"
           >
-            <Text style={styles.headerIconText}>{viewStyle === 'cards' ? '🃏' : '📋'}</Text>
+            <Ionicons name={switchToIcon(viewStyle, ['cards', 'list'])} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
           </TouchableOpacity>
         )}
         {enabled && (
@@ -337,6 +342,7 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
             <Switch value={enabled} onValueChange={handleDisable} trackColor={{ true: colors.primary }} accessibilityLabel={`${tr('ui.friends.friends')}: ${tr('ui.friends.on')}`} />
           </View>
         )}
+        </View>
       </View>
       <Text style={styles.headerSubtitle}>
         {tr('ui.friends.peopleNearbyWhoAreAlso')}
@@ -560,6 +566,7 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
       ) : (
         viewStyle === 'cards' ? (
           <FriendDiscoverySwipeCards
+            discoveryMode={discoveryMode}
             data={shownCandidates}
             photoUrls={photoUrls}
             onlineStatuses={onlineStatuses}
@@ -571,6 +578,7 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
           />
         ) : (
           <FriendDiscoveryList
+            discoveryMode={discoveryMode}
             data={shownCandidates}
             photoUrls={photoUrls}
             onlineStatuses={onlineStatuses}
@@ -614,13 +622,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // headerSubtitle -- reused verbatim, not approximated, so the two
   // screens' chrome is genuinely identical, not just similar.
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerRow: { flexDirection: 'row', alignItems: 'center' },
+  headerIconsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headerTitle: { ...typography.title, color: colors.textPrimary },
   headerSubtitle: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
   headerToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   // Same values as DiscoveryScreen.js's own headerIconButton/headerIconText (its list/cards toggle).
-  headerIconButton: { padding: spacing.xs, marginRight: spacing.xs },
-  headerIconText: { fontSize: 17, color: colors.textSecondary },
+  headerIconButton: { padding: spacing.xs },
+  headerIconText: { fontSize: 16, color: colors.textSecondary },
   headerToggleLabel: { ...typography.small, color: colors.textTertiary },
   // Unified Crossed Paths, step 5: same two-button switcher shape used
   // elsewhere in this app for a binary mode choice, built from this
@@ -657,7 +666,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   accordionBody: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   accordionSubLabel: { ...typography.small, color: colors.textTertiary, fontWeight: '600', marginBottom: spacing.xs },
   filterChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.xs },
-  filterChip: { borderRadius: radius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  filterChip: { borderRadius: radius.full, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   filterChipText: { ...typography.small, color: colors.textSecondary },
   filterChipTextActive: { color: colors.primary, fontWeight: '600' },
@@ -667,7 +676,8 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   explainerTitle: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.sm },
   explainerBody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.xl },
   enableButton: {
-    backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.md,
+    ...PRIMARY_BUTTON,
+    backgroundColor: colors.primary,
     paddingHorizontal: spacing.xl, ...shadow.button,
   },
   enableButtonText: { color: '#fff', ...typography.body, fontWeight: '700' },

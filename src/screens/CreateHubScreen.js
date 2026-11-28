@@ -14,6 +14,11 @@ import { spacing, radius, typography } from '../theme';
 import { NLoader } from '../motion';
 import { PEOPLE_FRIENDS } from '../utils/recommendationContext';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import { openExploreDiscover } from '../utils/discoverEntry';
+import StartSomethingModal, { CREATE_HUB_OPTIONS } from '../components/StartSomethingModal';
+import useMyInterests from '../hooks/useMyInterests';
+import { personalizeQuickOptions } from '../constants/interestGraph';
+import { categoryStyleFor } from '../constants/gatheringCategoryStyles';
 // "I'd call the whole feature 'Occasion' ... I wouldn't clutter Create
 // with 10 separate buttons" (direct user request, CLAUDE.md, 2026-09-12):
 // replaced the old "big-button icon grid + With people/With businesses/
@@ -75,7 +80,8 @@ const WHO_FOR_OPTIONS = [
 
 const QUICK_ACTIONS = [
   { icon: 'person-add-outline', key: 'inviteFriends', route: 'InviteFriends' },
-  { icon: 'heart-outline', key: 'planADate', route: 'Messages' },
+  // Item 29: a date is proposed from a match, so Plan a Date opens Messages on Matches (never the last-used Friends tab)
+  { icon: 'heart-outline', key: 'planADate', route: 'Messages', params: { initialMode: 'matches' } },
   // The canonical People -> Friends surface, opened in place from this tab (owner, 2026-10-04).
   { icon: 'people-outline', key: 'meetNewPeople', route: 'Discover', params: PEOPLE_FRIENDS },
   { icon: 'storefront-outline', key: 'askNearbyBusinesses', route: 'AskBusiness' },
@@ -100,6 +106,9 @@ export default function CreateHubScreen({ navigation, route }) {
   const { colors, shadow } = useTheme();
   const styles = getStyles(colors, shadow);
   const [showSomethingElse, setShowSomethingElse] = useState(false);
+  const [startSheetVisible, setStartSheetVisible] = useState(false);
+  // the sheet keeps Home's old personalization (declared interests first, up to 2 extra), moved here with it (item 23)
+  const myInterests = useMyInterests();
   const [assistantText, setAssistantText] = useState('');
   const [thinking, setThinking] = useState(false);
 
@@ -174,6 +183,10 @@ export default function CreateHubScreen({ navigation, route }) {
   function handlePrimaryCardPress(opt) {
     if (opt.key === 'occasion') {
       navigation.navigate(opt.route, buildOccasionWhoForParams({ whoFor, whoForName: whoForName.trim() || null, whoForFriendId }));
+    } else if (opt.key === 'gathering' && whoFor === 'me') {
+      // Device test 2026-11-27 (item 23): the activity sheet that used to sit behind Home's floating "+ Start Something"
+      // (Coffee / Dinner -> cuisine / Walk / ... / Something Else) is now here, the one place to start something.
+      setStartSheetVisible(true);
     } else if (opt.key === 'gathering') {
       const quickStartTitle = buildGatheringQuickStartTitle(whoFor, whoForName.trim() || null);
       navigation.navigate(opt.route, quickStartTitle ? { quickStartTitle } : undefined);
@@ -252,7 +265,7 @@ export default function CreateHubScreen({ navigation, route }) {
           {!showSomethingElse && (
             <TouchableOpacity
               style={styles.browseLink}
-              onPress={() => navigation.navigate('Discover')}
+              onPress={() => openExploreDiscover(navigation)}
               accessibilityLabel={t('ui.createHub.browseGatheringsCommunitiesPlacesAndA11y')}
               accessibilityRole="button"
             >
@@ -397,7 +410,11 @@ export default function CreateHubScreen({ navigation, route }) {
                     accessibilityRole="button"
                   >
                     <Ionicons name={action.icon} size={18} color={colors.textSecondary} />
-                    <Text style={styles.quickActionLabel}>{t(`ui.createHub.quick.${action.key}`)}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.quickActionLabel}>{t(`ui.createHub.quick.${action.key}`)}</Text>
+                      {/* Device test 2026-11-27 (item 29): the two look-alike actions say how they differ */}
+                      {action.key === 'letNearbyPlanIt' && <Text style={styles.quickActionHint}>{t('ui.createHub.quickHint.letNearbyPlanIt')}</Text>}
+                    </View>
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity
@@ -406,13 +423,22 @@ export default function CreateHubScreen({ navigation, route }) {
                   accessibilityLabel={t('ui.createHub.somethingElseA11y')}
                   accessibilityRole="button"
                 >
-                  <Ionicons name="bulb-outline" size={18} color={colors.textSecondary} />
-                  <Text style={styles.quickActionLabel}>{t('ui.createHub.somethingElse')}</Text>
+                  <Ionicons name="create-outline" size={18} color={colors.textSecondary} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.quickActionLabel}>{t('ui.createHub.somethingElse')}</Text>
+                    <Text style={styles.quickActionHint}>{t('ui.createHub.quickHint.somethingElse')}</Text>
+                  </View>
                 </TouchableOpacity>
               </View>
             </>
           )}
         </ScrollView>
+        <StartSomethingModal
+          visible={startSheetVisible}
+          onClose={() => setStartSheetVisible(false)}
+          navigation={navigation}
+          topLevelOptions={personalizeQuickOptions(CREATE_HUB_OPTIONS, myInterests, (tag) => categoryStyleFor(tag).icon)}
+        />
       </SafeAreaView>
     </KeyboardAvoidingView>
   );
@@ -430,7 +456,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     marginBottom: spacing.lg,
   },
   browseLinkText: { ...typography.body, color: colors.textPrimary, fontWeight: '600', flex: 1 },
-  browseLinkChevron: { color: colors.textTertiary, fontSize: 22 },
+  browseLinkChevron: { color: colors.textTertiary, fontSize: 20 },
   // The one visual hierarchy this screen now has -- three roomy, co-equal
   // primary cards (Gathering/Community/Plan for Someone), each with its
   // own icon, label, and one-line tagline, per the user's own mock
@@ -440,7 +466,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   primaryCards: { gap: spacing.sm, marginBottom: spacing.xl },
   primaryCard: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface,
-    borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, ...shadow.card,
+    borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, ...shadow.card,
   },
   primaryCardIconWrap: {
     width: 44, height: 44, borderRadius: radius.md, backgroundColor: `${colors.primary}1a`,
@@ -448,13 +474,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   primaryCardLabel: { ...typography.headline, color: colors.textPrimary },
   primaryCardSubtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
-  primaryCardChevron: { color: colors.textTertiary, fontSize: 22 },
+  primaryCardChevron: { color: colors.textTertiary, fontSize: 20 },
   // Every other real action this screen offers, demoted to one small flat
   // list below the 3 primary cards -- see this file's own header comment
   // for why these were kept rather than deleted.
   quickActionsList: { gap: 2 },
   quickActionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   quickActionLabel: { ...typography.body, color: colors.textSecondary, fontWeight: '600', fontSize: 14 },
+  quickActionHint: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
   somethingElseBox: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.lg,
@@ -479,7 +506,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   sublabel: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.md },
   chip: {
-    paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: radius.full,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated,
   },
   chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },

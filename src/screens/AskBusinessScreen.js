@@ -40,7 +40,8 @@ import { moneyLabel } from '../utils/outcomeDisplay';
 import { getGatheringById } from '../services/gatherings';
 import { gatheringBusinessPartySize } from '../utils/gatheringFullness';
 import { gatheringRequestText, gatheringAskFacts, gatheringAskInputs } from '../utils/gatheringBusinessAsk';
-import { disabledButtonStyle } from '../constants/buttonStates';
+import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
+import { localDateKey } from '../utils/whenPresets'; // the LOCAL day (never the UTC day)
 import useSubmitLock from '../hooks/useSubmitLock';
 // Same canonical 26-tag list business_requests.category's own (now-widened)
 // CHECK constraint validates against -- was a separate, independently-
@@ -99,11 +100,11 @@ function toDateParam(dateWindow) {
   // business_requests.date is a plain calendar date with no time-of-day
   // component, so there's no honest way to narrow further than "today"
   // against it.
-  if (dateWindow === 'today' || dateWindow === 'tonight' || dateWindow === 'now') return todayStart.toISOString().slice(0, 10);
+  if (dateWindow === 'today' || dateWindow === 'tonight' || dateWindow === 'now') return localDateKey(todayStart);
   if (dateWindow === 'tomorrow') {
     const d = new Date(todayStart);
     d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0, 10);
+    return localDateKey(d);
   }
   if (dateWindow === 'weekend') {
     const dayOfWeek = todayStart.getDay();
@@ -115,7 +116,7 @@ function toDateParam(dateWindow) {
     const daysUntilSaturday = dayOfWeek === 0 ? -1 : 6 - dayOfWeek;
     const d = new Date(todayStart);
     d.setDate(d.getDate() + daysUntilSaturday);
-    return d.toISOString().slice(0, 10);
+    return localDateKey(d);
   }
   return null;
 }
@@ -126,7 +127,7 @@ function toDateParam(dateWindow) {
 // fires), so pickedDate is never null here in practice, but the fallback
 // to toDateParam() keeps this safe regardless.
 function resolveDateParam(dateWindow, pickedDate) {
-  if (dateWindow === PICK_DATE_KEY && pickedDate) return pickedDate.toISOString().slice(0, 10);
+  if (dateWindow === PICK_DATE_KEY && pickedDate) return localDateKey(pickedDate);
   return toDateParam(dateWindow);
 }
 
@@ -1213,7 +1214,7 @@ const getStyles = (colors) => StyleSheet.create({
   matchedAvailabilityText: { ...typography.body, color: colors.primary, fontWeight: '600', marginBottom: 2 },
   matchedAvailabilityDescription: { ...typography.caption, color: colors.textSecondary },
   recapCard: {
-    backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginTop: spacing.lg,
   },
   recapText: { ...typography.caption, color: colors.textSecondary, lineHeight: 19 },
@@ -1236,7 +1237,7 @@ const getStyles = (colors) => StyleSheet.create({
   chipRow: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: {
     backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
-    paddingVertical: spacing.xs, paddingHorizontal: spacing.md, marginRight: spacing.sm, marginBottom: spacing.sm,
+    paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginRight: spacing.sm, marginBottom: spacing.sm,
   },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
@@ -1251,7 +1252,7 @@ const getStyles = (colors) => StyleSheet.create({
   nearbyEmptyText: { ...typography.caption, color: colors.textTertiary, fontStyle: 'italic' },
   nearbyResultsList: { gap: spacing.xs },
   nearbyResultCard: {
-    backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.sm,
   },
   nearbyResultCardSelected: { borderColor: colors.primary, borderWidth: 1.5, backgroundColor: colors.primaryMuted },
@@ -1259,7 +1260,8 @@ const getStyles = (colors) => StyleSheet.create({
   nearbyResultSubtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   nearbyResultMeta: { ...typography.small, color: colors.textTertiary, marginTop: 2 },
   submitButton: {
-    backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.md,
+    ...PRIMARY_BUTTON,
+    backgroundColor: colors.primary,
     alignItems: 'center', marginTop: spacing.xl,
   },
   submitButtonDisabled: { opacity: 0.5 },

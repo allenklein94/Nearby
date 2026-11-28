@@ -14,6 +14,7 @@ import { displayDay, displayCount } from '../i18n/display';
 import { categoryName } from '../i18n/categoryNames';
 import { navigateKeepingTrail } from '../services/openDestination';
 import { gatheringsTabParams } from '../utils/gatheringFilters';
+import { openExploreDiscover } from '../utils/discoverEntry';
 
 function deltaSymbol(current, previous) {
   if (current > previous) return '▲';
@@ -80,7 +81,7 @@ export default function YourProgressDetails({ momentum, insights, navigation, on
               <EmptyCopy id="momentum_empty" vars={{ weeks: momentum.weeks.length }} />
               {/* Item 56 ("no dead ends"): a real next action, same
                   destination ActivityScreen's own empty state already uses. */}
-              <TouchableOpacity onPress={() => navigation.navigate('Discover')} accessibilityLabel={t('ui.momentum.exploreThingsToDoA11y')} accessibilityRole="button" style={{ marginTop: spacing.md }}>
+              <TouchableOpacity onPress={() => openExploreDiscover(navigation)} accessibilityLabel={t('ui.momentum.exploreThingsToDoA11y')} accessibilityRole="button" style={{ marginTop: spacing.md }}>
                 <Text style={styles.emptyActionText}>{t('ui.momentum.exploreThingsToDo')}</Text>
               </TouchableOpacity>
             </View>
@@ -195,7 +196,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   emptyActionText: { color: colors.primary, fontWeight: '700', fontSize: 13, textAlign: 'center' },
   streakCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
-    padding: spacing.lg, alignItems: 'center', marginBottom: spacing.lg,
+    padding: spacing.md, alignItems: 'center', marginBottom: spacing.lg,
   },
   streakEmoji: { fontSize: 32, marginBottom: spacing.xs },
   streakNumber: { ...typography.title, color: colors.textPrimary, fontSize: 32 },
@@ -209,7 +210,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   barColumn: { flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' },
   barTrack: { width: 14, height: 80, justifyContent: 'flex-end', backgroundColor: colors.surfaceElevated, borderRadius: radius.sm, overflow: 'hidden' },
   barFill: { width: '100%', backgroundColor: colors.primary, borderRadius: radius.sm },
-  barWeekLabel: { color: colors.textTertiary, fontSize: 9, marginTop: 4 },
+  barWeekLabel: { color: colors.textTertiary, fontSize: 12, marginTop: 4 },
   deltaCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md,
@@ -239,7 +240,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md,
   },
-  earnedStatLabel: { color: colors.textTertiary, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
+  earnedStatLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
   earnedStatValue: { color: colors.textPrimary, fontWeight: '700', fontSize: 14 },
   vibeSection: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
@@ -259,7 +260,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   achievementBadgeLocked: { opacity: 0.4 },
   achievementIcon: { fontSize: 24, marginBottom: 4 },
   achievementIconLocked: { opacity: 0.5 },
-  achievementLabel: { color: colors.textSecondary, fontSize: 10, fontWeight: '700', textAlign: 'center' },
+  achievementLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   ctaButton: {
     backgroundColor: colors.primary, borderRadius: radius.lg, paddingVertical: spacing.md,
     alignItems: 'center', marginTop: spacing.md,

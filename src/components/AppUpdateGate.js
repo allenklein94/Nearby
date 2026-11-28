@@ -61,7 +61,7 @@ function UpdateRequired({ snap }) {
       <View style={styles.inner}>
         <Image source={require('../../assets/branding/splash-mark.png')} style={styles.mark} resizeMode="contain"
           accessibilityIgnoresInvertColors accessible={false} />
-        <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">{t('ui.appUpdate.requiredTitle')}</Text>
+        <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">{t('ui.appUpdate.requiredTitle')}</Text>
         <Text style={[styles.body, { color: colors.textSecondary }]}>
           {web ? t('ui.appUpdate.requiredBodyWeb') : t('ui.appUpdate.requiredBody')}
         </Text>
@@ -99,7 +99,7 @@ function OptionalUpdateNotice({ url }) {
     <SafeAreaView pointerEvents="box-none" style={styles.noticeWrap}>
       <View style={[styles.notice, { backgroundColor: colors.surface, borderColor: colors.primaryMuted }]}
         accessibilityLiveRegion="polite">
-        <Text style={[styles.noticeText, { color: colors.text }]}>{t('ui.appUpdate.optionalTitle')}</Text>
+        <Text style={[styles.noticeText, { color: colors.textPrimary }]}>{t('ui.appUpdate.optionalTitle')}</Text>
         {web || url ? (
           <Pressable onPress={() => openUpdate(url)} accessibilityRole="button" hitSlop={8} style={styles.noticeAction}>
             <Text style={[styles.noticeActionText, { color: colors.primary }]}>
@@ -118,18 +118,18 @@ function OptionalUpdateNotice({ url }) {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
-  inner: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32, maxWidth: 480, alignSelf: 'center', width: '100%' },
+  inner: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 36, maxWidth: 480, alignSelf: 'center', width: '100%' },
   mark: { width: 72, height: 72, marginBottom: 24 },
-  title: { fontSize: 24, fontWeight: '700', textAlign: 'center', marginBottom: 12 },
+  title: { fontSize: 20, fontWeight: '700', textAlign: 'center', marginBottom: 12 },
   body: { fontSize: 16, lineHeight: 22, textAlign: 'center', marginBottom: 24 },
-  primary: { minHeight: 48, borderRadius: 24, paddingHorizontal: 28, justifyContent: 'center', alignSelf: 'stretch', alignItems: 'center' },
-  primaryText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
+  primary: { minHeight: 48, borderRadius: 24, paddingHorizontal: 24, justifyContent: 'center', alignSelf: 'stretch', alignItems: 'center' },
+  primaryText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
   secondary: { minHeight: 44, justifyContent: 'center', marginTop: 12, paddingHorizontal: 12 },
   secondaryText: { fontSize: 15, fontWeight: '600' },
-  note: { fontSize: 14, marginTop: 8, textAlign: 'center' },
+  note: { fontSize: 14, marginTop: 6, textAlign: 'center' },
   noticeWrap: { position: 'absolute', top: 0, left: 0, right: 0 },
-  notice: { marginHorizontal: 12, marginTop: 8, borderRadius: 14, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  noticeText: { flexGrow: 1, flexShrink: 1, fontSize: 14, marginRight: 8 },
-  noticeAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  notice: { marginHorizontal: 12, marginTop: 6, borderRadius: 14, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  noticeText: { flexGrow: 1, flexShrink: 1, fontSize: 14, marginRight: 6 },
+  noticeAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   noticeActionText: { fontSize: 14, fontWeight: '600' },
 });

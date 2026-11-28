@@ -38,7 +38,12 @@ import { canSkipWhatStep, startAfterWhatStep, capacityForPartySize } from '../ut
 import useMyInterests from '../hooks/useMyInterests';
 import { orderGroupsByInterests } from '../constants/interestGraph';
 import { VISIBILITY_OPTIONS } from '../constants/gatheringVisibility';
-import { WHEN_PRESETS, dateForPreset, presetLeavesTime } from '../utils/whenPresets';
+import { WHEN_PRESETS, dateForPreset, presetLeavesTime, dayForPreset } from '../utils/whenPresets';
+import { compactActivityPicker } from '../utils/createActivityPicker';
+import { NO_PREFERENCE } from '../constants/activityRefinements';
+import { GATHERING_CUISINES, cuisineApplies, cleanGatheringCuisine, cuisineName } from '../utils/gatheringCuisine';
+import useGatheringCuisineSupported from '../hooks/useGatheringCuisineSupported';
+import { quickOptionLabel } from '../i18n/optionLabels';
 import { localDateFromKey, atMinutes } from '../utils/createStartTime';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -48,7 +53,7 @@ import { typography, spacing, radius } from '../theme';
 import { NLoader, showSuccessToast } from '../motion';
 import { getUserLocation } from '../services/userLocation';
 import useCategoryNames from '../hooks/useCategoryNames';
-import { disabledButtonStyle } from '../constants/buttonStates';
+import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
 // Real Free/$/$$/$$$ chip labels for the new Price field -- mirrors the
 // visual convention services/places.js's own priceLevelLabel() already
 // established for Google Places results, without reusing that function
@@ -169,7 +174,24 @@ export default function CreateGatheringScreen({ navigation, route }) {
   const [description, setDescription] = useState('');
   const [interestTag, setInterestTag] = useState(null);
   // Owner 2026-10-27: the Quick Pick Create was opened from ("Dinner"); stored as the gathering's activity at publish.
-  const carriedActivity = route.params?.quickStartActivity ?? null;
+  // Item 7 (2026-11-27): state, so a cuisine pick can pin the activity ("Dinner") the words gave before the title becomes "Sushi".
+  const [carriedActivity, setCarriedActivity] = useState(route.params?.quickStartActivity ?? null);
+  useEffect(() => {
+    if (route.params?.quickStartActivity) setCarriedActivity(route.params.quickStartActivity);
+  }, [route.params?.quickStartActivity]);
+  // Device test 2026-11-27 (item 7): when the activity arrived with the person (a quick pick, an ask, Start Something),
+  // the What step shows it compactly instead of the full category list; "Adjust" opens the full list. Picking from the
+  // full list keeps it open (the person is choosing).
+  const activityFromContext = !!(carriedActivity || route.params?.quickStartCategory);
+  // Owner 2026-11-27: the gathering's optional cuisine (canonical key), its own fact beside activity, category and title.
+  const [cuisine, setCuisine] = useState(route.params?.quickStartCuisine ?? null);
+  // 2026-11-28: offered, shown and sent only when the server stores it (20270435); before that, no cuisine anywhere here.
+  const cuisineSupported = useGatheringCuisineSupported();
+  const storedCuisine = cuisineSupported ? cleanGatheringCuisine(cuisine, interestTag) : null;
+  useEffect(() => {
+    if (route.params?.quickStartCuisine) setCuisine(route.params.quickStartCuisine);
+  }, [route.params?.quickStartCuisine]);
+  const [activityListOpen, setActivityListOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // B1 (20270437): Business Mode's "Host a Gathering" opens Create FOR its business ({ id, name }); every other entry is
   // personal. fromBusiness (a plan at a business) is a different thing and never makes the gathering the business's.
@@ -407,7 +429,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
       } else if (day) {
         leaveTimeOnDay(day, Array.isArray(route.params?.quickStartTimeChoices) ? route.params.quickStartTimeChoices : null);
       } else if (presetLeavesTime(preset)) {
-        leaveTimeOnDay(new Date());
+        leaveTimeOnDay(dayForPreset(preset));
       } else {
         setScheduledAt(dateForPreset(preset));
       }
@@ -493,7 +515,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
       setShowPicker(true);
       return;
     }
-    if (presetLeavesTime(preset)) { leaveTimeOnDay(new Date()); return; }
+    if (presetLeavesTime(preset)) { leaveTimeOnDay(dayForPreset(preset)); return; }
     setScheduledAt(dateForPreset(preset));
   }
 
@@ -636,6 +658,25 @@ export default function CreateGatheringScreen({ navigation, route }) {
     setRevealToken((n) => n + 1);
   }
 
+  // Device test 2026-11-27 (item 10): each review row opens the step that owns it, with the person's values kept (no new
+  // screen, no error marking: this is an edit, not a correction). A skipped step (What after a quick pick) has no link.
+  function editStep(key) {
+    const i = STEP_DEFS.findIndex((s) => s.key === key);
+    if (i < 0) return;
+    setAttemptedStep(null);
+    if (key === 'details') setShowMoreOptions(true);
+    setStep(i);
+  }
+  function reviewEditLink(key) {
+    if (!STEP_DEFS.some((s) => s.key === key)) return null;
+    const label = STEP_DEFS.find((s) => s.key === key).label;
+    return (
+      <TouchableOpacity onPress={() => editStep(key)} accessibilityRole="button" accessibilityLabel={`${t('ui.gatheringForm.adjust')}: ${label}`} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <Text style={styles.whenAdjustLink}>{t('ui.gatheringForm.adjust')}</Text>
+      </TouchableOpacity>
+    );
+  }
+
   async function submit() {
     // B3: synchronous, before any await. A second tap while this runs does nothing.
     if (!submitLock.tryAcquire()) return;
@@ -670,6 +711,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
         description: description.trim() || null,
         interestTag,
         activity: gatheringActivityAtPublish({ carried: carriedActivity, interestTag, title: title.trim(), description: description.trim() }),
+        cuisine: storedCuisine,
         scheduledAt: scheduledAt.toISOString(),
         isPublic,
         customLocation,
@@ -814,7 +856,16 @@ export default function CreateGatheringScreen({ navigation, route }) {
 
             <Text style={styles.label}>{t('ui.gatheringForm.activityLabel')}</Text>
             {fieldError('activity')}
-            {orderGroupsByInterests(CATEGORY_GROUPS, myInterests).map((group) => (
+            {compactActivityPicker(activityFromContext, interestTag, activityListOpen) ? (
+              <View style={styles.whenResultRow}>
+                <Text style={styles.whenResultText}>
+                  {`${categoryStyleFor(interestTag).icon} ${carriedActivity ? quickOptionLabel({ label: carriedActivity }, language) : names.tag(interestTag)}`}
+                </Text>
+                <TouchableOpacity onPress={() => setActivityListOpen(true)} accessibilityRole="button" accessibilityLabel={t('ui.gatheringForm.adjust')}>
+                  <Text style={styles.whenAdjustLink}>{t('ui.gatheringForm.adjust')}</Text>
+                </TouchableOpacity>
+              </View>
+            ) : orderGroupsByInterests(CATEGORY_GROUPS, myInterests).map((group) => (
               <View key={group.key} style={{ marginBottom: spacing.sm }}>
                 <Text style={styles.subLabel}>{group.icon} {names.group(group.key, group.label)}</Text>
                 <View style={styles.chipsWrap}>
@@ -864,6 +915,32 @@ export default function CreateGatheringScreen({ navigation, route }) {
                 </View>
               </View>
             ))}
+            {cuisineSupported && cuisineApplies(interestTag) && (
+              // Item 7 + owner 2026-11-27: an optional cuisine for a food gathering, stored as its own fact (gatherings.cuisine,
+              // 20270435), never folded into the title; carried from the words ("italian dinner") or picked here.
+              <View style={{ marginBottom: spacing.sm }}>
+                <Text style={styles.subLabel}>{t('ui.askBusiness.cuisineOptional')}</Text>
+                <View style={styles.chipsWrap}>
+                  {[...GATHERING_CUISINES, null].map((key) => {
+                    const selected = (cuisine ?? null) === key;
+                    const label = key ? cuisineName(key, language) : quickOptionLabel({ label: NO_PREFERENCE }, language);
+                    return (
+                      <TouchableOpacity
+                        key={key ?? 'none'}
+                        style={[styles.chip, selected && styles.chipSelected]}
+                        onPress={() => setCuisine(key)}
+                        activeOpacity={0.85}
+                        accessibilityLabel={label}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                      >
+                        <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
           </>
         )}
 
@@ -1450,7 +1527,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
                 </View>
                 {capacityOption === '10+' && (
                   <View style={styles.stepperRow}>
-                    <TouchableOpacity
+                    <TouchableOpacity hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                       onPress={() => { Haptics.selectionAsync(); setCapacityCustom((n) => Math.max(10, n - 1)); }}
                       style={styles.stepperButton}
                       accessibilityLabel={t('ui.gatheringForm.decreaseA11y')}
@@ -1459,7 +1536,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
                       <Text style={styles.stepperButtonText}>−</Text>
                     </TouchableOpacity>
                     <Text style={styles.stepperValue}>{t('ui.common.count.people', { count: capacityCustom })}</Text>
-                    <TouchableOpacity
+                    <TouchableOpacity hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                       onPress={() => { Haptics.selectionAsync(); setCapacityCustom((n) => n + 1); }}
                       style={styles.stepperButton}
                       accessibilityLabel={t('ui.gatheringForm.increaseA11y')}
@@ -1566,16 +1643,24 @@ export default function CreateGatheringScreen({ navigation, route }) {
               <Text style={styles.previewIcon}>{selectedStyle ? selectedStyle.icon : '🎉'}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.previewTitle}>{title || t('ui.gatheringForm.preview.untitled')}</Text>
-                {interestTag ? <Text style={styles.previewMeta}>{names.tag(interestTag)}</Text> : null}
+                {interestTag ? <Text style={styles.previewMeta}>{carriedActivity && gatheringActivityAtPublish({ carried: carriedActivity, interestTag, title: title.trim(), description: description.trim() }) === carriedActivity ? quickOptionLabel({ label: carriedActivity }, language) : names.tag(interestTag)}{storedCuisine ? ` · ${cuisineName(storedCuisine, language)}` : ''}</Text> : null}
               </View>
+              {reviewEditLink('what')}
             </View>
-            {description ? <Text style={styles.previewDescription}>{description}</Text> : null}
+            {description ? (
+              <View style={[styles.previewRow, { alignItems: 'flex-start' }]}>
+                <Text style={[styles.previewDescription, { flex: 1 }]}>{description}</Text>
+                {reviewEditLink('details')}
+              </View>
+            ) : null}
             <View style={styles.previewRow}>
               <Text style={styles.previewRowIcon}>🗓️</Text>
               <Text style={styles.previewRowText}>
-                {displayDateTime(scheduledAt, language)}
+                {/* Device test 2026-11-27 (item 10): no clock time is shown that the person never picked */}
+                {timeNeeded ? `${displayWeekdayDate(scheduledAt, language)} · ${t('ui.gatheringForm.alert.pickTime')}` : displayDateTime(scheduledAt, language)}
                 {recurrenceRule ? t(`ui.gatheringForm.preview.repeats.${recurrenceRule}`) : ''}
               </Text>
+              {reviewEditLink('whenWhere')}
             </View>
             <View style={styles.previewRow}>
               <Text style={styles.previewRowIcon}>📍</Text>
@@ -1588,6 +1673,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
                 {selectedVisibility ? t(`ui.gatheringVocab.visibility.${selectedVisibility.key}.label`) : null}{visibility === 'community' && selectedCommunity ? ` — ${selectedCommunity.name}` : ''}
                 {visibility === 'invite_only' && !showOnMap ? t('ui.gatheringForm.preview.hiddenFromMap') : ''}
               </Text>
+              {reviewEditLink('who')}
             </View>
             {womenOnly && (
               <View style={styles.previewRow}>
@@ -1682,7 +1768,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   progressStep: { flex: 1, alignItems: 'center' },
   progressDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border, marginBottom: 6 },
   progressDotActive: { backgroundColor: colors.primary },
-  progressLabel: { fontSize: 10, color: colors.textTertiary, fontWeight: '600' },
+  progressLabel: { fontSize: 12, color: colors.textTertiary, fontWeight: '600' },
   progressLabelActive: { color: colors.primary },
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs, marginTop: spacing.md },
   subLabel: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs, marginTop: spacing.sm, fontSize: 12 },
@@ -1704,12 +1790,11 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   publishCheckTitle: { ...typography.caption, color: colors.textPrimary, fontWeight: '700' },
   publishCheckRow: { marginTop: spacing.xs },
   navRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl },
-  backButton: {
-    paddingVertical: 16, paddingHorizontal: spacing.lg, borderRadius: radius.full,
+  backButton: { ...PRIMARY_BUTTON, paddingHorizontal: spacing.lg,
     borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
   },
   backButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 15 },
-  nextButton: { flex: 1, backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: 16, alignItems: 'center', ...shadow.button },
+  nextButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button },
   nextButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   publicToggle: {
     flex: 1, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1,
@@ -1718,7 +1803,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   publicToggleActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
   publicToggleText: { color: colors.textPrimary, fontWeight: '700', fontSize: 14, marginBottom: 2 },
   publicToggleTextActive: { color: colors.primary },
-  publicToggleHint: { color: colors.textTertiary, fontSize: 11 },
+  publicToggleHint: { color: colors.textTertiary, fontSize: 12 },
   publicToggleHintActive: { color: colors.primary, opacity: 0.8 },
   womenOnlyToggle: {
     flexDirection: 'row', alignItems: 'center', padding: spacing.md, borderRadius: radius.lg,
@@ -1772,7 +1857,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   stepperValue: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
   previewCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.border, padding: spacing.lg, ...shadow.card,
+    borderColor: colors.border, padding: spacing.md, ...shadow.card,
   },
   previewHeaderRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
   previewIcon: { fontSize: 32, marginRight: spacing.md },

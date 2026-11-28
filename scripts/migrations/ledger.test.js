@@ -32,6 +32,25 @@ describe('deploy preflight', () => {
     expect(L.preflight({ facts, env: envFor(facts), ledger: okLedger })).toEqual([]);
   });
 
+  test('production --check takes ONLY its own check code; a check code never deploys (owner, 2026-11-28)', () => {
+    const facts = L.migrationFacts(FILE, repo.dir);
+    const base = { NEARBY_APPROVAL_REF: 'owner, test', NEARBY_SESSION_ID: 's1' };
+    const checkCode = L.checkApprovalToken(facts);
+    expect(checkCode).toBe(`check:${facts.version}:${facts.sha256}`);
+    // the check code alone runs the check
+    expect(L.preflight({ facts, env: { ...base, NEARBY_PROD_CHECK_APPROVAL: checkCode }, ledger: okLedger, target: 'prod', check: true })).toEqual([]);
+    // the deploy code does NOT run a check (and is refused if set beside the check code)
+    expect(L.preflight({ facts, env: { ...base, NEARBY_PROD_APPROVAL: L.approvalToken(facts) }, ledger: okLedger, target: 'prod', check: true }).join()).toMatch(/missing approval: set NEARBY_PROD_CHECK_APPROVAL/);
+    expect(L.preflight({ facts, env: { ...base, NEARBY_PROD_CHECK_APPROVAL: checkCode, NEARBY_PROD_APPROVAL: L.approvalToken(facts) }, ledger: okLedger, target: 'prod', check: true }).join()).toMatch(/NEARBY_PROD_APPROVAL is set during a --check/);
+    // the check code never deploys: alone, or pasted into the deploy variable
+    expect(L.preflight({ facts, env: { ...base, NEARBY_PROD_CHECK_APPROVAL: checkCode }, ledger: okLedger, target: 'prod' }).join()).toMatch(/missing approval: set NEARBY_PROD_APPROVAL/);
+    expect(L.preflight({ facts, env: { ...base, NEARBY_PROD_APPROVAL: checkCode }, ledger: okLedger, target: 'prod' }).join()).toMatch(/does not match/);
+    // a deploy with a leftover check code is refused
+    expect(L.preflight({ facts, env: { ...base, NEARBY_PROD_APPROVAL: L.approvalToken(facts), NEARBY_PROD_CHECK_APPROVAL: checkCode }, ledger: okLedger, target: 'prod' }).join()).toMatch(/a check code never deploys/);
+    // a check code for another hash is refused
+    expect(L.preflight({ facts, env: { ...base, NEARBY_PROD_CHECK_APPROVAL: `check:${facts.version}:${'0'.repeat(64)}` }, ledger: okLedger, target: 'prod', check: true }).join()).toMatch(/does not match/);
+  });
+
   test('missing approval, generic approval, other version, other hash: all refused', () => {
     const facts = L.migrationFacts(FILE, repo.dir);
     const refuse = (approval) => L.preflight({ facts, env: envFor(facts, { NEARBY_PROD_APPROVAL: approval }), ledger: okLedger });
@@ -113,6 +132,13 @@ describe('single-transaction guarantee', () => {
     const dry = L.dryRunSql(facts, env);
     expect(dry).not.toMatch(/\bcommit;/);
     expect(dry.trimEnd()).toMatch(new RegExp(`raise exception '${L.DRY_RUN_MARK}'; end \\$nearby_dry\\$;$`));
+    // owner 2026-11-28: lock + statement timeouts, LOCAL to the transaction, before the migration's first statement
+    for (const q of [sql, dry]) {
+      expect(q.startsWith(`begin;\n${L.TX_LIMITS_SQL}\n`)).toBe(true);
+      expect(q.indexOf("set local lock_timeout = '5s'")).toBeLessThan(q.indexOf('create table public.t1'));
+      expect(q).toContain("set local statement_timeout = '120s'");
+      expect(q).not.toMatch(/\bset (session )?(lock|statement)_timeout/i);
+    }
   });
 });
 

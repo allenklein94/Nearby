@@ -13,7 +13,11 @@ import KeyboardSafeView from '../components/KeyboardSafeView';
 import FieldError from '../components/FieldError';
 import useFormErrors from '../hooks/useFormErrors';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { updateGathering, setGatheringCapacity, setGatheringCategoryIfMissing, pickGatheringCoverPhoto, uploadGatheringCoverPhoto, getSignedGatheringPhotoUrl } from '../services/gatherings';
+import { NO_PREFERENCE } from '../constants/activityRefinements';
+import { GATHERING_CUISINES, cuisineApplies, cleanGatheringCuisine, cuisineName } from '../utils/gatheringCuisine';
+import useGatheringCuisineSupported from '../hooks/useGatheringCuisineSupported';
+import { quickOptionLabel } from '../i18n/optionLabels';
+import { setGatheringCuisine, updateGathering, setGatheringCapacity, setGatheringCategoryIfMissing, pickGatheringCoverPhoto, uploadGatheringCoverPhoto, getSignedGatheringPhotoUrl } from '../services/gatherings';
 import { screenUserContent, blockedByScreening, handledScreeningRefusal } from '../services/userContentScreening';
 import { UGC_KINDS } from '../utils/ugcText';
 import { useTheme } from '../context/ThemeContext';
@@ -26,7 +30,7 @@ import useCategoryNames from '../hooks/useCategoryNames';
 import { useLanguage } from '../context/LanguageContext';
 import { displayDateTime } from '../i18n/display';
 import ToggleRow from '../components/ToggleRow';
-import { disabledButtonStyle } from '../constants/buttonStates';
+import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
 // Labels come from ui.gatheringVocab.vibe.<column> (the same wording GatheringDetail shows).
 const VIBE_SCALES = [
   { key: 'energyLevel', column: 'energy_level' },
@@ -84,6 +88,9 @@ export default function EditGatheringScreen({ route, navigation }) {
   // A gathering made before the category became required has none; the host can fill it in (never change one).
   const missingCategory = !gathering.interest_tag;
   const [newCategory, setNewCategory] = useState(null);
+  // 2026-11-27: the gathering's optional cuisine (20270435), edited here, saved on its own write.
+  const [cuisine, setCuisine] = useState(gathering.cuisine ?? null);
+  const cuisineSupported = useGatheringCuisineSupported(); // 2026-11-28: no cuisine choice until the server stores it
   const [timelineSteps, setTimelineSteps] = useState(gathering.timeline_steps ?? []);
   const [coverPhotoPath, setCoverPhotoPath] = useState(gathering.cover_photo_path ?? null);
   const [coverPhotoUrl, setCoverPhotoUrl] = useState(null);
@@ -188,6 +195,9 @@ export default function EditGatheringScreen({ route, navigation }) {
       const nextCapacity = limitAttendees ? capacity : null;
       if ((gathering.capacity ?? null) !== nextCapacity) await setGatheringCapacity(gathering.id, nextCapacity);
       if (missingCategory && newCategory) await setGatheringCategoryIfMissing(gathering.id, newCategory);
+      const finalTag = missingCategory ? newCategory : gathering.interest_tag;
+      const cleanCuisine = cleanGatheringCuisine(cuisine, finalTag);
+      if (cuisineSupported && cleanCuisine !== (gathering.cuisine ?? null)) await setGatheringCuisine(gathering.id, cleanCuisine);
       if (held) showSuccessToast(t('ui.shared.contentHeldTitle'), t('ui.shared.contentHeld'));
       else showSuccessToast(t('ui.gatheringForm.edit.updated'), t('ui.gatheringForm.edit.updatedBody'));
       navigation.goBack();
@@ -248,6 +258,30 @@ export default function EditGatheringScreen({ route, navigation }) {
                   </View>
                 </View>
               ))}
+            </>
+          )}
+
+          {cuisineSupported && cuisineApplies(missingCategory ? newCategory : gathering.interest_tag) && (
+            <>
+              <Text style={styles.label}>{t('ui.askBusiness.cuisineOptional')}</Text>
+              <View style={styles.chipsWrap}>
+                {[...GATHERING_CUISINES, null].map((key) => {
+                  const selected = (cuisine ?? null) === key;
+                  const label = key ? cuisineName(key, language) : quickOptionLabel({ label: NO_PREFERENCE }, language);
+                  return (
+                    <TouchableOpacity
+                      key={key ?? 'none'}
+                      style={[styles.chip, selected && styles.chipSelected]}
+                      onPress={() => setCuisine(key)}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      accessibilityState={{ selected }}
+                    >
+                      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </>
           )}
 
@@ -569,7 +603,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs, marginTop: spacing.md },
   helper: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.xs },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.full ?? 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full ?? 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.textPrimary, fontSize: 14 },
   chipTextSelected: { color: '#fff', fontWeight: '600' },
@@ -586,13 +620,13 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   scaleOptionText: { color: colors.textSecondary, fontWeight: '700', fontSize: 14 },
   scaleOptionTextSelected: { color: colors.primary },
   scaleLabelsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  scaleEndLabel: { color: colors.textTertiary, fontSize: 11 },
+  scaleEndLabel: { color: colors.textTertiary, fontSize: 12 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md },
   timelineRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   timelineTimeInput: { width: 90 },
   timelineRemoveButton: { paddingHorizontal: spacing.xs },
   timelineRemoveText: { color: colors.textTertiary, fontSize: 20, fontWeight: '700' },
   addStepText: { color: colors.primary, fontWeight: '700', fontSize: 14, marginTop: spacing.xs },
-  button: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: 16, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
+  button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
   buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

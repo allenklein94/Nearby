@@ -37,7 +37,7 @@ export default function FromWhatYouSaidCard({ rows, labelFor, valueFor, guidance
         const v = steps[i] ?? null;
         return (
           <Animated.View key={r.layer} style={v ? { opacity: infoOpacity(v), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [T.risePx, 0] }) }] } : null}>
-            <Text style={{ color: colors.text, marginTop: 2 }}>
+            <Text style={{ color: colors.textPrimary, marginTop: 2 }}>
               <Text style={{ color: colors.textSecondary }}>{labelFor(r)}: </Text>{valueFor(r)}
             </Text>
           </Animated.View>

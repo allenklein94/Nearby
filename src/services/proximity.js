@@ -28,6 +28,8 @@ import { calculateCompatibility } from './compatibility';
 import { getMyActiveLiveTrackingSession } from './liveTracking';
 import { mergeCrossedPathsSignals } from './crossedPathsSignals';
 import { isDatingOptedIn } from '../utils/datingCountConsent';
+import { presenceSharingAllowed, wideAreaAllowed, backgroundTaskNeeded } from '../utils/presenceConsent';
+import { getMyCrossedPathsSharing } from './crossedPathsSharing';
 import { appearancePreferencesOf, rankDatingCandidates } from '../utils/datingAppearance';
 import { readWithOptionalColumns } from '../utils/optionalProfileColumns';
 import { sharedDatingFacts } from '../utils/datingCardReasons';
@@ -80,6 +82,20 @@ function wideAreaLabel(latitude, longitude) {
   return `${bucketLat},${bucketLng}`;
 }
 
+// What this person allows the phone to send (utils/presenceConsent.js). Any read failure = send nothing.
+export async function readPresenceConsent() {
+  try {
+    const [{ data: profile, error }, crossedPathsOn] = await Promise.all([
+      readMyProfile('onboarding_motivations, open_to_friend_discovery'),
+      getMyCrossedPathsSharing().catch(() => false),
+    ]);
+    if (error || !profile) return { presence: false, wideArea: false };
+    return { presence: presenceSharingAllowed({ profile, crossedPathsOn }), wideArea: wideAreaAllowed({ profile }) };
+  } catch {
+    return { presence: false, wideArea: false };
+  }
+}
+
 async function sendPresenceReport(latitude, longitude) {
   const area = coarseAreaLabel(latitude, longitude);
 
@@ -88,25 +104,29 @@ async function sendPresenceReport(latitude, longitude) {
   const userId = sessionData?.session?.user?.id;
   if (!token || !userId) return;
 
-  await functionFetch(functionUrl('report-presence'), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ area }),
-  }).catch((err) => console.error('background presence report failed', err));
+  const consent = await readPresenceConsent();
+  if (consent.presence) {
+    await functionFetch(functionUrl('report-presence'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ area }),
+    }).catch((err) => console.error('background presence report failed', err));
+  }
 
-  // Same location fetch, no extra permission prompt or GPS call —
-  // just also updates the much coarser wide_area bucket used by
-  // Browse mode.
-  await supabase
-    .from('profiles')
-    .update({ wide_area: wideAreaLabel(latitude, longitude) })
-    .eq('id', userId)
-    .then(({ error }) => {
-      if (error) console.error('wide_area update failed', error);
-    });
+  // Same location fetch, no extra permission prompt or GPS call: the much coarser wide_area bucket used by Browse mode,
+  // only for someone in Dating.
+  if (consent.wideArea) {
+    await supabase
+      .from('profiles')
+      .update({ wide_area: wideAreaLabel(latitude, longitude) })
+      .eq('id', userId)
+      .then(({ error }) => {
+        if (error) console.error('wide_area update failed', error);
+      });
+  }
 
   // Same location fetch again — if the person has an active Live
   // Tracking session (started from a chat's Date Safety check-in),
@@ -148,7 +168,18 @@ TaskManager.defineTask(BACKGROUND_LOCATION_TASK, async ({ data, error }) => {
   }
 });
 
+// Runs the background task only while it has something it may send (presenceConsent.js): presence for someone in a Crossed
+// Paths pool, or an active live tracking session. Otherwise it is stopped and background permission is never asked for.
+// Called at sign-in, after the Crossed Paths switch changes and after live tracking starts.
 export async function startBackgroundPresenceReporting() {
+  const [consent, session] = await Promise.all([
+    readPresenceConsent(),
+    getMyActiveLiveTrackingSession().catch(() => null),
+  ]);
+  if (!backgroundTaskNeeded({ presenceAllowed: consent.presence, liveTrackingActive: !!session })) {
+    await stopBackgroundPresenceReporting().catch(() => {});
+    return;
+  }
   const hasBackgroundPermission = await requestBackgroundLocationPermission();
   if (!hasBackgroundPermission) {
     console.log('Background location permission not granted; foreground-only presence reporting will be used.');

@@ -6,7 +6,9 @@ import { peopleTonightBanner, countTonightSupply } from '../utils/meetTonight';
 import { presentRecoverableError } from '../utils/recoverableError';
 import EmptyCopy from '../components/EmptyCopy';
 import { isFamilyView, gatheringDeclaresFamily, partnerDeclaresFamily } from '../utils/familyDeclared';
-import { contextHasCuisines, offerInContext, applyCuisine, cuisineChips, cuisineConstraintFromText, cuisineLabel } from '../utils/cuisineFilter';
+import { contextHasCuisines, offerInContext, applyCuisine, applyGatheringCuisine, cuisineChips, cuisineConstraintFromText, cuisineLabel } from '../utils/cuisineFilter';
+import { attachGatheringCuisines } from '../services/gatherings';
+import useGatheringCuisineSupported from '../hooks/useGatheringCuisineSupported';
 import { getNearbyMatches } from '../services/proximity';
 import { getFriendDiscoveryCandidates } from '../services/friendDiscovery';
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
@@ -38,7 +40,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getSignedStoryUrl, getBusinessMomentsGrouped, captureStoryMedia, uploadStory } from '../services/stories';
 import { getSignedPhotoUrl } from '../services/photos';
-import { getNearbyGatherings, searchGatherings, getSignedGatheringPhotoUrl, getGatheringFitReasons, getMyInterestedGatheringIds } from '../services/gatherings';
+import { getNearbyGatheringsResult, searchGatherings, getSignedGatheringPhotoUrl, getGatheringFitReasons, getMyInterestedGatheringIds } from '../services/gatherings';
 import useNotInterested from '../hooks/useNotInterested';
 import useCardInterested from '../hooks/useCardInterested';
 import CardInterestedStar from '../components/CardInterestedStar';
@@ -114,7 +116,10 @@ import { foundBlockShownIds, withoutFoundBlock } from '../utils/searchTopDedupe'
 import { matchesDateFilter, DATE_OPTIONS } from '../utils/gatheringDateFilter';
 import { quickOptionLabel } from '../i18n/optionLabels';
 import { activitySuggestions } from '../utils/activitySuggestions';
-import { applyGatheringFilters, gatheringFiltersFromParams, GATHERING_FILTER_DEFAULTS, hasActiveGatheringFilters, toggleForYou, selectCategory, selectActivity, pickedActivity, clearPick, createParamsFromGatheringFilters, PRICE_FILTER_OPTIONS, PLAN_KIND_FILTER_OPTIONS } from '../utils/gatheringFilters';
+import { isFreshDiscoverEntry, sessionPredatesFreshEntry } from '../utils/discoverEntry';
+import { discoverLandingState, mapEmptyReason } from '../utils/discoverStatus';
+import LoadErrorState from '../components/LoadErrorState';
+import { filtersForNewAsk, applyGatheringFilters, gatheringFiltersFromParams, GATHERING_FILTER_DEFAULTS, hasActiveGatheringFilters, toggleForYou, selectCategory, selectActivity, pickedActivity, clearPick, createParamsFromGatheringFilters, PRICE_FILTER_OPTIONS, PLAN_KIND_FILTER_OPTIONS } from '../utils/gatheringFilters';
 import useMyInterests from '../hooks/useMyInterests';
 import { canonicalizeInterests } from '../constants/interestGraph';
 import { lightenHex } from '../utils/colorUtils';
@@ -144,6 +149,8 @@ import { filterOpenNow, gatheringEntity, placeEntity, perkEntity } from '../util
 import { placesNeedFetch } from '../utils/placesFetchPlan';
 import { gatheringActionOpenParams } from '../utils/primaryAction';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import { Ionicons } from '@expo/vector-icons';
+import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE, switchToIcon } from '../constants/functionalIcons';
 
 // Phase 8 (CLAUDE.md, Discover visual hierarchy) -- real, disclosed
 // thresholds against getGatheringFitReasons()'s real 0-22 score range
@@ -467,9 +474,23 @@ export default function DiscoverHubScreen({ navigation, route }) {
   const lastSynced = useRef(null); // {sessionId, updatedAt} last known to match the account
   const clearedSession = useRef(null);
   const accountApplied = useRef(false);
+  // When the person last opened a clean Discover (a general entry, utils/discoverEntry.js); asks saved before it never restore.
+  // A contextual entry (a Home tile, the weather card, a perk link) counts too: it is its own request.
+  const freshEntrySince = useRef(isFreshDiscoverEntry(route.params) ? route.params.freshDiscovery
+    : (route.params?.initialTypeTab || route.params?.initialEnvironment ? Date.now() : null));
   function applyAccountSession(session, editAtStart) {
     if (localEdit.current !== editAtStart) return;
     accountApplied.current = true;
+    if (session && sessionPredatesFreshEntry(session, freshEntrySince.current)) {
+      // the person opened a clean Discover after this ask (utils/discoverEntry.js): end it everywhere, never restore it
+      discoverSession.clear(myUserId);
+      if (clearedSession.current !== session.sessionId) {
+        clearedSession.current = session.sessionId;
+        pushClear(session.sessionId).catch((e) => console.warn('Discover session clear not synced', e?.message));
+      }
+      lastSynced.current = null;
+      return;
+    }
     if (sameSession(session, lastSynced.current)) return;
     lastSynced.current = session ? { sessionId: session.sessionId, updatedAt: session.updatedAt } : null;
     if (!session) {
@@ -489,6 +510,15 @@ export default function DiscoverHubScreen({ navigation, route }) {
     syncDiscoverSession(myUserId)
       .then((session) => applyAccountSession(session, editAtStart))
       .catch((e) => console.warn('Discover session sync unavailable; using this device', e?.message));
+  }
+  // The previous typed ask (or Surprise Me) leaves the screen and its saved session ends: a new entry is a new request.
+  function endPreviousAsk() {
+    ++intentSearchRequestId.current; // an ask still loading never lands afterwards
+    setIntentSearching(false);
+    if (intentSearch || restoreFailed) endSearchSession();
+    setIntentSearch(null);
+    setDiscoverSurprise(null);
+    setSearchQuery('');
   }
   function endSearchSession() {
     ++localEdit.current;
@@ -549,6 +579,22 @@ export default function DiscoverHubScreen({ navigation, route }) {
     const p = route.params;
     if (!p || p === appliedParamsRef.current) return;
     appliedParamsRef.current = p;
+    if (isFreshDiscoverEntry(p)) {
+      // A general entry ("Explore Nearby"): a new discovery session, nothing from the last entry or ask carried over.
+      freshEntrySince.current = p.freshDiscovery;
+      linkReturnRef.current = null;
+      endPreviousAsk();
+      setPeopleFromAsk(null);
+      setMode('things');
+      setTypeFilter('all');
+      setGatheringFilters(GATHERING_FILTER_DEFAULTS);
+      setEnvironmentFilter(null);
+      setOpenNowOnly(false);
+      setDateView(null);
+      closeContext();
+      clearPerkSelection();
+      return;
+    }
     // a new navigation into Discover carries its own context (Home's people ask: what it understood, for the chips)
     setPeopleFromAsk(p.understood ? { tonight: false, understood: p.understood, inPlace: false } : null);
     // Owner item 27 (2026-10-11) reopens item 206's "a navigation never lands inside a date view" for this one link only.
@@ -564,6 +610,9 @@ export default function DiscoverHubScreen({ navigation, route }) {
       setDateView(p.openDateView);
       return;
     }
+    // A contextual entry (a Home tile, the weather card, a perk link) is its own request: an earlier typed ask in the search
+    // box ends instead of showing beside it (device test, owner 2026-11-27). People entries keep their own handling above.
+    if (p.initialTypeTab || p.initialEnvironment) { freshEntrySince.current = Date.now(); endPreviousAsk(); }
     if (p.initialMode === 'things' || p.initialMode === 'people') setMode(p.initialMode);
     if (p.initialPeopleSubMode === 'dating' || p.initialPeopleSubMode === 'friends') setPeopleSubMode(p.initialPeopleSubMode);
     if (p.initialTypeTab) setTypeFilter(p.initialTypeTab);
@@ -899,6 +948,8 @@ export default function DiscoverHubScreen({ navigation, route }) {
   // position instead of a loader pushing everything down.
   const [coreLoadedOnce, setCoreLoadedOnce] = useState(false);
   const showCoreLoader = loadingCore && !coreLoadedOnce;
+  // Device test 2026-11-27: the gatherings read failed (a network or server error), so the list is not "nothing nearby".
+  const [coreFailed, setCoreFailed] = useState(false);
   const [loadingPlaces, setLoadingPlaces] = useState(false);
   const placesRequestId = useRef(0);
 
@@ -993,7 +1044,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
       // rather than waiting on the location permission check + GPS fix
       // below (which can itself take a couple of seconds) before even
       // kicking them off.
-      const gatheringsPromise = getNearbyGatherings('wide');
+      const gatheringsPromise = getNearbyGatheringsResult('wide');
       const publicCommunitiesPromise = getPublicCommunities();
       const myCommunitiesPromise = getMyCommunities();
 
@@ -1006,7 +1057,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
         setUserLocation(loc);
       }
 
-      const [gatheringsData, publicCommunities, myCommunities, offersData, businessesData, redemptionRows] = await Promise.all([
+      const [gatheringsResult, publicCommunities, myCommunities, offersData, businessesData, redemptionRows] = await Promise.all([
         gatheringsPromise,
         publicCommunitiesPromise,
         myCommunitiesPromise,
@@ -1015,6 +1066,8 @@ export default function DiscoverHubScreen({ navigation, route }) {
         getMyRedemptionRows().catch(() => []),
       ]);
 
+      const gatheringsData = gatheringsResult.data;
+      setCoreFailed(!!gatheringsResult.error);
       const joinedCommunityIds = new Set(myCommunities.map((c) => c.id));
       joinedCommunityIdsRef.current = joinedCommunityIds;
       setGatherings(gatheringsData);
@@ -1041,6 +1094,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
       }
     } catch (e) {
       console.error('Discover loadCore failed', e);
+      setCoreFailed(true);
     }
     setLoadingCore(false);
   }
@@ -1416,7 +1470,30 @@ export default function DiscoverHubScreen({ navigation, route }) {
   const cuisineRowVisible = !!expandedContext && contextHasCuisines(contextScope.tags);
   const activeCuisine = cuisineRowVisible ? cuisineFilter : null;
   const activeCuisineLabel = activeCuisine ? cuisineLabel(activeCuisine) : null;
-  const contextCuisineChips = cuisineRowVisible ? cuisineChips(contextOffersBroad, activeCuisine) : [];
+  // Owner 2026-11-28: gatherings in this view join the cuisine filter by their own DECLARED cuisine (20270435), read once per
+  // set of rows; before the column exists (or while the read is pending) no gathering carries one, so none is ever claimed.
+  const cuisineGatheringsSupported = useGatheringCuisineSupported();
+  const [gatheringCuisineById, setGatheringCuisineById] = useState({});
+  const cuisineCandidateRows = cuisineRowVisible ? [...contextGatheringsAll, ...contextOtherTimeAll] : [];
+  const cuisineCandidateKey = cuisineGatheringsSupported ? cuisineCandidateRows.map((g) => g.id).sort().join(',') : '';
+  useEffect(() => {
+    if (!cuisineCandidateKey) return undefined;
+    let live = true;
+    const ids = cuisineCandidateKey.split(',');
+    attachGatheringCuisines(ids.map((id) => ({ id }))).then((rows) => {
+      if (!live) return;
+      setGatheringCuisineById((prev) => {
+        const next = { ...prev };
+        for (const r of rows) if (r && 'cuisine' in r) next[r.id] = r.cuisine ?? null;
+        return next;
+      });
+    });
+    return () => { live = false; };
+  }, [cuisineCandidateKey]);
+  const withDeclaredCuisine = (g) => (g && g.id in gatheringCuisineById ? { ...g, cuisine: gatheringCuisineById[g.id] } : g);
+  const contextCuisineGatheringsAll = cuisineGatheringsSupported ? byLadder(cuisineCandidateRows.map(withDeclaredCuisine)) : [];
+  const contextCuisineGatherings = activeCuisine && cuisineGatheringsSupported ? applyGatheringCuisine(contextCuisineGatheringsAll, activeCuisine) : [];
+  const contextCuisineChips = cuisineRowVisible ? cuisineChips(contextOffersBroad, activeCuisine, contextCuisineGatheringsAll) : [];
   const contextOffers = applyCuisine(contextOffersBroad, activeCuisine);
   const cuisineMatchesAnyTime = activeCuisine ? applyCuisine(contextOffersAnyTime, activeCuisine) : [];
   // The one real topic label this context is about, regardless of which
@@ -1606,6 +1683,13 @@ export default function DiscoverHubScreen({ navigation, route }) {
   const communitiesToShow = capList(filteredCommunities, 'activities');
   const offersToShow = capList(withoutFoundBlock(filteredOffers, 'offers', topShown), 'offers');
   const placesToShow = capList(visiblePlaces, 'places');
+  // Device test 2026-11-27: what the plain All view really lays out, so a blank screen says why (utils/discoverStatus.js).
+  const allViewShownCount = discoverSections.reduce((n, sec) => n + (sec.items?.length ?? 0), 0)
+    + topCategoryGatherings.length + notableGatherings.length + communitiesToShow.length + offersToShow.length
+    + happeningNearby.length + (showPlaces ? placesToShow.length : 0);
+  const landingState = discoverLandingState({
+    loadedOnce: coreLoadedOnce, loading: loadingCore, failed: coreFailed, hasLocation: !!userLocation, shownCount: allViewShownCount,
+  });
   const onTopOrNotTabbed = !resultTabsActive || resultTab === 'top';
   // "See all" inside a preview: switches to that result tab during a search, else to the type tab as before.
   const seeAllVisible = (kind) => (resultTabsActive ? resultTab === 'top' : isAll);
@@ -1785,8 +1869,14 @@ export default function DiscoverHubScreen({ navigation, route }) {
         onPhase: (p) => { if (thisRequestId === intentSearchRequestId.current) setIntentPhase({ ...p, typedText }); },
       });
       if (thisRequestId !== intentSearchRequestId.current) return;
-      // "what's open" / "still open" turns on the same Open-now chip (one definition, utils/operatingStatus.js).
-      if (result.openNowOnly) setOpenNowOnly(true);
+      // Device test (owner, 2026-11-27): a NEW request replaces the previous one's activity, category, time and setting
+      // (utils/gatheringFilters.js filtersForNewAsk); its own words then say what it understood. "what's open" / "still open"
+      // turns on the same Open-now chip (one definition, utils/operatingStatus.js); otherwise a new ask starts with it off.
+      setGatheringFilters((cur) => filtersForNewAsk(cur));
+      setEnvironmentFilter(null);
+      setDateView(null);
+      closeContext();
+      setOpenNowOnly(result.openNowOnly === true);
       if (result.outcome === 'business_partner') {
         setIntentSearch(null);
         routeClassifiedIntentToCreation(navigation, result.classifyResult, typedText);
@@ -1829,6 +1919,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
     if (!myUserId || sessionCheckedFor.current === myUserId) return;
     sessionCheckedFor.current = myUserId;
     if (searchQuery || intentSearch) return;
+    if (freshEntrySince.current) { discoverSession.clear(myUserId); return; } // opened clean: the saved ask is not restored
     // the device cache first (instant), then the account (the source of truth) replaces it if another device changed it
     discoverSession.load(myUserId).then((saved) => {
       if (!saved || sessionCheckedFor.current !== myUserId || accountApplied.current) return;
@@ -2081,6 +2172,18 @@ export default function DiscoverHubScreen({ navigation, route }) {
   const mapDeals = showPerks ? filteredOffers.filter((o) => o.latitude != null && o.longitude != null) : [];
   // A business that goes to its customers has no pin (only a rounded area is stored; utils/businessLocationMode.js); it stays in the list.
   const mapBusinesses = showPerks ? shownBusinesses.filter(hasMapPin) : [];
+  // The map's own reason for showing no pins (same rule; `narrowed` = anything limiting what can be pinned).
+  const mapPinCount = (showGatherings ? filteredGatherings.length : 0) + (mapDeals?.length ?? 0) + (mapBusinesses?.length ?? 0);
+  const mapReason = viewStyle === 'map' ? mapEmptyReason({
+    pinCount: mapPinCount, loadedOnce: coreLoadedOnce, loading: loadingCore, failed: coreFailed, hasLocation: !!userLocation,
+    narrowed: isSearching || !isAll || gatheringFiltersOn || !!environmentFilter || openNowActive,
+  }) : null;
+  const mapNotice = mapReason ? {
+    id: mapReason,
+    action: mapReason === 'map_load_failed' ? { label: t('ui.shared.loadError.retry'), onPress: loadCore }
+      : mapReason === 'map_location_off' ? { label: t('ui.home.locationCta'), onPress: enableLocation }
+      : { label: t('ui.discover.toList'), onPress: () => setViewStyle('list') },
+  } : null;
 
   const activeModeInfo = DISCOVER_MODES.find((m) => m.key === mode);
 
@@ -2644,9 +2747,9 @@ export default function DiscoverHubScreen({ navigation, route }) {
 
         {mode === 'things' && !expandedContext && !dateViewData && (
           <>
-            <Text style={styles.searchPrompt} accessibilityRole="header">{t('ui.discover.lookingFor')}</Text>
+            {/* Device test (owner, 2026-11-27): "What are you looking for?" is the header's subtitle; it is not repeated here. */}
             <View style={styles.searchBarWrap}>
-              <Text style={styles.searchIcon}>🔍</Text>
+              <Ionicons name={FUNCTIONAL_ICONS.search} size={16} color={colors.textTertiary} style={{ marginRight: 6 }} />
               <TextInput
                 style={styles.searchInput}
                 placeholder={t('ui.discover.searchPlaceholder')}
@@ -2683,7 +2786,9 @@ export default function DiscoverHubScreen({ navigation, route }) {
             {gatheringTabActive && searchFocused && renderActivitySuggestions()}
 
             <View style={styles.filterRow}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+              {/* Device test (owner, 2026-11-27): the chips ran under the fixed List | Map button. The list now takes only the
+                  room beside it and its last chip scrolls fully clear of the button. */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: spacing.sm, paddingRight: spacing.md }}>
                 {(resultTabsActive ? resultTabs : discoverTypeFilters(TYPE_FILTERS, googleDiscovery)).map((f) => {
                   const active = resultTabsActive ? resultTab === f.key : typeFilter === f.key;
                   return (
@@ -2703,13 +2808,13 @@ export default function DiscoverHubScreen({ navigation, route }) {
                 {renderEnvironmentChip()}
               </ScrollView>
               {showViewToggle && (
-                <TouchableOpacity
+                <TouchableOpacity hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                   style={styles.viewToggleButton}
                   onPress={() => { setRestoreMapRegion(mapRegionToRestore(mapRegionRef.current, mapContext)); setViewStyle(viewStyle === 'list' ? 'map' : 'list'); }}
                   accessibilityLabel={t(viewStyle === 'list' ? 'ui.discover.toMap' : 'ui.discover.toList')}
                   accessibilityRole="button"
                 >
-                  <Text style={styles.viewToggleIcon}>{viewStyle === 'list' ? '🗺️' : '📋'}</Text>
+                  <Ionicons name={switchToIcon(viewStyle, ['list', 'map'])} size={FUNCTIONAL_ICON_SIZE - 3} color={colors.textPrimary} />
                 </TouchableOpacity>
               )}
             </View>
@@ -2806,14 +2911,14 @@ export default function DiscoverHubScreen({ navigation, route }) {
                   );
                 })}
               </View>
-              <TouchableOpacity
+              <TouchableOpacity hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 style={styles.postStoryButton}
                 onPress={handlePostStory}
                 disabled={postingStory}
                 accessibilityLabel={t('ui.discover.postStory')}
                 accessibilityRole="button"
               >
-                {postingStory ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={styles.postStoryButtonIcon}>📷</Text>}
+                {postingStory ? <ActivityIndicator size="small" color={colors.primary} /> : <Ionicons name={FUNCTIONAL_ICONS.camera} size={FUNCTIONAL_ICON_SIZE} color={colors.primary} />}
               </TouchableOpacity>
             </View>
           </View>
@@ -2835,7 +2940,15 @@ export default function DiscoverHubScreen({ navigation, route }) {
            secondary section underneath, never a peer tab. */
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {activeCuisine ? (
-            <Text style={styles.contextGroupNote}>{t('ui.discover.cuisineNote', { cuisine: activeCuisineLabel })}</Text>
+            <Text style={styles.contextGroupNote}>{t(cuisineGatheringsSupported ? 'ui.discover.cuisineNoteWithGatherings' : 'ui.discover.cuisineNote', { cuisine: activeCuisineLabel })}</Text>
+          ) : null}
+          {activeCuisine && cuisineGatheringsSupported ? (
+            <>
+              <Text style={styles.sectionHeader}>{t('ui.discover.typeFilter.gatherings')}</Text>
+              {contextCuisineGatherings.length > 0
+                ? <View>{contextCuisineGatherings.map(renderContextGatheringRow)}</View>
+                : <Text style={styles.contextGroupNote}>{t('ui.discover.cuisineGatheringsNone', { cuisine: activeCuisineLabel })}</Text>}
+            </>
           ) : null}
           {!activeCuisine && (<>
           {contextFriendLine ? <Text style={styles.contextGroupNote}>{contextFriendLine}</Text> : null}
@@ -3046,6 +3159,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
             onSelectArea={mapAreasShown ? openMapArea : undefined}
             restoreRegion={restoreMapRegion}
             onRegionChangeComplete={(r) => { mapRegionRef.current = rememberMapRegion(r, mapContext); }}
+            emptyNotice={mapNotice}
           />
         </View>
       ) : (
@@ -3116,7 +3230,9 @@ export default function DiscoverHubScreen({ navigation, route }) {
               logic the dedicated Gatherings screen's own "When" filter
               uses) and hides itself when genuinely empty, same as every
               other section on this screen -- no fabricated placeholder. */}
-          {!loadingCore && !userLocation && isAll && !isSearching && (
+          {/* Device test 2026-11-27: a failed read says so with Try Again (any type tab), never "nothing nearby". */}
+          {!isSearching && landingState === 'error' && <LoadErrorState onRetry={loadCore} />}
+          {isAll && !isSearching && landingState === 'location_off' && (
             <View style={{ marginBottom: spacing.md }}>
               <Text style={styles.emptyTextTight}>{t('ui.discover.locationBody')}</Text>
               <TouchableOpacity onPress={enableLocation} accessibilityLabel={t('ui.home.locationA11y')} accessibilityRole="button">
@@ -3161,6 +3277,21 @@ export default function DiscoverHubScreen({ navigation, route }) {
               )}
             </React.Fragment>
           ))}
+          {/* Device test 2026-11-27: the All view's reads answered and nothing is here: say so, with a real next step (start
+              one; the Browse rail above stays for other activities). Never shown while loading or after a failed read. */}
+          {isAll && !isSearching && !dateView && !expandedContext && landingState === 'empty' && (
+            <View style={{ paddingVertical: spacing.lg }}>
+              <EmptyCopy id="discover_nothing_nearby" />
+              <TouchableOpacity
+                onPress={() => navigation.navigate('CreateGathering')}
+                accessibilityLabel={t('ui.gatherings.startA11y')}
+                accessibilityRole="button"
+                style={{ alignSelf: 'center', marginTop: spacing.sm }}
+              >
+                <Text style={styles.emptyActionText}>{t('ui.gatherings.start')}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           {/* Item 39 ("search should understand the same language as the
               intent box"): a real natural-language understanding of the
@@ -3376,7 +3507,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
               (unaffected by the P1 item 14 redesign above, which only
               replaces the default "All" landing view). */}
           {/* B3: the Gatherings tab with nothing to show says why, with the old feed's next steps (never a dead end). */}
-          {gatheringTabActive && !isSearching && coreLoadedOnce && !showCoreLoader && filteredGatherings.length === 0 && (() => {
+          {gatheringTabActive && !isSearching && coreLoadedOnce && !showCoreLoader && !coreFailed && filteredGatherings.length === 0 && (() => {
             const f = gatheringFilters;
             const filtered = gatheringFiltersOn || !!environmentFilter || openNowActive;
             const label = pickedActivity(f) ? quickOptionLabel({ label: f.pick }, language) : (f.category ? names.tag(f.category) : '');
@@ -3822,7 +3953,6 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md,
     borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm,
   },
-  searchPrompt: { fontSize: 17, fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.xs },
   // Item 44: the screen's one visual hero -- taller, a slightly heavier
   // border, and a subtle card shadow, so it reads as the obvious place for
   // the eye to land instead of one pill among several similar ones.
@@ -3839,7 +3969,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   openNowNote: { color: colors.textTertiary, fontSize: 12, marginBottom: spacing.sm },
   filterChip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
+    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
   },
   filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   filterChipIcon: { fontSize: 13, marginRight: 4 },
@@ -3857,16 +3987,16 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     width: 128, backgroundColor: colors.surface, borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.border, padding: spacing.sm,
   },
-  nowCardImage: { width: '100%', height: 64, borderRadius: radius.md, marginBottom: spacing.xs },
+  nowCardImage: { width: '100%', height: 64, borderRadius: radius.lg, marginBottom: spacing.xs },
   nowCardIconWrap: { alignItems: 'center', justifyContent: 'center' },
   nowCardTitle: { color: colors.textPrimary, fontWeight: '700', fontSize: 13 },
-  nowCardSubtitle: { color: colors.textTertiary, fontSize: 11, marginTop: 2 },
+  nowCardSubtitle: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
   // The new Categories browse row -- plain chips (no active/selected
   // state, since tapping navigates into an expanded context rather than
   // toggling a filter that stays on this same row).
   categoryChip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: 6,
+    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, gap: 6,
   },
   categoryChipIcon: { fontSize: 14 },
   categoryChipText: { color: colors.textPrimary, fontWeight: '700', fontSize: 12 },
@@ -3881,7 +4011,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // new color introduced for one card.
   createItCard: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5,
-    borderColor: colors.primary, padding: spacing.lg, marginTop: spacing.lg, alignItems: 'center',
+    borderColor: colors.primary, padding: spacing.md, marginTop: spacing.lg, alignItems: 'center',
   },
   createItTitle: { ...typography.headline, color: colors.textPrimary, textAlign: 'center' },
   createItSubtitle: { color: colors.textSecondary, fontSize: 13, marginTop: 4, textAlign: 'center' },
@@ -3893,17 +4023,17 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   card: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
     borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
-    padding: spacing.lg, marginBottom: spacing.md, ...shadow.card,
+    padding: spacing.md, marginBottom: spacing.md, ...shadow.card,
   },
   cardImage: { width: 44, height: 44, borderRadius: radius.md, marginRight: spacing.md },
   cardIconWrap: {
-    width: 44, height: 44, borderRadius: radius.md, marginRight: spacing.md,
+    width: 44, height: 44, borderRadius: radius.lg, marginRight: spacing.md,
     alignItems: 'center', justifyContent: 'center',
   },
   cardIcon: { fontSize: 22 },
   cardTitle: { ...typography.headline, color: colors.textPrimary },
   cardSubtitle: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
-  cardChevron: { color: colors.textTertiary, fontSize: 24 },
+  cardChevron: { color: colors.textTertiary, fontSize: 20 },
   // Phase 8 (CLAUDE.md, Discover visual hierarchy) -- the standard-tier
   // card's real next-action word (coral, an actual action) vs. the
   // current user's own real RSVP state (muted, informational only --
@@ -3923,7 +4053,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   heroScrim: { ...StyleSheet.absoluteFillObject },
   heroEyebrow: {
     position: 'absolute', top: spacing.sm, left: spacing.sm,
-    color: '#FFFFFF', fontSize: 10, fontWeight: '700', letterSpacing: 0.6,
+    color: '#FFFFFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.6,
     backgroundColor: 'rgba(0,0,0,0.32)', paddingHorizontal: spacing.sm, paddingVertical: 3,
     borderRadius: radius.full, overflow: 'hidden',
   },
@@ -3931,7 +4061,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between',
     padding: spacing.md, paddingTop: spacing.xl,
   },
-  heroTitle: { color: '#FFFFFF', fontWeight: '800', fontSize: 17, marginBottom: 2 },
+  heroTitle: { color: '#FFFFFF', fontWeight: '800', fontSize: 16, marginBottom: 2 },
   heroMeta: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontWeight: '500' },
   heroCta: {
     backgroundColor: colors.primary, borderRadius: radius.full,

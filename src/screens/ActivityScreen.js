@@ -33,6 +33,7 @@ import { activityLoadNotice } from '../utils/homeLoadNotice';
 import { displayAgo } from '../i18n/display';
 import useCategoryNames from '../hooks/useCategoryNames';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import { openExploreDiscover } from '../utils/discoverEntry';
 
 // A genuinely unified feed — notices/waves, recent crossed paths,
 // and other activity all interleaved by recency into one
@@ -581,7 +582,9 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
         </View>
       </View>
 
-      {!premium && (
+      {/* Device test 2026-11-27 (item 30): the upsell shows only beside something it actually unlocks (a locked notice or
+          wave), never over an empty Activity; Premium stays reachable from Settings and every locked row. */}
+      {!premium && items.some((i) => i.type === 'notice') && (
         <TouchableOpacity
           style={styles.upsell}
           onPress={() => navigation.navigate('Paywall')}
@@ -622,12 +625,11 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
           ) : null}
           ListEmptyComponent={hasAnyGroupContent ? null : (
             <FadeInState opportunity style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>🔔</Text>
               <EmptyCopy id="activity" />
               {/* Thursday plan item 25: a real next action instead of a
                   dead end while waiting for something to show up here. */}
               <View style={styles.emptyActionsRow}>
-                <TouchableOpacity onPress={() => navigation.navigate('Discover')} accessibilityLabel={t('ui.activity.exploreA11y')} accessibilityRole="button">
+                <TouchableOpacity onPress={() => openExploreDiscover(navigation)} accessibilityLabel={t('ui.activity.exploreA11y')} accessibilityRole="button">
                   <Text style={styles.emptyActionText}>{t('ui.activity.exploreCta')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.navigate('Discover', { ...PEOPLE_FRIENDS })} accessibilityLabel={t('ui.activity.peopleA11y')} accessibilityRole="button">
@@ -741,7 +743,7 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
                     </Text>
                   </View>
                   {premium && (
-                    <TouchableOpacity
+                    <TouchableOpacity hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                       style={[styles.inlineButton, alreadyNoticedBack && styles.inlineButtonDone, (alreadyNoticedBack) && disabledButtonStyle(colors)]}
                       onPress={() => handleNoticeBack(item)}
                       disabled={alreadyNoticedBack}
@@ -809,7 +811,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   upsellIcon: { fontSize: 24, marginRight: spacing.md },
   upsellTitle: { color: '#fff', fontWeight: '700', fontSize: 15 },
   upsellText: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 1 },
-  upsellArrow: { color: '#fff', fontSize: 22, fontWeight: '700' },
+  upsellArrow: { color: '#fff', fontSize: 20, fontWeight: '700' },
   emptyState: { alignItems: 'center', paddingTop: spacing.xxl, width: '100%', paddingHorizontal: spacing.xl },
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center', lineHeight: 20 },

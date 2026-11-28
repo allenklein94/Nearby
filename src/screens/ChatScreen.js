@@ -34,6 +34,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { categoryName } from '../i18n/categoryNames';
 import { localClockOfDate } from '../i18n/format';
 import { typography, spacing, radius } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE } from '../constants/functionalIcons';
 
 const MAX_RECORDING_SECONDS = 60;
 const TYPING_IDLE_MS = 3000;
@@ -107,7 +109,7 @@ function VoiceBubble({ audioPath, isMe, colors }) {
 }
 
 const voiceStyles = StyleSheet.create({
-  bubble: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 18, gap: 8 },
+  bubble: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 20, gap: 8 },
   label: { fontSize: 14, fontWeight: '600' },
 });
 
@@ -1271,7 +1273,7 @@ export default function ChatScreen({ route, navigation }) {
                     <VoiceBubble audioPath={item.audio_url} isMe={isMe} colors={colors} />
                   </TouchableOpacity>
                 ) : item.media_url ? (
-                  <TouchableOpacity onLongPress={() => showReactionPicker(item.id)} activeOpacity={0.85}>
+                  <TouchableOpacity accessibilityRole="button" onLongPress={() => showReactionPicker(item.id)} activeOpacity={0.85}>
                     {mediaUrls[item.id] === undefined ? (
                       <View style={[styles.gifBubble, { justifyContent: 'center', alignItems: 'center' }]}>
                         <ActivityIndicator color={colors.primary} />
@@ -1306,7 +1308,7 @@ export default function ChatScreen({ route, navigation }) {
                     )}
                   </TouchableOpacity>
                 ) : item.gif_url ? (
-                  <TouchableOpacity onLongPress={() => showReactionPicker(item.id)} activeOpacity={0.85}>
+                  <TouchableOpacity accessibilityRole="button" onLongPress={() => showReactionPicker(item.id)} activeOpacity={0.85}>
                     <Image
                       source={{ uri: item.gif_url }}
                       style={styles.gifBubble}
@@ -1316,7 +1318,7 @@ export default function ChatScreen({ route, navigation }) {
                   </TouchableOpacity>
                 ) : (
                   <View style={styles.bubbleWithTranslate}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       style={[styles.bubble, isMe ? styles.myBubble : styles.theirBubble]}
                       onLongPress={() => showReactionPicker(item.id)}
                       activeOpacity={0.85}
@@ -1395,7 +1397,7 @@ export default function ChatScreen({ route, navigation }) {
             <View style={styles.recordingIndicator} />
             <Text style={styles.recordingTime}>{formatRecordingTime(recordingSeconds)}</Text>
             <Text style={styles.recordingHint}>{t('ui.chat.recordingVoiceNote')}</Text>
-            <TouchableOpacity
+            <TouchableOpacity hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               style={styles.cancelRecordingButton}
               onPress={handleCancelRecording}
               accessibilityLabel={t('ui.chat.cancelRecordingWithoutSendingA11y')}
@@ -1440,7 +1442,7 @@ export default function ChatScreen({ route, navigation }) {
               accessibilityLabel={uploadingPhoto ? t('ui.chat.checkingPhotoA11y') : t('ui.chat.sendAPhotoA11y')}
               accessibilityRole="button"
             >
-              {uploadingPhoto ? <ActivityIndicator size="small" color={colors.textSecondary} /> : <Text style={styles.gifButtonText}>📷</Text>}
+              {uploadingPhoto ? <ActivityIndicator size="small" color={colors.textSecondary} /> : <Ionicons name={FUNCTIONAL_ICONS.camera} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />}
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.gifButton}
@@ -1553,7 +1555,7 @@ const getStyles = (colors) => StyleSheet.create({
   gifBubble: { width: 180, height: 180, borderRadius: radius.lg, backgroundColor: colors.surfaceElevated },
   reactionBadge: {
     alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-    borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 2, marginTop: 2, marginHorizontal: 4,
+    borderRadius: radius.full, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2, marginHorizontal: 4,
   },
   reactionBadgeText: { fontSize: 12 },
   timestamp: { ...typography.small, color: colors.textTertiary, marginTop: 4, marginHorizontal: 4 },

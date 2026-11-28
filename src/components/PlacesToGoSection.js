@@ -42,7 +42,7 @@ const styles = (colors, spacing, typography) => StyleSheet.create({
   wrap: { marginTop: spacing.md, marginBottom: spacing.sm },
   heading: { ...typography.caption, color: colors.textSecondary, fontWeight: '700', marginBottom: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  name: { color: colors.text, fontWeight: '600' },
+  name: { color: colors.textPrimary, fontWeight: '600' },
   context: { color: colors.textSecondary, marginTop: 2 },
   action: { color: colors.primary, fontWeight: '600', marginLeft: spacing.sm },
 });

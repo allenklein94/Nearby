@@ -24,7 +24,7 @@ Tier 1 expected results on build 87 at 0347 (known, fixed by Batch 1, record as 
 Crossed Paths empty; Set as main photo shows an error; Friends Crossed Paths may show people you already passed (0433).
 
 Order on the day: backup (FULL_READ=1 bash scripts/backup/prod-backup-via-login-role.sh) -> encrypt-backup.sh -> owner
-downloads it -> R8 website pass -> per migration: --check, approval, deploy, its checks -> moderate-photo right after 0349.
+downloads it -> R8 website pass -> 0348 (--check, approval, deploy, checks) -> R8 website pass AGAIN, before anything else -> 0349 + moderate-photo -> 0350-0354 one at a time. Corrected 2026-11-28; 0353 deploys only from a checkout carrying the A + B file: see `BATCH1_DEPLOYMENT_RUNBOOK_2026-11-28.md`.
 
 ## Preconditions for the whole batch (all must be true before the first approval)
 1. R2: no public App Store / external-tester copy of build 86 or older (owner, App Store Connect).
@@ -48,7 +48,7 @@ ledger row commit in one transaction. Stop at the first failed post-deploy check
 | 3 | 20270350 identity_verified_separate | "ID Verified" only from an approved ID, separate from photo verification | `4cf8bff802c3a370244912ecb574c7ebdb9d41adcdee0a0d6a7fc910b8100802` | journeys datingConsent, appVersionCompatibility | rollback restores the badge reading photo_verified only if the app is rolled back too |
 | 4 | 20270351 account_suspension | Real suspension: an admin-suspended account's writes are refused, sessions end | `5ce0f0e8b742fcd41a0c874252e75c33c3c17ad31bb54f907c24b69912bc99aa` | journeys friendDiscoveryChoice, trustSafety; real-API suspension test incl. the OLD-token case (dedicated test account; each protection reported separately; unexpected = STOP) | WARNING: unsuspends anyone suspended meanwhile: check `suspended_at` + `banned_until` first |
 | 5 | 20270352 phone_required_for_social | Social actions + discovery need a verified phone. The outlook business account (no phone) keeps business features only | `fb95bbd49b30fa033ed23cd6525f4679d2849c3be16ed914161c6c2433109efe` | journeys gatheringCreationLimits, trustSafety; Tier 1 item 0(f) (real phone sign-up can verify and act) | rollback restores the views on top of 0348's narrowed ones |
-| 6 | 20270353 crossed_paths_push_consent | The crossed-paths push respects Dating consent | `3035c5c0dbb59cf65861f655734edc586bf48786c3287d5220d5e2e1bdce0a8b` | journey sightingExpiry | plain restore |
+| 6 | 20270353 crossed_paths_push_consent | The crossed-paths push respects consent; since 2026-11-28 also carries 20270383's sighting consent (record, read, keep only within an opted-in pool) and Option B (presence stored only for discoverable people in a pool) | `8bcf0f7a819ea07b177ee7cb7fda74c875ae860b4ff677841776d6880a675233` | journeys sightingExpiry, crossedPathsConsent, presenceMinimisation, datingConsent, storySightingLocation | plain restore (also undoes the sighting consent) |
 | 7 | 20270354 id_verification_upload_limits | ID-upload bucket limits (size, type) | `39704832c7061377b8e19e331c77799827237b10027a4871ae4425f86f410c8f` | journeys trustSafety, trustSafetyI123 | plain restore |
 
 Rollback files are proven in isolation: all 85 run newest-first back to 0347 behaviour (only ACL order + whitespace differ);

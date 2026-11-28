@@ -46,6 +46,8 @@ import { orderForTonight } from '../utils/meetTonight';
 
 import { MOTION_BUDGET, SEQUENCES, AMBIENT } from '../motion/motionBudget';
 import ToggleRow from '../components/ToggleRow';
+import { Ionicons } from '@expo/vector-icons';
+import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE, switchToIcon } from '../constants/functionalIcons';
 const UNDO_WINDOW_SECONDS = 5;
 
 const DISCOVERY_FILTER_FIELDS = [
@@ -388,7 +390,6 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
     if (locationOff) {
       return (
         <FadeInState opportunity style={styles.emptyState}>
-          <Text style={styles.emptyEmoji}>📍</Text>
           <Text style={styles.emptyTitle}>{t('ui.dating.turnOnLocationToSee')}</Text>
           <Text style={styles.emptyText}>{t('ui.dating.nearbyUsesYourLocationTo')}</Text>
           <TouchableOpacity
@@ -404,7 +405,6 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
     const filtered = discoveryMode === 'browse' || anyFilterActive;
     return (
       <FadeInState opportunity style={styles.emptyState}>
-        <Text style={styles.emptyEmoji}>{discoveryMode === 'browse' ? '🔎' : '📍'}</Text>
         <Text style={styles.emptyTitle}>
           {discoveryMode === 'browse'
             ? t('ui.dating.noOneMatchesYourFilters')
@@ -644,7 +644,7 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
               accessibilityLabel={discoveryMode === 'browse' ? t('ui.dating.learnHowBrowseWorksA11y') : t('ui.dating.learnHowCrossedPathsWorksA11y')}
               accessibilityRole="button"
             >
-              <Text style={styles.headerIconText}>ⓘ</Text>
+              <Ionicons name={FUNCTIONAL_ICONS.info} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={toggleViewStyle}
@@ -652,7 +652,7 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
               accessibilityLabel={viewStyle === 'cards' ? t('ui.dating.currentlyOnCardViewSwitchA11y') : t('ui.dating.currentlyOnListViewSwitchA11y')}
               accessibilityRole="button"
             >
-              <Text style={styles.headerIconText}>{viewStyle === 'cards' ? '🃏' : '📋'}</Text>
+              <Ionicons name={switchToIcon(viewStyle, ['cards', 'list'])} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
             </TouchableOpacity>
             {discoveryMode === 'crossedPaths' && (
               <TouchableOpacity
@@ -661,7 +661,7 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
                 accessibilityLabel={t('ui.dating.seeAllYourCrossedPathsA11y')}
                 accessibilityRole="button"
               >
-                <Text style={styles.headerIconText}>🗺️</Text>
+                <Ionicons name={FUNCTIONAL_ICONS.map} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
               </TouchableOpacity>
             )}
             {/* Aug 30 2026 (CLAUDE.md, external product-critique reply):
@@ -675,7 +675,7 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
               accessibilityLabel={t('ui.dating.yourDatingProfileWhatYoureA11y')}
               accessibilityRole="button"
             >
-              <Text style={styles.headerIconText}>👤</Text>
+              <Ionicons name={FUNCTIONAL_ICONS.datingProfile} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -1026,14 +1026,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // already says brand color shouldn't be spent on it.
   headerIconsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headerIconButton: { padding: spacing.xs },
-  headerIconText: { fontSize: 17, color: colors.textSecondary },
+  headerIconText: { fontSize: 16, color: colors.textSecondary },
   headerSubtitle: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
   // Replaces the old modeSwitcher (2 full-width pill buttons) + a
   // 2-section accordion (Looking For / Quick Filters) + a separate
   // premium-gated "Filters" chip -- all three now live inside the one
   // unified FiltersModal, reached from this single summary button.
   freeTonightRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
-  freeTonightTitle: { color: colors.text, fontSize: 14, fontWeight: '700' },
+  freeTonightTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
   freeTonightHint: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
   filtersButton: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -1081,10 +1081,10 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   name: { ...typography.headline, color: colors.textPrimary },
   verifiedBadge: { color: colors.success, fontSize: 16, fontWeight: '700' },
   compatBadge: { borderWidth: 1, borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  compatText: { fontSize: 11, fontWeight: '700' },
+  compatText: { fontSize: 12, fontWeight: '700' },
   proximityRow: { marginBottom: spacing.xs },
   proximityText: { ...typography.small, color: colors.textTertiary },
-  viewOnMapText: { color: colors.primary, fontSize: 11, fontWeight: '700', marginTop: 2 },
+  viewOnMapText: { color: colors.primary, fontSize: 12, fontWeight: '700', marginTop: 2 },
   overviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.lg },
   overviewTitle: { ...typography.headline, color: colors.textPrimary },
   overviewClose: { color: colors.textTertiary, fontSize: 20 },

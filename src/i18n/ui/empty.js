@@ -27,7 +27,8 @@ const en = {
   communities_search: { title: 'No communities match "{query}"', body: 'Try a different word, or clear the search.' },
   perks_search: { title: 'No perks match "{query}"', body: 'Try a different word, or clear the search.' },
   legacy_library: { title: 'Nothing shared yet', body: 'This library grows as couples choose to leave their reflections.' },
-  friend_discovery_empty: { title: 'No one nearby right now', body: 'People nearby who turn on friend discovery will show up here. Check back later.' },
+  friend_discovery_empty: { title: 'No new people to discover yet', body: 'People nearby who turn on friend discovery will show up here.' },
+  friend_crossed_paths_empty: { title: 'No crossed paths yet', body: 'When your path crosses someone who\'s open to friendship, they\'ll show up here. This uses Nearby\'s location access, so it depends on your location settings.' },
   momentum_empty: { title: 'Nothing in the last {weeks} weeks', body: 'Join or host a gathering to see it here.' },
   chemistry_diary: { title: 'Nothing here yet', body: 'Add an entry any time after spending time with someone, from above, their profile or a chat.' },
   context_gatherings: { title: 'No {topic} gatherings nearby', body: 'Nothing is scheduled nearby right now.' },
@@ -47,6 +48,11 @@ const en = {
   gatherings_filtered: { title: 'No gatherings match these filters', body: 'Try widening the date or category.' },
   discover_date_none: { title: 'Nothing here with these filters', body: 'Turn off a filter, or go back to see everything else nearby.' },
   discover_date_empty: { title: 'Nothing nearby for this time yet', body: 'New gatherings appear here as people create them. Go back to see everything else nearby.' },
+  discover_nothing_nearby: { title: 'Nothing nearby yet', body: 'Gatherings, communities and perks show up here as people and businesses near you add them.' },
+  map_none: { title: 'Nothing on the map nearby yet', body: 'Gatherings, perks and businesses with a location show up here as pins.' },
+  map_filtered: { title: 'Nothing on the map matches', body: 'Clear a filter or the search to see more pins.' },
+  map_location_off: { title: 'Location is off', body: 'Turn on location to see what\'s around you on the map.' },
+  map_load_failed: { title: 'Couldn\'t load what\'s nearby', body: 'Check your connection and try again.' },
 };
 
 const es = {
@@ -75,7 +81,8 @@ const es = {
   communities_search: { title: 'Ninguna comunidad coincide con "{query}"', body: 'Prueba otra palabra o borra la búsqueda.' },
   perks_search: { title: 'Ninguna ventaja coincide con "{query}"', body: 'Prueba otra palabra o borra la búsqueda.' },
   legacy_library: { title: 'Aún no hay nada compartido', body: 'Esta biblioteca crece cuando las parejas deciden dejar sus reflexiones.' },
-  friend_discovery_empty: { title: 'No hay nadie cerca ahora', body: 'Aquí aparecerán las personas cercanas que activen el descubrimiento de amigos. Vuelve más tarde.' },
+  friend_discovery_empty: { title: 'Todavía no hay personas nuevas para descubrir', body: 'Aquí aparecerán las personas cercanas que activen el descubrimiento de amigos.' },
+  friend_crossed_paths_empty: { title: 'Todavía no se han cruzado caminos', body: 'Cuando te cruces con alguien abierto a hacer amigos, aparecerá aquí. Usa el acceso a la ubicación de Nearby, así que depende de tus ajustes de ubicación.' },
   momentum_empty: { title: 'Nada en las últimas {weeks} semanas', body: 'Únete o organiza una reunión para verla aquí.' },
   chemistry_diary: { title: 'Aún no hay nada aquí', body: 'Añade una entrada cuando quieras después de pasar tiempo con alguien, desde arriba, su perfil o un chat.' },
   context_gatherings: { title: 'No hay reuniones de {topic} cerca', body: 'No hay nada programado cerca ahora mismo.' },
@@ -95,6 +102,11 @@ const es = {
   gatherings_filtered: { title: 'Ninguna reunión coincide con estos filtros', body: 'Prueba a ampliar la fecha o la categoría.' },
   discover_date_none: { title: 'No hay nada con estos filtros', body: 'Quita un filtro o vuelve atrás para ver todo lo demás cerca.' },
   discover_date_empty: { title: 'Todavía no hay nada cerca para este momento', body: 'Las nuevas reuniones aparecen aquí cuando alguien las crea. Vuelve atrás para ver todo lo demás cerca.' },
+  discover_nothing_nearby: { title: 'Todavía no hay nada cerca', body: 'Las reuniones, comunidades y beneficios aparecen aquí cuando personas y negocios cerca de ti los añaden.' },
+  map_none: { title: 'Todavía no hay nada en el mapa cerca', body: 'Las reuniones, beneficios y negocios con ubicación aparecen aquí como marcadores.' },
+  map_filtered: { title: 'Nada en el mapa coincide', body: 'Quita un filtro o la búsqueda para ver más marcadores.' },
+  map_location_off: { title: 'La ubicación está desactivada', body: 'Activa la ubicación para ver lo que hay a tu alrededor en el mapa.' },
+  map_load_failed: { title: 'No se pudo cargar lo que hay cerca', body: 'Revisa tu conexión e inténtalo de nuevo.' },
 };
 
 const de = {
@@ -123,7 +135,8 @@ const de = {
   communities_search: { title: 'Keine Gemeinschaften passen zu „{query}“', body: 'Probiere ein anderes Wort oder lösche die Suche.' },
   perks_search: { title: 'Keine Vorteile passen zu „{query}“', body: 'Probiere ein anderes Wort oder lösche die Suche.' },
   legacy_library: { title: 'Noch nichts geteilt', body: 'Diese Bibliothek wächst, wenn Paare ihre Gedanken hinterlassen.' },
-  friend_discovery_empty: { title: 'Gerade niemand in der Nähe', body: 'Leute in der Nähe, die die Freundessuche aktivieren, erscheinen hier. Schau später wieder vorbei.' },
+  friend_discovery_empty: { title: 'Noch keine neuen Leute zu entdecken', body: 'Leute in der Nähe, die die Freundessuche aktivieren, erscheinen hier.' },
+  friend_crossed_paths_empty: { title: 'Noch keine gekreuzten Wege', body: 'Wenn sich dein Weg mit jemandem kreuzt, der offen für Freundschaften ist, erscheint die Person hier. Das nutzt Nearbys Standortzugriff und hängt von deinen Standorteinstellungen ab.' },
   momentum_empty: { title: 'Nichts in den letzten {weeks} Wochen', body: 'Tritt einem Treffen bei oder veranstalte eines, um es hier zu sehen.' },
   chemistry_diary: { title: 'Hier ist noch nichts', body: 'Füge jederzeit einen Eintrag hinzu, nachdem du Zeit mit jemandem verbracht hast: von oben, aus dem Profil oder einem Chat.' },
   context_gatherings: { title: 'Keine Treffen zu {topic} in der Nähe', body: 'In der Nähe ist gerade nichts geplant.' },
@@ -143,6 +156,11 @@ const de = {
   gatherings_filtered: { title: 'Keine Treffen passen zu diesen Filtern', body: 'Probiere einen größeren Zeitraum oder eine andere Kategorie.' },
   discover_date_none: { title: 'Mit diesen Filtern gibt es hier nichts', body: 'Schalte einen Filter aus oder geh zurück, um alles andere in der Nähe zu sehen.' },
   discover_date_empty: { title: 'Für diese Zeit gibt es in der Nähe noch nichts', body: 'Neue Treffen erscheinen hier, sobald jemand sie erstellt. Geh zurück, um alles andere in der Nähe zu sehen.' },
+  discover_nothing_nearby: { title: 'In der Nähe ist noch nichts', body: 'Treffen, Communitys und Vorteile erscheinen hier, sobald Leute und Unternehmen in deiner Nähe sie hinzufügen.' },
+  map_none: { title: 'Auf der Karte ist in der Nähe noch nichts', body: 'Treffen, Vorteile und Unternehmen mit Standort erscheinen hier als Pins.' },
+  map_filtered: { title: 'Nichts auf der Karte passt', body: 'Entferne einen Filter oder die Suche, um mehr Pins zu sehen.' },
+  map_location_off: { title: 'Standort ist aus', body: 'Schalte den Standort ein, um zu sehen, was um dich herum auf der Karte ist.' },
+  map_load_failed: { title: 'Konnte nicht laden, was in der Nähe ist', body: 'Prüfe deine Verbindung und versuche es erneut.' },
 };
 
 const fr = {
@@ -171,7 +189,8 @@ const fr = {
   communities_search: { title: 'Aucune communauté ne correspond à « {query} »', body: 'Essayez un autre mot ou effacez la recherche.' },
   perks_search: { title: 'Aucun avantage ne correspond à « {query} »', body: 'Essayez un autre mot ou effacez la recherche.' },
   legacy_library: { title: 'Rien de partagé pour le moment', body: 'Cette bibliothèque grandit lorsque des couples choisissent de laisser leurs réflexions.' },
-  friend_discovery_empty: { title: 'Personne à proximité en ce moment', body: "Les personnes proches qui activent la recherche d'amis apparaîtront ici. Revenez plus tard." },
+  friend_discovery_empty: { title: 'Pas encore de nouvelles personnes à découvrir', body: 'Les personnes proches qui activent la recherche d\'amis apparaîtront ici.' },
+  friend_crossed_paths_empty: { title: 'Pas encore de chemins croisés', body: 'Quand vous croisez quelqu\'un d\'ouvert à l\'amitié, cette personne apparaîtra ici. Cela utilise l\'accès à la position de Nearby et dépend donc de vos réglages de localisation.' },
   momentum_empty: { title: 'Rien ces {weeks} dernières semaines', body: 'Rejoignez ou organisez une rencontre pour la voir ici.' },
   chemistry_diary: { title: "Rien ici pour l'instant", body: 'Ajoutez une entrée quand vous voulez après avoir passé du temps avec quelqu’un : ci-dessus, depuis son profil ou une conversation.' },
   context_gatherings: { title: 'Aucune rencontre {topic} à proximité', body: "Rien n'est prévu à proximité pour le moment." },
@@ -191,6 +210,11 @@ const fr = {
   gatherings_filtered: { title: 'Aucune rencontre ne correspond à ces filtres', body: 'Essayez d’élargir la date ou la catégorie.' },
   discover_date_none: { title: 'Rien ici avec ces filtres', body: 'Désactivez un filtre ou revenez en arrière pour voir tout le reste à proximité.' },
   discover_date_empty: { title: 'Rien à proximité pour ce moment pour l\'instant', body: 'Les nouveaux rassemblements apparaissent ici dès qu\'ils sont créés. Revenez en arrière pour voir tout le reste à proximité.' },
+  discover_nothing_nearby: { title: 'Rien à proximité pour l\'instant', body: 'Les rassemblements, communautés et avantages apparaissent ici quand des personnes et des commerces près de vous les ajoutent.' },
+  map_none: { title: 'Rien sur la carte à proximité pour l\'instant', body: 'Les rassemblements, avantages et commerces avec un emplacement apparaissent ici sous forme de repères.' },
+  map_filtered: { title: 'Rien sur la carte ne correspond', body: 'Retirez un filtre ou la recherche pour voir plus de repères.' },
+  map_location_off: { title: 'La localisation est désactivée', body: 'Activez la localisation pour voir ce qui vous entoure sur la carte.' },
+  map_load_failed: { title: 'Impossible de charger ce qui est à proximité', body: 'Vérifiez votre connexion et réessayez.' },
 };
 
 const pt = {
@@ -219,7 +243,8 @@ const pt = {
   communities_search: { title: 'Nenhuma comunidade corresponde a "{query}"', body: 'Tente outra palavra ou limpe a busca.' },
   perks_search: { title: 'Nenhuma vantagem corresponde a "{query}"', body: 'Tente outra palavra ou limpe a busca.' },
   legacy_library: { title: 'Nada compartilhado ainda', body: 'Esta biblioteca cresce quando casais escolhem deixar suas reflexões.' },
-  friend_discovery_empty: { title: 'Ninguém por perto agora', body: 'Pessoas por perto que ativarem a descoberta de amigos aparecerão aqui. Volte mais tarde.' },
+  friend_discovery_empty: { title: 'Ainda não há pessoas novas para descobrir', body: 'Pessoas por perto que ativarem a descoberta de amigos aparecerão aqui.' },
+  friend_crossed_paths_empty: { title: 'Nenhum caminho cruzado ainda', body: 'Quando você cruzar com alguém aberto a fazer amizade, essa pessoa aparecerá aqui. Isso usa o acesso à localização do Nearby, então depende das suas configurações de localização.' },
   momentum_empty: { title: 'Nada nas últimas {weeks} semanas', body: 'Participe ou organize um encontro para vê-lo aqui.' },
   chemistry_diary: { title: 'Nada aqui ainda', body: 'Adicione uma entrada quando quiser depois de passar um tempo com alguém: acima, pelo perfil ou por uma conversa.' },
   context_gatherings: { title: 'Nenhum encontro de {topic} por perto', body: 'Não há nada agendado por perto agora.' },
@@ -239,6 +264,11 @@ const pt = {
   gatherings_filtered: { title: 'Nenhum encontro corresponde a estes filtros', body: 'Tente ampliar a data ou a categoria.' },
   discover_date_none: { title: 'Nada aqui com estes filtros', body: 'Desative um filtro ou volte para ver tudo o mais por perto.' },
   discover_date_empty: { title: 'Ainda não há nada por perto para este horário', body: 'Novos encontros aparecem aqui quando alguém os cria. Volte para ver tudo o mais por perto.' },
+  discover_nothing_nearby: { title: 'Ainda não há nada por perto', body: 'Encontros, comunidades e vantagens aparecem aqui quando pessoas e negócios perto de você os adicionam.' },
+  map_none: { title: 'Ainda não há nada no mapa por perto', body: 'Encontros, vantagens e negócios com localização aparecem aqui como marcadores.' },
+  map_filtered: { title: 'Nada no mapa corresponde', body: 'Remova um filtro ou a busca para ver mais marcadores.' },
+  map_location_off: { title: 'A localização está desativada', body: 'Ative a localização para ver o que há ao seu redor no mapa.' },
+  map_load_failed: { title: 'Não foi possível carregar o que há por perto', body: 'Verifique sua conexão e tente novamente.' },
 };
 
 const ht = {
@@ -267,7 +297,8 @@ const ht = {
   communities_search: { title: 'Pa gen kominote ki koresponn ak "{query}"', body: 'Eseye yon lòt mo, oswa efase rechèch la.' },
   perks_search: { title: 'Pa gen avantaj ki koresponn ak "{query}"', body: 'Eseye yon lòt mo, oswa efase rechèch la.' },
   legacy_library: { title: 'Poko gen anyen pataje', body: 'Bibliyotèk sa a grandi lè koup yo chwazi kite refleksyon yo.' },
-  friend_discovery_empty: { title: 'Pa gen pèsonn toupre kounye a', body: 'Moun toupre ki aktive dekouvèt zanmi ap parèt la a. Tounen pita.' },
+  friend_discovery_empty: { title: 'Poko gen nouvo moun pou dekouvri', body: 'Moun toupre ki aktive dekouvèt zanmi ap parèt la a.' },
+  friend_crossed_paths_empty: { title: 'Poko gen chemen ki kwaze', body: 'Lè chemen ou kwaze ak yon moun ki ouvè pou fè zanmi, l ap parèt la a. Sa itilize aksè Nearby gen pou pozisyon ou, kidonk li depann de paramèt pozisyon ou.' },
   momentum_empty: { title: 'Anyen nan dènye {weeks} semèn yo', body: 'Antre oswa òganize yon rasanbleman pou wè l la a.' },
   chemistry_diary: { title: 'Poko gen anyen la a', body: 'Ajoute yon antre nenpòt ki lè apre w pase tan ak yon moun: anwo a, nan pwofil li oswa nan yon chat.' },
   context_gatherings: { title: 'Pa gen rasanbleman {topic} toupre', body: 'Pa gen anyen ki pwograme toupre kounye a.' },
@@ -287,6 +318,11 @@ const ht = {
   gatherings_filtered: { title: 'Pa gen rasanbleman ki koresponn ak filt sa yo', body: 'Eseye elaji dat la oswa kategori a.' },
   discover_date_none: { title: 'Pa gen anyen la ak filt sa yo', body: 'Retire yon filt, oswa tounen pou wè tout lòt bagay ki toupre.' },
   discover_date_empty: { title: 'Pa gen anyen toupre pou lè sa a ankò', body: 'Nouvo rasanbleman parèt isit la lè moun kreye yo. Tounen pou wè tout lòt bagay ki toupre.' },
+  discover_nothing_nearby: { title: 'Poko gen anyen toupre', body: 'Rasanbleman, kominote ak avantaj parèt isit la lè moun ak biznis toupre w ajoute yo.' },
+  map_none: { title: 'Poko gen anyen sou kat la toupre', body: 'Rasanbleman, avantaj ak biznis ki gen yon kote parèt isit la kòm pin.' },
+  map_filtered: { title: 'Anyen sou kat la pa koresponn', body: 'Retire yon filtè oswa rechèch la pou wè plis pin.' },
+  map_location_off: { title: 'Lokalizasyon fèmen', body: 'Limen lokalizasyon pou wè sa ki bò kote w sou kat la.' },
+  map_load_failed: { title: 'Nou pa t ka chaje sa ki toupre', body: 'Tcheke koneksyon w epi eseye ankò.' },
 };
 
 const zh = {
@@ -315,7 +351,8 @@ const zh = {
   communities_search: { title: '没有与“{query}”匹配的社区', body: '换个词试试，或清除搜索。' },
   perks_search: { title: '没有与“{query}”匹配的福利', body: '换个词试试，或清除搜索。' },
   legacy_library: { title: '还没有分享内容', body: '当情侣们选择留下自己的感悟时，这个图书馆就会充实起来。' },
-  friend_discovery_empty: { title: '附近暂时没有人', body: '附近开启交友发现的人会显示在这里。请稍后再来看看。' },
+  friend_discovery_empty: { title: '暂时还没有可以认识的新朋友', body: '附近开启交友发现的人会显示在这里。' },
+  friend_crossed_paths_empty: { title: '还没有擦肩而过的人', body: '当你与愿意交朋友的人擦肩而过时，对方会显示在这里。这需要使用 Nearby 的位置权限，因此取决于你的位置设置。' },
   momentum_empty: { title: '过去{weeks}周没有活动', body: '加入或组织一次聚会，就会显示在这里。' },
   chemistry_diary: { title: '这里还没有内容', body: '与某人相处之后，随时可以从上方、对方的资料或聊天中添加记录。' },
   context_gatherings: { title: '附近没有{topic}聚会', body: '附近目前没有安排。' },
@@ -335,6 +372,11 @@ const zh = {
   gatherings_filtered: { title: '没有符合这些筛选条件的聚会', body: '试试放宽日期或类别。' },
   discover_date_none: { title: '在这些筛选条件下没有内容', body: '关闭一个筛选条件，或返回查看附近的其他内容。' },
   discover_date_empty: { title: '这个时间附近暂时还没有活动', body: '有人创建新聚会后会显示在这里。返回查看附近的其他内容。' },
+  discover_nothing_nearby: { title: '附近还没有内容', body: '附近的人和商家添加聚会、社群和优惠后，会显示在这里。' },
+  map_none: { title: '地图上附近还没有内容', body: '有位置的聚会、优惠和商家会以图钉显示在这里。' },
+  map_filtered: { title: '地图上没有符合的内容', body: '清除筛选或搜索以查看更多图钉。' },
+  map_location_off: { title: '位置已关闭', body: '开启位置以在地图上查看你周围的内容。' },
+  map_load_failed: { title: '无法加载附近的内容', body: '请检查网络连接后重试。' },
 };
 
 const vi = {
@@ -363,7 +405,8 @@ const vi = {
   communities_search: { title: 'Không có cộng đồng nào khớp với "{query}"', body: 'Thử từ khác hoặc xóa tìm kiếm.' },
   perks_search: { title: 'Không có ưu đãi nào khớp với "{query}"', body: 'Thử từ khác hoặc xóa tìm kiếm.' },
   legacy_library: { title: 'Chưa có gì được chia sẻ', body: 'Thư viện này lớn dần khi các cặp đôi chọn để lại suy ngẫm của mình.' },
-  friend_discovery_empty: { title: 'Hiện không có ai gần đây', body: 'Những người gần đây bật tìm bạn sẽ hiện ở đây. Hãy quay lại sau.' },
+  friend_discovery_empty: { title: 'Chưa có người mới để khám phá', body: 'Những người gần đây bật tìm bạn sẽ hiện ở đây.' },
+  friend_crossed_paths_empty: { title: 'Chưa có lượt lướt qua nhau', body: 'Khi bạn đi ngang qua một người sẵn sàng kết bạn, họ sẽ hiện ở đây. Tính năng này dùng quyền truy cập vị trí của Nearby nên phụ thuộc vào cài đặt vị trí của bạn.' },
   momentum_empty: { title: 'Không có gì trong {weeks} tuần qua', body: 'Tham gia hoặc tổ chức một buổi gặp mặt để thấy nó ở đây.' },
   chemistry_diary: { title: 'Chưa có gì ở đây', body: 'Thêm một mục bất cứ lúc nào sau khi dành thời gian với ai đó, từ phía trên, hồ sơ của họ hoặc cuộc trò chuyện.' },
   context_gatherings: { title: 'Không có buổi gặp mặt {topic} gần đây', body: 'Hiện chưa có gì được lên lịch gần đây.' },
@@ -383,6 +426,11 @@ const vi = {
   gatherings_filtered: { title: 'Không có buổi gặp mặt nào khớp với bộ lọc này', body: 'Thử mở rộng ngày hoặc danh mục.' },
   discover_date_none: { title: 'Không có gì với các bộ lọc này', body: 'Tắt một bộ lọc, hoặc quay lại để xem mọi thứ khác ở gần.' },
   discover_date_empty: { title: 'Chưa có gì gần bạn cho khung giờ này', body: 'Các buổi tụ họp mới sẽ xuất hiện ở đây khi có người tạo. Quay lại để xem mọi thứ khác ở gần.' },
+  discover_nothing_nearby: { title: 'Chưa có gì gần bạn', body: 'Các buổi tụ họp, cộng đồng và ưu đãi sẽ xuất hiện ở đây khi mọi người và doanh nghiệp gần bạn thêm vào.' },
+  map_none: { title: 'Chưa có gì trên bản đồ gần bạn', body: 'Các buổi tụ họp, ưu đãi và doanh nghiệp có vị trí sẽ hiện ở đây dưới dạng ghim.' },
+  map_filtered: { title: 'Không có gì trên bản đồ phù hợp', body: 'Bỏ một bộ lọc hoặc tìm kiếm để xem thêm ghim.' },
+  map_location_off: { title: 'Vị trí đang tắt', body: 'Bật vị trí để xem những gì quanh bạn trên bản đồ.' },
+  map_load_failed: { title: 'Không tải được những gì gần bạn', body: 'Kiểm tra kết nối và thử lại.' },
 };
 
 const tl = {
@@ -411,7 +459,8 @@ const tl = {
   communities_search: { title: 'Walang komunidad na tugma sa "{query}"', body: 'Sumubok ng ibang salita, o i-clear ang paghahanap.' },
   perks_search: { title: 'Walang perk na tugma sa "{query}"', body: 'Sumubok ng ibang salita, o i-clear ang paghahanap.' },
   legacy_library: { title: 'Wala pang naibahagi', body: 'Lumalaki ang library na ito habang pinipili ng mga magkasintahan na mag-iwan ng kanilang mga pagninilay.' },
-  friend_discovery_empty: { title: 'Walang tao sa malapit ngayon', body: 'Lalabas dito ang mga nasa malapit na nag-on ng friend discovery. Bumalik mamaya.' },
+  friend_discovery_empty: { title: 'Wala pang bagong taong matutuklasan', body: 'Lalabas dito ang mga nasa malapit na nag-on ng friend discovery.' },
+  friend_crossed_paths_empty: { title: 'Wala pang nakasalubong', body: 'Kapag nakasalubong mo ang isang taong bukas sa pakikipagkaibigan, lalabas sila rito. Gumagamit ito ng location access ng Nearby, kaya nakadepende ito sa iyong location settings.' },
   momentum_empty: { title: 'Wala sa nakaraang {weeks} linggo', body: 'Sumali o mag-host ng pagtitipon para makita ito dito.' },
   chemistry_diary: { title: 'Wala pang laman dito', body: 'Magdagdag ng entry anumang oras pagkatapos makasama ang isang tao: mula sa itaas, sa profile nila o sa chat.' },
   context_gatherings: { title: 'Walang {topic} na pagtitipon sa malapit', body: 'Walang naka-iskedyul sa malapit ngayon.' },
@@ -431,6 +480,11 @@ const tl = {
   gatherings_filtered: { title: 'Walang pagtitipong tugma sa mga filter na ito', body: 'Subukang palawakin ang petsa o kategorya.' },
   discover_date_none: { title: 'Walang laman dito sa mga filter na ito', body: 'Patayin ang isang filter, o bumalik para makita ang lahat ng iba pa sa malapit.' },
   discover_date_empty: { title: 'Wala pang malapit para sa oras na ito', body: 'Lalabas dito ang mga bagong pagtitipon kapag may gumawa. Bumalik para makita ang lahat ng iba pa sa malapit.' },
+  discover_nothing_nearby: { title: 'Wala pang malapit', body: 'Lalabas dito ang mga pagtitipon, komunidad at perk kapag idinagdag ng mga tao at negosyo malapit sa iyo.' },
+  map_none: { title: 'Wala pang malapit sa mapa', body: 'Lalabas dito bilang mga pin ang mga pagtitipon, perk at negosyo na may lokasyon.' },
+  map_filtered: { title: 'Walang tumutugma sa mapa', body: 'Alisin ang isang filter o ang paghahanap para makakita ng mas maraming pin.' },
+  map_location_off: { title: 'Naka-off ang lokasyon', body: 'I-on ang lokasyon para makita sa mapa kung ano ang nasa paligid mo.' },
+  map_load_failed: { title: 'Hindi ma-load kung ano ang malapit', body: 'Tingnan ang iyong koneksyon at subukang muli.' },
 };
 
 const ru = {
@@ -459,7 +513,8 @@ const ru = {
   communities_search: { title: 'Нет сообществ по запросу «{query}»', body: 'Попробуйте другое слово или очистите поиск.' },
   perks_search: { title: 'Нет бонусов по запросу «{query}»', body: 'Попробуйте другое слово или очистите поиск.' },
   legacy_library: { title: 'Пока ничего не опубликовано', body: 'Эта библиотека пополняется, когда пары решают оставить свои размышления.' },
-  friend_discovery_empty: { title: 'Сейчас рядом никого нет', body: 'Здесь появятся люди поблизости, включившие поиск друзей. Загляните позже.' },
+  friend_discovery_empty: { title: 'Пока нет новых людей для знакомства', body: 'Здесь появятся люди поблизости, включившие поиск друзей.' },
+  friend_crossed_paths_empty: { title: 'Пока нет пересечений', body: 'Когда ваш путь пересечётся с кем-то, кто открыт к дружбе, этот человек появится здесь. Это использует доступ Nearby к геопозиции, поэтому зависит от ваших настроек геопозиции.' },
   momentum_empty: { title: 'Ничего за последние недели: {weeks}', body: 'Присоединитесь к встрече или организуйте её, чтобы увидеть здесь.' },
   chemistry_diary: { title: 'Здесь пока ничего нет', body: 'Добавьте запись в любое время после встречи с кем-то: сверху, из профиля или из чата.' },
   context_gatherings: { title: 'Рядом нет встреч «{topic}»', body: 'Сейчас рядом ничего не запланировано.' },
@@ -479,6 +534,11 @@ const ru = {
   gatherings_filtered: { title: 'Нет встреч по этим фильтрам', body: 'Попробуйте расширить даты или категорию.' },
   discover_date_none: { title: 'С этими фильтрами здесь ничего нет', body: 'Отключите фильтр или вернитесь назад, чтобы увидеть всё остальное рядом.' },
   discover_date_empty: { title: 'Рядом на это время пока ничего нет', body: 'Новые встречи появятся здесь, когда их создадут. Вернитесь назад, чтобы увидеть всё остальное рядом.' },
+  discover_nothing_nearby: { title: 'Рядом пока ничего нет', body: 'Встречи, сообщества и бонусы появятся здесь, когда люди и компании рядом с вами их добавят.' },
+  map_none: { title: 'На карте рядом пока ничего нет', body: 'Встречи, бонусы и компании с указанным местом появляются здесь в виде меток.' },
+  map_filtered: { title: 'На карте ничего не подходит', body: 'Уберите фильтр или поиск, чтобы увидеть больше меток.' },
+  map_location_off: { title: 'Геолокация выключена', body: 'Включите геолокацию, чтобы увидеть на карте, что рядом с вами.' },
+  map_load_failed: { title: 'Не удалось загрузить то, что рядом', body: 'Проверьте подключение и попробуйте снова.' },
 };
 
 const ko = {
@@ -507,7 +567,8 @@ const ko = {
   communities_search: { title: '"{query}"와(과) 일치하는 커뮤니티가 없어요', body: '다른 단어로 검색하거나 검색어를 지워 보세요.' },
   perks_search: { title: '"{query}"와(과) 일치하는 혜택이 없어요', body: '다른 단어로 검색하거나 검색어를 지워 보세요.' },
   legacy_library: { title: '아직 공유된 내용이 없어요', body: '커플들이 자신의 이야기를 남기면서 이 라이브러리가 채워져요.' },
-  friend_discovery_empty: { title: '지금 주변에 아무도 없어요', body: '친구 찾기를 켠 주변 사람들이 여기에 표시돼요. 나중에 다시 확인해 보세요.' },
+  friend_discovery_empty: { title: '아직 새로 만날 사람이 없어요', body: '친구 찾기를 켠 주변 사람들이 여기에 표시돼요.' },
+  friend_crossed_paths_empty: { title: '아직 스친 사람이 없어요', body: '친구를 사귈 마음이 있는 사람과 동선이 겹치면 여기에 표시돼요. Nearby의 위치 접근 권한을 사용하므로 위치 설정에 따라 달라져요.' },
   momentum_empty: { title: '지난 {weeks}주 동안 활동이 없어요', body: '모임에 참여하거나 주최하면 여기에 표시돼요.' },
   chemistry_diary: { title: '아직 아무것도 없어요', body: '누군가와 시간을 보낸 뒤 언제든지 위쪽, 상대방 프로필 또는 채팅에서 기록을 추가하세요.' },
   context_gatherings: { title: '주변에 {topic} 모임이 없어요', body: '지금 주변에 예정된 모임이 없어요.' },
@@ -527,6 +588,11 @@ const ko = {
   gatherings_filtered: { title: '이 필터와 일치하는 모임이 없어요', body: '날짜나 카테고리를 넓혀 보세요.' },
   discover_date_none: { title: '이 필터로는 표시할 항목이 없어요', body: '필터를 끄거나 뒤로 가서 근처의 다른 항목을 확인해 보세요.' },
   discover_date_empty: { title: '이 시간대에는 아직 근처에 아무것도 없어요', body: '누군가 새 모임을 만들면 여기에 표시돼요. 뒤로 가서 근처의 다른 항목을 확인해 보세요.' },
+  discover_nothing_nearby: { title: '아직 근처에 아무것도 없어요', body: '근처의 사람들과 비즈니스가 모임, 커뮤니티, 혜택을 추가하면 여기에 표시돼요.' },
+  map_none: { title: '아직 지도 근처에 아무것도 없어요', body: '위치가 있는 모임, 혜택, 비즈니스가 여기에 핀으로 표시돼요.' },
+  map_filtered: { title: '지도에 맞는 항목이 없어요', body: '필터나 검색을 지우면 더 많은 핀을 볼 수 있어요.' },
+  map_location_off: { title: '위치가 꺼져 있어요', body: '위치를 켜면 지도에서 주변을 볼 수 있어요.' },
+  map_load_failed: { title: '근처 항목을 불러오지 못했어요', body: '연결을 확인하고 다시 시도해 주세요.' },
 };
 
 export default { en, es, de, fr, pt, ht, zh, vi, tl, ru, ko };

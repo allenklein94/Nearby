@@ -26,6 +26,7 @@ import { Share } from 'react-native';
 import { parseDate } from '../utils/timeLabels';
 import { tr, DEFAULT_LANGUAGE } from '../i18n/translate';
 import { displayDateTime } from '../i18n/display';
+import { openExploreDiscover } from '../utils/discoverEntry';
 
 function formatMatchedTime(iso, language) {
   const then = parseDate(iso);
@@ -291,9 +292,8 @@ export default function MatchesScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle} accessibilityRole="header">{t('matches.title')}</Text>
-      </View>
+      {/* Device test (owner, 2026-11-27): no "Matches" heading here. This list only ever shows inside Messages, under its
+          already-selected Matches tab, so a second heading repeated it. */}
 
       {newOfferCount > 0 && (
         <TouchableOpacity
@@ -320,7 +320,6 @@ export default function MatchesScreen({ navigation }) {
         refreshControl={<PullToRefresh refreshing={refreshing} onRefresh={onRefresh} />}
         ListEmptyComponent={
           <FadeInState opportunity style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>✨</Text>
             <Text style={styles.emptyText}>{t('matches.emptyText')}</Text>
             {/* Thursday plan item 25: a real next action instead of a dead
                 end -- matches this screen's own suggested "Explore Things
@@ -328,7 +327,7 @@ export default function MatchesScreen({ navigation }) {
                 state (the item's own worked example). */}
             <View style={styles.emptyActionsRow}>
               <TouchableOpacity
-                onPress={() => navigation.navigate('Discover')}
+                onPress={() => openExploreDiscover(navigation)}
                 accessibilityLabel={t('ui.matches.exploreThingsToDoA11y')}
                 accessibilityRole="button"
               >
@@ -533,7 +532,7 @@ const getStyles = (colors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     padding: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
@@ -554,7 +553,7 @@ const getStyles = (colors) => StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xs },
   name: { ...typography.bodyBold, color: colors.textPrimary },
   compatBadge: { borderWidth: 1, borderRadius: radius.full, paddingHorizontal: 6, paddingVertical: 1 },
-  compatText: { fontSize: 10, fontWeight: '700' },
+  compatText: { fontSize: 12, fontWeight: '700' },
   sub: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
   planDateButton: {
     borderRadius: radius.full, backgroundColor: colors.primaryMuted,
@@ -562,5 +561,5 @@ const getStyles = (colors) => StyleSheet.create({
     paddingHorizontal: spacing.sm, paddingVertical: 6,
   },
   planDateButtonText: { fontSize: 12, fontWeight: '700', color: colors.primary },
-  chevron: { color: colors.textTertiary, fontSize: 22, fontWeight: '700' },
+  chevron: { color: colors.textTertiary, fontSize: 20, fontWeight: '700' },
 });

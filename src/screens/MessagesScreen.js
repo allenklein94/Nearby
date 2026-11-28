@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useLayoutEffect } from 'react';
+import React, { useState, useCallback, useLayoutEffect, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -53,12 +53,19 @@ export default function MessagesScreen({ navigation, route }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const [mode, setMode] = useState('matches');
+  const [mode, setMode] = useState(route?.params?.initialMode === 'friends' ? 'friends' : 'matches');
+  // Device test 2026-11-27 (item 29): an entry that names a tab (Create's "Plan a Date" = Matches) opens on it even when an
+  // existing Messages screen is reused; a fresh params object per tap, so the person's own switch is kept otherwise.
+  useEffect(() => {
+    const m = route?.params?.initialMode;
+    if (m === 'matches' || m === 'friends') setMode(m);
+  }, [route?.params]);
   const [groupChats, setGroupChats] = useState([]);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: mode === 'friends' ? t('ui.nav.title.messagesFriends') : t('ui.nav.title.messages') });
-  }, [navigation, mode, t]);
+    // Device test (owner, 2026-11-27): the parent keeps its name; Matches / Friends change the content, never the screen's title.
+    navigation.setOptions({ title: t('ui.nav.title.messages') });
+  }, [navigation, t]);
 
   const loadGroupChats = useCallback(async () => {
     try {
@@ -192,13 +199,13 @@ const getStyles = (colors) => StyleSheet.create({
   groupChatsRow: { paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   groupChatChip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, maxWidth: 160,
+    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, maxWidth: 260, // device test 2026-11-27: "Downtown run..." cut off at 160
   },
   groupChatChipIcon: { fontSize: 14, marginRight: 4 },
   groupChatChipText: { color: colors.textPrimary, fontWeight: '600', fontSize: 13, flexShrink: 1 },
   groupChatChipPast: {
-    color: colors.textTertiary, fontSize: 10, fontWeight: '700', textTransform: 'uppercase',
+    color: colors.textTertiary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase',
     marginLeft: 6, borderWidth: 1, borderColor: colors.border, borderRadius: radius.full,
-    paddingHorizontal: 6, paddingVertical: 1,
+    paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
   },
 });
