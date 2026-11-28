@@ -82,7 +82,8 @@ describe('wiring', () => {
   const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   test('website dashboard, admin review and website home all carry the sign-out', () => {
     const nav = read('navigation/BusinessWebNavigator.js');
-    expect((nav.match(/headerRight: \(\) => <BusinessSignOutButton/g) || []).length).toBe(2);
+    // W4: the website header (components/WebPageHeader.js) carries it: dashboard + admin review.
+    expect((nav.match(/webPageOptions\('[^']+', \(\) => <BusinessSignOutButton/g) || []).length).toBe(2);
     const home = read('screens/BusinessWebHomeScreen.js');
     expect((home.match(/<BusinessSignOutButton/g) || []).length).toBe(2);
   });
