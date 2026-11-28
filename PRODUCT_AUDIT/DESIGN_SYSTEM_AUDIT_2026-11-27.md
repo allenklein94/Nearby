@@ -84,6 +84,5 @@ Limits: fixture data on react-native-web (fonts, shadows, safe areas, native hea
   Opportunities: replaced by **20-Business-Availability** (the real fourth business tab). Both recaptured for all three versions.
 - **Known fixture limits, not defects:** every gathering shows "Hosting" and "1 person" on Home (one invented host row), the
   GatheringDetail hero is blank (no photo in the fixture), and the business screens show an empty business.
-- **Observed, left for your review (no change without a decision):** the Dating header's control row is emoji (ⓘ 📋 🗺️ 👤),
-  not the outline icon set used elsewhere; Business Home's empty line says "Views, followers and redemptions…" (Nearby has
+- **Observed, left for your review (no change without a decision):** Business Home's empty line says "Views, followers and redemptions…" (Nearby has
   no view counts or followers, item 77): wording proposal only if you want it changed.
