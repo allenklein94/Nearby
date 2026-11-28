@@ -132,6 +132,13 @@ describe('single-transaction guarantee', () => {
     const dry = L.dryRunSql(facts, env);
     expect(dry).not.toMatch(/\bcommit;/);
     expect(dry.trimEnd()).toMatch(new RegExp(`raise exception '${L.DRY_RUN_MARK}'; end \\$nearby_dry\\$;$`));
+    // owner 2026-11-28: lock + statement timeouts, LOCAL to the transaction, before the migration's first statement
+    for (const q of [sql, dry]) {
+      expect(q.startsWith(`begin;\n${L.TX_LIMITS_SQL}\n`)).toBe(true);
+      expect(q.indexOf("set local lock_timeout = '5s'")).toBeLessThan(q.indexOf('create table public.t1'));
+      expect(q).toContain("set local statement_timeout = '120s'");
+      expect(q).not.toMatch(/\bset (session )?(lock|statement)_timeout/i);
+    }
   });
 });
 

@@ -147,14 +147,18 @@ values (${lit(facts.version)}, 'deployed', ${lit(facts.sha256)}, ${lit(facts.com
 
 // The ONE apply: migration + ledger row inside one explicit transaction. The row goes last, so a duplicate (primary key)
 // or any error anywhere aborts the whole thing, DDL included; an interruption before COMMIT leaves nothing.
+// Owner (2026-11-28): both modes cap how long they may wait for a lock and how long any one statement may run, set LOCAL so
+// they end with the transaction. A lock not granted in 5 s or a statement over 120 s aborts the whole transaction (nothing
+// commits); app requests then queue behind it for at most that long. idle_in_transaction ends a stalled session.
+const TX_LIMITS_SQL = "set local lock_timeout = '5s';\nset local statement_timeout = '120s';\nset local idle_in_transaction_session_timeout = '30s';";
 function deploySql(facts, env) {
-  return `begin;\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ncommit;\n`;
+  return `begin;\n${TX_LIMITS_SQL}\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ncommit;\n`;
 }
 
 // Verification mode: the same statements, always rolled back (raise at the end, like the journeys), never committed.
 const DRY_RUN_MARK = 'NEARBY_DRY_RUN_OK';
 function dryRunSql(facts, env) {
-  return `begin;\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ndo $nearby_dry$ begin raise exception '${DRY_RUN_MARK}'; end $nearby_dry$;\n`;
+  return `begin;\n${TX_LIMITS_SQL}\n${facts.content}\n;\n${ledgerInsertSql(facts, env)}\ndo $nearby_dry$ begin raise exception '${DRY_RUN_MARK}'; end $nearby_dry$;\n`;
 }
 
 // Status reads: each one single SELECT, nothing else (status.js sends only these).
@@ -264,6 +268,6 @@ async function readLedger(run) {
 
 module.exports = {
   PREDEPLOY_GATES, predeployGateFailures,
-  LEDGER_MIGRATION, BASELINE_MAX, DRY_RUN_MARK, LEDGER_EXISTS_SQL, LEDGER_ROWS_SQL,
+  LEDGER_MIGRATION, BASELINE_MAX, DRY_RUN_MARK, TX_LIMITS_SQL, LEDGER_EXISTS_SQL, LEDGER_ROWS_SQL,
   migrationFacts, forbiddenStatements, approvalVar, approvalToken, checkApprovalToken, CHECK_APPROVAL_VAR, preflight, deploySql, dryRunSql, statusReport, repoMigrations, runner, stagingRunner, readLedger,
 };
