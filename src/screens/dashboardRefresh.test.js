@@ -50,3 +50,32 @@ describe('the dashboard follows them', () => {
     expect((eff.match(/load[A-Z]\w+\(/g) || [])).toEqual(['loadMatchFit(']);
   });
 });
+
+describe('save feedback (W4b)', () => {
+  const body = (name) => {
+    const i = src.indexOf(`function ${name}(`);
+    return src.slice(i, src.indexOf('\n  }\n', i));
+  };
+  test.each([
+    'savePerTapSetting', 'handlePickBookingMode', 'handlePickPriceLevel', 'handleSaveTypicalSpend', 'handleSaveMaxGroupSize',
+    'handleSaveSpaceCapacity', 'handleSaveAccommodations', 'handleConfirmCategorySuggestion', 'handleSavePulse',
+    'handleSaveProfile', 'handleSavePriorityAttributes', 'handleConfirmRedemption',
+  ])('%s confirms a successful save, inside its try (never before the server answers)', (name) => {
+    const b = body(name);
+    const tryAt = b.indexOf('try {');
+    const catchAt = b.indexOf('} catch');
+    const toastAt = b.search(/showSuccessToast\(t\('ui\.bizDash1\.(saved|confirmed)'\)/);
+    expect(toastAt).toBeGreaterThan(tryAt);
+    expect(toastAt).toBeLessThan(catchAt);
+  });
+  test('hours confirm through the dashboard', () => {
+    expect(src).toMatch(/onSaved=\{\(hours\) => \{ setSelectedPartner\([^\n]*showSuccessToast\(t\('ui\.bizDash1\.saved'\)\); \}\}/);
+  });
+  test('Save-button rows keep the typed value on failure (draft cleared only after success)', () => {
+    for (const [name, clear] of [['handleSaveTypicalSpend', 'setSpendDraft(null)'], ['handleSaveMaxGroupSize', 'setMaxGroupDraft(null)']]) {
+      const b = body(name);
+      expect(b.indexOf(clear)).toBeLessThan(b.indexOf('} catch'));
+      expect(b.slice(b.indexOf('} catch'))).not.toContain(clear);
+    }
+  });
+});

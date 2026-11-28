@@ -1430,6 +1430,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
     try {
       await save(next);
       settingConflicts.clear(surface);
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b: saved feedback
     } catch (e) {
       setSelectedPartner((prev) => ({ ...prev, ...field(saved) }));
       if (!settingConflicts.report(surface, e, { pending: next, check: { kind: 'profile', patch: patch(next) } })) {
@@ -1522,6 +1523,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
     setSelectedPartner((prev) => ({ ...prev, booking_mode: next, attributes: (prev.attributes ?? []).filter((a) => a !== LEGACY_RESERVATION_ATTRIBUTE) }));
     try {
       await setBusinessBookingMode(selectedPartner.id, next);
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
     } catch (e) {
       setSelectedPartner((prev) => ({ ...prev, booking_mode: current, attributes: currentAttrs }));
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handlePickBookingMode(key) });
@@ -1536,6 +1538,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
     setSelectedPartner((prev) => ({ ...prev, price_level: next }));
     try {
       await setBusinessPriceLevel(selectedPartner.id, next);
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
     } catch (e) {
       setSelectedPartner((prev) => ({ ...prev, price_level: current }));
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handlePickPriceLevel(key) });
@@ -1553,6 +1556,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       await setBusinessTypicalSpend(selectedPartner.id, next);
       setSelectedPartner((prev) => ({ ...prev, typical_spend_per_person: next }));
       setSpendDraft(null);
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
     } catch (e) {
       presentRecoverableError(Alert, { what: 'save your typical spend', error: e, onRetry: () => handleSaveTypicalSpend() });
     }
@@ -1570,6 +1574,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       await setBusinessMaxGroupSize(selectedPartner.id, next);
       setSelectedPartner((prev) => ({ ...prev, max_group_size: next }));
       setMaxGroupDraft(null);
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
     } catch (e) {
       presentRecoverableError(Alert, { what: 'save your group size', error: e, onRetry: () => handleSaveMaxGroupSize() });
     }
@@ -1587,6 +1592,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       await setBusinessSpaceCapacity(selectedPartner.id, space.key, next);
       setSelectedPartner((prev) => ({ ...prev, [space.column]: next }));
       setSpaceDrafts((prev) => { const n = { ...prev }; delete n[space.key]; return n; });
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
     } catch (e) {
       presentRecoverableError(Alert, { what: 'save that size', error: e, onRetry: () => handleSaveSpaceCapacity(space) });
     }
@@ -1705,6 +1711,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
     try {
       await setBusinessAccommodations(selectedPartner.id, accommodatePartyTypesInput);
       setSelectedPartner((prev) => ({ ...prev, accommodates_party_types: accommodatePartyTypesInput }));
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
       settingConflicts.clear('accommodations');
     } catch (e) {
       if (!settingConflicts.report('accommodations', e, { check: { kind: 'profile', patch: { accommodates_party_types: accommodatePartyTypesInput } } })) {
@@ -1737,6 +1744,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         categories: selectedPartner.categories ?? [],
       });
       setSelectedPartner((prev) => ({ ...prev, category: categorySuggestion.category }));
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
       setCategorySuggestion(null);
       // Business Intelligence & Opportunity Engine, Phase 1 -- close out
       // the real provenance record for this suggestion (fire-and-forget:
@@ -1789,6 +1797,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         availability_pulse_note: note,
         availability_pulse_updated_at: new Date().toISOString(),
       }));
+      showSuccessToast(t('ui.bizDash1.saved')); // W4b
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handleSavePulse(pulse) });
     }
@@ -5962,7 +5971,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 {selectedPartner ? (
                   <BusinessHoursEditor
                     partner={selectedPartner}
-                    onSaved={(hours) => setSelectedPartner((prev) => ({ ...prev, operating_hours: hours }))}
+                    onSaved={(hours) => { setSelectedPartner((prev) => ({ ...prev, operating_hours: hours })); showSuccessToast(t('ui.bizDash1.saved')); }}
                   />
                 ) : null}
                 {/* Weather sensitivity (item 63): say it once; Nearby ranks your offers with the weather (never hides them). */}
