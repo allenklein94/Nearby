@@ -60,3 +60,19 @@ Batch 1 privacy deployment and its regression testing. Each fix = its own websit
   duplicate check on gathering creation (the creation limit, 0362, staged, caps volume only). Proposed fix (not built): a
   synchronous ref lock taken before screening + a short server-side same-host/same-title/same-time duplicate refusal.
 - **W4 (high):** comprehensive desktop layout across the whole business website, incl. Bookings.
+
+## Test sheet corrected against the PUBLISHED site (2026-11-28)
+Published `docs/business/` on main = c6475034d, exported from `release/website-option-a-src` 1b8f0b7dd; checked in that source,
+never an unmerged branch. Tabs: Home, Opportunities, Bookings, **Availability** (key `offers`), Profile. Rows 5-7 in
+OWNER_ACTIONS section A.2 rewritten: 5 = the Availability tab; 6 = price level set + cleared (exact revert to NULL; Coastal
+Coffee's price_level, booking_mode, weather_setting, max_group_size are all NULL, read-only 2026-11-28), because the
+description/name save calls `screen-business-content` (AI screening, fails closed without Anthropic credit); 7 = no
+sign-out control exists on the website (no `signOut` in any web-routed screen).
+- **W5 (new, website):** no way to sign out of the business website. Fix with the other website fixes, after Batch 1.
+
+## B3 approved (owner, 2026-11-28): MANDATORY PRE-LAUNCH RELIABILITY FIX, next build after Batch 1, NOT built, NOT deployed
+Synchronous Publish lock before any async safety check + server-side idempotency via a client-generated creation-request id
+(a retry with the same id returns the existing gathering, incl. after a dropped connection); never host/title/time matching
+alone (two legitimate gatherings may match); similar + recurring gatherings stay creatable. Tests: rapid taps, slow
+connection, timeout, simultaneous requests. Review every other creation/submission flow for the same gap and report.
+Historical records unchanged.

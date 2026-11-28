@@ -43,10 +43,10 @@ Everything below needs your hands, your accounts or your approval. What Claude c
    | 1 | Sign in with the phone code | Dashboard loads (not blank, not "complete your profile") |
    | 2 | Open Home | "Today at Coastal Coffee" card shows; no error banner |
    | 3 | Open Opportunities | List or "no requests" empty state; no error |
-   | 4 | Open Bookings | "No bookings yet" or the list; no error |
-   | 5 | Open Offers | Loads |
-   | 6 | Open Profile, change one small field (e.g. description, add a word), Save, then revert it | Both saves say saved; the value shows after reload |
-   | 7 | Sign out | Returns to sign-in |
+   | 4 | Open Bookings | Hosted gatherings / community / Most Engaged / redemption form load; no error (published site has no "No bookings yet": that is on an unmerged branch) |
+   | 5 | Open the 4th tab, labelled **Availability** (internal key `offers`; there is no "Offers" tab on the published site) | "Your Availability" + "+ Post Availability" and "More ways to offer" (Packages · Rewards · Signature experiences) show; tapping "More ways to offer" opens it; no error. Post nothing |
+   | 6 | Profile > "What does it usually cost?": tap **$$**, reload, then tap **$$** again to clear, reload | Selected after the first reload, cleared after the second; no error. (Not the description: description/name saves go through AI screening, which fails closed without Anthropic credit = SETUP-BLOCKED, not a website defect) |
+   | 7 | Sign out | The published website has NO sign-out control (checked in source 1b8f0b7dd). Record NOT TESTED (finding W5); end the session by closing the InPrivate window |
    Write PASS/FAIL per row with the time. Any FAIL before 0348 = we fix before deploying; any FAIL after = STOP.
 3. **Backup passphrase ready** (Bitwarden). On the day Claude runs the backup script (needs your OK: it creates a
    temporary read-only role on production), you download the encrypted file and confirm its sha256.
