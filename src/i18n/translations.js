@@ -811,6 +811,7 @@ export const translations = {
     login: {
       signIn: 'Sign in',
       enterCode: 'Enter your code',
+      codeSentTo: 'We sent a code to {phone}. Enter it below.',
       textDescription: "We'll text you a verification code.",
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Send Code',
@@ -1936,6 +1937,7 @@ export const translations = {
     login: {
       signIn: 'Iniciar sesi\u00f3n',
       enterCode: 'Ingresa tu c\u00f3digo',
+      codeSentTo: 'Enviamos un c\u00f3digo a {phone}. Ingr\u00e9salo abajo.',
       textDescription: 'Te enviaremos un c\u00f3digo de verificaci\u00f3n por mensaje de texto.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Enviar C\u00f3digo',
@@ -3033,6 +3035,7 @@ export const translations = {
     login: {
       signIn: 'Anmelden',
       enterCode: 'Gib deinen Code ein',
+      codeSentTo: 'Wir haben einen Code an {phone} gesendet. Gib ihn unten ein.',
       textDescription: 'Wir senden dir einen Best\u00e4tigungscode per SMS.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Code senden',
@@ -4139,6 +4142,7 @@ export const translations = {
     login: {
       signIn: 'Se connecter',
       enterCode: 'Entrez votre code',
+      codeSentTo: 'Nous avons envoy\u00e9 un code au {phone}. Saisissez-le ci-dessous.',
       textDescription: 'Nous vous enverrons un code de v\u00e9rification par SMS.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Envoyer le code',
@@ -5251,6 +5255,7 @@ export const translations = {
     login: {
       signIn: 'Entrar',
       enterCode: 'Digite seu c\u00f3digo',
+      codeSentTo: 'Enviamos um c\u00f3digo para {phone}. Digite-o abaixo.',
       textDescription: 'Enviaremos um c\u00f3digo de verifica\u00e7\u00e3o por SMS.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Enviar C\u00f3digo',
@@ -6350,6 +6355,7 @@ export const translations = {
     login: {
       signIn: 'Konekte',
       enterCode: 'Antre kòd ou',
+      codeSentTo: 'Nou voye yon kòd bay {phone}. Antre l anba a.',
       textDescription: 'Nou pral voye w yon kòd verifikasyon pa tèks.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Voye Kòd',
@@ -7449,6 +7455,7 @@ export const translations = {
     login: {
       signIn: '登录',
       enterCode: '输入你的验证码',
+      codeSentTo: '我们已向 {phone} 发送验证码，请在下方输入。',
       textDescription: '我们会通过短信发送验证码给你。',
       phonePlaceholder: '(555) 555-5555',
       sendCode: '发送验证码',
@@ -8546,6 +8553,7 @@ export const translations = {
     login: {
       signIn: 'Đăng nhập',
       enterCode: 'Nhập mã của bạn',
+      codeSentTo: 'Chúng tôi đã gửi mã đến {phone}. Nhập mã bên dưới.',
       textDescription: 'Chúng tôi sẽ gửi cho bạn mã xác minh qua tin nhắn.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Gửi Mã',
@@ -9645,6 +9653,7 @@ export const translations = {
     login: {
       signIn: 'Mag-sign in',
       enterCode: 'Ilagay ang iyong code',
+      codeSentTo: 'Nagpadala kami ng code sa {phone}. Ilagay ito sa ibaba.',
       textDescription: 'Padadalhan ka namin ng verification code sa text.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Ipadala ang Code',
@@ -10774,6 +10783,7 @@ export const translations = {
     login: {
       signIn: 'Войти',
       enterCode: 'Введите ваш код',
+      codeSentTo: 'Мы отправили код на {phone}. Введите его ниже.',
       textDescription: 'Мы отправим вам код подтверждения по SMS.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: 'Отправить код',
@@ -11873,6 +11883,7 @@ export const translations = {
     login: {
       signIn: '로그인',
       enterCode: '인증 코드 입력',
+      codeSentTo: '{phone}(으)로 인증 코드를 보냈어요. 아래에 입력하세요.',
       textDescription: '문자로 인증 코드를 보내드립니다.',
       phonePlaceholder: '(555) 555-5555',
       sendCode: '코드 전송',

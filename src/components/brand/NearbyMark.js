@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { Platform } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Line, Circle } from 'react-native-svg';
 import {
   STROKE_WIDTH,
@@ -45,7 +46,15 @@ export default function NearbyMark({ size = 40, variant = 'gradient', style }) {
     <Svg width={size} height={size} viewBox="0 0 100 100" style={style}>
       {variant === 'gradient' && (
         <Defs>
-          <LinearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+          {/* W1 (2026-11-28): browsers size an objectBoundingBox gradient to each element's box; a vertical upright's box
+              has zero width, so on the website the uprights weren't painted (the N looked broken). On web the gradient
+              spans the mark's own 100 x 100 box instead (same corners, same colours); native keeps exactly what it had. */}
+          <LinearGradient
+            id={gradientId}
+            {...(Platform.OS === 'web'
+              ? { gradientUnits: 'userSpaceOnUse', x1: '0', y1: '0', x2: '100', y2: '100' }
+              : { x1: '0%', y1: '0%', x2: '100%', y2: '100%' })}
+          >
             <Stop offset="0" stopColor={BRAND_CORAL} />
             <Stop offset="1" stopColor={BRAND_PEACH} />
           </LinearGradient>

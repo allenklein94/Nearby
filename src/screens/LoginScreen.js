@@ -138,6 +138,8 @@ export default function LoginScreen({ navigation }) {
           <Text style={styles.topBackText}>{t('ui.onboarding.back')}</Text>
         </TouchableOpacity>
       )}
+      {/* W2: one centred column with a max width (the website stretched the field + button across the desktop). */}
+      <View style={styles.column}>
       <NearbyMark size={48} style={styles.mark} />
       <Text style={styles.icon}>{otpSent ? '💬' : '📱'}</Text>
       <Text style={styles.title} accessibilityRole="header">{otpSent ? t('login.enterCode') : t('login.signIn')}</Text>
@@ -178,7 +180,8 @@ export default function LoginScreen({ navigation }) {
         </>
       ) : (
         <>
-          <Text style={styles.label}>{t('login.enterCode')} {phoneInput}</Text>
+          {/* W3: says where the code went, as one sentence (was "Enter your code" + the number). */}
+          <Text style={styles.label}>{t('login.codeSentTo', { phone: phoneInput })}</Text>
           <TextInput
             style={styles.input}
             placeholder={t('login.codePlaceholder')}
@@ -209,12 +212,14 @@ export default function LoginScreen({ navigation }) {
           </TouchableOpacity>
         </>
       )}
+      </View>
     </SafeAreaView>
   );
 }
 
 const getStyles = (colors, shadow) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, padding: spacing.lg, justifyContent: 'center' },
+  column: { width: '100%', maxWidth: 420, alignSelf: 'center' },
   mark: { alignSelf: 'center', marginBottom: spacing.lg },
   icon: { fontSize: 40, textAlign: 'center', marginBottom: spacing.md },
   title: { ...typography.title, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
