@@ -33,7 +33,7 @@ import { serializableAsset, assetStillExists } from '../services/formDrafts';
 import { Ionicons } from '@expo/vector-icons';
 import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE } from '../constants/functionalIcons';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, SafeAreaView, ActivityIndicator, Modal, TextInput, Alert, Switch, Keyboard, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, Share, Image, AppState } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, SafeAreaView, ActivityIndicator, Modal, TextInput, Alert, Switch, Keyboard, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, Share, Image, AppState, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PlatformDateTimeInput from '../components/PlatformDateTimeInput';
 import BusinessHoursEditor from '../components/BusinessHoursEditor';
@@ -337,8 +337,8 @@ function BusinessOfferMediaPreview({ path, type, colors }) {
 // That reload is a convenience; the protection is the server's (20270426): every REST request names the location this
 // screen shows (services/actingBusiness.js) and is refused once the selection differs, so a stale screen never writes
 // to (or reads) the other location even inside the window before the reload.
-// W4: desktop section tabs + a notice sized to its words on the website (utils/webLayout.js); null on the phone.
-const WEB_TABS = webSectionTabStyles();
+// W4: a notice sized to its words on the website (utils/webLayout.js); null on the phone. Desktop tabs: in the screen
+// (they depend on the window width).
 const WEB_BANNER = webControlStyle() ? { alignSelf: 'flex-start', maxWidth: 720 } : null;
 
 export default function BusinessDashboardScreen(props) {
@@ -377,6 +377,8 @@ export default function BusinessDashboardScreen(props) {
 }
 
 function BusinessDashboardForLocation({ navigation, route, onLocationSwitched }) {
+  const { width: windowWidth } = useWindowDimensions();
+  const WEB_TABS = webSectionTabStyles(windowWidth); // W4: desktop tabs only on a wide browser window
   const { t, language } = useLanguage();
   // Category search matches the owner's language as well as the stored tag the chip shows.
   // The one display name for a business category chip AND its search (translated; the stored key stays the saved value).

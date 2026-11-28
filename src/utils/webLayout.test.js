@@ -22,7 +22,7 @@ describe('W4 web layout helpers', () => {
     expect(webFrameStyle(false)).toBeNull();
     expect(webSheetStyle(false)).toBeNull();
     expect(webControlStyle(false)).toBeNull();
-    expect(webSectionTabStyles(false)).toBeNull();
+    expect(webSectionTabStyles(1440, false)).toBeNull();
     expect(webReadableColors(lightColors, false, false)).toBe(lightColors);
   });
   test('on the web: centred, capped widths in a sensible order', () => {
@@ -68,7 +68,10 @@ describe('W4 website screens', () => {
   test('dashboard: desktop tabs, sized picker + notice', () => {
     const d = read('screens/BusinessDashboardScreen.js');
     expect(d).toMatch(/WEB_TABS \? WEB_TABS\.tab : styles\.sectionTab/);
-    expect(webSectionTabStyles(true).tab.flex).toBeUndefined(); // never a flex override (zero-width tabs on web)
+    expect(webSectionTabStyles(1440, true).tab.flex).toBeUndefined(); // never a flex override (zero-width tabs on web)
+    expect(webSectionTabStyles(390, true)).toBeNull(); // a narrow browser keeps the phone tabs (no sideways scroll)
+    expect(webSectionTabStyles(720, true)).not.toBeNull();
+    expect(d).toMatch(/webSectionTabStyles\(windowWidth\)/);
     expect(d).toMatch(/styles\.partnerSelector, webControlStyle\(\)/);
     expect(d).toMatch(/styles\.addressBanner, WEB_BANNER/);
   });
