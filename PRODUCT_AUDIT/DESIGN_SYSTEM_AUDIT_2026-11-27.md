@@ -72,3 +72,18 @@ full-page (scrolled); Discover Dating + Friends headers and FriendDiscovery; Bus
 Profile; a women-only gathering (detail + Discover card); empty, loading and error states of Home, Discover and Activity.
 Limits: fixture data on react-native-web (fonts, shadows, safe areas, native headers/sheets differ on iOS); a cell marked
 "render note" or "not captured" is listed in the round-4 report. No screen or navigation was changed for the gallery.
+
+## 5. Round 5 (2026-11-28, later): what the PNG review found before you saw it
+- **Real defect, fixed:** `colors.text` never existed in the theme (the key is `textPrimary`), so 15 texts fell back to
+  black: invisible in dark mode. Includes Dating's "🌙 Free tonight" title (visible in the gallery's Dating header) and the
+  **mandatory-update screen's title** (`AppUpdateGate`), plus age range picker, "From what you said" card, Places to go,
+  request timeline labels, sponsored panels. Guard `src/design/themeColorKeys.test.js` (every `colors.<key>` exists in both
+  themes; fails on the old code). Not visible in light mode (black on cream), which is why nobody saw it.
+- **Gallery corrections (fixture/capture only, no app change):** the GatheringDetail fixture answered the questions read with
+  gathering rows ("Someone: Awaiting host reply" x3): fixed; "20-Business-Offers" clicked the Offers tile and showed
+  Opportunities: replaced by **20-Business-Availability** (the real fourth business tab). Both recaptured for all three versions.
+- **Known fixture limits, not defects:** every gathering shows "Hosting" and "1 person" on Home (one invented host row), the
+  GatheringDetail hero is blank (no photo in the fixture), and the business screens show an empty business.
+- **Observed, left for your review (no change without a decision):** the Dating header's control row is emoji (ⓘ 📋 🗺️ 👤),
+  not the outline icon set used elsewhere; Business Home's empty line says "Views, followers and redemptions…" (Nearby has
+  no view counts or followers, item 77): wording proposal only if you want it changed.

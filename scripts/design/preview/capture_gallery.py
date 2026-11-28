@@ -95,7 +95,7 @@ VARIANTS = [
   ('17-Business-Home', 'BusinessDashboard', 'populated', False, None),
   ('18-Business-Opportunities', 'BusinessDashboard', 'populated', False, 'Opportunities'),
   ('19-Business-Bookings', 'BusinessDashboard', 'populated', False, 'Bookings'),
-  ('20-Business-Offers', 'BusinessDashboard', 'populated', False, 'Offers'),
+  ('20-Business-Availability', 'BusinessDashboard', 'populated', False, 'Availability'),
   ('21-Business-Profile', 'BusinessDashboard', 'populated', False, 'Profile'),
   ('22-Home-empty', 'Home', 'empty', False, None), ('23-Discover-empty', 'Discover', 'empty', False, None),
   ('24-Activity-empty', 'Activity', 'empty', False, None),
