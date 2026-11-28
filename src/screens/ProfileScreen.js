@@ -41,6 +41,7 @@ import useCategoryNames from '../hooks/useCategoryNames';
 import { profileFormSnapshot, isProfileFormDirty } from '../utils/profileEditDirty';
 import useLeaveGuard from '../hooks/useLeaveGuard';
 import ToggleRow from '../components/ToggleRow';
+import { sharingSwitchValue } from '../utils/sharingSwitches';
 const MAX_VOICE_INTRO_SECONDS = 30;
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -163,6 +164,9 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
   const [myEthnicity, setMyEthnicity] = useState(null);
   const [genderHidden, setGenderHidden] = useState(false);
   const [ethnicityHidden, setEthnicityHidden] = useState(false);
+  // 20270439 / 20270440 (owner, 2026-11-28): null = the server doesn't have the switch yet (switch not shown).
+  const [orientationVisible, setOrientationVisible] = useState(null);
+  const [birthdaySharing, setBirthdaySharing] = useState(null);
   // Phase F (CLAUDE.md, Sep 3 2026 master plan) -- height promoted out
   // of the free-text basics.height field into a real first-class column,
   // matching the exact gender/ethnicity precedent above: a real feet+
@@ -312,6 +316,8 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
       setMyEthnicity(data.ethnicity ?? null);
       setGenderHidden(data.gender_hidden ?? false);
       setEthnicityHidden(data.ethnicity_hidden ?? false);
+      setOrientationVisible(sharingSwitchValue(data, 'sexual_orientation_visible'));
+      setBirthdaySharing(sharingSwitchValue(data, 'share_birthday_with_connections'));
       const heightPair = totalInchesToFeetInches(data.height_inches);
       setHeightFeet(heightPair.feet);
       setHeightInchesVal(heightPair.inches);
@@ -1347,6 +1353,22 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
             placeholderTextColor={colors.textTertiary}
             accessibilityLabel={t('ui.profile.sexualOrientationA11y')}
           />
+          {orientationVisible !== null && (
+            <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={orientationVisible} onValueChange={(v) => toggleHiddenPref('sexual_orientation_visible', v, setOrientationVisible)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.profile.showMyOrientation')}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>{t('ui.profile.showMyOrientation')}</Text>
+                <Text style={styles.helperText}>{t('ui.profile.orientationPrivateHint')}</Text>
+              </View>
+            </ToggleRow>
+          )}
+          {birthdaySharing !== null && (
+            <ToggleRow style={[styles.settingRow, { marginTop: spacing.md }]} value={birthdaySharing} onValueChange={(v) => toggleHiddenPref('share_birthday_with_connections', v, setBirthdaySharing)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.profile.shareMyBirthday')}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>{t('ui.profile.shareMyBirthday')}</Text>
+                <Text style={styles.helperText}>{t('ui.profile.birthdaySharingHint')}</Text>
+              </View>
+            </ToggleRow>
+          )}
         </View>
 
         <Text style={styles.sectionLabel} accessibilityRole="header">{t('profile.detailsSection')}</Text>
