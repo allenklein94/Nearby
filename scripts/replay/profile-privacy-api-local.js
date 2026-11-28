@@ -86,8 +86,14 @@ const leaks = (r, col, value) => !r.error && (r.data ?? []).some((x) => x[col] =
     console.log('== the grant equals the app\'s public column list');
     const granted = (await db.query(`select column_name from information_schema.column_privileges where table_schema='public' and table_name='profiles' and grantee='authenticated' and privilege_type='SELECT' order by 1`)).rows.map((x) => x.column_name);
     const all = (await db.query(`select column_name from information_schema.columns where table_schema='public' and table_name='profiles' order by 1`)).rows.map((x) => x.column_name);
-    priv(`authenticated SELECT columns = PUBLIC_PROFILE_COLUMNS exactly (${PUBLIC.length} of ${all.length})`, JSON.stringify(granted) === JSON.stringify([...PUBLIC].sort()), { granted: granted.length, extra: granted.filter((c) => !PUBLIC.includes(c)), missing: PUBLIC.filter((c) => !granted.includes(c)) });
-    const PRIVATE = all.filter((c) => !PUBLIC.includes(c));
+    // Later staged migrations add their own deliberate grants (run on a database past 0348): 0350 id_verified (the
+    // "ID Verified" badge), 0351 suspended_at. Each is accepted only when that migration's own object exists.
+    const LATER = [];
+    if ((await db.query(`select 1 from pg_proc where proname = '_guard_identity_verified'`)).rowCount) LATER.push('id_verified');
+    if (all.includes('suspended_at')) LATER.push('suspended_at');
+    const EXPECTED = [...PUBLIC, ...LATER].sort();
+    priv(`authenticated SELECT columns = PUBLIC_PROFILE_COLUMNS exactly (${PUBLIC.length} of ${all.length}${LATER.length ? `, + later: ${LATER.join(', ')}` : ''})`, JSON.stringify(granted) === JSON.stringify(EXPECTED), { granted: granted.length, extra: granted.filter((c) => !EXPECTED.includes(c)), missing: EXPECTED.filter((c) => !granted.includes(c)) });
+    const PRIVATE = all.filter((c) => !EXPECTED.includes(c));
 
     const A_ = as(A);
     console.log(`== direct reads of another person's profile (${PRIVATE.length} private columns, each one)`);
@@ -144,8 +150,9 @@ const leaks = (r, col, value) => !r.error && (r.data ?? []).some((x) => x[col] =
 
     console.log('== writes cannot read private columns back');
     r = await A_.from('profiles').update({ bio: 'x' }).eq('id', B).select('id'); keep('update of another profile changes nothing', (!r.error && r.data.length === 0) || refused(r), r);
-    r = await A_.from('profiles').update({ bio: 'n6 own' }).eq('id', A).select('birthdate'); priv('own update returning a private column refused (own row comes from get_my_profile)', refused(r), r.error ?? r.data);
-    r = await A_.from('profiles').update({ bio: 'n6 own' }).eq('id', A).select('id, bio'); keep('own update returning public columns works', !r.error && r.data?.[0]?.bio === 'n6 own', r.error);
+    // read_receipts_enabled, not bio: from 0373 a bio edit needs a content-screening result first (hint screening_required).
+    r = await A_.from('profiles').update({ read_receipts_enabled: false }).eq('id', A).select('birthdate'); priv('own update returning a private column refused (own row comes from get_my_profile)', refused(r), r.error ?? r.data);
+    r = await A_.from('profiles').update({ read_receipts_enabled: false }).eq('id', A).select('id, read_receipts_enabled'); keep('own update returning public columns works', !r.error && r.data?.[0]?.read_receipts_enabled === false, r.error);
     const bNow = (await db.query(`select birthdate::text b, gender_hidden from profiles where id = $1`, [B])).rows[0];
     keep('B\'s row unchanged', bNow.b === '1991-03-07' && bNow.gender_hidden === true, bNow);
 
