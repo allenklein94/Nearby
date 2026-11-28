@@ -88,3 +88,19 @@ code, which can never deploy (tests in `scripts/migrations/ledger.test.js`):
 - deploy (later, separately): `20270348:12372a270d356266336f3163bf2f53afd84611dad4be1c8edfb610089585a515`
 The test runs the migration + its ledger row in one transaction on production and always raises at the end, so nothing
 commits. Its result is presented to the owner before any deploy code is asked for.
+
+## 7. Production rolled-back test: RESULT (2026-11-28 23:12:20 UTC, owner's check code)
+- Command: `deploy.js supabase/migrations/20270348_profile_column_privacy.sql --target=prod --check` with
+  `NEARBY_PROD_CHECK_APPROVAL=check:20270348:12372a27…a515` (test code only; the deploy code was not given or used).
+- Containment: one explicit transaction (`begin` -> `set local lock_timeout '5s'`, `statement_timeout '120s'`,
+  `idle_in_transaction_session_timeout '30s'` -> 0348 -> its ledger row -> a forced `raise exception`). No COMMIT exists in the
+  text sent. The timeouts were added to `deploy.js` before this run (c4907ebf2, owner request; deploy uses the same limits).
+- Result: `CHECK OK: applies cleanly with its ledger row (rolled back; nothing committed)`, 1.7 s end to end. No release gate
+  reported "WOULD REFUSE AT DEPLOY" (compatibility evidence, client floor, verified + encrypted backup all satisfied today).
+- Before = after (read-only fingerprint, `/workspaces/.nearby-verify/v505/prod-fp-{before,after}.json`, IDENTICAL): ledger 5
+  rows, authenticated still has SELECT on all 107 profile columns, 195 policies (same md5), public views same md5,
+  `get_my_profile` / `my_managed_partner_id` absent, 4 profile rows. After: 0 idle-in-transaction sessions, 0 lock waits.
+- What it proves: 0348 applies on production's real schema and data within the limits, with its ledger row, and leaves
+  nothing behind. It does not prove behaviour after a real deploy: that is the post-deploy plan (privacy API checks with the
+  dedicated test account, then the owner's Coastal Coffee website pass, before 0349).
+- Permanent deploy still needs the SEPARATE deploy code `20270348:12372a27…a515` from the owner.
