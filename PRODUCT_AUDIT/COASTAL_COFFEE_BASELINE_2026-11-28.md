@@ -91,3 +91,12 @@ window height + text; each to be checked in the W4 form audit. Fix direction (af
 W4 now also covers: consistent button placement (Add Package right / Create Offer left / Add Signature Experience right),
 secondary-text contrast, desktop content widths, section hierarchy + separation, spacing, and an audit of EVERY business
 website form for clipping and scrolling.
+
+## Mandatory pre-launch fixes from this baseline (owner, 2026-11-28; recorded findings, NONE built or deployed; all after Batch 1)
+| ID | Issue | Priority |
+|---|---|---|
+| B1 | Separate personal activity from business activity | Critical (privacy) |
+| B3 | Prevent duplicate submissions | High (data integrity) |
+| W4a | Inaccessible form fields + scrolling (shared scrolling sheet for every business form) | Critical (functionality), launch blocker on its own, not just part of W4 |
+| W5 | Missing secure sign-out | Critical (security) |
+| W4 | Responsive desktop design | High (usability) |
