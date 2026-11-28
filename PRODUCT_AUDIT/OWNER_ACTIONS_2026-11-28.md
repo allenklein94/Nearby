@@ -9,7 +9,7 @@ the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all ot
 |---|---|---|---|
 | 1 | App Store Connect | Section A.1 (any public build? builds <= 86 expired? external groups?) | "R2: ..." |
 | 2 | Terminal (`! ` prefix) | `SUPABASE_ACCESS_TOKEN=... node scripts/trust-safety/signup-closed-check.js` (proves sign-up refused on every path, your test account still signs in; fictional address/number only) | paste the PASS/FAIL lines |
-| 3 | Crossed Paths | Pick A (recommended), B, C or D from the privacy plan section 5. C = turn off Settings > Notifications > proximity on your accounts now | "Crossed Paths: A" (+ C if done) |
+| 3 | Crossed Paths | A + B are both staged in 0353 (privacy plan section 7); approving 0353's new code approves both. Say "A only" if you want B taken out. Optional now: C = turn off Settings > Notifications > proximity on your accounts | "A+B ok" or "A only" (+ "C done") |
 | 4 | Signed-in website | Coastal Coffee pass (section A.2), before 0348 | PASS/FAIL per row |
 | 5 | Your computer | Open the design ZIP's index.html; note any screen you don't like by its number | "D1-D8 approved" or the numbers |
 | 6 | Approval | "Back up now" (temporary read-only role, encrypted file, you download + match sha256) | sha256 match |

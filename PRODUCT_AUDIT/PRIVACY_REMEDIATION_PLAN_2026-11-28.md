@@ -141,3 +141,30 @@ sighting row. Recommendation: A in Batch 1b, C now if you want the pushes to sto
 stopped before build 88 and accept the online-status/push loss for non-opted-in people. Later 0383 on top of 0353:
 the full replay applies 0353 then 0383 unchanged (0383 re-creates the same functions/policies; journey `crossedPathsConsent`
 passes at 0435), see section 6.
+
+## 7. Round 5 (2026-11-28, later): presence containment corrected and staged
+
+**Correction to sections 1 and 5.** Two earlier statements were wrong, found by reading the code:
+- "Stopping the storage itself is 20270384": false. 0384's own header says presence reports stay stored for every reporter
+  (it adds a Crossed Paths switch for SIGHTINGS only). Without a further change, presence would be stored for everyone
+  even after Phase B.
+- Option B's cost was overstated. Online status (`get-online-status`) is asked only by Friend discovery for its candidates,
+  who are pool members anyway; location-targeted pushes read `push_target_areas`, which falls back to `notification_areas`
+  (the app's coarse area, kept 48 h, written for everyone on app open). Live tracking (Date Safety) writes its own table.
+  So people outside both pools lose nothing visible; their location pushes use the coarse area instead of the ~11 m cell.
+- Also found: build 87 AND this branch started the background location task (every 5 min, background permission asked at
+  sign-in) for EVERY signed-in person, and wrote the Dating Browse `wide_area` for everyone.
+
+**Now staged (nothing deployed):**
+| Layer | Change | Where | Verified |
+|---|---|---|---|
+| Server (enforcement) | Option B in 0353: a presence report is stored only for a discoverable person (verified phone, not suspended) in a pool (Dating opted in or open to friend discovery); others' reports dropped by a BEFORE trigger (no error, report-presence unchanged, build 87 unaffected for pool members); existing rows of others deleted at deploy; the 10-minute presence purge also removes rows of people who left every pool | `20270353` (new code `20270353:8bcf0f7a…5233`), rollback restores 0323's purge | journey `presenceMinimisation` (stored / dropped / left-pool / purge / push fallback / not callable); full replay run, see the final report |
+| Client (build 88) | presence and the background task only for someone in a pool (or, once 0384 is live, with the Crossed Paths switch on); `wide_area` only for Dating; no background permission prompt for anyone else; live tracking keeps the task running; the Settings switch and starting live tracking re-evaluate it | `src/utils/presenceConsent.js`, `services/proximity.js` | `services/presenceConsent.test.js` 13 (6 fail with the gate removed) |
+
+**Effective interim containment until Batch 1b:** sign-up is closed (all 10 accounts are yours), so no non-consenting person
+exists today. From 0353: the server stores nothing for people outside the pools, whatever build sends it. Phase B (0384)
+then narrows sightings to the switch; presence for pool members stays (Friend discovery online status). Recommendation is
+now **A + B together in 0353** (one file, one approval). D (stopping report-presence) is no longer needed.
+
+**Later 0383/0384 on top:** 0383 re-creates the sighting rules only; neither touches `presence_reports` triggers or the
+presence purge, so B survives them (checked in the full replay with 0353 -> 0435).
