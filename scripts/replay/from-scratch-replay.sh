@@ -92,8 +92,10 @@ psql_as supabase_admin -c "select vault.create_secret('replay-placeholder-not-a-
   || { echo "public schema is not empty"; exit 1; }
 
 : > "$OUT/replay.log"
-n=0; total=$(ls "$ROOT"/supabase/migrations/*.sql | wc -l)
+n=0; total=$(ls "$ROOT"/supabase/migrations/*.sql | if [ -n "${UNTIL:-}" ]; then awk -F/ -v u="$UNTIL" 'substr($NF,1,8) <= u'; else cat; fi | wc -l)
 for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
+  # UNTIL=<8-digit version> (opt-in, 2026-11-28): stop after that migration, e.g. a database at exactly 0348 for an API test.
+  if [ -n "${UNTIL:-}" ] && [ "$(basename "$f" | cut -c1-8)" \> "$UNTIL" ]; then break; fi
   base=$(basename "$f"); n=$((n + 1))
   if [ "$base" = 20270294_v1_category_pass.sql ]; then
     sync_inventory 'f62ff7e9^1' >> "$OUT/replay.log" 2>&1 || { echo "FAIL pre-sync before $base"; exit 1; }

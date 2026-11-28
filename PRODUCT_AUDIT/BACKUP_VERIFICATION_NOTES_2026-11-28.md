@@ -68,3 +68,15 @@ exist anywhere on the disk.
 
 Kept in `/workspaces/.nearby-verify/backups`: the `.tar.gpg` + `.sha256`, `verified-`/`encrypted-` records (read by
 the deploy gate), logs, the schema-diff and replay name lists. None of them hold row data.
+
+## 5. The overlap constraint works, not just exists (owner request, 2026-11-28)
+`sponsored_one_per_area_category` is the SPONSORED PLACEMENT rule (one paid spotlight per area + category group at a time,
+20270154), not a booking rule. Bookings have no exclusion constraint (capacity is checked at acceptance). The restored
+copies were already shredded, so the test ran in a fresh isolated Postgres 17 (`--network none`) with `btree_gist` in `public`, as the
+restore rebuilt it, using the EXACT constraint text from today's restore log (log
+`/workspaces/.nearby-verify/v503/excl-test.log`):
+- REJECTED (5/5): an overlapping row in the same area + category while held as scheduled, awaiting_payment, paused or active;
+  and an UPDATE turning an overlapping cancelled row back to active.
+- ALLOWED (5/5): the first row, a back-to-back week (ranges are half-open), the same week in another area, the same week in
+  another category, an overlapping cancelled row. 5 rows kept.
+Production holds 0 sponsored placements (the allow-list is empty), so no live row depends on it today.
