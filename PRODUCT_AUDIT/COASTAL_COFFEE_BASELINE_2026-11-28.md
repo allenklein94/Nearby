@@ -10,8 +10,8 @@ one session kept open for all rows. Rows = OWNER_ACTIONS_2026-11-28.md section A
 | 3 | Opportunities | PASS | ~9:35 AM local (estimated) | Your Requests: five counters at 0; "No new opportunities"; Demand near you = not enough local activity; What they're planning = "No occasion demand yet" + the five-person threshold; no errors, endless loading or redirects |
 | 4 | Bookings | PASS with finding (owner, 2026-11-28): page works, no other account's data; B1 = launch blocker | 9:37 AM local | 17 past gatherings, "Downtown runners" (1 member), Most Engaged = Claude (1), Returning customers empty, redemption form loads. "No bookings yet" is NOT in the published site (it is on the unmerged `post-tier1/business-web-only` branch): the test sheet's expectation was wrong |
 | 5 | Availability | PASS with finding (owner, 2026-11-28) | | Availability, + Post Availability form, More ways to offer, Promotions, Occasion Packages, Rewards & Offers, Signature Experiences + empty states all load; nothing posted. FINDING W4a: Post Availability form clipped at the top |
-| 6 | Profile: price level set + clear | IN PROGRESS: set $$ saves + survives refresh; FINDING W4b (scroll jumps to top on tap); clear + refresh pending | | |
-| 7 | Sign out | | | |
+| 6 | Profile: price level set + clear | PASS with finding W4b (owner, 2026-11-28) | | $$ saved + survived refresh; cleared + survived refresh; page jumped to top on BOTH taps. Restored: price_level NULL (read-only check after; booking_mode, weather_setting, max_group_size still NULL) |
+| 7 | Sign out | NOT TESTED: sign-out control missing (W5) | | Session ended by closing the InPrivate window (workaround only) |
 
 ## Pre-launch website fixes found during the baseline (owner, 2026-11-28)
 Not changed during baseline testing (the published site stays as is so before/after compare). Schedule: right after the
@@ -111,3 +111,17 @@ capacity, typical spend, priority attributes, availability pulse, address, profi
 confirm, and redemption confirm. Side effect: ~30 network requests per tap. Fix direction (after Batch 1, not built):
 reload on focus/partner id only (not every field change), and never replace loaded content with the full spinner on a
 refresh (spinner only on first load); regression test that a setting save keeps content mounted.
+
+## W4b requirements (owner, 2026-11-28): MANDATORY PRE-LAUNCH FIX, after Batch 1, NOT built
+Preserve scroll position + active tab on save; update only the affected data (no dashboard-wide reload); targeted background
+refreshes allowed where needed, never replacing the page; unsaved changes in other sections kept; subtle saving / saved /
+failed-save feedback; a failed save keeps the person's selection and input; test all 13 affected actions; audit the mobile
+app. App audit (source, 2026-11-28): the phone app renders the SAME `BusinessDashboardScreen` (RootNavigator +
+BusinessWebNavigator), so build 87 and main have the same cause; one fix covers both.
+W4 additions from the Profile tab: oversized input + Save button widths, overwhelming chip rows, inconsistent saving
+(some settings save on tap, others need Save), weak secondary text, insufficient separation between settings; no new screens.
+
+## Result (2026-11-28): 6 tested, 7 = NOT TESTED (W5). No production change except the owner's own price-level set + clear (restored).
+Mandatory pre-launch, after Batch 1: B1 (critical, privacy), W4a (critical, functionality), W5 (critical, security), W4b,
+B3 (high, data integrity), W4 (high, usability). B2 = integrate after review. B3 records left unchanged.
+The same 7 rows repeat RIGHT AFTER 0348 (Test 7 stays NOT TESTED until W5 ships).
