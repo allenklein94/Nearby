@@ -3896,7 +3896,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
         {SECTIONS.map((s) => (
           <TouchableOpacity
             key={s.key}
-            style={[styles.sectionTab, WEB_TABS?.tab, section === s.key && styles.sectionTabActive]}
+            style={[WEB_TABS ? WEB_TABS.tab : styles.sectionTab, section === s.key && styles.sectionTabActive]}
             onPress={() => setSection(s.key)}
             accessibilityLabel={t(`ui.bizDash3.sectionA11y.${s.key}`)}
             accessibilityRole="button"

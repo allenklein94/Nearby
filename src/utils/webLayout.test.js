@@ -67,7 +67,8 @@ describe('W4 website screens', () => {
   });
   test('dashboard: desktop tabs, sized picker + notice', () => {
     const d = read('screens/BusinessDashboardScreen.js');
-    expect(d).toMatch(/styles\.sectionTab, WEB_TABS\?\.tab/);
+    expect(d).toMatch(/WEB_TABS \? WEB_TABS\.tab : styles\.sectionTab/);
+    expect(webSectionTabStyles(true).tab.flex).toBeUndefined(); // never a flex override (zero-width tabs on web)
     expect(d).toMatch(/styles\.partnerSelector, webControlStyle\(\)/);
     expect(d).toMatch(/styles\.addressBanner, WEB_BANNER/);
   });

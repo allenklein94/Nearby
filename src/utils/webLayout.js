@@ -41,7 +41,9 @@ export function webSectionTabStyles(isWeb = IS_WEB) {
   if (!isWeb) return null;
   return {
     row: { justifyContent: 'flex-start', gap: 4 },
-    tab: { flex: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8 },
+    // A whole tab style (replaces the phone's flex: 1 tab): react-native-web expands flex: 1 to a 0% basis, which an
+    // override of flex: 0 does not undo (the tabs collapsed to zero width in the headless check).
+    tab: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12 },
     label: { fontSize: 14, marginTop: 0, marginLeft: 6 },
   };
 }
