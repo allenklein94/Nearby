@@ -4,7 +4,8 @@
 // staging (approval B): NEARBY_STAGING_APPROVAL=staging:<version>:<sha256> instead of NEARBY_PROD_APPROVAL; the project
 // ref only from NEARBY_STAGING_REF or .claude/staging.json, PRODUCTION's ref refused (scripts/lib/stagingTarget.js).
 // Needs (both targets, so the gate is the same one the tests prove):
-//   NEARBY_PROD_APPROVAL=<version>:<sha256 of the committed file>   the owner's approval of exactly this file
+//   NEARBY_PROD_APPROVAL=<version>:<sha256 of the committed file>   the owner's approval of exactly this file (deploy)
+//   NEARBY_PROD_CHECK_APPROVAL=check:<version>:<sha256>                production --check only: its own code (2026-11-28)
 //   NEARBY_APPROVAL_REF="owner, 2026-10-24, chat: ..."              where/when it was approved (stored in the ledger)
 //   NEARBY_SESSION_ID=<session id>                                   the deploying session (stored in the ledger)
 // --check = verification mode: every refusal check + the migration and its ledger row in a transaction that is ALWAYS
@@ -30,7 +31,7 @@ async function main(argv, env = process.env, repoRoot = REPO) {
     ? { ...fileFacts, content: `${fileFacts.content}\n;\n${require('../staging/bootstrap').repointSql(ref)}\n${require('../staging/outboundAudit').auditSql(ref)}` }
     : fileFacts;
   const ledger = await L.readLedger(run);
-  const refusals = L.preflight({ facts, env, ledger, target });
+  const refusals = L.preflight({ facts, env, ledger, target, check });
   // Release gates (owner, 2026-11-27): compatibility evidence, client floor (live session read), verified + encrypted backup.
   // Production only (a missing target never gets here: runner() refuses it).
   // In --check (always rolled back) they are reported as what a real deploy would refuse, and the check still runs.
