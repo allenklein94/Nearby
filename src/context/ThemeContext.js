@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { lightColors, darkColors, getShadow } from '../theme';
+import { webReadableColors } from '../utils/webLayout';
 
 const ThemeContext = createContext(null);
 const STORAGE_KEY = 'nearby-theme-preference';
@@ -22,7 +23,8 @@ export function ThemeProvider({ children }) {
     await AsyncStorage.setItem(STORAGE_KEY, next ? 'dark' : 'light');
   }
 
-  const colors = isDark ? darkColors : lightColors;
+  // W4: on the website secondary text is darkened to meet 4.5:1 (utils/webLayout.js); the app's palette is unchanged.
+  const colors = useMemo(() => webReadableColors(isDark ? darkColors : lightColors, isDark), [isDark]);
   const shadow = getShadow(isDark);
 
   if (!loaded) return null;

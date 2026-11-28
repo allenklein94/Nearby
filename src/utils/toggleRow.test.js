@@ -42,7 +42,8 @@ test('every other on/off control is a ToggleRow', () => {
 });
 
 // 25 = main's 24 + Settings' crossed-paths switch (trust branch), converted when main was merged into staging (2026-11-22).
-test('25 rows use ToggleRow', () => {
+// 27 = + Profile's two sharing switches (20270439 orientation, 20270440 birthday; owner 2026-11-28).
+test('27 rows use ToggleRow', () => {
   const n = sources.reduce((acc, f) => acc + (fs.readFileSync(f, 'utf8').match(/<ToggleRow\b/g) ?? []).length, 0);
-  expect(n).toBe(25);
+  expect(n).toBe(27);
 });
