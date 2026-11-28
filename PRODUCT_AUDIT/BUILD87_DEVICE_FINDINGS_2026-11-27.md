@@ -8,6 +8,36 @@ instruction of 2026-11-27 (40 numbered sections; 37-40 are process sections).
 No approved visual mockup exists in the repo or in either owner message. The design items (16, 24, 31, 34) follow the
 written spec only and are NOT checked against an approved mockup; each is a restrained change the phone session should judge.
 
+## Rounds 4-5 (owner, 2026-11-28): PNG gallery, presence containment, final validation
+
+Still on `fix/device-findings-nov27` only. Nothing merged, built, deployed, synced or published; production access read-only.
+
+### What rounds 4-5 changed
+1. **Design review outside Claude**: `/workspaces/Nearby-design-review-2026-11-28.zip` (181 files: index.html + README +
+   58 PNGs per version, pre-design 2eeb5b444 / main / this branch, light + dark; 11 reviewed screens, Home + Profile
+   scrolled, Dating + Friends headers, FriendDiscovery, 5 Business tabs, women-only detail + card, empty/loading/error of
+   Home, Discover, Activity). Detail: `DESIGN_SYSTEM_AUDIT_2026-11-27.md` sections 4-5.
+2. **Dark-mode defect found by the PNGs and fixed**: `colors.text` never existed: 15 texts rendered black (incl. the
+   mandatory-update title). Guard `src/design/themeColorKeys.test.js`.
+3. **Cuisine filter includes gatherings** (item 7): Discover's cuisine filter matches a gathering's DECLARED cuisine
+   (`gatherings.cuisine`, 0435), never the title; nothing is claimed before 0435 is live.
+4. **Presence containment**: 0353 now also stores presence only for people in a Crossed Paths pool (Option B, new code);
+   build 88 starts presence/background location only for pool members. `PRIVACY_REMEDIATION_PLAN_2026-11-28.md` section 7.
+5. **Registrations**: production Auth already has `disable_signup = true`; owner-run proof script
+   `scripts/trust-safety/signup-closed-check.js` (not yet run).
+6. **Taxonomy sync**: read-only plan + approval code bound to the exact 3-row difference, refuses a non-main commit.
+
+### Validation (rounds 4-5, HEAD 9d047ce36)
+| Check | Result | Log |
+|---|---|---|
+| Jest, full | 635/635 suites, 8,606 passed (+11 todo) | `/workspaces/.nearby-verify/v501/jest.log` |
+| From-scratch replay 0001-0435 | 559/559 applied | `v501/replay` |
+| Journeys, all, on that replay | 147/147 suites, 1,613/1,613 (incl. `presenceMinimisation`, `crossedPathsConsent`, item 114 fixed) | `v501/journeys.log` |
+| Release compatibility, build 88 | runtime 15/15 at 0347 + 0353 + every boundary through 0435; static at 0435 = the 2 known fallbacks | `v502/compat-b88` |
+| Release compatibility, build 87 | 15/15 at 0353-0372; 14/15 at 0347 = the live Dating defect (fixed by 0348) | `v502/compat-b87` |
+| iOS bundle | exports clean | `v501/ios.log` |
+| Business website export (unpublished) | headless 123/123, offer-preview dock 128/128 | `v499` |
+
 ## Round 3 (owner, 2026-11-28): privacy first, D1-D8 applied, final validation
 
 Still on `fix/device-findings-nov27` only. Nothing merged, built, deployed, synced or published. Production access was
