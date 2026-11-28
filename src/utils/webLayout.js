@@ -7,6 +7,7 @@ export const WEB_FRAME_MAX = 1040;  // a whole website screen (dashboard, conver
 export const WEB_SHEET_MAX = 640;   // a business sheet / form on a wide window
 export const WEB_CONTROL_MAX = 480; // a single control (business picker, notice, primary button) on a wide window
 export const WEB_HEADER_HEIGHT = 56;
+export const WEB_WIDE_MIN = 720;   // below this a browser window keeps the phone layout (tabs etc.)
 
 // Secondary text on the website meets WCAG AA (4.5:1) on the page and card backgrounds. The app keeps its palette.
 export const WEB_TEXT_TERTIARY = Object.freeze({ light: '#776B62', dark: '#8A8AA6' });
@@ -35,10 +36,10 @@ export function webReadableColors(colors, isDark, isWeb = IS_WEB) {
   return { ...colors, textTertiary: isDark ? WEB_TEXT_TERTIARY.dark : WEB_TEXT_TERTIARY.light };
 }
 
-// Section tabs on a wide window: icon beside a readable label, each tab its own width, left-aligned (a phone keeps the
-// equal-width stacked tabs).
-export function webSectionTabStyles(isWeb = IS_WEB) {
-  if (!isWeb) return null;
+// Section tabs on a wide window: icon beside a readable label, each tab its own width, left-aligned. A phone, and a
+// browser window narrower than WEB_WIDE_MIN, keep the equal-width stacked tabs (five side-by-side tabs overflow 390 px).
+export function webSectionTabStyles(windowWidth, isWeb = IS_WEB) {
+  if (!isWeb || !(windowWidth >= WEB_WIDE_MIN)) return null;
   return {
     row: { justifyContent: 'flex-start', gap: 4 },
     // A whole tab style (replaces the phone's flex: 1 tab): react-native-web expands flex: 1 to a 0% basis, which an
