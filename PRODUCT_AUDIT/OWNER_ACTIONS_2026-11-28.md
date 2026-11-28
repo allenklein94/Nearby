@@ -10,6 +10,7 @@ the detail for each step. Decisions already taken: Batch 1 before Tier 1 (all ot
 | # | Where | Do | Tell Claude |
 |---|---|---|---|
 | 1 | App Store Connect | DONE 2026-11-28: R2 SATISFIED (1.0 Prepare for Submission, no public release; build 87 active; builds <= 86 expired; external group 0 testers / 0 builds) | (recorded) |
+| 1a | App Store Connect | DONE 2026-11-28: age-rating questionnaire, all 7 sections saved, Apple rating 18+ (answers + pre-launch items AR1-AR6, kept OUT of Batch 1: `APP_STORE_AGE_RATING_2026-11-28.md`) | (recorded) |
 | 2 | Terminal (`! ` prefix) | `SUPABASE_ACCESS_TOKEN=... node scripts/trust-safety/signup-closed-check.js` (proves sign-up refused on every path, your test account still signs in; fictional address/number only) | paste the PASS/FAIL lines |
 | 3 | Crossed Paths | A + B are both staged in 0353 (privacy plan section 7); approving 0353's new code approves both. Say "A only" if you want B taken out. Optional now: C = turn off Settings > Notifications > proximity on your accounts | "A+B ok" or "A only" (+ "C done") |
 | 4 | Signed-in website | Coastal Coffee pass (section A.2), before 0348 | PASS/FAIL per row |
