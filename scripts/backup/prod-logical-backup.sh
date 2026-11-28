@@ -100,6 +100,9 @@ chmod 600 "$OUT"/*-"$TS"* "$DUMP"
 sha256sum "$DUMP" | tee "$DUMP.sha256"
 echo "   cron jobs exported: $(grep -c 'cron.schedule' "$OUT/cron-$TS.sql"); tables fingerprinted: $(grep -vc '^cron.job' "$OUT/fp-source-$TS.txt")"
 echo "   source connections closed: nothing below touches the source"
+# SOURCE_ONLY=1 (owner, 2026-11-28): stop here, so the wrapper deletes the temporary role BEFORE any local verification;
+# then verify with RESTORE_ONLY=<this TS> (no source connection). Prints the timestamp for that second run.
+if [ -n "${SOURCE_ONLY:-}" ]; then echo "SOURCE_ONLY: collection done, ts=$TS (verify with RESTORE_ONLY=$TS)"; exit 0; fi
 fi
 
 echo "2/3 restore into $NAME (internal network, no route out)"
