@@ -10,7 +10,7 @@ one session kept open for all rows. Rows = OWNER_ACTIONS_2026-11-28.md section A
 | 3 | Opportunities | PASS | ~9:35 AM local (estimated) | Your Requests: five counters at 0; "No new opportunities"; Demand near you = not enough local activity; What they're planning = "No occasion demand yet" + the five-person threshold; no errors, endless loading or redirects |
 | 4 | Bookings | PASS with finding (owner, 2026-11-28): page works, no other account's data; B1 = launch blocker | 9:37 AM local | 17 past gatherings, "Downtown runners" (1 member), Most Engaged = Claude (1), Returning customers empty, redemption form loads. "No bookings yet" is NOT in the published site (it is on the unmerged `post-tier1/business-web-only` branch): the test sheet's expectation was wrong |
 | 5 | Availability | PASS with finding (owner, 2026-11-28) | | Availability, + Post Availability form, More ways to offer, Promotions, Occasion Packages, Rewards & Offers, Signature Experiences + empty states all load; nothing posted. FINDING W4a: Post Availability form clipped at the top |
-| 6 | Profile edit + save + revert | | | |
+| 6 | Profile: price level set + clear | IN PROGRESS: set $$ saves + survives refresh; FINDING W4b (scroll jumps to top on tap); clear + refresh pending | | |
 | 7 | Sign out | | | |
 
 ## Pre-launch website fixes found during the baseline (owner, 2026-11-28)
@@ -100,3 +100,14 @@ website form for clipping and scrolling.
 | W4a | Inaccessible form fields + scrolling (shared scrolling sheet for every business form) | Critical (functionality), launch blocker on its own, not just part of W4 |
 | W5 | Missing secure sign-out | Critical (security) |
 | W4 | Responsive desktop design | High (usability) |
+
+## W4b: saving a profile setting jumps to the top (investigated in source 1b8f0b7dd, 2026-11-28; also on main + business-web-only)
+Root cause (one place, not the price buttons): the dashboard's reload effect (`useFocusEffect(..., [selectedPartner])`,
+~line 1998) depends on the WHOLE partner object. Every setting save updates that object optimistically
+(`setSelectedPartner((prev) => ...)`), so each tap re-runs ~30 dashboard loaders; the first, `loadStats`, sets `loading`, and
+the main ScrollView then swaps ALL content for a spinner (~line 3749). The content unmounts and comes back at the top.
+Affects every handler that updates the partner (13): price level, booking mode, accommodations, largest group, space
+capacity, typical spend, priority attributes, availability pulse, address, profile edit, category suggestion, Tell Nearby
+confirm, and redemption confirm. Side effect: ~30 network requests per tap. Fix direction (after Batch 1, not built):
+reload on focus/partner id only (not every field change), and never replace loaded content with the full spinner on a
+refresh (spinner only on first load); regression test that a setting save keeps content mounted.
