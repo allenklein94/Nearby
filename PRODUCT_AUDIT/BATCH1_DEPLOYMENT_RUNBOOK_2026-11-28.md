@@ -25,7 +25,8 @@ the new file and vice versa.
 ## Corrected order on the day
 1. Owner: R2 (App Store Connect) recorded (**SATISFIED 2026-11-28**, owner: iOS 1.0 still Prepare for Submission, no public
    App Store release ever; build 87 active; every build <= 86 expired; external Beta Testers group = 0 testers, 0 builds);
-   sign-up check script ALL PASS; Coastal Coffee BASELINE pass.
+   sign-up check script ALL PASS (**DONE 2026-11-28**: 3 create paths 422 signup_disabled, accounts 10 -> 10, existing
+   test account signs in); Coastal Coffee BASELINE pass.
 2. Backup (below): same day, restored in isolation (PASS), encrypted, downloaded, sha256 matched by the owner.
 3. `npm run migration:status -- --target=prod`: last row = 20270347, no hash mismatch.
 4. 0348: `--check` -> owner code -> deploy -> its checks -> **owner repeats the Coastal Coffee website pass at once.
