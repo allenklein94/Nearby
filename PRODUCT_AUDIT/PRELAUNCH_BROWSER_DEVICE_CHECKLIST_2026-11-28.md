@@ -68,3 +68,66 @@ Run in Chrome + Safari at 1440x900 and 390x844 (responsive mode), light + dark w
   were already inside the 640 px sheet.
 - Sheet buttons stay full width inside their 640 px sheet (a form's own width, not the page's).
 - Secondary text: darker on the website only (4.9:1 light, 5.5:1 dark); the phone app's palette is unchanged.
+
+## 5. Verification history: every earlier failure, its cause and its correction (2026-11-29)
+
+| Run | Failures | Cause | Correction | Clean rerun |
+|---|---|---|---|---|
+| v504 (B3 + B1 first run) | 50 journey tests in 4 files | Fixtures/expectations written before 0436/0437: notInterested (40) + gatheringRowPrivacy (56 assertions, same root) created a BUSINESS-HOSTED test gathering as a signed-in non-member, which 0437 now refuses ("You can't host this as that business"); locationAwareClientRequired expected the old header-only business link that B1 removes; preciseLocation's column list didn't know 0436's new insert-only column | b822a9152 (fixtures + expectations), d3fce897c | v505: 1612/1612 |
+| v504 | 3 Jest (2 suites) | releaseGates + post-deploy tests require a packet row and post-deploy step for every new migration; 0436/0437 had none yet | c8d605336 (packet rows + steps) | v505: 627/627 |
+| v507 (integration with 0435) | 3 real-API checks | (1-2) the 0348 API test assumed the exact 0348 grant list; on a tree past 0350/0351 those migrations ADD `id_verified` / `suspended_at` to the allowlist on purpose. (3) its own-row update wrote a column that 0373 screens, so the screening guard refused it | beb027c97: accepts exactly 0350/0351's columns only when their objects exist; own-update uses an unscreened column | v509: 33/33 |
+| v507 | 4 Jest | (a) myProfileReads guard did not know `LATER_PUBLIC_PROFILE_COLUMNS`; (b) design-system codemod found new raw sizes in W4 files; (c) toggleRow guard counted the 2 new sharing switches; (d) webSignOut wiring guard looked for the header in the old place | be086c555 + ee9611c91 | v509: 642/642 |
+
+Nothing was dismissed: each failing case was traced to a test that predated an intended change, fixed in the test, and
+the whole suite rerun clean (v509, then v510w for the W4 grid).
+
+**Fixture review (owner question, 2026-11-29): no client authorization coverage was weakened.**
+- gatheringRowPrivacy + notInterested: only the CREATION of one business-hosted fixture row moved to server context (B1 now
+  refuses a non-member naming a business, which is the new rule). Every assertion about who may READ that row still runs as
+  real signed-in users. Who may CREATE a business-hosted row is tested in `personalBusinessSeparation` (0437's own journey).
+- locationAwareClientRequired: the old expectation (header alone links the gathering) is the behaviour B1 removes; the
+  "old client can't write for the selected location" assertion is unchanged, and a new case proves an explicit link works.
+  On a DB without 0437 the old expectations still apply.
+- preciseLocation: the first version ACCEPTED `creation_request_id` as unreadable without requiring it (a gap: a readable
+  column would have passed this journey). Tightened 2026-11-29: the journey now records whether the column exists and
+  REQUIRES it unreadable whenever it does. Passed on prod (column absent) 21/21.
+
+**"Rollback 0440 -> 0435 = exact 0434 schema" (owner question): a label shortcut, not an accident.** The v509 test rolls
+back 0440, 0439, 0438, 0437, 0436 (dump `rb436.sql` = the 0435 state), THEN deliberately rolls back 0435 as well (dump
+`rb435.sql`) and compares that with an independent replay up to 0434: 0 lines. It then re-applies all six: 0 lines vs
+before. 2026-11-29 added the missing middle comparison: `rb436.sql` vs a fresh replay up to 0435 (559/559) = 0 lines. So
+rolling back 0436-0440 leaves 0435 exactly intact, and 0435's own rollback is exact too. All local; production is untouched
+by any of it.
+
+## 6. Deployment dependencies for 0436-0440 + fastest safe path (2026-11-29)
+
+`deploy.js` refuses anything out of number order, so each of these needs every earlier migration recorded first. Beyond
+order, real dependencies: 0437 needs 0359, 0418, 0424, 0427; 0438 + 0439 need 0382 (+ 0352, 0348); 0440 copies today's
+newest function bodies. 0373+ need build 88 on every device (Wall B); 0382 also breaks build 87's Dating.
+
+Live on production after 0348 (10 accounts, all owner/test; sign-up closed in Auth): orientation through
+`people_visible_to_me` (2 profiles set), connected birthdays, contact matching / mutual friends / occasions across blocks,
+business-linked personal gatherings (B1), duplicate Publish (B3).
+
+| Path | What | Time to production | Risk |
+|---|---|---|---|
+| A. Number order (recommended) | Batch 1 (0349-0354) now -> 0355-0372 -> build 88 on every device -> 0373-0435 -> 0436-0440 | longest: gated on build 88 + ~90 approvals | none added; every file deploys exactly as tested |
+| B. Carry the privacy parts into Batch 1 | contact / mutual-friend / occasion filters into 0352 (precedent: 0353 carries 0383); orientation + birthday opt-in would need NEW versions written against today's (0347/0348) function bodies | closes the 4 privacy items with Batch 1 | rewrites reviewed, approved-ready files: new hashes, full re-verification, a second copy of logic that 0382/0438-0440 later replace |
+| C. Out of order | not possible (deploy.js), and must not be bypassed | n/a | n/a |
+
+Recommendation: A, with one hard gate: **public sign-up stays closed until 0436-0440 are live and verified** (the exposure
+then never reaches anyone outside the owner's own accounts). If sign-up must reopen before build 88, do B for the
+contact-matching filters only (the CRITICAL one), into 0352, as already proposed; owner decision.
+
+## 7. Ordered acceptance sequence
+
+1. NOW (owner, published website = main's Option A export): Coastal Coffee baseline pass after 0348 -> report PASS/FAIL.
+2. Batch 1, one at a time (0349 + moderate-photo, 0350-0354): `--check` code -> deploy code -> its checks -> phone spot-check
+   on build 87 (photo upload after 0349; Dating Browse + Crossed Paths now load after 0348).
+3. Staging candidate = `integ/prelaunch-x-device-findings` (all fixes + 0435 + B2): deploy to `nearby-staging` (approval B
+   path, staging codes), staging build (`eas build --profile staging -p ios`, owner) + local website export against staging.
+4. Browser section §2 (B-1 .. B-7) on staging, Chrome + Safari, 1440 and 390, light + dark.
+5. Device section §3 (D-1 .. D-8) on the staging iPhone build; D-1/D-2/D-3/D-4 need two accounts.
+6. Native-speaker review: W3, W5, 0439/0440 switch strings (10 languages each).
+7. Production: remaining migrations in number order with build 88 released; post-deploy API checks for 0436-0440
+   (`post-deploy.js`); then the same browser + device sections against production test accounts before sign-up reopens.
