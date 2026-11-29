@@ -90,3 +90,24 @@ export async function getMyHeldContent() {
   if (error) return [];
   return data || [];
 }
+
+// Guest-link pages (20270447): text a signed-out guest page prints (a group plan's title, a proposed option's label, an
+// experience night's title) is shown there only once it passed screening for its author. The result never decides whether
+// the plan saves (in-app recipients are friends the creator chose), so this is best-effort: it waits at most `ms`, never
+// throws, and a text that didn't pass simply stays off the guest page (the page shows its neutral line).
+export async function screenForGuestPage(texts, ms = 4000) {
+  const items = (texts || []).filter((t) => normalizeUgcText(t)).map((text) => ({ text, kind: 'gathering_title' }));
+  if (!items.length) return 'none';
+  let timer;
+  try {
+    const result = await Promise.race([
+      screenUserContent(items),
+      new Promise((resolve) => { timer = setTimeout(() => resolve({ outcome: 'unavailable' }), ms); }),
+    ]);
+    return result?.outcome || 'unavailable';
+  } catch (e) {
+    return 'unavailable';
+  } finally {
+    clearTimeout(timer);
+  }
+}

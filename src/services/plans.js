@@ -1,4 +1,6 @@
 import { supabase } from './supabase';
+import { screenForGuestPage } from './userContentScreening';
+import { isTemplateNightTitle } from '../utils/guestPageText';
 import { multiObjectParent } from '../utils/planDestination';
 import { stopDatePrefill } from '../utils/nightDate';
 import { tr } from '../i18n/translate';
@@ -183,6 +185,7 @@ export async function getPlanIdForOccasion({ occasionId = null, groupPlanId = nu
 // occasion Experience, one per component. Stops point at REAL supply (an active availability posting or a gathering);
 // titles/partners are resolved server-side. Nothing is booked here -- each stop continues through its own existing flow.
 export async function createExperiencePlan({ title, stops, partySize = null }) {
+  if (!isTemplateNightTitle(title)) await screenForGuestPage([title]);  // 20270447: a custom night title shows on the shared-night guest page only once screened
   const { data, error } = await supabase.rpc('create_experience_plan', {
     title_param: title,
     stops_param: stops.map((s) => ({

@@ -218,7 +218,8 @@
 
   function renderPreview(preview) {
     document.getElementById('preview-emoji').textContent = OCCASION_EMOJI[preview.occasionType] || '🎉';
-    document.getElementById('preview-title').textContent = "You're invited to " + preview.title;
+    // 20270447: a title that hasn't passed screening comes back empty; keep the page's neutral heading
+    document.getElementById('preview-title').textContent = preview.title ? "You're invited to " + preview.title : "You're invited!";
     document.getElementById('preview-host').textContent = preview.hostDisplayName
       ? 'Hosted by ' + preview.hostDisplayName
       : '';

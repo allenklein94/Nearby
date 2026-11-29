@@ -9,6 +9,7 @@
 // goes through a SECURITY DEFINER RPC, same "no direct client INSERT/UPDATE
 // on a lifecycle table" convention this schema always uses.
 import { supabase } from './supabase';
+import { screenForGuestPage } from './userContentScreening';
 import { notFoundError } from '../utils/notFound';
 
 export async function createOccasionGroupPlan({
@@ -30,6 +31,7 @@ export async function createOccasionGroupPlan({
   // honestly null when the organizer leaves it unset.
   experienceLevel = null,
 }) {
+  await screenForGuestPage([title]);  // 20270447: shown on the guest invite page only once screened
   const { data, error } = await supabase.rpc('create_occasion_group_plan', {
     occasion_type_param: occasionType,
     title_param: title,
@@ -81,6 +83,7 @@ export async function respondToOccasionGroupPlan(planId, accept) {
 }
 
 export async function proposeOccasionOption(planId, activityType, label = null) {
+  await screenForGuestPage([label]);  // 20270447: the decided option's label on the guest invite page
   const { data, error } = await supabase.rpc('propose_occasion_option', {
     plan_id_param: planId,
     activity_type_param: activityType,
