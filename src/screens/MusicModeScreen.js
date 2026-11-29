@@ -10,9 +10,9 @@ import { spacing, radius, typography } from '../theme';
 
 import { showSuccessToast } from '../motion';
 import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
+import { screenUserContent, blockedByScreening, handledScreeningRefusal } from '../services/userContentScreening';
+import { MAX_FAVORITE_TRACKS, favoriteTracksForSave, trackScreeningItems } from '../utils/favoriteTracks';
 WebBrowser.maybeCompleteAuthSession();
-
-const MAX_FAVORITE_TRACKS = 5;
 
 export default function MusicModeScreen({ navigation }) {
   const { t } = useLanguage();
@@ -71,15 +71,28 @@ export default function MusicModeScreen({ navigation }) {
 
     setSaving(true);
     try {
-      const selectedTracks = topTracks.filter((t) => selectedIds.includes(t.id));
+      // 20270447: the server keeps only Spotify's own addresses and needs the names + artists screened first.
+      const selectedTracks = favoriteTracksForSave(topTracks.filter((tr) => selectedIds.includes(tr.id)));
+      const check = await screenUserContent(trackScreeningItems(selectedTracks));
+      if (blockedByScreening(Alert, t, check, { notAllowedTitle: t('ui.musicMode.couldNotSave'), notAllowedBody: t('ui.musicMode.tryOtherTracks') })) {
+        setSaving(false);
+        return;
+      }
       const { error } = await supabase
         .from('profiles')
         .update({ favorite_tracks: selectedTracks })
         .eq('id', myUserId);
 
-      if (error) throw error;
+      if (error) {
+        if (handledScreeningRefusal(Alert, t, error, { notAllowedTitle: t('ui.musicMode.couldNotSave'), notAllowedBody: t('ui.musicMode.tryOtherTracks') })) {
+          setSaving(false);
+          return;
+        }
+        throw error;
+      }
 
-      showSuccessToast(t('ui.musicMode.saved'), t('ui.musicMode.yourFavoriteTracksNowShow'));
+      if (check.outcome === 'hold') showSuccessToast(t('ui.shared.contentHeldTitle'), t('ui.shared.contentHeld'));
+      else showSuccessToast(t('ui.musicMode.saved'), t('ui.musicMode.yourFavoriteTracksNowShow'));
       navigation.goBack();
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handleSave() });

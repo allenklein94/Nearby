@@ -106,7 +106,11 @@ const USER_KIND_LABELS = {
 
 function heldText(value) {
   if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.map((p) => (p && typeof p === 'object' ? `${p.question ?? ''}: ${p.answer ?? ''}` : String(p))).join('\n');
+  if (Array.isArray(value)) return value.map((p) => {
+    if (!p || typeof p !== 'object') return String(p);
+    if ('name' in p && !('question' in p)) return `${p.name ?? ''}${p.artist ? ` · ${p.artist}` : ''}`;  // a held track list (20270447)
+    return `${p.question ?? ''}: ${p.answer ?? ''}`;
+  }).join('\n');
   if (value && typeof value === 'object') return Object.entries(value).map(([k, v]) => `${k}: ${v}`).join('\n');
   return String(value ?? '');
 }

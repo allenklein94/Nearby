@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { spotifyMediaUrl } from '../utils/favoriteTracks';
 
 export async function addPlaylistItem(matchId, track) {
   const { data: sessionData } = await supabase.auth.getSession();
@@ -12,8 +13,8 @@ export async function addPlaylistItem(matchId, track) {
       song_title: track.name,
       artist: track.artist || null,
       spotify_track_id: track.id || null,
-      album_art: track.albumArt || null,
-      preview_url: track.previewUrl || null,
+      album_art: spotifyMediaUrl(track.albumArt, 'image'),  // 20270447: only Spotify's own hosts
+      preview_url: spotifyMediaUrl(track.previewUrl, 'preview'),
     });
 
   if (error) throw error;

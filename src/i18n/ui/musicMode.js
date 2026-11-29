@@ -18,6 +18,8 @@ export default {
     saveToProfile: "Save to Profile",
     trackA11y: "{name} by {artist}",
     trackSelectedA11y: "{name} by {artist}, selected",
+    couldNotSave: "Couldn't save these tracks",
+    tryOtherTracks: "One of these songs can't be shown on Nearby. Please pick different tracks.",
   },
   es: {
     selectUpTo: "Elige hasta {max} ({count}/{max})",
@@ -36,6 +38,8 @@ export default {
     saveToProfile: "Guardar en el perfil",
     trackA11y: "{name} de {artist}",
     trackSelectedA11y: "{name} de {artist}, seleccionada",
+    couldNotSave: "No se pudieron guardar estas canciones",
+    tryOtherTracks: "Una de estas canciones no se puede mostrar en Nearby. Elige otras canciones.",
   },
   de: {
     selectUpTo: "Wähle bis zu {max} ({count}/{max})",
@@ -54,6 +58,8 @@ export default {
     saveToProfile: "Im Profil speichern",
     trackA11y: "{name} von {artist}",
     trackSelectedA11y: "{name} von {artist}, ausgewählt",
+    couldNotSave: "Diese Titel konnten nicht gespeichert werden",
+    tryOtherTracks: "Einer dieser Songs kann auf Nearby nicht gezeigt werden. Wähle bitte andere Titel.",
   },
   fr: {
     selectUpTo: "Choisis jusqu’à {max} ({count}/{max})",
@@ -72,6 +78,8 @@ export default {
     saveToProfile: "Enregistrer sur le profil",
     trackA11y: "{name} de {artist}",
     trackSelectedA11y: "{name} de {artist}, sélectionné",
+    couldNotSave: "Impossible d'enregistrer ces titres",
+    tryOtherTracks: "L'un de ces morceaux ne peut pas être affiché sur Nearby. Choisis d'autres titres.",
   },
   pt: {
     selectUpTo: "Escolha até {max} ({count}/{max})",
@@ -90,6 +98,8 @@ export default {
     saveToProfile: "Salvar no perfil",
     trackA11y: "{name} de {artist}",
     trackSelectedA11y: "{name} de {artist}, selecionada",
+    couldNotSave: "Não foi possível salvar estas músicas",
+    tryOtherTracks: "Uma destas músicas não pode ser exibida no Nearby. Escolha outras faixas.",
   },
   ht: {
     selectUpTo: "Chwazi jiska {max} ({count}/{max})",
@@ -108,6 +118,8 @@ export default {
     saveToProfile: "Anrejistre sou pwofil la",
     trackA11y: "{name} pa {artist}",
     trackSelectedA11y: "{name} pa {artist}, chwazi",
+    couldNotSave: "Nou pa t kapab anrejistre mizik sa yo",
+    tryOtherTracks: "Youn nan chante sa yo pa ka parèt sou Nearby. Tanpri chwazi lòt mizik.",
   },
   zh: {
     selectUpTo: "最多选 {max} 首（{count}/{max}）",
@@ -126,6 +138,8 @@ export default {
     saveToProfile: "保存到主页",
     trackA11y: "{artist} 的《{name}》",
     trackSelectedA11y: "{artist} 的《{name}》，已选",
+    couldNotSave: "无法保存这些曲目",
+    tryOtherTracks: "其中一首歌曲无法在 Nearby 上显示。请选择其他曲目。",
   },
   vi: {
     selectUpTo: "Chọn tối đa {max} ({count}/{max})",
@@ -144,6 +158,8 @@ export default {
     saveToProfile: "Lưu vào hồ sơ",
     trackA11y: "{name} của {artist}",
     trackSelectedA11y: "{name} của {artist}, đã chọn",
+    couldNotSave: "Không thể lưu các bài hát này",
+    tryOtherTracks: "Một trong các bài hát này không thể hiển thị trên Nearby. Hãy chọn bài khác.",
   },
   tl: {
     selectUpTo: "Pumili ng hanggang {max} ({count}/{max})",
@@ -162,6 +178,8 @@ export default {
     saveToProfile: "I-save sa profile",
     trackA11y: "{name} ni {artist}",
     trackSelectedA11y: "{name} ni {artist}, napili",
+    couldNotSave: "Hindi ma-save ang mga track na ito",
+    tryOtherTracks: "Hindi maipapakita sa Nearby ang isa sa mga kantang ito. Pumili ng ibang mga track.",
   },
   ru: {
     selectUpTo: "Выберите до {max} ({count}/{max})",
@@ -180,6 +198,8 @@ export default {
     saveToProfile: "Сохранить в профиле",
     trackA11y: "{name} — {artist}",
     trackSelectedA11y: "{name} — {artist}, выбрано",
+    couldNotSave: "Не удалось сохранить эти треки",
+    tryOtherTracks: "Одну из этих песен нельзя показать в Nearby. Выберите другие треки.",
   },
   ko: {
     selectUpTo: "최대 {max}곡 선택 ({count}/{max})",
@@ -198,5 +218,7 @@ export default {
     saveToProfile: "프로필에 저장",
     trackA11y: "{artist}의 {name}",
     trackSelectedA11y: "{artist}의 {name}, 선택됨",
+    couldNotSave: "이 트랙을 저장할 수 없어요",
+    tryOtherTracks: "이 노래 중 하나는 Nearby에 표시할 수 없어요. 다른 트랙을 선택해 주세요.",
   },
 };
