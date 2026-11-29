@@ -104,3 +104,28 @@ commits. Its result is presented to the owner before any deploy code is asked fo
   nothing behind. It does not prove behaviour after a real deploy: that is the post-deploy plan (privacy API checks with the
   dedicated test account, then the owner's Coastal Coffee website pass, before 0349).
 - Permanent deploy still needs the SEPARATE deploy code `20270348:12372a27…a515` from the owner.
+
+## 8. PERMANENT DEPLOY: RESULT (2026-11-29 00:26:05 UTC, owner's deploy code)
+- Before: file sha256 = `12372a27…a515` = the approved code (identical on main); prod ledger last = 20270347, no mismatch;
+  backup 20261128T173845Z verified 17:40 UTC (restored in isolation, encrypted, owner downloaded + matched the hash), inside
+  deploy.js's 24 h window; working tree clean; `deploy.js` sends exactly the one named file + its ledger row (same lock
+  5 s / statement 120 s / idle-in-transaction 30 s limits as the check).
+- `DEPLOYED + RECORDED`: version 20270348, deployed, commit dfbd9c49, approval_ref "owner, 2026-11-29, chat: proceed with
+  permanent deployment of 0348 only, stop after 0348", session b1828cfe. `migration:status`: 0348 recorded, nothing else.
+- Fingerprint (read-only, `/workspaces/.nearby-verify/fp-{before,after,after2}.json`): authenticated readable profile columns
+  107 -> 19; table-wide SELECT true -> false; `get_my_profile` 0 -> 1; profile rows 4 -> 4; policies 173 -> 173 (36 rewritten:
+  md5 changed as expected); queued pushes 2 -> 2 (the same two ids, pre-existing); 0 lock waits, 0 idle-in-transaction after.
+- Journeys on prod, no prelude, rolled back: profileColumnPrivacy, appVersionCompatibility, datingConsent, friendDiscoveryChoice,
+  pushTokenPrivacy = 35/35.
+- Signed-in real API (dedicated test account, read-only): pushTokenPrivacySignedIn PASS; profileColumnPrivacySignedIn 9/10:
+  the own-row check is SETUP-BLOCKED, not a failure: the dedicated test account has NO profile row (checked read-only: auth
+  user yes, profile no), so `get_my_profile()` correctly returns nothing. Every cross-user / view / signed-out check in that
+  file PASSED through the real API.
+- N6 direct check (forced-rollback transaction ending in `raise exception`, statement 30 s / lock 3 s; impersonates two real
+  profiles; fingerprint identical afterwards): `get_my_profile` SECURITY DEFINER, EXECUTE = authenticated + service_role only
+  (anon false); as A: 1 row, the caller, private column readable; A reading B's birthdate = refused 42501; B's public row still
+  visible; signed out (anon) calling it = refused 42501.
+- Still exposed after 0348 (by design, later migrations): sexual_orientation through `people_visible_to_me` (2 profiles set;
+  0439), connected birthdays (0440), contact matching / mutual friends / occasions across blocks (0382/0438). 10 accounts, all
+  owner/test; sign-up closed in Auth.
+- NEXT: owner repeats the Coastal Coffee website pass now. 0349 only after that pass is reported PASS and its own approval.
