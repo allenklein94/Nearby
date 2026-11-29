@@ -28,6 +28,8 @@ export default function useChatComposer(initialText = '') {
       await sendFn(body);
     } catch (e) {
       setText(body);
+      // M8: the content check already told the person (its own alert); keep the draft, no second message
+      if (e?.screeningShown) return;
       // a rule the server enforces (phone required, suspended, rate limited) says the rule, never "check your connection"
       // 20270399: an admin's temporary pause says what is paused and until when
       const paused = restrictionRefusal(e);

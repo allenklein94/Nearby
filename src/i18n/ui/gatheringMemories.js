@@ -14,6 +14,8 @@ export default {
     removeBody: "It will be gone for everyone who was there.",
     count: { one: "📸 {count} memory", other: "📸 {count} memories" },
     report: "Report",
+    checking: "Only you can see this until it passes Nearby's photo check.",
+    notShared: "Not shared: this photo didn't pass Nearby's photo check.",
   },
   es: {
     title: "Recuerdos",
@@ -28,6 +30,8 @@ export default {
     removeBody: "Desaparecerá para todos los que estuvieron ahí.",
     count: { one: "📸 {count} recuerdo", other: "📸 {count} recuerdos" },
     report: "Denunciar",
+    checking: "Solo tú puedes ver esto hasta que pase la revisión de fotos de Nearby.",
+    notShared: "No compartida: esta foto no pasó la revisión de fotos de Nearby.",
   },
   de: {
     title: "Erinnerungen",
@@ -42,6 +46,8 @@ export default {
     removeBody: "Sie verschwindet für alle, die dabei waren.",
     count: { one: "📸 {count} Erinnerung", other: "📸 {count} Erinnerungen" },
     report: "Melden",
+    checking: "Nur du siehst das, bis es die Fotoprüfung von Nearby bestanden hat.",
+    notShared: "Nicht geteilt: Dieses Foto hat die Fotoprüfung von Nearby nicht bestanden.",
   },
   fr: {
     title: "Souvenirs",
@@ -56,6 +62,8 @@ export default {
     removeBody: "Il disparaîtra pour toutes les personnes qui étaient là.",
     count: { one: "📸 {count} souvenir", other: "📸 {count} souvenirs" },
     report: "Signaler",
+    checking: "Vous seul pouvez voir ceci jusqu'à ce qu'elle passe la vérification des photos de Nearby.",
+    notShared: "Non partagée : cette photo n'a pas passé la vérification des photos de Nearby.",
   },
   pt: {
     title: "Lembranças",
@@ -70,6 +78,8 @@ export default {
     removeBody: "Ela some para todos que estiveram lá.",
     count: { one: "📸 {count} lembrança", other: "📸 {count} lembranças" },
     report: "Denunciar",
+    checking: "Só você pode ver isto até passar na verificação de fotos do Nearby.",
+    notShared: "Não compartilhada: esta foto não passou na verificação de fotos do Nearby.",
   },
   ht: {
     title: "Souvni",
@@ -84,6 +94,8 @@ export default {
     removeBody: "Li pap la ankò pou tout moun ki te la.",
     count: { other: "📸 {count} souvni" },
     report: "Siyale",
+    checking: "Se ou sèl ki ka wè sa jiskaske li pase verifikasyon foto Nearby a.",
+    notShared: "Pa pataje: foto sa a pa pase verifikasyon foto Nearby a.",
   },
   zh: {
     title: "回忆",
@@ -98,6 +110,8 @@ export default {
     removeBody: "所有在场的人都将看不到它。",
     count: { other: "📸 {count} 条回忆" },
     report: "举报",
+    checking: "在通过 Nearby 的照片审核之前，只有你能看到这张照片。",
+    notShared: "未分享：这张照片未通过 Nearby 的照片审核。",
   },
   vi: {
     title: "Kỷ niệm",
@@ -112,6 +126,8 @@ export default {
     removeBody: "Nó sẽ biến mất với mọi người đã có mặt.",
     count: { other: "📸 {count} kỷ niệm" },
     report: "Báo cáo",
+    checking: "Chỉ bạn thấy ảnh này cho đến khi ảnh qua bước kiểm tra ảnh của Nearby.",
+    notShared: "Chưa chia sẻ: ảnh này không qua bước kiểm tra ảnh của Nearby.",
   },
   tl: {
     title: "Mga alaala",
@@ -126,6 +142,8 @@ export default {
     removeBody: "Mawawala ito para sa lahat ng nandoon.",
     count: { one: "📸 {count} alaala", other: "📸 {count} alaala" },
     report: "I-report",
+    checking: "Ikaw lang ang makakakita nito hanggang pumasa ito sa photo check ng Nearby.",
+    notShared: "Hindi ibinahagi: hindi pumasa ang larawang ito sa photo check ng Nearby.",
   },
   ru: {
     title: "Воспоминания",
@@ -140,6 +158,8 @@ export default {
     removeBody: "Оно исчезнет у всех, кто там был.",
     count: { one: "📸 {count} воспоминание", few: "📸 {count} воспоминания", many: "📸 {count} воспоминаний", other: "📸 {count} воспоминания" },
     report: "Пожаловаться",
+    checking: "Только вы видите это фото, пока оно не пройдёт проверку фотографий Nearby.",
+    notShared: "Не опубликовано: это фото не прошло проверку фотографий Nearby.",
   },
   ko: {
     title: "추억",
@@ -154,5 +174,7 @@ export default {
     removeBody: "그 자리에 있었던 모든 사람에게서 사라져요.",
     count: { other: "📸 추억 {count}개" },
     report: "신고",
+    checking: "Nearby 사진 검사를 통과할 때까지 나만 볼 수 있어요.",
+    notShared: "공유되지 않음: 이 사진은 Nearby 사진 검사를 통과하지 못했어요.",
   },
 };

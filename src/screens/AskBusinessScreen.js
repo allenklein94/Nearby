@@ -8,7 +8,7 @@ import useCategoryNames from '../hooks/useCategoryNames';
 import { budgetOptionLabel, experienceOptionLabel, dateOptionLabel as dateOptionText, attributeLabel, dietaryOptionLabel } from '../i18n/optionLabels';
 import { DATE_VIBES } from '../constants/businessVibes';
 import { cleanDateVibes } from '../utils/dateProposalVibes';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SEARCH_RADIUS_OPTIONS } from '../constants/searchRadius';
 import useFormDraft from '../hooks/useFormDraft';
 import DraftBanner from '../components/DraftBanner';
@@ -24,7 +24,8 @@ import { askSubmitLabel } from '../utils/askSubmitLabel';
 import { linkExperienceStop } from '../services/plans';
 import { createBusinessRequestForMatch } from '../services/dateProposals';
 import { requestBusinessPartnership } from '../services/businessPartnerships';
-import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
+import { screenUserContent, blockedByScreening } from '../services/userContentScreening';
+import { UGC_KINDS } from '../utils/ugcText';
 import PlatformDateTimeInput from '../components/PlatformDateTimeInput';
 import { toTimeParam, timeLabel, startTimeFromMinutes } from '../utils/requestTime';
 import DietaryPicker from '../components/DietaryPicker';
@@ -197,6 +198,7 @@ export default function AskBusinessScreen({ navigation, route }) {
   const choosingBusiness = pickBusiness && !targetPartner;
   // Item 72: opened from a business's Reserve / Book / Request CTA. Same request, worded for what the person tapped.
   const [noteToBusiness, setNoteToBusiness] = useState('');
+  const noteHeldRef = useRef(false);  // M8: the note waits for a person's check (the request itself goes now)
   // Optional preferred start time (deterministic picker, or a time the person's words stated: idea "305"). null = any time.
   const [startTime, setStartTime] = useState(() => startTimeFromMinutes(route.params?.prefillStartMinutes ?? null));
   const [showTimePicker, setShowTimePicker] = useState(false);
@@ -493,12 +495,11 @@ export default function AskBusinessScreen({ navigation, route }) {
       return;
     }
     if (targetPartner && noteToBusiness.trim()) {
-      const check = await checkTextModeration(noteToBusiness);
-      if (textCheckUnavailable(Alert, t, check)) return;
-      if (!check.safe) {
-        Alert.alert(t('ui.askBusiness.noteNotAllowed'), t('ui.askBusiness.pleaseReviseYourNoteAnd'));
-        return;
-      }
+      // M8 (20270445): the shared server check (screen-user-content); the database refuses an unscreened note, and a held
+      // one never reaches the business until a person approves it (the request itself is sent at once).
+      const check = await screenUserContent([{ text: noteToBusiness, kind: UGC_KINDS.businessNote }]);
+      if (blockedByScreening(Alert, t, check, { notAllowedTitle: t('ui.askBusiness.noteNotAllowed'), notAllowedBody: t('ui.askBusiness.pleaseReviseYourNoteAnd') })) return;
+      noteHeldRef.current = check.outcome === 'hold';
     }
     setSubmitting(true);
     try {
@@ -590,6 +591,7 @@ export default function AskBusinessScreen({ navigation, route }) {
       // the "Try a Wider Radius" button on BusinessRequestDetail can push a
       // fresh AskBusiness pre-filled from them, rather than a dead end.
       askDraft.clear();
+      if (noteHeldRef.current) Alert.alert(t('ui.shared.contentHeldTitle'), t('ui.shared.contentHeld'));
       navigation.replace('BusinessRequestDetail', {
         requestId: result.requestId,
         justSubmitted: true,

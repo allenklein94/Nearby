@@ -1,7 +1,8 @@
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
-import { supabase } from './supabase';
+import { supabase, functionUrl } from './supabase';
+import { functionFetch } from './functionFetch';
 import { getUserLocation } from './userLocation';
 const MAX_VIDEO_SECONDS = 15;
 
@@ -83,10 +84,13 @@ export async function uploadStory(userId, uri, mediaType, isPublic = false, gath
     }
   }
 
-  const { error: insertError } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from('stories')
-    .insert({ user_id: userId, media_path: path, media_type: mediaType, is_public: isPublic, latitude, longitude, gathering_id: gatheringId, partner_id: partnerId });
+    .insert({ user_id: userId, media_path: path, media_type: mediaType, is_public: isPublic, latitude, longitude, gathering_id: gatheringId, partner_id: partnerId })
+    .select('id')
+    .maybeSingle();
   if (insertError) throw insertError;
+  return inserted?.id ?? null;
 }
 
 // A business-authored "moment" — the honest, buildable version of
@@ -182,8 +186,44 @@ export async function addGatheringMemory(gatheringId) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return false;
-  await uploadStory(myId, media.uri, media.type, false, gatheringId);
+  const storyId = await uploadStory(myId, media.uri, media.type, false, gatheringId);
+  // M7 (20270444): ask for the photo check at once; if that fails, the server's own once-a-minute job does it. Until it
+  // passes only the poster sees the photo (the database decides, never this call).
+  if (storyId) requestMemoryScreening(storyId);
   return true;
+}
+
+// M7 (20270444): asks moderate-photo to check one memory now. Best effort, never awaited by the caller's flow, never
+// decides anything (the verdict is recorded by the server, bound to the stored file).
+export async function requestMemoryScreening(storyId) {
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token || !storyId) return;
+    await functionFetch(functionUrl('moderate-photo'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ memoryStoryId: storyId }),
+    });
+  } catch {
+    // the retry job covers it
+  }
+}
+
+// The poster's own memories on a gathering and where each stands: { [storyId]: { status, waitingForRetry } }.
+// Before 20270444 (or on any error) = {} (no labels: never a guessed state).
+export async function getMyMemoryScreening(gatheringId) {
+  if (!gatheringId) return {};
+  const { data, error } = await supabase.rpc('get_my_memory_screening', { p_gathering: gatheringId });
+  if (error || !Array.isArray(data)) return {};
+  return Object.fromEntries(data.map((r) => [r.story_id, { status: r.status, waitingForRetry: r.waiting_for_retry === true }]));
+}
+
+// The poster's Try again on a memory whose automatic checks ran out.
+export async function retryMemoryScreening(storyId) {
+  const { error } = await supabase.rpc('retry_my_memory_screening', { p_story: storyId });
+  if (error) throw error;
+  await requestMemoryScreening(storyId);
 }
 
 export async function getPublicStoriesOnMap() {

@@ -6,7 +6,8 @@ import { useTheme } from '../context/ThemeContext';
 import { spacing, radius, typography } from '../theme';
 import { modalAnimation } from '../motion';
 import { presentRecoverableError } from '../utils/recoverableError';
-import { getGatheringMemories, addGatheringMemory, deleteStory, removeGatheringMemoryAsHost, hostMemoryRemovalAvailable, getSignedStoryUrl } from '../services/stories';
+import { getGatheringMemories, addGatheringMemory, deleteStory, removeGatheringMemoryAsHost, hostMemoryRemovalAvailable, getSignedStoryUrl, getMyMemoryScreening, retryMemoryScreening } from '../services/stories';
+import { memoryShareState } from '../utils/memoryShareState';
 import ReportBlockModal from './ReportBlockModal';
 import { memoryActions } from '../utils/memoryActions';
 import { supabase } from '../services/supabase';
@@ -20,6 +21,8 @@ import { supabase } from '../services/supabase';
 // Item 123: `openOnLoad` (a tap on Plans -> Past's card with memories) opens the viewer once the server returns at least one
 // memory; Close lands on this gathering's detail. Nothing visible = it simply stays closed.
 // 20270391 (owner, 2026-11-05): anyone there can report someone else's memory, and the host can remove one (memoryActions).
+// M7 (20270444, 2026-11-29): a memory is shared only once Nearby's photo check passes; until then the server shows it to its
+// poster alone, who sees a line saying so (memoryShareState), and Try again if the automatic checks ran out.
 export default function GatheringMemories({ gatheringId, openOnLoad = false, isHost = false }) {
   const { t } = useLanguage();
   const m = (key, vars) => t(`ui.gatheringMemories.${key}`, vars);
@@ -31,6 +34,7 @@ export default function GatheringMemories({ gatheringId, openOnLoad = false, isH
   const [viewerOpen, setViewerOpen] = useState(false);
   const [myUserId, setMyUserId] = useState(null);
   const [reporting, setReporting] = useState(null);
+  const [screening, setScreening] = useState({});
   const openedOnLoad = useRef(false);
   // The host's Remove on someone else's memory only where the server has it (20270391); before that, no button (it can't work).
   const [hostCanRemove, setHostCanRemove] = useState(false);
@@ -47,8 +51,9 @@ export default function GatheringMemories({ gatheringId, openOnLoad = false, isH
 
   const load = useCallback(async () => {
     try {
-      const rows = await getGatheringMemories(gatheringId);
+      const [rows, mine] = await Promise.all([getGatheringMemories(gatheringId), getMyMemoryScreening(gatheringId)]);
       setMemories(rows);
+      setScreening(mine);
       // Images only: a signed address per photo, reused by the viewer. A video gets one only when its viewer opens.
       const pairs = await Promise.all(rows.filter((r) => r.media_type !== 'video').map(async (r) => [r.id, await getSignedStoryUrl(r.media_path)]));
       setUrls((prev) => ({ ...prev, ...Object.fromEntries(pairs.filter(([, u]) => u)) }));
@@ -107,7 +112,31 @@ export default function GatheringMemories({ gatheringId, openOnLoad = false, isH
     ]);
   }
 
+  async function handleRetry(memory) {
+    try {
+      await retryMemoryScreening(memory.id);
+      await load();
+    } catch (e) {
+      presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handleRetry(memory) });
+    }
+  }
+
   if (memories === null) return null;
+  const shareState = (r) => memoryShareState(r, myUserId, screening);
+  const shareNote = (r) => {
+    const st = shareState(r);
+    if (!st) return null;
+    return (
+      <View style={styles.shareRow}>
+        <Text style={styles.shareNote}>🔒 {m(st === 'notShared' ? 'notShared' : 'checking')}</Text>
+        {st === 'retry' && (
+          <TouchableOpacity onPress={() => handleRetry(r)} accessibilityRole="button" accessibilityLabel={`${t('ui.common.tryAgain')}, ${labelOf(r)}`}>
+            <Text style={styles.retry}>{t('ui.common.tryAgain')}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  };
   const nameOf = (r) => r.profiles?.display_name || m('someone');
   const labelOf = (r) => m(r.media_type === 'video' ? 'videoBy' : 'photoBy', { name: nameOf(r) });
 
@@ -118,7 +147,8 @@ export default function GatheringMemories({ gatheringId, openOnLoad = false, isH
       {memories.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
           {memories.map((r) => (
-            <TouchableOpacity key={r.id} onPress={() => setViewerOpen(true)} accessibilityRole="button" accessibilityLabel={labelOf(r)}>
+            <TouchableOpacity key={r.id} onPress={() => setViewerOpen(true)} accessibilityRole="button"
+              accessibilityLabel={shareState(r) ? `${labelOf(r)}, ${m(shareState(r) === 'notShared' ? 'notShared' : 'checking')}` : labelOf(r)}>
               {r.media_type === 'video' ? (
                 <View style={[styles.thumb, styles.thumbPlaceholder]}><Text style={styles.play}>▶</Text></View>
               ) : urls[r.id] ? (
@@ -160,6 +190,7 @@ export default function GatheringMemories({ gatheringId, openOnLoad = false, isH
                     )}
                   </View>
                 </View>
+                {shareNote(r)}
                 {urls[r.id] ? (
                   r.media_type === 'video' ? (
                     <Video source={{ uri: urls[r.id] }} style={styles.full} resizeMode="contain" useNativeControls shouldPlay={false} accessibilityLabel={labelOf(r)} />
@@ -209,4 +240,7 @@ const getStyles = (colors) => StyleSheet.create({
   report: { color: colors.textSecondary, fontWeight: '600', fontSize: 13 },
   remove: { color: colors.textSecondary, fontWeight: '600', fontSize: 13 },
   full: { width: '100%', height: 400, borderRadius: radius.lg },
+  shareRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm, flexWrap: 'wrap' },
+  shareNote: { color: colors.textSecondary, fontSize: 13, flexShrink: 1 },
+  retry: { color: colors.primary, fontWeight: '700', fontSize: 13 },
 });

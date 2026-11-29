@@ -28,7 +28,8 @@ export const APP_LANGUAGES = ['en', 'es', 'de', 'fr', 'pt', 'ht', 'zh', 'vi', 't
 
 // The kinds of text, so the model knows the context. 'name' = a display or community name.
 export const TEXT_KINDS = ['name', 'bio', 'profile_detail', 'gathering_title', 'gathering_description', 'community_name',
-  'community_description', 'question', 'answer', 'comment', 'group_chat'];
+  'community_description', 'question', 'answer', 'comment', 'group_chat',
+  'business_note', 'business_message'];  // M8 (20270445)
 
 export function normalizeLanguages(raw: unknown): string[] {
   const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : [];

@@ -1,6 +1,6 @@
 // 20270441: unscreened logo bytes never sit at a public address; only classified, approved bytes are published there.
 import {
-  logoPathFromUrl, readLogo, publishLogo, publishApprovedLogo, sha256Hex, LOGO_PUBLIC_BUCKET, LOGO_UPLOAD_BUCKET,
+  logoPathFromUrl, readLogo, publishLogo, publishApprovedLogo, quarantinePublicLogo, sha256Hex, LOGO_PUBLIC_BUCKET, LOGO_UPLOAD_BUCKET,
 } from '../../supabase/functions/_shared/logoStaging';
 
 const { webcrypto } = require('crypto');
@@ -86,7 +86,8 @@ describe('readLogo', () => {
     race.download = async (b, p) => { n += 1; if (b === LOGO_UPLOAD_BUCKET && n > 1) return { bytes: png(7), contentType: 'image/png' }; return realDownload(b, p); };
     race.upload = async () => 'exists';
     expect((await readLogo(race, `${P}/l.png`)).error).toMatch(/changed/);
-    expect(race.store[`${LOGO_PUBLIC_BUCKET}/${P}/l.png`]).toBeDefined(); // refused before removing anything
+    // lifecycle audit 2026-11-29: refused, AND the unscreened public copy is removed (it used to stay reachable here)
+    expect(race.store[`${LOGO_PUBLIC_BUCKET}/${P}/l.png`]).toBeUndefined();
   });
   test('missing file = input problem, storage failure = retry', async () => {
     expect(await readLogo(fakeStorage(), `${P}/l.png`)).toEqual({ error: expect.any(String) });
@@ -160,5 +161,55 @@ describe('wiring', () => {
     expect(pub).toBeGreaterThan(0);
     expect(write).toBeGreaterThan(pub);
     expect(src).toMatch(/classifyImage\(read\)/);
+  });
+});
+
+// 20270446 + the 2026-11-29 lifecycle audit: a public client upload never stays public, whether or not the app screens it.
+describe('quarantinePublicLogo (the server removes a build <= 88 public upload by itself)', () => {
+  const path = `${P}/logo-1.png`;
+  const pub = `${LOGO_PUBLIC_BUCKET}/${path}`;
+  const priv = `${LOGO_UPLOAD_BUCKET}/${path}`;
+  test('moves the bytes private and removes the public copy', async () => {
+    const st = fakeStorage({ [pub]: { bytes: png(1), contentType: 'image/png' } });
+    expect(await quarantinePublicLogo(st, path)).toEqual({ moved: true });
+    expect(st.store[pub]).toBeUndefined();
+    expect(st.store[priv].bytes).toEqual(png(1));
+  });
+  test('unusable bytes are removed, never kept public', async () => {
+    const st = fakeStorage({ [pub]: { bytes: png(1), contentType: 'text/html' } });
+    expect(await quarantinePublicLogo(st, path)).toEqual({ removed: true });
+    expect(st.store[pub]).toBeUndefined();
+  });
+  test('a different file already waiting privately keeps its place; the public one is still removed', async () => {
+    const st = fakeStorage({ [pub]: { bytes: png(1), contentType: 'image/png' }, [priv]: { bytes: png(2), contentType: 'image/png' } });
+    expect(await quarantinePublicLogo(st, path)).toEqual({ removed: true });
+    expect(st.store[pub]).toBeUndefined();
+    expect(st.store[priv].bytes).toEqual(png(2));
+  });
+  test('nothing public = gone; a storage outage = retry, nothing claimed', async () => {
+    expect(await quarantinePublicLogo(fakeStorage({}), path)).toEqual({ gone: true });
+    expect(await quarantinePublicLogo(fakeStorage({ [pub]: { bytes: png(1), contentType: 'image/png' } }, { failRemove: true }), path)).toEqual({ service: true });
+  });
+  test('readLogo finds a file the worker moved between its two reads (no false "can\'t read")', async () => {
+    const st = fakeStorage({});
+    const orig = st.download.bind(st);
+    let n = 0;
+    st.download = async (bucket, p2) => { n += 1; if (n === 3) st.store[priv] = { bytes: png(3), contentType: 'image/png' }; return orig(bucket, p2); };
+    const r = await readLogo(st, path);
+    expect(r.bytes).toEqual(png(3));
+    expect(r.staged).toBe(true);
+  });
+  test('readLogo: a public copy that differs from the waiting private one is removed before refusing', async () => {
+    const st = fakeStorage({ [pub]: { bytes: png(1), contentType: 'image/png' } });
+    const orig = st.download.bind(st);
+    let first = true;
+    st.download = async (bucket, p2) => {
+      if (bucket === LOGO_UPLOAD_BUCKET && first) { first = false; return null; }
+      return orig(bucket, p2);
+    };
+    st.store[priv] = { bytes: png(2), contentType: 'image/png' };
+    const r = await readLogo(st, path);
+    expect(r.error).toMatch(/changed/);
+    expect(st.store[pub]).toBeUndefined();
   });
 });

@@ -20,6 +20,9 @@ export const UGC_KINDS = Object.freeze({
   question: 'question',
   answer: 'answer',
   comment: 'comment',
+  // M8 (20270445): text a customer sends to a business, screened before the business can read it
+  businessNote: 'business_note',
+  businessMessage: 'business_message',
 });
 
 // The server's refusals of an unscreened / not-allowed / held write (hints raised by 20270373's triggers).

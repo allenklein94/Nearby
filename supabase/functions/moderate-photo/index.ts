@@ -7,6 +7,7 @@ import jpeg from 'npm:jpeg-js@0.4.4';
 import { perceptualHashes } from '../_shared/perceptualHash.js';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
 import { reportScreeningHealth, awsFailureKind } from '../_shared/screeningHealth.js';
+import { memoryVerdict, memoryRequester } from '../_shared/memoryScreening.js';
 
 // 20270443: every Rekognition call reports its health (source 'photo' = the aws_rekognition outage), so an AWS key,
 // quota or outage problem alerts admins once instead of silently leaving every new photo unverified. Never changes a verdict.
@@ -117,6 +118,17 @@ serve(async (req) => {
 
     const supabaseAuth = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
     const token = authHeader.replace('Bearer ', '');
+    // deno-lint-ignore no-explicit-any
+    let body: any = null;
+    try {
+      body = await req.json();
+    } catch {
+      // No body sent — that's fine, means "moderate the current primary photo."
+    }
+    // 20270444 (M7): a gathering memory photo, asked for by its poster or by the retry worker (service key).
+    if (typeof body?.memoryStoryId === 'string' && body.memoryStoryId) {
+      return await screenMemory(supabaseAuth, token, body);
+    }
     const { data: userData, error: userError } = await supabaseAuth.auth.getUser(token);
     if (userError || !userData?.user) {
       return new Response(JSON.stringify({ error: 'Invalid session' }), { status: 401 });
@@ -132,13 +144,7 @@ serve(async (req) => {
       );
     }
 
-    let extraPhotoId: string | null = null;
-    try {
-      const body = await req.json();
-      extraPhotoId = body?.extraPhotoId ?? null;
-    } catch {
-      // No body sent — that's fine, means "moderate the current primary photo."
-    }
+    const extraPhotoId: string | null = body?.extraPhotoId ?? null;
 
     let resolvedPath: string | null = null;
 
@@ -287,3 +293,78 @@ serve(async (req) => {
     return new Response(JSON.stringify({ error: String(err) }), { status: 500 });
   }
 });
+
+// ---- gathering memory photos (20270444, M7) ----
+// Reads the exact stored object first, screens those bytes, records the verdict only for that object. Anything that
+// can't complete (AWS keys missing, a Rekognition error, the file unreadable for a moment) leaves the memory pending and
+// schedules a retry: it is never shared and never refused because of an outage.
+const jsonResponse = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
+
+// deno-lint-ignore no-explicit-any
+async function screenMemory(admin: any, token: string, body: any): Promise<Response> {
+  const storyId: string = body.memoryStoryId;
+  let userId: string | null = null;
+  if (!(body?.worker === true && token === SERVICE_ROLE_KEY)) {
+    const { data: userData, error: userError } = await admin.auth.getUser(token);
+    if (userError || !userData?.user) return jsonResponse({ error: 'Invalid session' }, 401);
+    userId = userData.user.id;
+  }
+  const { data: rows, error: targetError } = await admin.rpc('memory_screening_target', { p_story: storyId });
+  const target = Array.isArray(rows) ? rows[0] : rows;
+  if (targetError) {
+    if (targetError.code === 'PGRST202') return jsonResponse({ error: 'not_installed' }, 404);
+    return jsonResponse({ error: 'Could not read this memory right now.', unavailable: true }, 503);
+  }
+  const who = memoryRequester({ token, serviceKey: SERVICE_ROLE_KEY, worker: body?.worker, userId, posterId: target?.user_id });
+  if (!target?.story_id || !who) return jsonResponse({ error: 'Memory not found' }, 404);
+  if (target.status !== 'pending') return jsonResponse({ ok: true, status: target.status });
+
+  const retryLater = async (kind: string) => {
+    await admin.rpc('fail_memory_screening', { p_story: storyId, p_kind: kind });
+    return jsonResponse({ ok: false, status: 'pending', unavailable: true }, 503);
+  };
+  if (!target.object_id) return await retryLater('file_missing');
+  if (target.media_type !== 'image') return await retryLater('not_an_image');  // 20270390 refuses memory videos anyway
+  if (!AWS_ACCESS_KEY_ID || !AWS_SECRET_ACCESS_KEY) {
+    await reportPhotoHealth(false, 'key_missing', null);
+    return await retryLater('key_missing');
+  }
+
+  const { data: fileData, error: downloadError } = await admin.storage.from('stories').download(target.media_path);
+  if (downloadError || !fileData) return await retryLater('download_failed');
+  const imageBytes = new Uint8Array(await fileData.arrayBuffer());
+  let binaryString = '';
+  for (let i = 0; i < imageBytes.length; i++) binaryString += String.fromCharCode(imageBytes[i]);
+  const imageBase64 = btoa(binaryString);
+
+  // deno-lint-ignore no-explicit-any
+  let labels: any[] | null = null;
+  // deno-lint-ignore no-explicit-any
+  let faces: any[] | null = null;
+  try {
+    const m = await callRekognition('DetectModerationLabels', { Image: { Bytes: imageBase64 }, MinConfidence: 50 });
+    labels = m.ModerationLabels ?? [];
+    const f = await callRekognition('DetectFaces', { Image: { Bytes: imageBase64 }, Attributes: ['AGE_RANGE'] });
+    faces = f.FaceDetails ?? [];
+  } catch (err) {
+    console.error('MODERATION_FAIL_CLOSED moderate-photo memory check failed:', err);
+  }
+  const verdict = memoryVerdict(labels, faces);
+  if (!verdict.decided) return await retryLater('provider_error');
+
+  const { data: applied, error: recordError } = await admin.rpc('record_memory_screening', {
+    p_story: storyId, p_object_id: target.object_id, p_object_version: target.object_version, p_safe: verdict.safe,
+  });
+  if (recordError) return await retryLater('record_failed');
+  if (applied === 'refused') {
+    await admin.from('reports').insert({
+      reporter_id: target.user_id,
+      reported_id: target.user_id,
+      // 20270370's codes (the photo ones); details name the memory so an admin can open it (admin_decide_memory_photo)
+      reason: verdict.reason === 'possible_minor' ? 'auto_possible_minor' : 'auto_photo_failed',
+      details: JSON.stringify({ memoryStoryId: storyId, labels: verdict.labels ?? [], reason: verdict.reason }),
+    });
+  }
+  return jsonResponse({ ok: true, status: applied });
+}

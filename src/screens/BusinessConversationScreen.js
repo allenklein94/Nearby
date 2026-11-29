@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import EmptyCopy from '../components/EmptyCopy';
-import { View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert } from 'react-native';
 import KeyboardSafeView from '../components/KeyboardSafeView';
 import FadeInState from '../components/FadeInState';
 import { NLoader } from '../motion';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from '@react-navigation/native';
 import { getBusinessMessagesPage, sendMessageToBusiness } from '../services/brandOffers';
+import { useLanguage } from '../context/LanguageContext';
+import { screenUserContent, blockedByScreening } from '../services/userContentScreening';
+import { UGC_KINDS } from '../utils/ugcText';
 import ReportBlockModal from '../components/ReportBlockModal';
 import LoadErrorState from '../components/LoadErrorState';
 import { supabase } from '../services/supabase';
@@ -25,6 +28,7 @@ export default function BusinessConversationScreen({ route, navigation }) {
   );
   const { messages, loadInitial, loadOlder, prependMessage, hasMore, loadingOlder, loadingInitial, loadError, loadOlderError } = usePaginatedMessages(fetchPage);
   const { text, setText, send, sendError } = useChatComposer();
+  const { t } = useLanguage();
   const [reportTarget, setReportTarget] = useState(null);
 
   useFocusEffect(
@@ -84,7 +88,14 @@ export default function BusinessConversationScreen({ route, navigation }) {
   async function handleSend() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     await send(async (body) => {
+      // M8 (20270445): the shared server check before the business can read it. A held message is stored and shown to
+      // its sender only; the business sees it (and is alerted) once a person approves it.
+      const check = await screenUserContent([{ text: body, kind: UGC_KINDS.businessMessage }]);
+      if (blockedByScreening(Alert, t, check, { notAllowedTitle: t('chat.messageBlocked'), notAllowedBody: t('chat.messageBlockedText') })) {
+        throw Object.assign(new Error('screening'), { screeningShown: true });
+      }
       await sendMessageToBusiness(partnerId, body);
+      if (check.outcome === 'hold') Alert.alert(t('ui.shared.contentHeldTitle'), t('ui.shared.contentHeld'));
       // No manual reload/append here — the realtime channel above delivers
       // this same INSERT back (Supabase doesn't suppress the echo to the
       // inserting client), which prepends it the same way a message from

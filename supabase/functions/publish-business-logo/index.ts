@@ -7,7 +7,7 @@ import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { secretKey } from '../_shared/supabaseKeys.ts';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
-import { publishApprovedLogo } from '../_shared/logoStaging.js';
+import { publishApprovedLogo, quarantinePublicLogo } from '../_shared/logoStaging.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_ROLE_KEY = secretKey();
@@ -37,7 +37,28 @@ function storage(admin: any) {
       if (status === 409 || /exists|duplicate/i.test(String((error as any)?.message ?? ''))) return 'exists';
       throw error;
     },
+    async remove(bucket: string, path: string) {
+      const { error } = await admin.storage.from(bucket).remove([path]);
+      if (error) throw error;
+    },
   };
+}
+
+// 20270446: the quarantine worker (service key only; called by the storage trigger and the 1-minute sweep). Acts only
+// while the queued object is still the one in the public bucket (logo_quarantine_target).
+// deno-lint-ignore no-explicit-any
+async function quarantine(admin: any, objectId: string) {
+  const { data: rows, error } = await admin.rpc('logo_quarantine_target', { p_object: objectId });
+  if (error) return json({ error: 'Try again in a moment.', service: true }, 503);
+  const target = Array.isArray(rows) ? rows[0] : null;
+  if (!target?.path) {
+    await admin.rpc('finish_logo_quarantine', { p_object: objectId, p_ok: false, p_kind: 'not_current' });
+    return json({ ok: true, skipped: true });
+  }
+  const result = await quarantinePublicLogo(storage(admin), target.path);
+  const ok = !('service' in result);
+  await admin.rpc('finish_logo_quarantine', { p_object: objectId, p_ok: ok, p_kind: ok ? null : 'storage_error' });
+  return ok ? json({ ok: true, ...result }) : json({ error: 'Try again in a moment.', service: true }, 503);
 }
 
 serve(async (req) => {
@@ -48,6 +69,12 @@ serve(async (req) => {
     const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     if (!token || !SERVICE_ROLE_KEY) return json({ error: 'Missing auth' }, 401);
     const admin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY);
+    if (token === SERVICE_ROLE_KEY) {
+      const b = await req.clone().json().catch(() => ({}));
+      if (typeof b?.quarantineObjectId === 'string' && /^[0-9a-f-]{36}$/i.test(b.quarantineObjectId)) {
+        return await quarantine(admin, b.quarantineObjectId);
+      }
+    }
     const { data: userData, error: userError } = await admin.auth.getUser(token);
     if (userError || !userData?.user) return json({ error: 'Invalid session' }, 401);
     const { data: isAdmin, error: adminError } = await admin.rpc('check_is_admin', { uid: userData.user.id });

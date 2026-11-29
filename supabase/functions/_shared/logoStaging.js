@@ -56,7 +56,9 @@ export async function readLogo(deps, path) {
     found = await deps.download(LOGO_UPLOAD_BUCKET, path);
     if (!found) {
       found = await deps.download(LOGO_PUBLIC_BUCKET, path);
-      if (found) {
+      // 20270446: the quarantine worker may have moved it between those two reads: then it is in the private bucket now.
+      if (!found) found = await deps.download(LOGO_UPLOAD_BUCKET, path);
+      else {
         const contentType = String(found.contentType || '').split(';')[0].trim();
         const bad = checkBytes(found.bytes, contentType);
         if (bad) {
@@ -67,7 +69,10 @@ export async function readLogo(deps, path) {
         if (put === 'exists') {
           const staged = await deps.download(LOGO_UPLOAD_BUCKET, path);
           const same = staged && (await sha256Hex(staged.bytes, deps.subtle)) === (await sha256Hex(found.bytes, deps.subtle));
-          if (!same) return { error: 'This logo changed while it was being checked. Upload it again.' };
+          if (!same) {
+            await deps.remove(LOGO_PUBLIC_BUCKET, path); // audit 2026-11-29: the unscreened public copy never stays reachable
+            return { error: 'This logo changed while it was being checked. Upload it again.' };
+          }
         }
         await deps.remove(LOGO_PUBLIC_BUCKET, path);
         moved = true;
@@ -125,4 +130,27 @@ export async function publishApprovedLogo(deps, approved) {
   const contentType = String(found.contentType || '').split(';')[0].trim();
   if (checkBytes(found.bytes, contentType)) return { error: 'The checked logo file is unreadable. Upload it again.', code: 'logo_missing' };
   return publishLogo(deps, approved.logo_path, found.bytes, contentType, approved.sha256);
+}
+
+// 20270446: the quarantine worker. A client file in the PUBLIC bucket (a build <= 88 upload the app may never screen) is
+// copied to the private upload bucket at the same path and removed from the public one, without classifying it (the
+// app's screening, or a later re-upload, does that). Never leaves it public: unusable bytes are just removed; a different
+// file already waiting privately at that path keeps its place and the public one is still removed.
+// Result: { moved: true } | { gone: true } (nothing public there) | { removed: true } (public copy removed, private kept
+// or unusable) | { service: true } (retry).
+export async function quarantinePublicLogo(deps, path) {
+  try {
+    const found = await deps.download(LOGO_PUBLIC_BUCKET, path);
+    if (!found) return { gone: true };
+    const contentType = String(found.contentType || '').split(';')[0].trim();
+    if (checkBytes(found.bytes, contentType)) {
+      await deps.remove(LOGO_PUBLIC_BUCKET, path);
+      return { removed: true };
+    }
+    const put = await deps.upload(LOGO_UPLOAD_BUCKET, path, found.bytes, contentType);
+    await deps.remove(LOGO_PUBLIC_BUCKET, path);
+    return put === 'ok' ? { moved: true } : { removed: true };
+  } catch (_e) {
+    return { service: true };
+  }
 }

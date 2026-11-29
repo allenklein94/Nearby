@@ -8,7 +8,8 @@ import { NLoader, showSuccessToast } from '../motion';
 import { useFocusEffect } from '@react-navigation/native';
 import { getMyPartnershipTargets, requestBusinessPartnership } from '../services/businessPartnerships';
 import BusinessPicker from '../components/BusinessPicker';
-import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
+import { screenUserContent, blockedByScreening } from '../services/userContentScreening';
+import { UGC_KINDS } from '../utils/ugcText';
 import { useTheme } from '../context/ThemeContext';
 import { typography, spacing, radius } from '../theme';
 import { disabledButtonStyle } from '../constants/buttonStates';
@@ -55,12 +56,13 @@ export default function RequestBusinessPartnerScreen({ navigation, route }) {
   async function submit() {
     if (!selectedTarget || !selectedPartner) return;
 
+    let held = false;
     if (message.trim()) {
-      const check = await checkTextModeration(message);
-      if (textCheckUnavailable(Alert, t, check)) return;
-      if (!check.safe) {
-        return Alert.alert(t('ui.requestPartner.messageNotAllowed'), t('ui.requestPartner.pleaseReviseYourMessageAnd'));
-      }
+      // M8 (20270445): the shared server check; the database refuses an unscreened message and holds a held one back
+      // from the business until a person approves it (the request itself is sent at once).
+      const check = await screenUserContent([{ text: message, kind: UGC_KINDS.businessNote }]);
+      if (blockedByScreening(Alert, t, check, { notAllowedTitle: t('ui.requestPartner.messageNotAllowed'), notAllowedBody: t('ui.requestPartner.pleaseReviseYourMessageAnd') })) return;
+      held = check.outcome === 'hold';
     }
 
     setSubmitting(true);
@@ -72,6 +74,7 @@ export default function RequestBusinessPartnerScreen({ navigation, route }) {
         message: message.trim() || null,
       });
       showSuccessToast(t('ui.requestPartner.requestSent'), t('ui.requestPartner.willBeNotifiedYoullHear', { name: selectedPartner.name }));
+      if (held) Alert.alert(t('ui.shared.contentHeldTitle'), t('ui.shared.contentHeld'));
       navigation.goBack();
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => submit() });
