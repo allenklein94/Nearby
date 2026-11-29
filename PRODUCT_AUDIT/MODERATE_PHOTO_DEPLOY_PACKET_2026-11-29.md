@@ -86,7 +86,7 @@ index.ts sha256 prefix **a5dfb3e2**. Separate from the 0349 deploy code.
   (test account) the 7 screened photos of visible profiles download (200) and sign (200); the 5 screened extras of the profile
   whose main photo is unscreened, 2 unscreened photos and 3 unreferenced files are refused (400) on both; signed out and the
   public route refused for all 17; listing another person's folder returns only its visible files (0/1/1/5 = 7). PASS.
-- 4-5 Real upload + Set as Main Photo on build 87: OWNER, not yet run.
+- 4-5 Real upload + Set as Main Photo: API level PASS 2026-11-29 14:08 UTC (`scripts/live-verify/photo-api-prod-test.js`, 32/32, dedicated test account, cleaned up; details in `AI_CREDIT_AND_MODERATION_FAILURE_AUDIT_2026-11-29.md` section 4). On build 87's screens: OWNER, iPhone, not yet run.
 - 6 Logs: PASS (read 2026-11-29 14:02 UTC via the Management API, read-only; raw results in
   /workspaces/.nearby-verify/v514). Earlier "no rows" cause: `logs.all` was removed (HTTP 410); the new endpoint is
   `GET /v1/projects/{ref}/analytics/endpoints/logs` with ClickHouse SQL on one table `logs`, filtered by `source`
