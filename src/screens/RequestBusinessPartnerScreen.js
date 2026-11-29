@@ -8,7 +8,7 @@ import { NLoader, showSuccessToast } from '../motion';
 import { useFocusEffect } from '@react-navigation/native';
 import { getMyPartnershipTargets, requestBusinessPartnership } from '../services/businessPartnerships';
 import BusinessPicker from '../components/BusinessPicker';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { useTheme } from '../context/ThemeContext';
 import { typography, spacing, radius } from '../theme';
 import { disabledButtonStyle } from '../constants/buttonStates';
@@ -57,6 +57,7 @@ export default function RequestBusinessPartnerScreen({ navigation, route }) {
 
     if (message.trim()) {
       const check = await checkTextModeration(message);
+      if (textCheckUnavailable(Alert, t, check)) return;
       if (!check.safe) {
         return Alert.alert(t('ui.requestPartner.messageNotAllowed'), t('ui.requestPartner.pleaseReviseYourMessageAnd'));
       }

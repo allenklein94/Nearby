@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { submitChemistryEntry } from '../services/chemistryDiary';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { usePostHog } from 'posthog-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../context/ThemeContext';
@@ -46,6 +46,7 @@ export default function ChemistryEntryComposer({ initialName = '', onSaved, onCa
     }
     if (noteText.trim()) {
       const check = await checkTextModeration(noteText);
+      if (textCheckUnavailable(Alert, t, check)) return;
       if (!check.safe) {
         return Alert.alert(t('ui.chemistryEntry.notAllowed'), t('ui.chemistryEntry.pleaseReviseYourNoteAnd'));
       }

@@ -21,6 +21,7 @@ const SEVERITY = { publish: 0, hold: 1, refuse: 2 };
 async function legacyCheck(items) {
   for (const { text } of items) {
     const result = await checkTextModeration(text);
+    if (result?.unavailable) return { outcome: 'unavailable' };
     if (!result?.safe) return { outcome: 'refuse' };
   }
   return { outcome: 'publish' };

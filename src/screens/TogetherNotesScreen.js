@@ -3,7 +3,7 @@ import { presentRecoverableError } from '../utils/recoverableError';
 import EmptyCopy from '../components/EmptyCopy';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform } from 'react-native';
 import KeyboardSafeView from '../components/KeyboardSafeView';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { supabase } from '../services/supabase';
 import { usePostHog } from 'posthog-react-native';
 import * as Haptics from 'expo-haptics';
@@ -45,6 +45,7 @@ export default function TogetherNotesScreen({ route }) {
     if (!text) return;
 
     const check = await checkTextModeration(text);
+    if (textCheckUnavailable(Alert, t, check)) return;
     if (!check.safe) {
       const [title, body] = cfg.notAllowed(t);
       return Alert.alert(title, body);

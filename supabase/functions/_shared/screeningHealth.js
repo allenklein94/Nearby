@@ -62,3 +62,19 @@ export async function reportScreeningHealth({ ok, kind = null, status = null, so
     // Monitoring must never affect screening: ignore.
   }
 }
+
+// 20270443: the same kinds for an AWS moderation call (Rekognition photos, Comprehend text). Reads only the HTTP status and
+// AWS's own error type (`__type` / `code`), never the content. A thrown network error / our timeout -> timeout / provider_error.
+/** @param {{ status?: number | null, body?: any, error?: any, keyMissing?: boolean }} [input] */
+export function awsFailureKind({ status = null, body = null, error = null, keyMissing = false } = {}) {
+  if (keyMissing) return 'credentials';
+  if (error) {
+    const name = String(error?.name ?? '');
+    return name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'provider_error';
+  }
+  const type = String(body?.__type ?? body?.code ?? body?.Code ?? '').split('#').pop();
+  if (/^(AccessDenied|UnrecognizedClient|InvalidSignature|SignatureDoesNotMatch|ExpiredToken|InvalidClientTokenId|MissingAuthenticationToken|IncompleteSignature)/i.test(type)) return 'credentials';
+  if (/^(Throttling|ProvisionedThroughputExceeded|TooManyRequests|LimitExceeded)/i.test(type) || status === 429) return 'rate_limit';
+  if (status === 401 || status === 403) return 'credentials';
+  return 'provider_error';
+}

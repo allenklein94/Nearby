@@ -24,7 +24,7 @@ import { askSubmitLabel } from '../utils/askSubmitLabel';
 import { linkExperienceStop } from '../services/plans';
 import { createBusinessRequestForMatch } from '../services/dateProposals';
 import { requestBusinessPartnership } from '../services/businessPartnerships';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import PlatformDateTimeInput from '../components/PlatformDateTimeInput';
 import { toTimeParam, timeLabel, startTimeFromMinutes } from '../utils/requestTime';
 import DietaryPicker from '../components/DietaryPicker';
@@ -494,6 +494,7 @@ export default function AskBusinessScreen({ navigation, route }) {
     }
     if (targetPartner && noteToBusiness.trim()) {
       const check = await checkTextModeration(noteToBusiness);
+      if (textCheckUnavailable(Alert, t, check)) return;
       if (!check.safe) {
         Alert.alert(t('ui.askBusiness.noteNotAllowed'), t('ui.askBusiness.pleaseReviseYourNoteAnd'));
         return;

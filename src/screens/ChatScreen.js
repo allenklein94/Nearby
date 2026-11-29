@@ -7,7 +7,7 @@ import KeyboardSafeView from '../components/KeyboardSafeView';
 import { Audio, Video } from 'expo-av';
 import { supabase, functionUrl } from '../services/supabase';
 import { functionFetch } from '../services/functionFetch';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { isPremium } from '../services/purchases';
 import { updateBadgeCount } from '../services/notifications';
 import { startRecording, stopRecording, uploadVoiceNote, getSignedAudioUrl } from '../services/voiceNotes';
@@ -957,6 +957,7 @@ export default function ChatScreen({ route, navigation }) {
     if (!text.trim()) return;
 
     const moderationResult = await checkTextModeration(text.trim());
+    if (textCheckUnavailable(Alert, t, moderationResult)) return;
     if (!moderationResult.safe) {
       Alert.alert(t('chat.messageBlocked'), t('chat.messageBlockedText'));
       return;

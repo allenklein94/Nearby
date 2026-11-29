@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { submitGoodbyeEntry } from '../services/goodbyeArchive';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { usePostHog } from 'posthog-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../context/ThemeContext';
@@ -48,6 +48,7 @@ export default function GoodbyeEntryComposer({ initialName = '', onSaved, onCanc
     for (const field of fields) {
       if (field.trim()) {
         const check = await checkTextModeration(field);
+        if (textCheckUnavailable(Alert, t, check)) return;
         if (!check.safe) {
           return Alert.alert(t('ui.goodbyeArchive.notAllowed'), t('ui.goodbyeArchive.pleaseReviseYourAnswerAnd'));
         }

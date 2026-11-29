@@ -4,12 +4,23 @@
 import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
+import { reportScreeningHealth, awsFailureKind } from '../_shared/screeningHealth.js';
+import { secretKey } from '../_shared/supabaseKeys.ts';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const AWS_ACCESS_KEY_ID = Deno.env.get('AWS_ACCESS_KEY_ID') ?? '';
 const AWS_SECRET_ACCESS_KEY = Deno.env.get('AWS_SECRET_ACCESS_KEY') ?? '';
 const AWS_REGION = Deno.env.get('AWS_REGION') ?? 'us-east-1';
 const TOXICITY_THRESHOLD = 0.7;
+// 20270443: every Comprehend call reports its health (source 'text' = the aws_comprehend outage). And the check now FAILS
+// CLOSED (owner, 2026-11-29): when it can't run, the answer is 503 { safe: false, unavailable: true } and the app says
+// "Couldn't check this right now" + Try again; it never answers safe: true without a real result.
+const reportTextHealth = (ok, kind = null, status = null) =>
+  reportScreeningHealth({ ok, kind, status, source: 'text' }, { url: SUPABASE_URL, key: secretKey() });
+const unavailable = () => new Response(JSON.stringify({ safe: false, unavailable: true, error: "Couldn't check this right now." }), {
+  status: 503,
+  headers: { 'Content-Type': 'application/json' }
+});
 async function sha256Hex(data) {
   const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
   const hashBuffer = await crypto.subtle.digest('SHA-256', bytes);
@@ -55,20 +66,28 @@ async function callComprehend(action, body) {
   const signingKey = await getSignatureKey(AWS_SECRET_ACCESS_KEY, dateStamp, AWS_REGION, service);
   const signature = toHex(await hmac(signingKey, stringToSign));
   const authorizationHeader = `AWS4-HMAC-SHA256 Credential=${AWS_ACCESS_KEY_ID}/${credentialScope}, ` + `SignedHeaders=${signedHeaders}, Signature=${signature}`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-amz-json-1.1',
-      'X-Amz-Date': amzDate,
-      'X-Amz-Target': `Comprehend_20171127.${action}`,
-      Authorization: authorizationHeader
-    },
-    body: payload
-  });
-  const result = await response.json();
-  if (!response.ok) {
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-amz-json-1.1',
+        'X-Amz-Date': amzDate,
+        'X-Amz-Target': `Comprehend_20171127.${action}`,
+        Authorization: authorizationHeader
+      },
+      body: payload
+    });
+  } catch (e) {
+    await reportTextHealth(false, awsFailureKind({ error: e }));
+    throw e;
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    await reportTextHealth(false, awsFailureKind({ status: response.status, body: result }), response.status);
     throw new Error(`Comprehend ${action} failed: ${JSON.stringify(result)}`);
   }
+  await reportTextHealth(true);
   return result;
 }
 async function callComprehendWithRetry(action, body) {
@@ -104,11 +123,8 @@ serve(async (req)=>{
       });
     }
     if (!AWS_ACCESS_KEY_ID || !AWS_SECRET_ACCESS_KEY) {
-      return new Response(JSON.stringify({
-        error: 'AWS credentials not configured.'
-      }), {
-        status: 500
-      });
+      await reportTextHealth(false, 'credentials');
+      return unavailable();
     }
     const { text } = await req.json();
     if (!text || typeof text !== 'string') {
@@ -155,12 +171,7 @@ serve(async (req)=>{
     // already been attempted and also failed, this is a genuine,
     // ongoing issue worth being able to search Supabase's function
     // logs for, rather than a silent, invisible fallback.
-    console.error('MODERATION_FAIL_OPEN moderate-text:', err);
-    return new Response(JSON.stringify({
-      safe: true,
-      error: String(err)
-    }), {
-      status: 200
-    });
+    console.error('MODERATION_FAIL_CLOSED moderate-text:', err);
+    return unavailable();
   }
 });

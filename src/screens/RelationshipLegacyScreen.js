@@ -3,7 +3,7 @@ import { presentRecoverableError } from '../utils/recoverableError';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform } from 'react-native';
 import KeyboardSafeView from '../components/KeyboardSafeView';
 import { submitLegacyEntry } from '../services/relationshipLegacy';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { usePostHog } from 'posthog-react-native';
 import { useTheme } from '../context/ThemeContext';
 import { showSuccessToast } from '../motion';
@@ -39,6 +39,7 @@ export default function RelationshipLegacyScreen({ route, navigation }) {
     for (const field of fields) {
       if (field.trim()) {
         const check = await checkTextModeration(field);
+        if (textCheckUnavailable(Alert, t, check)) return;
         if (!check.safe) {
           return Alert.alert(t('ui.relationshipLegacy.notAllowed'), t('ui.relationshipLegacy.pleaseReviseYourAnswerAnd'));
         }

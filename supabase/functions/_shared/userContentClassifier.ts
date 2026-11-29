@@ -6,7 +6,14 @@
 // source. Same provider + model as the business screener (_shared/contentClassifier.ts).
 // A service failure returns null: the caller fails closed (nothing published) and never treats it as a verdict.
 
+import { reportScreeningHealth, screeningFailureKind } from './screeningHealth.js';
+import { secretKey } from './supabaseKeys.ts';
+
 const ANTHROPIC_API_KEY = Deno.env.get('ANTHROPIC_API_KEY');
+// 20270443: every provider call reports its health (source 'user-content' = the Anthropic outage), so a credit, key or
+// provider failure alerts admins once; never changes the fail-closed result.
+const report = (ok: boolean, kind: string | null = null, status: number | null = null) =>
+  reportScreeningHealth({ ok, kind, status, source: 'user-content' }, { url: Deno.env.get('SUPABASE_URL'), key: secretKey() });
 export const USER_CONTENT_MODEL = 'claude-haiku-4-5-20251001';
 
 // Must match the check constraint on private.ugc_screenings.categories (migration 20270373).
@@ -60,12 +67,14 @@ Guidance: "low" = ordinary content with no concerning signal; this should be the
     });
   } catch (e) {
     console.error('userContentClassifier: SERVICE_FAILURE request failed', String(e));
+    await report(false, screeningFailureKind({ error: e }));
     return null;
   }
   const data = await response.json().catch(() => null);
   const raw = data?.content?.[0]?.text?.trim();
   if (!response.ok || !raw) {
     console.error('userContentClassifier: SERVICE_FAILURE unexpected response', response.status);
+    await report(false, screeningFailureKind({ status: response.status, body: data, keyMissing: !ANTHROPIC_API_KEY }), response.status);
     return null;
   }
   let parsed: any;
@@ -73,8 +82,10 @@ Guidance: "low" = ordinary content with no concerning signal; this should be the
     parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
   } catch (_e) {
     console.error('userContentClassifier: model did not return valid JSON');
+    await report(false, 'bad_reply', response.status);
     return null;
   }
+  await report(true);
   const riskTier = ['low', 'medium', 'high', 'uncertain'].includes(parsed?.risk_tier) ? parsed.risk_tier : 'uncertain';
   const matchedCategories = Array.isArray(parsed?.matched_categories)
     ? parsed.matched_categories.filter((c: unknown) => USER_RISK_CATEGORIES.includes(c as string))

@@ -4,7 +4,7 @@ import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, SafeAr
 import KeyboardSafeView from '../components/KeyboardSafeView';
 import { NLoader } from '../motion';
 import { addMemoryItem, getMemoryItems } from '../services/memoryVault';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { supabase } from '../services/supabase';
 import { usePostHog } from 'posthog-react-native';
 import * as Haptics from 'expo-haptics';
@@ -66,6 +66,7 @@ export default function MemoryVaultScreen({ route }) {
     if (!text) return;
 
     const check = await checkTextModeration(text);
+    if (textCheckUnavailable(Alert, t, check)) return;
     if (!check.safe) {
       return Alert.alert(t('ui.matchNotes.notAllowed'), t('ui.matchNotes.pleaseRevise'));
     }

@@ -6,6 +6,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import jpeg from 'npm:jpeg-js@0.4.4';
 import { perceptualHashes } from '../_shared/perceptualHash.js';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
+import { reportScreeningHealth, awsFailureKind } from '../_shared/screeningHealth.js';
+
+// 20270443: every Rekognition call reports its health (source 'photo' = the aws_rekognition outage), so an AWS key,
+// quota or outage problem alerts admins once instead of silently leaving every new photo unverified. Never changes a verdict.
+const reportPhotoHealth = (ok: boolean, kind: string | null = null, status: number | null = null) =>
+  reportScreeningHealth({ ok, kind, status, source: 'photo' }, { url: SUPABASE_URL, key: SERVICE_ROLE_KEY });
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = secretKey()!;
@@ -73,21 +79,29 @@ async function callRekognition(action: string, body: Record<string, unknown>) {
     `AWS4-HMAC-SHA256 Credential=${AWS_ACCESS_KEY_ID}/${credentialScope}, ` +
     `SignedHeaders=${signedHeaders}, Signature=${signature}`;
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-amz-json-1.1',
-      'X-Amz-Date': amzDate,
-      'X-Amz-Target': `RekognitionService.${action}`,
-      Authorization: authorizationHeader,
-    },
-    body: payload,
-  });
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-amz-json-1.1',
+        'X-Amz-Date': amzDate,
+        'X-Amz-Target': `RekognitionService.${action}`,
+        Authorization: authorizationHeader,
+      },
+      body: payload,
+    });
+  } catch (e) {
+    await reportPhotoHealth(false, awsFailureKind({ error: e }));
+    throw e;
+  }
 
-  const result = await response.json();
-  if (!response.ok) {
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    await reportPhotoHealth(false, awsFailureKind({ status: response.status, body: result, keyMissing: !AWS_ACCESS_KEY_ID || !AWS_SECRET_ACCESS_KEY }), response.status);
     throw new Error(`Rekognition ${action} failed: ${JSON.stringify(result)}`);
   }
+  await reportPhotoHealth(true);
   return result;
 }
 

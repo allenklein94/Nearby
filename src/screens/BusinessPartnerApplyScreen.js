@@ -13,7 +13,7 @@ import { getMyBusinessPartnerRequest, resubmitBusinessPartnerRequest } from '../
 import { APPLICATION_STATUS_COPY, applicationView, showsReviewerNote, resendFormFrom } from '../utils/businessApplicationState';
 import { NLoader, showSuccessToast } from '../motion';
 import LoadErrorState from '../components/LoadErrorState';
-import { checkTextModeration } from '../services/textModeration';
+import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
 import { searchPlacesByTextResult } from '../services/places';
 import { SIGNUP_DETAILS_SOURCE } from '../utils/locationProvenance';
 import GoogleMapsAttribution from '../components/GoogleMapsAttribution';
@@ -214,6 +214,7 @@ export default function BusinessPartnerApplyScreen({ navigation, route }) {
       return;
     }
     const nameCheck = await checkTextModeration(businessName);
+    if (textCheckUnavailable(Alert, t, nameCheck)) return;
     if (!nameCheck.safe) {
       form.show('name', 'This name isn’t allowed. Please revise it and try again.');
       return;
@@ -385,6 +386,7 @@ export default function BusinessPartnerApplyScreen({ navigation, route }) {
     }
 
     const nameCheck = await checkTextModeration(businessName);
+    if (textCheckUnavailable(Alert, t, nameCheck)) return;
     if (!nameCheck.safe) {
       form.show('name', 'This name isn’t allowed. Please revise it and try again.');
       return;
@@ -401,6 +403,7 @@ export default function BusinessPartnerApplyScreen({ navigation, route }) {
     }
     if (!category && unlistedText.trim()) {
       const textCheck = await checkTextModeration(unlistedText);
+      if (textCheckUnavailable(Alert, t, textCheck)) return;
       if (!textCheck.safe) {
         return Alert.alert('Description not allowed', 'Please revise and try again.');
       }

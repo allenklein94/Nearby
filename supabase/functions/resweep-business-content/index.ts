@@ -44,13 +44,36 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-serve(async (req) => {
+// 20270443: every authenticated run reports its result (record_moderation_job_result), so a crash, a database failure or
+// a classifier outage on the nightly re-check alerts admins once (3 failures with no success in an hour) instead of failing
+// silently. Unauthenticated calls report nothing (no one outside can raise or clear an alert). Never changes a result.
+async function reportJob(ok: boolean) {
   try {
-    const authHeader = req.headers.get('Authorization') || '';
-    const token = authHeader.replace('Bearer ', '');
-    if (!token || token !== SERVICE_ROLE_KEY) {
-      return json({ error: 'Unauthorized' }, 401);
-    }
+    if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return;
+    await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_moderation_job_result`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(3000),
+      headers: { 'Content-Type': 'application/json', apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
+      body: JSON.stringify({ job_param: 'resweep-business-content', ok_param: ok }),
+    });
+  } catch (_e) {
+    // monitoring never affects the job
+  }
+}
+
+serve(async (req) => {
+  const authHeader = req.headers.get('Authorization') || '';
+  const token = authHeader.replace('Bearer ', '');
+  if (!token || token !== SERVICE_ROLE_KEY) {
+    return json({ error: 'Unauthorized' }, 401);
+  }
+  const res = await handle(req);
+  await reportJob(res.status < 300);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
+  try {
 
     const body = await req.json();
     const { targetType, targetId, partnerId } = body;
@@ -132,4 +155,4 @@ Description: ${row.description || '(none)'}`;
     console.error('resweep-business-content error:', err);
     return json({ error: String(err) }, 500);
   }
-});
+}
