@@ -9,8 +9,9 @@
 -- 1. business-offer-media was readable by EVERYONE, signed out included ("Anyone can view business offer media", roles
 --    public, LIVE on prod): any offer photo, video frame or poster, screened or refused, could be signed or read by path.
 --    Now a file is readable only by (a) the business whose folder it is in (its own uploads, previews, creatives library),
---    or (b) someone who can already see a reply or experience that uses that exact file in that business's folder; the
---    reply / experience tables' own row rules decide (read as the caller), so a file nobody published stays private.
+--    or (b) someone who can already see a reply or experience that uses that exact file in that business's folder (the
+--    reply / experience tables' own row rules decide, read as the caller), or (c) an admin (the content review queue shows
+--    held library media). A file nobody published stays private. Signed out: nothing (no signed-out page shows offer media).
 --    Server functions (screening, read-offer-creative) use the service role and are unchanged. Builds 87 / 88 sign offer
 --    media as the customer who received the reply or as the business: both still pass.
 -- 2. profile-audio (voice intros) was readable by any signed-in account whenever the profile's photo was verified, with no
@@ -34,11 +35,12 @@
 drop policy if exists "Anyone can view business offer media" on storage.objects;
 drop policy if exists "Business offer media follows its offer" on storage.objects;
 create policy "Business offer media follows its offer" on storage.objects
-  for select to anon, authenticated
+  for select to authenticated
   using (
     bucket_id = 'business-offer-media'
     and (
       coalesce(public.my_managed_partner_id()::text = (storage.foldername(name))[1], false)
+      or public.check_is_admin(auth.uid())
       or exists (
         select 1 from public.business_request_offers o
         where (o.media_path = objects.name or o.media_poster_path = objects.name)
@@ -65,6 +67,7 @@ create policy "Voice intros visible to their owner until screening exists" on st
 create or replace function private._community_cover_url_guard()
 returns trigger
 language plpgsql
+security definer
 set search_path = public
 as $$
 begin
