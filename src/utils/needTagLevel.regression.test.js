@@ -55,20 +55,34 @@ describe('need decisions survive the group -> per-tag need migration', () => {
     expect(classify(text).category).toBeNull();
   });
 
-  // Land with the item-168 migration (their wording does not resolve yet, so they cannot pass today).
-  it.todo('"I need a tow truck" resolves to Towing and is a NEED (wording: tow truck)');
-  it.todo('"fix my AC" resolves to HVAC and is a NEED (wording: ac)');
-  it.todo('"I need a dog walker" resolves to Dog Walking and is a NEED (wording: dog walker)');
-  it.todo('"I need pet sitting" resolves to Pet Sitting and is a NEED (new category)');
-  it.todo('"I need to get pet food" resolves to Pet Stores and is a NEED (wording: pet food)');
-  it.todo('"I need a hotel tonight" resolves to Hotels and is a NEED after stay_getaway leaves the need groups');
-  it.todo('"dog parks", "pet events", "family resorts", "harbor cruises", "campsite tonight" stay WANTS after the change');
-  // Item 182 (owner, LOCKED): only Tutoring and Certifications are need-capable in Education & Classes.
-  // Item 184 wordings (land with the item-168 migration)
-  it.todo('"I need an accountant" resolves to Finance and is a NEED (wording: accountant)');
-  it.todo('"I need a realtor" resolves to Real Estate and is a NEED (wording: realtor)');
-  it.todo('"seminar", "trade show", "career fair", "co-working" resolve to Professional Events + Lectures / Professional Events / Career Events / Coworking');
-  it.todo('"I need a tutor for my son" resolves to Tutoring and is a NEED (wording: tutor, lands with the other item-182 wordings)');
+  // The former placeholders (documented 2026-11-29): item 168 is live, so these now run for real.
+  it.each([
+    ['I need a tow truck', 'Towing'],
+    ['I need a dog walker', 'Dog Walking'],
+    ['I need pet sitting', 'Pet Sitting'],
+    ['I need to get pet food', 'Pet Stores'],
+    ['I need a hotel tonight', 'Hotels'],
+    ['I need an accountant', 'Finance'],
+    ['I need a realtor', 'Real Estate'],
+    ['I need a tutor for my son', 'Tutoring'],
+  ])('(item 168 wording) "%s" resolves to %s and is a NEED', (text, tag) => {
+    const c = classify(text);
+    expect(c.category).toBe(tag);
+    expect(askKind({ category: c.category, rawText: text })).toBe('need');
+  });
+  it.each([
+    ['dog parks', 'Dogs'], ['pet events', 'Pet Events'], ['family resorts', 'Family Resorts'], ['harbor cruises', 'Boat Tours'],
+    ['campsite tonight', 'Camping'], ['seminar', 'Professional Events'], ['trade show', 'Professional Events'],
+    ['career fair', 'Career Events'], ['co-working', 'Coworking'],
+  ])('(item 168 wording) "%s" resolves to %s and stays a WANT', (text, tag) => {
+    const c = classify(text);
+    expect(c.category).toBe(tag);
+    expect(askKind({ category: c.category, rawText: text })).toBe('want');
+  });
+  // Still open (2026-11-29): "fix my AC" resolves to no category ("ac" is not a synonym of HVAC; adding it is a taxonomy
+  // change through the canonical path, taxonomy-miss process, owner approval). Not launch-critical: an unmatched ask
+  // simply gets no business routing, never a wrong one.
+  it.todo('"fix my AC" resolves to HVAC and is a NEED (needs the synonym "ac" -> HVAC, taxonomy-miss process)');
 });
 
 // Item 184 (owner, LOCKED): only the resolved tag decides; the bare Business & Networking group is never a need.
