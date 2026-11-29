@@ -83,4 +83,7 @@ extras 10, files 17, reports 1, push outbox 2 = identical before and after. Func
 | New: offer media readable signed out | FIXED: 0441 sec 1. |
 | New: voice intros unscreened + open | FIXED: 0441 sec 2 (owner only). |
 | New: four buckets without type / size limits | FIXED: 0441 sec 5. |
-| New: business-request note + partnership message to a business screened only in the app | OPEN, owner decision (private communication like chat: post-screen like group chat, or report-based). |
+| New: business-request note + partnership message to a business screened only in the app | DECIDED (owner 2026-11-29, M8: screened before delivery) + BUILT as 20270445 (also customer -> business messages; held = withheld until approved; needs-build 89). Journey `businessDirectedText`. |
+| New: gathering memory photos unscreened | DECIDED (owner 2026-11-29, M7: keep the feature, screen it) + BUILT as 20270444 (shared only once moderate-photo approves the exact stored object; outage = pending + retry worker + poster Try again; admin decision). Journey `gatheringMemoryScreening`. |
+| New: builds <= 88 public logo uploads exposed until screened | BUILT as 20270446 (server quarantine whatever the app does; never given up; failures alert). Window + CDN limit: `UGC_SURFACE_BYPASS_AUDIT_2026-11-29.md`. |
+| New: surface audit (all text / image / media) | `UGC_SURFACE_BYPASS_AUDIT_2026-11-29.md`: 3 outside-address / unscreened-text gaps fixed in 20270447 (profile music, shared playlist media, chat GIF host); 2 owner decisions (group-chat queue vs the 2026-10-31 decision; signed-out guest pages). |
