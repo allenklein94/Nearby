@@ -69,3 +69,18 @@ extras 10, files 17, reports 1, push outbox 2 = identical before and after. Func
    or upload to a private staging path and copy on approval). Low exposure (0 files, business owners only).
 5. **Chat images stay unscreened** (accepted design, idea 21: reports-based). `moderate-chat-image` is unused: keep or remove.
 6. Minor: failed AI calls still consume the person's daily AI allowance (`create-assistant` and siblings count before calling).
+
+## 6. Status after the P2 moderation round (2026-11-29, branch `post-p1/moderation-gates`, STAGED, nothing deployed)
+
+| Section 5 item | Status |
+|---|---|
+| 1. Credit alert | BUILT: 20270443 alerts admins once per provider outage (Anthropic credit = at the first failure), one reminder / 24 h, once on recovery; separate outages for AWS Rekognition (photos) and AWS Comprehend (text); scheduled moderation jobs alert when they fail or stop running (edge job reports + pg_cron watchdog every 15 min); a job failing because its provider is already down raises no second alert. Journey `moderationMonitoring` 14/14 (fails without 0443). Restore steps: `ANTHROPIC_CREDIT_RESTORE_2026-11-29.md`. |
+| 2. Deploy 0372 / 0373 / 0388-0390 | Reviewed: they close 3.1-3.3 as written (no duplicate work). Still to deploy in the approved order. |
+| 3. `moderate-text` fail-open | FIXED (client + function): a check that can't run = "Couldn't check this right now" + Try again on every caller; nothing posted. Builds <= 88 keep failing open on a network error (server screening 0373 is the gate for public text). |
+| 4. `business-logos` public | FIXED: private upload bucket + publish only approved bytes (0441 sec 4), old-build uploads moved private before screening, client writes to the public bucket removed by 0442 (needs build 89). Real Storage API test 41/41. `MEDIA_STORAGE_AUDIT_2026-11-29.md`. |
+| 5. Chat images | Unchanged (accepted design, report-based). |
+| 6. Failed AI calls use allowance | Unchanged (minor). |
+| New: offer media readable signed out | FIXED: 0441 sec 1. |
+| New: voice intros unscreened + open | FIXED: 0441 sec 2 (owner only). |
+| New: four buckets without type / size limits | FIXED: 0441 sec 5. |
+| New: business-request note + partnership message to a business screened only in the app | OPEN, owner decision (private communication like chat: post-screen like group chat, or report-based). |
