@@ -41,11 +41,12 @@ session, never before it (each tolerates the missing server piece, but the new b
 | get-online-status | v4 | none | none | |
 | moderate-chat-image | v3 | none | none | no app build calls it; recommend disabling, separate approval |
 | moderate-photo | v18 (2026-11-29, from 64c8e492; was v17 = 50a125455) | DEPLOYED with 0349 | done 2026-11-29 01:19 UTC | fingerprint RPCs skipped until 0357/0368 exist (PGRST202), so nothing stored before its Privacy sentence |
-| moderate-text | v10 | none | none | |
+| moderate-text | v10 | `_shared/screeningHealth` | with 20270443 (P2: fails CLOSED, 503 unavailable; reports Comprehend health) | rollback = saved v10 bundle (fails open again) |
 | read-offer-creative | v3 | none | none | |
 | rehearsal-chat | v6 | none | none | |
 | report-presence | v13 | 0363 signals, 0384 crossed paths | with 0363 (Batch 3); again with 0384 if its code differs | rollback = 582c727ee + its `_shared/` (83/83; 806d524ef is EMPTY) |
-| resweep-business-content | v4 | `_shared/contentClassifier` | with screen-business-content at 0372 | |
+| publish-business-logo | NOT LIVE | new (`_shared/logoStaging`) | first deploy right after 20270441, with screen-business-content from the same commit | rollback = delete the function (admin-approved held logos then stay private until redeployed) |
+| resweep-business-content | v4 | `_shared/contentClassifier` | with screen-business-content at 0372; again with 20270443 (reports each run: record_moderation_job_result) | |
 | revenuecat-webhook | v3 | none | none | |
 | review-login | v7 | PIN cap, record-then-count | needs REVIEWER_EMAIL set first (owner); then its own approval | App Review account only |
 | rewrite-offer-plain-language | v3 | `_shared/contentClassifier` | with screen-business-content at 0372 | |

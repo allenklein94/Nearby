@@ -103,8 +103,10 @@ describe('failed or unapproved screening', () => {
     const fnSrc = read('supabase/functions/screen-business-content/index.ts');
     expect(fnSrc).toMatch(/logoScreened: logoChanged,/);
     // an image error returns before any screening row is written
-    const i = fnSrc.indexOf('const imageResult = await classifyImage(logoUrl);');
-    expect(fnSrc.slice(i, i + 160)).toMatch(/if \('error' in imageResult\) return json/);
+    const i = fnSrc.indexOf('const imageResult = await classifyImage(read);');
+    expect(i).toBeGreaterThan(0);
+    expect(fnSrc.slice(i, i + 220)).toMatch(/if \('error' in imageResult\) \{\s*if \(imageResult\.service\) return screeningUnavailable\(\);\s*return json/);
+    expect(i).toBeLessThan(fnSrc.indexOf("rpc('record_business_content_screening'", i));
   });
 
   test('offer surfaces never read brand_partners.logo_url directly: only the screened read', () => {

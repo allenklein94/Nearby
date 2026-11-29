@@ -74,7 +74,7 @@ describe('fingerprints come only from a successful photo screen', () => {
   });
   test('the edge function records logo + offer photo hashes best effort, after screening, never on a refusal', () => {
     const fn = read('supabase/functions/screen-business-content/index.ts');
-    expect(fn).toMatch(/if \('error' in imageResult\) return json\(\{ error: imageResult\.error \}, 400\);\n\s+await recordMediaFingerprint\(admin, partnerId, 'logo'/);
+    expect(fn).toMatch(/if \('error' in imageResult\) \{\s*if \(imageResult\.service\) return screeningUnavailable\(\);\s*return json\(\{ error: imageResult\.error \}, 400\);\s*\}\s*await recordMediaFingerprint\(admin, partnerId, 'logo'/);
     expect(fn).toMatch(/!result\.error && !result\.service && result\.sha256/);
     // a recording failure is logged and swallowed: it never changes the screening answer
     const rec = fn.slice(fn.indexOf('async function recordMediaFingerprint'), fn.indexOf('// Combines'));

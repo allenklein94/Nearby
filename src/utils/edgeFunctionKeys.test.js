@@ -24,7 +24,7 @@ const LIVE = ['admin-sponsored-refund', 'ai-concierge', 'business-ai-assistant',
   'report-presence', 'resweep-business-content', 'rewrite-offer-plain-language', 'screen-business-content', 'send-push',
   'sponsored-stripe-webhook', 'stripe-connect-webhook', 'submit-business-application', ...RECOVERED].sort();
 // In the repo, NOT deployed yet (each deploys only with its migration's own approval): 20270373's screen-user-content.
-const STAGED = ['screen-user-content'];
+const STAGED = ['publish-business-logo', 'screen-user-content'];
 
 function loadHelper(env) {
   const code = ts.transpileModule(fs.readFileSync(path.join(FUNCTIONS, '_shared', 'supabaseKeys.ts'), 'utf8'),

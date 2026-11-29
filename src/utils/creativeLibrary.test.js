@@ -196,10 +196,10 @@ describe('uploads', () => {
 });
 
 describe('logo upload', () => {
-  test('a logo is a new stored file every time (write-once), in the business folder of business-logos', async () => {
+  test('a logo is a new stored file every time (write-once), in the business folder of the PRIVATE upload bucket (20270441)', async () => {
     const a = await uploadBusinessLogo('p1', { type: 'image', uri: 'file:///logo.png' });
     const [bucket, p, , opts] = mockUpload.mock.calls[0];
-    expect(bucket).toBe('business-logos');
+    expect(bucket).toBe('business-logo-uploads');   // never the public bucket: published there only once approved
     expect(p).toMatch(/^p1\/logo-\d+\.png$/);
     expect(opts).toMatchObject({ upsert: false, contentType: 'image/png' });
     expect(isStoredLogoUrl(a, 'p1', 'https://proj.supabase.co')).toBe(true);
@@ -220,8 +220,10 @@ describe('logo upload', () => {
 
   test('the server refuses a new logo that is not such a file, and still classifies the image', () => {
     const fn = read('supabase/functions/screen-business-content/index.ts');
-    expect(fn).toMatch(/if \(logoChanged && !logoUrl!\.startsWith\(`\$\{SUPABASE_URL\}\/storage\/v1\/object\/public\/business-logos\/\$\{partnerId\}\/`\)\)/);
-    expect(fn).toMatch(/if \(logoChanged\) \{\s*const imageResult = await classifyImage\(logoUrl\)/);
+    // the address must be this business's own folder in business-logos (logoPathFromUrl, tested in logoStaging.test.js)
+    expect(fn).toMatch(/const logoPath = logoChanged \? logoPathFromUrl\(SUPABASE_URL, partnerId, logoUrl\) : null;\s*if \(logoChanged && !logoPath\) \{\s*return json\(\{ error: 'Upload your logo as an image file\.' \}, 400\);/);
+    // the stored bytes themselves are classified (read from storage, never fetched from the address)
+    expect(fn).toMatch(/const read = await readLogo\(logoStorage\(admin\), logoPath\);[\s\S]{0,260}const imageResult = await classifyImage\(read\);/);
   });
 
   test('the profile editor has an upload, not a typed logo address', () => {

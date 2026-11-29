@@ -25,7 +25,14 @@ function loadClassifier(env = process.env) {
   const mod = { exports: {} };
   const Deno = { env: { get: (k) => env[k] } };
   // eslint-disable-next-line no-new-func
-  new Function('module', 'exports', 'require', 'Deno', outputText)(mod, mod.exports, require, Deno);
+  // The classifier's own relative imports (20270443): its health reporter, which a calibration run must never call (a test
+  // run must not open or close a real outage alert), and the key helper it needs only for that reporter.
+  const local = {
+    './screeningHealth.js': { reportScreeningHealth: async () => {}, screeningFailureKind: () => 'provider_error' },
+    './supabaseKeys.ts': { secretKey: () => undefined },
+  };
+  const req = (name) => (Object.prototype.hasOwnProperty.call(local, name) ? local[name] : require(name));
+  new Function('module', 'exports', 'require', 'Deno', outputText)(mod, mod.exports, req, Deno);
   return mod.exports;
 }
 

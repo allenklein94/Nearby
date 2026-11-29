@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { searchBusinessTypes } from '../utils/businessTypeSearch';
 import { presentRecoverableError } from '../utils/recoverableError';
 import EmptyCopy from '../components/EmptyCopy';
@@ -68,6 +69,7 @@ async function getOptionalLocationBias() {
 
 export default function BusinessPartnerApplyScreen({ navigation, route }) {
   const { colors, shadow } = useTheme();
+  const { t } = useLanguage();
   const styles = getStyles(colors, shadow);
   const form = useFormErrors();
 
