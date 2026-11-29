@@ -87,5 +87,12 @@ index.ts sha256 prefix **a5dfb3e2**. Separate from the 0349 deploy code.
   whose main photo is unscreened, 2 unscreened photos and 3 unreferenced files are refused (400) on both; signed out and the
   public route refused for all 17; listing another person's folder returns only its visible files (0/1/1/5 = 7). PASS.
 - 4-5 Real upload + Set as Main Photo on build 87: OWNER, not yet run.
-- 6 Logs: NOT VERIFIED. The Management API's logs endpoint returned no rows for any source (the old `logs.all` is removed;
-  the new one's table names differ). Check in the dashboard: Edge Functions > moderate-photo > Logs, since 01:19 UTC.
+- 6 Logs: PASS (read 2026-11-29 14:02 UTC via the Management API, read-only; raw results in
+  /workspaces/.nearby-verify/v514). Earlier "no rows" cause: `logs.all` was removed (HTTP 410); the new endpoint is
+  `GET /v1/projects/{ref}/analytics/endpoints/logs` with ClickHouse SQL on one table `logs`, filtered by `source`
+  (`function_edge_logs` = requests, `function_logs` = console output; Free plan keeps 1 day, max 24 h per query).
+  Window 00:00-14:02 UTC: moderate-photo v18 had exactly 4 requests, all the session's own checks at 01:19:35-38
+  (2 x 401 unauthenticated, 2 x 404 signed-in "not found or not owned"), booted cleanly in 67 ms, shut down normally;
+  0 errors, 0 x 5xx, 0 startup failures, no other calls (no real uploads yet). Only error anywhere in the window:
+  `resweep-business-content` v4 at 04:00 UTC, 500 = Anthropic "credit balance is too low" (known, unrelated to 0349).
+  report-presence v13: 9 x 200.
