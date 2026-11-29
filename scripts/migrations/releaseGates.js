@@ -53,6 +53,10 @@ const PRIVACY_REQUIRED = {
   20270402: 'limited records kept after deletion (held accounts)',
   20270403: 'deletion + what is kept',
   20270414: 'business details compared across applications',
+  20270444: 'gathering memory photos checked by the moderation provider before others see them',
+  20270445: 'messages to businesses (request notes, partnership, customer messages) checked by the AI provider before delivery',
+  20270448: 'group-plan chats checked by the AI provider after delivery; a hidden message kept for review (12 months after a decision)',
+  20270449: 'guest invitation page text checked by the AI provider before it is shown on a public link',
 };
 const PRIVACY_FILE = 'docs/privacy.html';
 const PUBLISHED_REF = 'origin/main';
