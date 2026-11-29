@@ -93,3 +93,19 @@ on build 87: screened, shown, file version recorded; "Set as main photo" on buil
   No external calls (no edge function, no push: outbox unchanged).
 - moderate-photo packet: `MODERATE_PHOTO_DEPLOY_PACKET_2026-11-29.md` (rollback commit corrected to 50a125455).
 - Permanent deploy NOT done; needs the deploy code `20270349:e14971c0…c11cf` + a fresh backup check.
+
+## PERMANENT DEPLOY: RESULT (2026-11-29 01:18:16 UTC, owner's deploy code)
+- Before: sha256 = code, identical on main; ledger last 20270348; backup 20261128T173845Z (verified 17:40 UTC yesterday,
+  valid to 17:40 today; read-only fingerprint showed no change since the rolled-back test); clean tree.
+- `DEPLOYED + RECORDED`: version 20270349, commit 94fccad3c, session df8a4194, approval_ref recorded. Ledger last = 20270349.
+- Fingerprint pre/post (25 measures): changed exactly the expected ones (ledger, functions, policies, column grants,
+  triggers, the two new columns, profile + extra-photo rows by the object-id backfill). Unchanged: authenticated readable
+  profile columns 19 (new column not readable), profile-photos objects + metadata, all storage objects, buckets, auth users,
+  ID submissions, admins, push outbox (same 2 queued), cron. 0 idle-in-transaction, 0 lock waits; 4 new functions + 2 columns present.
+- Journeys on prod, no prelude, rolled back: photoScreeningBinding, profileColumnPrivacy, appVersionCompatibility,
+  datingConsent, pushTokenPrivacy = 36/36.
+- Attack test on the LIVE schema (rolled back, `v513/live.sql`): all 8 blocked, identical to the rolled-back test's "after".
+- Photo visibility on the LIVE schema for every account: identical to the rolled-back test's "after" (7 screened visible to
+  others, 5 stay hidden, 2 unscreened + unreferenced files closed); 12/12 screened photos bound to their files.
+- moderate-photo v18 deployed 56 s later: `MODERATE_PHOTO_DEPLOY_PACKET_2026-11-29.md` RESULT.
+- OPEN: build 87 upload + Set as Main Photo (owner), function logs (dashboard), trustSafety journey (needs 0350-0354).

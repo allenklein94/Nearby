@@ -1,6 +1,6 @@
 # moderate-photo redeploy packet (with 0349), 2026-11-29
 
-Not approved, not deployed. Deploys only AFTER 0349 is live (the new code calls 0349's `photo_screening_target` and
+**DEPLOYED 2026-11-29 01:19:12 UTC (v18), owner approved; results at the end.** Originally: not approved, not deployed. Deploys only AFTER 0349 is live (the new code calls 0349's `photo_screening_target` and
 `record_photo_screening`; deployed before 0349 every screening answers 404 and no photo is ever approved).
 
 ## Live today (read via Management API, 2026-11-29)
@@ -66,6 +66,26 @@ index.ts sha256 prefix **a5dfb3e2**. Separate from the 0349 deploy code.
    the new file's storage object id; another account sees it; a different account's direct URL to an unscreened file fails.
 5. Build 87: "Set as main photo" on a screened extra works; both photos keep their own results.
 6. Function logs since deploy: no errors (PGRST202 skips are not logged by design).
-7. `node scripts/replay/photo-storage-api.js` against prod storage, read-only.
+7. ~~`node scripts/replay/photo-storage-api.js` against prod storage, read-only~~ CORRECTED: that script refuses anything but
+   the local replay stack and creates rows + files; on production use the read-only Storage API probe below.
 8. Block / hide: covered by the rolled-back journey; optional manual check with two of the owner's accounts.
 `delete-account` stays held.
+
+## RESULT (2026-11-29)
+- Pre-deploy: the four deployed files = the packet hashes (a5dfb3e2 / 4e6ce332 / edb92ce1 / 08bbf9f4), from a clean
+  `git archive 64c8e492`; rollback copy of 50a125455 prepared beside it.
+- 0349 committed 01:18:16 UTC; database checks passed 01:18:45; function deployed 01:19:12 (`--use-api`; the CLI asked for
+  confirmation in agent mode and was re-run with `--yes` under the owner's approval). **Gap: 56 s.** No upload happened in it.
+- 1 Metadata: v18, ACTIVE, verify_jwt true. Deployed bundle contains every line of the 4 source files (148/67/15/92) and no
+  longer contains v17's direct `photo_verified` update. PASS.
+- 2 No auth header 401; publishable key only 401. PASS.
+- 3 Dedicated test account: 404 "No primary photo found for this user"; another person's / unknown extra id: 404 "Photo not
+  found or not owned by this user" = new keys work + 0349's RPC answered. PASS. (Signing in created a normal session for
+  that test account; no data written.)
+- Storage API, read-only, production (log `v513/storage-api-check.log`), every one of the 17 profile-photo files: signed in
+  (test account) the 7 screened photos of visible profiles download (200) and sign (200); the 5 screened extras of the profile
+  whose main photo is unscreened, 2 unscreened photos and 3 unreferenced files are refused (400) on both; signed out and the
+  public route refused for all 17; listing another person's folder returns only its visible files (0/1/1/5 = 7). PASS.
+- 4-5 Real upload + Set as Main Photo on build 87: OWNER, not yet run.
+- 6 Logs: NOT VERIFIED. The Management API's logs endpoint returned no rows for any source (the old `logs.all` is removed;
+  the new one's table names differ). Check in the dashboard: Edge Functions > moderate-photo > Logs, since 01:19 UTC.
