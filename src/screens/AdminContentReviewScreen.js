@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { presentRecoverableError } from '../utils/recoverableError';
 import EmptyCopy from '../components/EmptyCopy';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Image } from 'react-native';
-import { getSignedBusinessOfferMediaUrl } from '../services/businessFulfillment';
+import { getSignedBusinessOfferMediaUrl, getPendingLogoPreviewUrl, publishApprovedBusinessLogo } from '../services/businessFulfillment';
 import { PullToRefresh } from '../motion';
 import FadeInState from '../components/FadeInState';
 import { useFocusEffect } from '@react-navigation/native';
@@ -71,6 +71,24 @@ function SnapshotMedia({ snapshot, colors }) {
     <View style={{ marginTop: spacing.sm }}>
       <Image source={{ uri }} style={{ width: '100%', height: 180, borderRadius: radius.md, backgroundColor: colors.surface }} resizeMode="contain" />
       {snapshot.mediaType === 'video' ? <Text style={{ color: colors.textSecondary, marginTop: spacing.xs }}>Video (first frame shown; {snapshot.framePaths?.length ?? 1} frame(s) were checked)</Text> : null}
+    </View>
+  );
+}
+
+// 20270441: a held profile edit's new logo is still in the private upload bucket; the reviewer sees it from there.
+function SnapshotLogo({ snapshot, colors }) {
+  const [uri, setUri] = useState(null);
+  const logoUrl = snapshot.logoScreened ? snapshot.logoUrl : null;
+  useEffect(() => {
+    let cancelled = false;
+    if (logoUrl) getPendingLogoPreviewUrl(logoUrl).then((u) => { if (!cancelled) setUri(u ?? logoUrl); });
+    return () => { cancelled = true; };
+  }, [logoUrl]);
+  if (!uri) return null;
+  return (
+    <View style={{ marginTop: spacing.sm }}>
+      <Text style={{ color: colors.textSecondary, marginBottom: spacing.xs }}>New logo</Text>
+      <Image source={{ uri }} style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.surface }} resizeMode="contain" />
     </View>
   );
 }
@@ -174,11 +192,19 @@ export default function AdminContentReviewScreen() {
   async function handleReview(item, approve) {
     setProcessingIds((prev) => ({ ...prev, [item.id]: true }));
     try {
-      await supabase.rpc('admin_review_business_content_screening', {
+      const { error } = await supabase.rpc('admin_review_business_content_screening', {
         screening_id_param: item.id,
         approve_param: approve,
       });
+      if (error) throw error;
       setItems((prev) => prev.filter((i) => i.id !== item.id));
+      // 20270441: an approved new logo becomes public only now (exact screened bytes). A failure leaves the logo unshown,
+      // never unscreened; Try Again repeats just this step.
+      if (approve && item.target_type === 'business_profile' && item.content_snapshot?.logoScreened && item.content_snapshot?.logoUrl) {
+        const publish = () => publishApprovedBusinessLogo(item.id).catch((e) =>
+          presentRecoverableError(Alert, { what: 'publish that logo', error: e, onRetry: publish }));
+        await publish();
+      }
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handleReview(item, approve) });
     }
@@ -236,6 +262,7 @@ export default function AdminContentReviewScreen() {
               {snapshot.offerDescription ? <Text style={styles.snapshotBody}>{snapshot.offerDescription}</Text> : null}
               {snapshot.differentiator ? <Text style={styles.snapshotBody}>"{snapshot.differentiator}"</Text> : null}
               {item.target_type === 'creative' ? <SnapshotMedia snapshot={snapshot} colors={colors} /> : null}
+              {item.target_type === 'business_profile' ? <SnapshotLogo snapshot={snapshot} colors={colors} /> : null}
 
               {item.matched_categories?.length > 0 && (
                 <View style={styles.categoryRow}>

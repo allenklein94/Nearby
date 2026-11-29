@@ -496,6 +496,9 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
   const [editNameInput, setEditNameInput] = useState('');
   const [editDescriptionInput, setEditDescriptionInput] = useState('');
   const [editLogoUrlInput, setEditLogoUrlInput] = useState('');
+  // 20270441: a new logo's public address exists only once it passed screening, so the picker previews the picked file
+  // itself (the device's own copy) until then. Keyed by the address it belongs to.
+  const [logoPreview, setLogoPreview] = useState(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [editCategoryInput, setEditCategoryInput] = useState(null);
   const [editAttributesInput, setEditAttributesInput] = useState([]);
@@ -1360,7 +1363,9 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       if (!asset) return;
       setUploadingLogo(true);
       // A new logo is always a new stored file; the old one stays as it was screened. Saving the profile screens it.
-      setEditLogoUrlInput(await uploadBusinessLogo(selectedPartner.id, asset));
+      const uploadedUrl = await uploadBusinessLogo(selectedPartner.id, asset);
+      setLogoPreview({ url: uploadedUrl, uri: asset.uri });
+      setEditLogoUrlInput(uploadedUrl);
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e });
     } finally {
@@ -7021,7 +7026,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               <Text style={[styles.notesLabel, { marginTop: spacing.sm }]}>{t('ui.bizHelp.logo.label')}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs }}>
                 {editLogoUrlInput ? (
-                  <Image source={{ uri: editLogoUrlInput }} style={{ width: 48, height: 48, borderRadius: 24, marginRight: spacing.md, backgroundColor: colors.surface }} />
+                  <Image source={{ uri: logoPreview?.url === editLogoUrlInput ? logoPreview.uri : editLogoUrlInput }} style={{ width: 48, height: 48, borderRadius: 24, marginRight: spacing.md, backgroundColor: colors.surface }} />
                 ) : null}
                 <TouchableOpacity
                   onPress={handleUploadLogo}

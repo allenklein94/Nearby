@@ -7,6 +7,7 @@ import { screeningFailureKind as healthFailureKind } from '../_shared/screeningH
 import { screeningFailureKind } from '../_shared/screeningFailure.js';
 import { screenOfferMedia as screenOfferMediaShared, OFFER_MEDIA_BUCKET } from '../_shared/offerMediaScreening.js';
 import { appVersionRefusal, clientVersionHeaders } from '../_shared/appVersion.ts';
+import { logoPathFromUrl, readLogo, publishLogo } from '../_shared/logoStaging.js';
 
 // Aug 27 2026 plan (CLAUDE.md), Decision 6 -- the real Business Trust &
 // Safety content-screening layer. This is the one real classify-then-
@@ -265,34 +266,68 @@ function screenOfferMedia(admin: any, partnerId: string, mediaPath: string, medi
   }, partnerId, mediaPath, mediaType, framePaths);
 }
 
-async function classifyImage(imageUrl: string) {
-  let imageResponse: Response;
-  try {
-    imageResponse = await fetch(imageUrl);
-  } catch (_e) {
-    return { error: "We couldn't read that logo image. Try a different file." };
-  }
-  if (!imageResponse.ok) {
-    return { error: "We couldn't read that logo image. Try a different file." };
-  }
+// Storage for logoStaging.js through the service client (bypasses bucket policies; only this server writes business-logos).
+function logoStorage(admin: any) {
+  return {
+    subtle: crypto.subtle,
+    async download(bucket: string, path: string) {
+      const { data, error } = await admin.storage.from(bucket).download(path);
+      if (error) {
+        const status = Number((error as any)?.statusCode ?? (error as any)?.status ?? 0);
+        if (status === 400 || status === 404 || /not.?found/i.test(String((error as any)?.message ?? ''))) return null;
+        throw error;
+      }
+      return { bytes: new Uint8Array(await data.arrayBuffer()), contentType: data.type };
+    },
+    async upload(bucket: string, path: string, bytes: Uint8Array, contentType: string) {
+      const { error } = await admin.storage.from(bucket).upload(path, bytes, { contentType, upsert: false });
+      if (!error) return 'ok';
+      const status = Number((error as any)?.statusCode ?? (error as any)?.status ?? 0);
+      if (status === 409 || /exists|duplicate/i.test(String((error as any)?.message ?? ''))) return 'exists';
+      throw error;
+    },
+  };
+}
 
-  const contentType = (imageResponse.headers.get('content-type') || '').split(';')[0].trim();
-  if (!SUPPORTED_IMAGE_MEDIA_TYPES.includes(contentType)) {
-    return { error: "That logo image type isn't supported — use a JPEG, PNG, GIF, or WebP." };
-  }
+// source = a logo address to fetch (offer surfaces, builds <= 88), or bytes already read from storage (logoStaging.js:
+// 20270441, the private upload bucket), so exactly the bytes that are classified are the ones later published.
+async function classifyImage(source: string | { bytes: Uint8Array; contentType: string; sha256: string }) {
+  let bytes: Uint8Array;
+  let contentType: string;
+  let sha256: string;
+  if (typeof source !== 'string') {
+    bytes = source.bytes;
+    contentType = source.contentType;
+    sha256 = source.sha256;
+  } else {
+    let imageResponse: Response;
+    try {
+      imageResponse = await fetch(source);
+    } catch (_e) {
+      return { error: "We couldn't read that logo image. Try a different file." };
+    }
+    if (!imageResponse.ok) {
+      return { error: "We couldn't read that logo image. Try a different file." };
+    }
 
-  const buffer = await imageResponse.arrayBuffer();
-  if (buffer.byteLength === 0) {
-    return { error: "We couldn't read that logo image. Try a different file." };
-  }
-  if (buffer.byteLength > MAX_IMAGE_BYTES) {
-    return { error: 'That logo image is too large (max 5MB) — try a smaller file.' };
-  }
+    contentType = (imageResponse.headers.get('content-type') || '').split(';')[0].trim();
+    if (!SUPPORTED_IMAGE_MEDIA_TYPES.includes(contentType)) {
+      return { error: "That logo image type isn't supported — use a JPEG, PNG, GIF, or WebP." };
+    }
 
-  const bytes = new Uint8Array(buffer);
-  // 20270414: the SHA-256 of these exact bytes, so an identical logo / offer photo on a DIFFERENT business can be shown to
-  // an admin (never decides anything; recorded only after a successful screen, by recordMediaFingerprint below).
-  const sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
+    const buffer = await imageResponse.arrayBuffer();
+    if (buffer.byteLength === 0) {
+      return { error: "We couldn't read that logo image. Try a different file." };
+    }
+    if (buffer.byteLength > MAX_IMAGE_BYTES) {
+      return { error: 'That logo image is too large (max 5MB) — try a smaller file.' };
+    }
+
+    bytes = new Uint8Array(buffer);
+    // 20270414: the SHA-256 of these exact bytes, so an identical logo / offer photo on a DIFFERENT business can be shown to
+    // an admin (never decides anything; recorded only after a successful screen, by recordMediaFingerprint below).
+    sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
   let binary = '';
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   const base64Data = btoa(binary);
@@ -643,12 +678,23 @@ What makes them different: ${differentiator || '(none)'}`;
       const logoChanged = logoUrl !== null && logoUrl !== (currentPartner?.logo_url ?? null);
       // Logo upload (2026-10-10): a new logo must be a file Nearby stores for this business (public bucket business-logos,
       // write-once), never a typed external address, so the screened image cannot change after approval.
-      if (logoChanged && !logoUrl!.startsWith(`${SUPABASE_URL}/storage/v1/object/public/business-logos/${partnerId}/`)) {
+      // 20270441: the bytes come from the PRIVATE upload bucket at the same path (a build <= 88 upload: the public one),
+      // and only those classified bytes are published to the public address, after approval (logoStaging.js).
+      const logoPath = logoChanged ? logoPathFromUrl(SUPABASE_URL, partnerId, logoUrl) : null;
+      if (logoChanged && !logoPath) {
         return json({ error: 'Upload your logo as an image file.' }, 400);
       }
+      let logoFile: { bytes: Uint8Array; contentType: string; sha256: string; staged: boolean } | null = null;
       if (logoChanged) {
-        const imageResult = await classifyImage(logoUrl);
-        if ('error' in imageResult) return json({ error: imageResult.error }, 400);
+        const read = await readLogo(logoStorage(admin), logoPath);
+        if ('service' in read) return screeningUnavailable();
+        if ('error' in read) return json({ error: read.error }, 400);
+        logoFile = read;
+        const imageResult = await classifyImage(read);
+        if ('error' in imageResult) {
+          if (imageResult.service) return screeningUnavailable();
+          return json({ error: imageResult.error }, 400);
+        }
         await recordMediaFingerprint(admin, partnerId, 'logo', logoUrl!, imageResult.sha256);
         riskTier = worseTier(textResult.riskTier, imageResult.riskTier);
         matchedCategories = Array.from(new Set([...textResult.matchedCategories, ...imageResult.matchedCategories]));
@@ -677,6 +723,13 @@ What makes them different: ${differentiator || '(none)'}`;
       if (logError) {
         console.error('screen-business-content: failed to log screening result', logError);
         return screeningUnavailable();
+      }
+
+      if (riskTier === 'low' && logoFile?.staged) {
+        // 20270441: the approved bytes go public BEFORE the profile points at them; nothing is written if this fails.
+        const published = await publishLogo(logoStorage(admin), logoPath, logoFile.bytes, logoFile.contentType, logoFile.sha256);
+        if ('service' in published) return screeningUnavailable();
+        if ('error' in published) return json({ error: published.error, code: published.code }, 409);
       }
 
       if (riskTier === 'low') {

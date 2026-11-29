@@ -19,6 +19,8 @@ import { throwSingleError } from '../utils/notFound';
 import { wholePartyView } from '../utils/offerTimes';
 import { tallyBusinessReplies, requestReplyStatuses, REPLY_TALLY_COLUMNS } from '../utils/planCompletion';
 
+export const LOGO_UPLOAD_BUCKET = 'business-logo-uploads';
+
 const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 function base64ToUint8Array(base64) {
@@ -247,9 +249,22 @@ export async function uploadBusinessLogo(partnerId, pickedAsset) {
   }
   const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
   const path = `${partnerId}/logo-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from('business-logos').upload(path, body, { contentType, upsert: false });
+  // 20270441: the file goes to the PRIVATE upload bucket; screen-business-content classifies these bytes and, only once they
+  // are approved, publishes them at this same path in the public business-logos bucket. The address returned is that
+  // future public address (the one every reader uses), so nothing unscreened is ever reachable by it.
+  const { error } = await supabase.storage.from(LOGO_UPLOAD_BUCKET).upload(path, body, { contentType, upsert: false });
   if (error) throw error;
   return supabase.storage.from('business-logos').getPublicUrl(path).data.publicUrl;
+}
+
+// A logo still waiting for screening (or held for review) lives only in the private bucket: a short signed link for the
+// business's own preview and the admin review queue. null when it isn't there (already public, or gone).
+export async function getPendingLogoPreviewUrl(publicLogoUrl) {
+  const marker = '/storage/v1/object/public/business-logos/';
+  const at = typeof publicLogoUrl === 'string' ? publicLogoUrl.indexOf(marker) : -1;
+  if (at < 0) return null;
+  const { data, error } = await supabase.storage.from(LOGO_UPLOAD_BUCKET).createSignedUrl(publicLogoUrl.slice(at + marker.length), 300);
+  return error ? null : data?.signedUrl ?? null;
 }
 
 export async function archiveBusinessCreative(creativeId) {
@@ -1664,4 +1679,23 @@ export async function getPartnerOfferValue(partnerId) {
   const { data, error } = await supabase.rpc('get_partner_offer_value', { partner_id_param: partnerId });
   if (error) throw new Error(error.message);
   return Array.isArray(data) ? data[0] ?? null : data;
+}
+
+// 20270441: after an admin approves a held business profile edit that carries a new logo, the approved bytes are copied
+// from the private upload bucket to the public address (publish-business-logo; admins only, idempotent). Throws on failure
+// so the review screen can offer Try Again; the profile change itself is already approved either way.
+export async function publishApprovedBusinessLogo(screeningId) {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData?.session?.access_token;
+  if (!token) throw new Error('You need to be signed in to do that.');
+  const response = await functionFetch(functionUrl('publish-business-logo'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ screeningId }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result?.ok) {
+    throw serviceError(response, result, 'The logo could not be published.');
+  }
+  return true;
 }
