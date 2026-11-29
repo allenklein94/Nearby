@@ -9,7 +9,7 @@ const { Client } = require(process.env.NEARBY_PG_MODULE || 'pg');
 
 const DOMAIN = 'concurrency-people.local.invalid';
 // Every email domain a *-concurrency.js script gives its throwaway accounts (guard: concurrencyCleanup.test.js keeps this complete).
-const LEFTOVER_DOMAINS = ['concurrency.invalid', 'crossed-paths.invalid', 'friend-burst.invalid', 'local.invalid', 'profile-serve.invalid'];
+const LEFTOVER_DOMAINS = ['concurrency.invalid', 'crossed-paths.invalid', 'friend-burst.invalid', 'local.invalid', 'profile-serve.invalid', 'queues.concurrency.invalid'];
 
 // Refuse anything but a local/private database: sweep deletes accounts by email domain.
 function assertLocal(url) {

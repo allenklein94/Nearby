@@ -192,9 +192,16 @@ as $function$
   select coalesce(jsonb_agg(
            x.v || jsonb_build_object(
              'componentLabel', private.guest_text('plan_stops', st.id, 'component_label', st.component_label),
-             'title', case when st.stop_type = 'gathering' then x.v->>'title'
+             -- a gathering stop is named only while that (public) gathering is visible: one hidden by moderation
+             -- (20270373 moderation_state) reads 'A gathering' with no subtitle, like a private one
+             'title', case when st.stop_type = 'gathering'
+                           then case when exists (select 1 from gatherings g where g.id = st.ref_id and g.moderation_state = 'visible')
+                                     then x.v->>'title' else 'A gathering' end
                            else private.guest_text('plan_stops', st.id, 'title', st.title) end,
-             'subtitle', private.guest_text('plan_stops', st.id, 'subtitle', x.v->>'subtitle'))
+             'subtitle', case when st.stop_type = 'gathering'
+                                   and not exists (select 1 from gatherings g where g.id = st.ref_id and g.moderation_state = 'visible')
+                              then null
+                              else private.guest_text('plan_stops', st.id, 'subtitle', x.v->>'subtitle') end)
            order by st.sort_order), '[]'::jsonb)
     from jsonb_array_elements(public._night_stops_json(plan_id_param)) as x(v)
     join lateral (select * from plan_stops s where s.plan_id = plan_id_param and s.sort_order = (x.v->>'order')::int

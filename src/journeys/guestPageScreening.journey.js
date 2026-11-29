@@ -49,7 +49,7 @@ d('journey: guest invitation pages show only screened text (20270449)', () => {
   beforeAll(async () => {
     s = stepMap(await runJourney(`${actorDeclares(['v_h', 'v_x', 'v_ad'])}
       v_out jsonb; v_hint text; v_occ uuid; v_tok uuid; v_tok2 uuid; v_night uuid; v_ntok uuid; v_item uuid; i int; r record;
-      v_q bigint;`, `
+      v_q bigint; v_g uuid;`, `
   ${actorsSql({ people: ['v_h', 'v_x', 'v_ad'] })}
   update profiles set is_admin = true where id = v_ad;
   update private.ugc_language_calibration set status = 'calibrated', calibrated_at = now(), evidence = 'journey' where language in ('en', 'names');
@@ -98,6 +98,11 @@ d('journey: guest invitation pages show only screened text (20270449)', () => {
     returning id into v_night;
   insert into plan_stops (plan_id, sort_order, component_key, component_label, stop_type, ref_id, title, subtitle)
     values (v_night, 1, 'dinner', 'Dinner', 'business_availability', gen_random_uuid(), 'Joe''s Kitchen', 'Table for 6');
+  insert into gatherings (host_id, title, scheduled_at, precise_lat, precise_lng, interest_tag, area, visibility, is_public)
+    values (v_x, 'Beach volleyball', now() + interval '3 days', 26.6, -80.04, 'Volleyball', 'x', 'everyone', true) returning id into v_g;
+  update gatherings set moderation_state = 'visible' where id = v_g;
+  insert into plan_stops (plan_id, sort_order, component_key, component_label, stop_type, ref_id, title, subtitle)
+    values (v_night, 2, 'activity', 'Activity', 'gathering', v_g, 'Beach volleyball', null);
   ${as('night_link', 'v_h', `select (public.create_experience_guest_link(v_night, 'Ana')->>'guestToken')::uuid into v_ntok`)}
   ${anon('d_new', nightView)}
   update private.guest_text_queue set next_attempt_at = now() where status = 'pending';
@@ -105,6 +110,9 @@ d('journey: guest invitation pages show only screened text (20270449)', () => {
   ${anon('d_approved', nightView)}
   update plan_stops set subtitle = 'Pay the deposit at bit.ly/x' where plan_id = v_night;
   ${anon('d_stop_edit', nightView)}
+  -- a public gathering stop is named only while visible: 'A gathering' once moderation removes it (20270373)
+  update gatherings set moderation_state = 'removed' where id = v_g;
+  ${anon('d_gathering_hidden', nightView)}
 
   -- E. nobody else can drive it; backlog alerts once
   ${as('client_claims', 'v_h', `perform public.claim_guest_text_batch(5)`)}
@@ -151,6 +159,9 @@ d('journey: guest invitation pages show only screened text (20270449)', () => {
     expect(s.d_approved.data.stops[0]).toMatchObject({ componentLabel: 'Dinner', title: "Joe's Kitchen", subtitle: 'Table for 6' });
     expect(s.d_stop_edit.data.stops[0].subtitle).toBe('Table for 6');
     expect(s.d_stop_edit.data.detailsPending).toBe(true);
+    const gStop = (v) => v.data.stops.find((x) => x.order === 2 || x.componentLabel === 'Activity');
+    expect(gStop(s.d_approved).title).toBe('Beach volleyball');
+    expect(gStop(s.d_gathering_hidden)).toMatchObject({ title: 'A gathering', subtitle: null });
   });
 
   test('E. only the server drives it; the backlog alerts once', () => {
