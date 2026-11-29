@@ -129,3 +129,26 @@ commits. Its result is presented to the owner before any deploy code is asked fo
   0439), connected birthdays (0440), contact matching / mutual friends / occasions across blocks (0382/0438). 10 accounts, all
   owner/test; sign-up closed in Auth.
 - NEXT: owner repeats the Coastal Coffee website pass now. 0349 only after that pass is reported PASS and its own approval.
+
+## 9. Coastal Coffee website pass AFTER 0348: RESULT (owner, 2026-11-29)
+Same rows as the baseline (`COASTAL_COFFEE_BASELINE_2026-11-28.md`), published site unchanged (c6475034d), Edge InPrivate.
+| # | Test | Result | Notes |
+|---|---|---|---|
+| 1 | Fresh sign-in + existing session | PASS | existing session survived a forced refresh; all InPrivate windows closed, fresh window, signed in again, dashboard loaded |
+| 2 | Home | PASS | loaded normally |
+| 3 | Opportunities | PASS | page + empty states correct |
+| 4 | Bookings | PASS with existing findings | personal gatherings, duplicates, Downtown runners, Claude under Most Engaged = same as baseline (B1/B3, pending) |
+| 5 | Availability | PASS with existing findings | Availability, Promotions, Occasion Packages, Rewards & Offers, Signature Experiences load |
+| 6 | Profile price level set + revert | PASS with existing finding W4b | $$ saved + survived refresh; cleared + survived refresh; jump to top remains |
+| 7 | Sign out | NOT TESTED | W5 (no sign-out control) not published |
+No new functional regression. New observation (added to W4b): refreshing the browser on Profile returns to Home.
+
+Read-only production check afterwards (2026-11-29 ~01:00 UTC, `/workspaces/.nearby-verify/fp-post-website.json`):
+Coastal Coffee price_level / booking_mode / weather_setting / max_group_size all NULL (= baseline, revert confirmed);
+ledger last 20270348; authenticated readable profile columns 19, table-wide SELECT false; profiles 4, partners 1,
+gatherings 26 (newest 2026-10-20), business requests 0, offers 0, auth users 10 (newest 2026-10-27); push outbox 2 queued
+(the same ids 85370, 85371); public policies 173. No unintended production data change.
+
+Still OPEN: the own-row signed-in API check (needs a populated authorized test profile, sequence P6); sign-out (W5);
+build 87 Dating Browse + Crossed Paths on the phone (expected to load after 0348); physical-device verification.
+Gate for 0349 met: website pass reported PASS. 0349 still needs its own check code, then its own deploy code.

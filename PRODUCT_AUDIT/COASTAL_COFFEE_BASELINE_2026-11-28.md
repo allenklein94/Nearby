@@ -13,6 +13,10 @@ one session kept open for all rows. Rows = OWNER_ACTIONS_2026-11-28.md section A
 | 6 | Profile: price level set + clear | PASS with finding W4b (owner, 2026-11-28) | | $$ saved + survived refresh; cleared + survived refresh; page jumped to top on BOTH taps. Restored: price_level NULL (read-only check after; booking_mode, weather_setting, max_group_size still NULL) |
 | 7 | Sign out | NOT TESTED: sign-out control missing (W5) | | Session ended by closing the InPrivate window (workaround only) |
 
+## After 0348 (owner, 2026-11-29)
+Rows 1-6 PASS (4-6 with the same existing findings B1/B3/W4b), row 7 NOT TESTED (W5); no new regression. Price level
+revert confirmed NULL read-only. Full record: `MIGRATION_0348_REVIEW_2026-11-28.md` section 9.
+
 ## Pre-launch website fixes found during the baseline (owner, 2026-11-28)
 Not changed during baseline testing (the published site stays as is so before/after compare). Schedule: right after the
 Batch 1 privacy deployment and its regression testing. Each fix = its own website export + publish approval.
@@ -59,6 +63,8 @@ Batch 1 privacy deployment and its regression testing. Each fix = its own websit
   stays live during those network calls; `submitting` is React state (two taps in one frame both pass); the server has no
   duplicate check on gathering creation (the creation limit, 0362, staged, caps volume only). Proposed fix (not built): a
   synchronous ref lock taken before screening + a short server-side same-host/same-title/same-time duplicate refusal.
+- **W4b addition (owner, 2026-11-29):** a browser refresh on Profile returns to Home: preserve the selected tab across
+  refreshes as part of W4b, without weakening sign-in or business (location) isolation.
 - **W4 (high):** comprehensive desktop layout across the whole business website, incl. Bookings.
 
 ## Test sheet corrected against the PUBLISHED site (2026-11-28)
