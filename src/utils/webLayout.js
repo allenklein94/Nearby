@@ -8,6 +8,8 @@ export const WEB_SHEET_MAX = 640;   // a business sheet / form on a wide window
 export const WEB_CONTROL_MAX = 480; // a single control (business picker, notice, primary button) on a wide window
 export const WEB_HEADER_HEIGHT = 56;
 export const WEB_WIDE_MIN = 720;   // below this a browser window keeps the phone layout (tabs etc.)
+export const WEB_GRID_MIN = 960;   // from this window width, lists of independent cards sit two across
+export const WEB_FIELD_MAX = 560;  // a text field placed directly on a page (sheets are already capped at WEB_SHEET_MAX)
 
 // Secondary text on the website meets WCAG AA (4.5:1) on the page and card backgrounds. The app keeps its palette.
 export const WEB_TEXT_TERTIARY = Object.freeze({ light: '#776B62', dark: '#8A8AA6' });
@@ -46,5 +48,22 @@ export function webSectionTabStyles(windowWidth, isWeb = IS_WEB) {
     // override of flex: 0 does not undo (the tabs collapsed to zero width in the headless check).
     tab: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12 },
     label: { fontSize: 14, marginTop: 0, marginLeft: 6 },
+  };
+}
+
+// A text field that sits directly on a website page (not in a sheet): never wider than a readable line. A field in a row
+// with its own Save button keeps the button right beside it.
+export function webFieldStyle(isWeb = IS_WEB) {
+  return isWeb ? { maxWidth: WEB_FIELD_MAX } : null;
+}
+
+// Lists of independent, same-kind cards (postings, packages, rewards) on a wide window: two across. Never used for a list
+// whose cards expand in place or are scrolled to by id (Opportunities, Bookings), nor for the profile groups (one open at a
+// time: a grid would reflow the neighbours). Narrow windows and the phone keep one card per row.
+export function webCardGridStyles(windowWidth, isWeb = IS_WEB) {
+  if (!isWeb || !(windowWidth >= WEB_GRID_MIN)) return null;
+  return {
+    grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+    item: { width: '49%' },
   };
 }

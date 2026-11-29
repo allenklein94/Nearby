@@ -19,6 +19,7 @@ PARTNER = '22222222-2222-4222-8222-222222222222'
 REQ = '33333333-3333-4333-8333-333333333333'
 RADAR = {'on': False}  # a mocked get_aggregated_demand_for_partner (Match Radar scenario)
 OPP = {'on': False, 'status': 'pending'}
+AVAIL = {'on': False}  # W4 grid: three mocked postings
 PERF = {'on': False}  # mocked month figures (Offer Performance scenario); viewed_count is sent to prove it is never shown  # a mocked opportunity: 'pending' = the offer-form scenario, 'accepted' = a booking
 # Writes the website is meant to send (mocked here): fire-and-forget business acquisition analytics (services/businessAcquisitionEvents.js).
 PREVIEW_PLACEHOLDER = "What are you offering? e.g. Table for 4 at 7:30, 15% off the check"  # ui.bizDash3.whatAreYouOfferingE (en)
@@ -83,6 +84,9 @@ def run(browser, name, kind, query='', width=1280, locale=None):
             if path.endswith('/rpc/get_partner_offer_value'): return body([{'month_redemptions': 4, 'month_value': 120, 'month_unpriced': 0}])
             if path.endswith('/rpc/get_partner_offer_performance'):
                 return body([{'group_key': 'g1', 'group_label': 'Coffee for two (mock)', 'offer_count': 3, 'viewed_count': 9, 'accepted_count': 2, 'completed_count': 1}])
+        if path.endswith('/rpc/get_my_business_availability') and kind == 'linked' and AVAIL['on']:
+            return body([{'id': f'5555555{i}-5555-4555-8555-555555555555', 'title': f'Posting {i} (mock)', 'category': 'Coffee', 'capacity': 4,
+                          'remaining_capacity': 2, 'price': None, 'status': 'ended', 'starts_at': None, 'ends_at': None} for i in range(3)])
         if path.endswith('/rest/v1/brand_partners'):
             return body([{'id': PARTNER, 'name': 'Test Cafe (mock)', 'category': 'food_drink', 'subcategory': 'Coffee', 'is_active': True}] if kind == 'linked' else [])
         return body([])
@@ -411,6 +415,27 @@ with sync_playwright() as p:
             check(f'{tag} layout measured', False, str(e)[:160])
         check(f'{tag} no page errors', not r['errors'], '; '.join(r['errors'][:3]))
         r['ctx'].close()
+    # W4 card grid (owner, 2026-11-29): Availability postings two across on a wide window, one per row on a phone.
+    AVAIL['on'] = True
+    for width in (1440, 390):
+        tag = f'[W4 grid {width}px]'
+        r = run(b, f'w4_grid_{width}', 'linked', width=width)
+        pg = r['page']
+        try:
+            pg.get_by_text('Availability', exact=True).first.click(); pg.wait_for_timeout(1200)
+            pg.screenshot(path=f'/out/w4_grid_{width}.png', full_page=True)
+            boxes = [pg.get_by_text(f'Posting {i} (mock)', exact=True).first.bounding_box() for i in range(3)]
+            ok = all(boxes)
+            if width >= 960:
+                check(f'{tag} postings 0 and 1 side by side, 2 wraps below', ok and abs(boxes[0]['y'] - boxes[1]['y']) < 2 and boxes[1]['x'] > boxes[0]['x'] + 200 and boxes[2]['y'] > boxes[0]['y'] + 20, str(boxes))
+            else:
+                check(f'{tag} one posting per row', ok and boxes[1]['y'] > boxes[0]['y'] + 20 and abs(boxes[0]['x'] - boxes[1]['x']) < 2, str(boxes))
+            check(f'{tag} no horizontal page scroll', pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'))
+        except Exception as e:
+            check(f'{tag} grid measured', False, str(e)[:160])
+        check(f'{tag} no page errors', not r['errors'], '; '.join(r['errors'][:3]))
+        r['ctx'].close()
+    AVAIL['on'] = False
     for width in (1440, 390):
         tag = f'[W1-W3 sign-in {width}px]'
         r = run(b, f'w2_login_{width}', 'signedout', width=width)

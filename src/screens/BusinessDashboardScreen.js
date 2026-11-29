@@ -120,7 +120,7 @@ import DemandNearYouCard from '../components/DemandNearYouCard';
 import TellNearbyBusinessCard from '../components/TellNearbyBusinessCard';
 import CreativeLibrarySection from '../components/CreativeLibrarySection';
 import { pickerCreatives } from '../utils/creativeLibrary';
-import { webSheetStyle, webControlStyle, webSectionTabStyles } from '../utils/webLayout';
+import { webSheetStyle, webControlStyle, webSectionTabStyles, webCardGridStyles, webFieldStyle } from '../utils/webLayout';
 import { describeDemandSignals } from '../utils/demandSignals';
 import { matchRadarRows, isUnofferedGap, bestUnofferedGap, hasDeclaredOfferedCategory } from '../utils/matchRadarRows';
 import { toggleProfileGroup, profileGroupFor } from '../utils/profileGroups';
@@ -339,6 +339,8 @@ function BusinessOfferMediaPreview({ path, type, colors }) {
 // to (or reads) the other location even inside the window before the reload.
 // W4: a notice sized to its words on the website (utils/webLayout.js); null on the phone. Desktop tabs: in the screen
 // (they depend on the window width).
+// W4: a text field directly on a website page is never wider than a readable line (sheets are capped already).
+const WEB_FIELD = webFieldStyle();
 const WEB_BANNER = webControlStyle() ? { alignSelf: 'flex-start', maxWidth: 720 } : null;
 
 export default function BusinessDashboardScreen(props) {
@@ -379,6 +381,7 @@ export default function BusinessDashboardScreen(props) {
 function BusinessDashboardForLocation({ navigation, route, onLocationSwitched }) {
   const { width: windowWidth } = useWindowDimensions();
   const WEB_TABS = webSectionTabStyles(windowWidth); // W4: desktop tabs only on a wide browser window
+  const WEB_GRID = webCardGridStyles(windowWidth); // W4: postings / packages / rewards two across on a wide window
   const { t, language } = useLanguage();
   // Category search matches the owner's language as well as the stored tag the chip shows.
   // The one display name for a business category chip AND its search (translated; the stored key stays the saved value).
@@ -4588,7 +4591,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                             </TouchableOpacity>
                             <Text style={styles.notesLabel}>{t('ui.bizDash1.notesOnlyYouCanSee')}</Text>
                             <TextInput
-                              style={styles.notesInput}
+                              style={[WEB_FIELD, styles.notesInput]}
                               placeholder={t('ui.bizDash1.eGRegularPrefersThe')}
                               placeholderTextColor={colors.textTertiary}
                               value={noteDraft}
@@ -4597,7 +4600,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                               accessibilityLabel={t('ui.bizDash1.notesAboutA11y', { name: m.display_name })}
                             />
                             <TextInput
-                              style={[styles.notesInput, { marginTop: spacing.xs }]}
+                              style={[WEB_FIELD, styles.notesInput, { marginTop: spacing.xs }]}
                               placeholder={t('ui.bizDash1.tagsCommaSeparatedEG')}
                               placeholderTextColor={colors.textTertiary}
                               value={tagsDraft}
@@ -5151,8 +5154,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 {myAvailability.length === 0 ? (
                   <EmptyCopy id="business_postings" />
                 ) : (
-                  myAvailability.map((a) => (
-                    <View key={a.id} style={styles.gatheringRow}>
+                  <View style={WEB_GRID?.grid}>{myAvailability.map((a) => (
+                    <View key={a.id} style={[styles.gatheringRow, WEB_GRID?.item]}>
                       <Text style={styles.offerTitle}>{a.title}</Text>
                       <Text style={styles.breakdownText}>
                         {[
@@ -5177,7 +5180,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                         </TouchableOpacity>
                       )}
                     </View>
-                  ))
+                  ))}</View>
                 )}
 
                 <TouchableOpacity onPress={() => setMoreOffersOpen((v) => !v)} style={[styles.gatheringRow, { marginTop: spacing.lg }]} accessibilityRole="button" accessibilityLabel={t('ui.bizDash2.moreWaysToOfferA11y')} accessibilityState={{ expanded: moreOffersOpen }}>
@@ -5204,10 +5207,10 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 {myOccasionPackages.length === 0 ? (
                   <EmptyCopy id="business_packages" />
                 ) : (
-                  myOccasionPackages.map((pkg) => (
+                  <View style={WEB_GRID?.grid}>{myOccasionPackages.map((pkg) => (
                     <TouchableOpacity
                       key={pkg.id}
-                      style={styles.gatheringRow}
+                      style={[styles.gatheringRow, WEB_GRID?.item]}
                       onPress={() => openPackageModal(pkg)}
                       accessibilityLabel={t('ui.bizDash2.editA11y', { name: pkg.name })}
                       accessibilityRole="button"
@@ -5242,7 +5245,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                         </TouchableOpacity>
                       </View>
                     </TouchableOpacity>
-                  ))
+                  ))}</View>
                 )}
 
                 </>
@@ -5638,8 +5641,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 {offers.length === 0 ? (
                   <EmptyCopy id="business_offers" />
                 ) : (
-                  offers.map((offer) => (
-                    <View key={offer.id} style={styles.offerCard}>
+                  <View style={WEB_GRID?.grid}>{offers.map((offer) => (
+                    <View key={offer.id} style={[styles.offerCard, WEB_GRID?.item]}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.offerTitle}>{offer.title}</Text>
                         {offer.description ? <Text style={styles.offerDescription}>{offer.description}</Text> : null}
@@ -5662,7 +5665,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                         accessibilityLabel={offer.active ? t('ui.bizDash2.offerActiveToggleA11y', { title: offer.title }) : t('ui.bizDash2.offerInactiveToggleA11y', { title: offer.title })}
                       />
                     </View>
-                  ))
+                  ))}</View>
                 )}
 
 </>
@@ -5675,7 +5678,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 </Text>
                 <View style={[styles.gatheringRow, { marginTop: spacing.sm, flexDirection: 'row', alignItems: 'center' }]}>
                   <TextInput
-                    style={[styles.input, { flex: 1 }]}
+                    style={[WEB_FIELD, styles.input, { flex: 1 }]}
                     placeholder={t('ui.bizDash2.n6DigitCode')}
                     placeholderTextColor={colors.textTertiary}
                     value={redemptionCodeInput}
@@ -5851,7 +5854,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 <Text style={styles.sectionHeader}>{t('ui.bizDash2.largestGroupYouCanHost')}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs }}>
                   <TextInput
-                    style={[styles.notesInput, { flex: 1, minHeight: 0 }]}
+                    style={[WEB_FIELD, styles.notesInput, { flex: 1, minHeight: 0 }]}
                     placeholder={t('ui.bizDash2.notSet')}
                     placeholderTextColor={colors.textTertiary}
                     value={maxGroupDraft ?? (selectedPartner?.max_group_size != null ? String(selectedPartner.max_group_size) : '')}
@@ -5879,7 +5882,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   <View key={sp.key} style={{ flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm }}>
                     <Text style={[styles.helperText, { width: 110, marginTop: 0 }]}>{sp.label}</Text>
                     <TextInput
-                      style={[styles.notesInput, { flex: 1, minHeight: 0 }]}
+                      style={[WEB_FIELD, styles.notesInput, { flex: 1, minHeight: 0 }]}
                       placeholder={t('ui.bizDash2.notSet')}
                       placeholderTextColor={colors.textTertiary}
                       value={spaceDrafts[sp.key] ?? (selectedPartner?.[sp.column] != null ? String(selectedPartner[sp.column]) : '')}
@@ -6058,7 +6061,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm }}>
                   <TextInput
-                    style={[styles.notesInput, { flex: 1, minHeight: 0 }]}
+                    style={[WEB_FIELD, styles.notesInput, { flex: 1, minHeight: 0 }]}
                     placeholder={t('ui.bizDash2.typicalSpendPerPersonOptional')}
                     placeholderTextColor={colors.textTertiary}
                     value={spendDraft ?? (selectedPartner?.typical_spend_per_person != null ? String(selectedPartner.typical_spend_per_person) : '')}
@@ -6447,7 +6450,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   })}
                 </View>
                 <TextInput
-                  style={[styles.input, { marginTop: spacing.sm }]}
+                  style={[WEB_FIELD, styles.input, { marginTop: spacing.sm }]}
                   placeholder={t('ui.bizDash2.optionalNoteEGPatio')}
                   placeholderTextColor={colors.textTertiary}
                   value={pulseNoteInput}
@@ -6689,7 +6692,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                         ))}
                       </View>
                       <TextInput
-                        style={[styles.input, { marginTop: spacing.sm }]}
+                        style={[WEB_FIELD, styles.input, { marginTop: spacing.sm }]}
                         placeholder={t('ui.bizDash3.yourVenueIdOnThat')}
                         placeholderTextColor={colors.textTertiary}
                         value={reservationVenueIdInput}
@@ -6801,7 +6804,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   ))}
                   <View style={styles.replyRow}>
                     <TextInput
-                      style={[styles.input, { flex: 1 }]}
+                      style={[WEB_FIELD, styles.input, { flex: 1 }]}
                       placeholder={t('ui.bizDash3.reply')}
                       placeholderTextColor={colors.textTertiary}
                       value={replyText}

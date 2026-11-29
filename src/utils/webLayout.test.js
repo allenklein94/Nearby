@@ -4,7 +4,8 @@ jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 const fs = require('fs');
 const path = require('path');
 import {
-  webFrameStyle, webSheetStyle, webControlStyle, webReadableColors, webSectionTabStyles,
+  webFrameStyle, webSheetStyle, webControlStyle, webReadableColors, webSectionTabStyles, webCardGridStyles, webFieldStyle,
+  WEB_GRID_MIN, WEB_FIELD_MAX,
   WEB_FRAME_MAX, WEB_SHEET_MAX, WEB_CONTROL_MAX, WEB_TEXT_TERTIARY,
 } from './webLayout';
 import { lightColors, darkColors } from '../theme';
@@ -76,3 +77,35 @@ describe('W4 website screens', () => {
     expect(d).toMatch(/styles\.addressBanner, WEB_BANNER/);
   });
 });
+
+describe('W4 card grid + page fields (owner, 2026-11-29)', () => {
+  test('phone and narrow windows: one card per row, fields unchanged', () => {
+    expect(webCardGridStyles(1440, false)).toBeNull();
+    expect(webCardGridStyles(WEB_GRID_MIN - 1, true)).toBeNull();
+    expect(webCardGridStyles(390, true)).toBeNull();
+    expect(webFieldStyle(false)).toBeNull();
+  });
+  test('wide window: two across, wrapping; page fields capped below the sheet width', () => {
+    const g = webCardGridStyles(WEB_GRID_MIN, true);
+    expect(g.grid).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+    expect(g.item.width).toBe('49%');
+    expect(webFieldStyle(true)).toEqual({ maxWidth: WEB_FIELD_MAX });
+    expect(WEB_FIELD_MAX).toBeLessThan(WEB_SHEET_MAX);
+  });
+  test('dashboard: grid only on postings, packages and rewards; never Opportunities or Bookings', () => {
+    const src = read('screens/BusinessDashboardScreen.js');
+    expect((src.match(/<View style=\{WEB_GRID\?\.grid\}>\{(\w+)\.map/g) || []).map((m) => m.match(/\{(\w+)\.map/)[1]))
+      .toEqual(['myAvailability', 'myOccasionPackages', 'offers']);
+  });
+  test('dashboard: every text field outside a sheet carries the page field cap', () => {
+    const lines = read('screens/BusinessDashboardScreen.js').split('\n');
+    let depth = 0; const missing = [];
+    lines.forEach((l, i) => {
+      if (/<Modal|<ScrollingSheet/.test(l)) depth += 1;
+      if (/<\/Modal>|<\/ScrollingSheet>/.test(l)) depth -= 1;
+      if (l.includes('<TextInput') && depth <= 0 && !lines[i + 1].includes('WEB_FIELD')) missing.push(i + 1);
+    });
+    expect(missing).toEqual([]);
+  });
+});
+
