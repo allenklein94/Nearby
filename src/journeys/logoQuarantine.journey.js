@@ -43,6 +43,20 @@ d('journey: a public logo upload is quarantined whether or not the app screens i
     -- a storage outage: retried with backoff, still pending
     ${rec('fail', `public.finish_logo_quarantine(v_client, false, 'storage_error')`)}
     ${rec('after_fail', `(select jsonb_build_object('status', status, 'later', next_attempt_at > now()) from private.logo_quarantine where object_id = v_client)`)}
+    -- failing moves are never given up silently: 3 within an hour alert the admins once; a later move closes it
+    delete from private.screening_outages where provider = 'job:logo-quarantine-moves';
+    delete from private.screening_service_failures where provider = 'job:logo-quarantine-moves';
+    update private.logo_quarantine set attempts = 40 where object_id = v_client;
+    perform public.finish_logo_quarantine(v_client, false, 'storage_error');
+    ${rec('after_many', `(select status from private.logo_quarantine where object_id = v_client)`)}
+    perform public.finish_logo_quarantine(v_client, false, 'storage_error');
+    ${rec('alert_after_two', `(select count(*) from private.screening_outages where provider = 'job:logo-quarantine-moves' and recovered_at is null)`)}
+    perform public.finish_logo_quarantine(v_client, false, 'storage_error');
+    ${rec('alert_open', `(select count(*) from private.screening_outages where provider = 'job:logo-quarantine-moves' and recovered_at is null)`)}
+    insert into storage.objects (bucket_id, name, owner, owner_id) values ('business-logos', v_p || '/logo-3.png', v_o, v_o::text) returning id into v_late;
+    perform public.finish_logo_quarantine(v_late, true, null);
+    ${rec('alert_closed', `(select count(*) from private.screening_outages where provider = 'job:logo-quarantine-moves' and recovered_at is null)`)}
+    delete from storage.objects where id = v_late; v_late := null;
     -- the worker moved it: the object is gone from the public bucket
     delete from storage.objects where id = v_client;
     ${rec('target_gone', `(select count(*) from public.logo_quarantine_target(v_client))`)}
@@ -74,6 +88,10 @@ d('journey: a public logo upload is quarantined whether or not the app screens i
     if (!s.fixed.data) return;
     expect(s.fail.data).toBe('pending');
     expect(s.after_fail.data).toEqual({ status: 'pending', later: true });
+    expect(s.after_many.data).toBe('pending');  // never 'gave_up' while the file is still public
+    expect(s.alert_after_two.data).toBe(0);     // one or two failed moves: no alert
+    expect(s.alert_open.data).toBe(1);          // the 3rd failed move within the hour alerts
+    expect(s.alert_closed.data).toBe(0);        // a successful move closes it
     expect(s.target_gone.data).toBe(0);
     expect(s.finish_gone.data).toBe('gone');
   });

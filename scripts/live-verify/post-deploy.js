@@ -591,7 +591,12 @@ const STEPS = {
     manual: ['order: deploy publish-business-logo from the same commit right after',
       'read-only: trigger zz_queue_logo_quarantine exists on storage.objects (if the deploy warned "insufficient privilege", only the 1-minute sweep runs: record which); cron quarantine-public-logos scheduled',
       'staging (build 88 + business test account): change a logo and kill the app before it screens; within a minute the public address answers 404 and the file is in business-logo-uploads',
+      'read-only: a failed move feeds job:logo-quarantine-moves (3 in an hour = one admin alert); no quarantine row is ever gave_up',
       'rollback: scripts/rollback/20270446'] },
+  20270447: { journeys: ['profileMusicGuard'],
+    manual: ['order: after 20270446; 0373 live; build 89 on every device first (builds <= 88 can no longer save favourite tracks)',
+      'read-only: triggers zzz_screen_profile_music (profiles) + zz_playlist_media_guard (shared_playlist_items) exist; count profiles whose favorite_tracks fails private.favorite_tracks_ok (existing rows are not changed: report, never fix silently)',
+      'rollback: scripts/rollback/20270447'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };

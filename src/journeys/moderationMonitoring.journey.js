@@ -52,6 +52,17 @@ d('journey: moderation monitoring (20270443)', () => {
   perform record_screening_service_result('text', false, 'provider_error', 500);
   log := log || jsonb_build_array(jsonb_build_object('step', 'text', 'ok', true, 'data', jsonb_build_object(
     'after_two', v_n, 'after_three', ${open('aws_comprehend')}, 'pushes', ${pushes(`and data->>'provider' = 'aws_comprehend'`)})));
+
+  -- 4b. still failing a day later: exactly one reminder per 24 h (two failures 25 h on = one; another 1 h on = none)
+  update private.screening_outages set last_alert_at = last_alert_at - interval '25 hours' where provider = 'aws_comprehend' and recovered_at is null;
+  perform record_screening_service_result('text', false, 'provider_error', 500);
+  perform record_screening_service_result('text', false, 'provider_error', 500);
+  v_n := jsonb_array_length(${pushes(`and data->>'provider' = 'aws_comprehend' and data->>'phase' like 'reminder%'`)});
+  update private.screening_outages set last_alert_at = last_alert_at - interval '1 hour' where provider = 'aws_comprehend' and recovered_at is null;
+  perform record_screening_service_result('text', false, 'provider_error', 500);
+  log := log || jsonb_build_array(jsonb_build_object('step', 'reminder', 'ok', true, 'data', jsonb_build_object(
+    'after_25h', v_n, 'after_another_hour', jsonb_array_length(${pushes(`and data->>'provider' = 'aws_comprehend' and data->>'phase' like 'reminder%'`)}),
+    'reminders', (select reminders from private.screening_outages where provider = 'aws_comprehend' and recovered_at is null))));
   perform record_screening_service_result('text', true);
 
   -- 5. the nightly re-check fails while Anthropic is down: recorded, no incident of its own (one cause, one alert)
@@ -186,6 +197,12 @@ d('journey: moderation monitoring (20270443)', () => {
     expect(s.text.data.after_two).toBe(0);
     expect(s.text.data.after_three).toBe(1);
     expect(s.text.data.pushes.map((p) => p.title)).toEqual(['The in-app text check is unavailable', 'The in-app text check is unavailable']);
+  });
+
+  test('a continuing outage reminds once per 24 h, never more', () => {
+    expect(s.reminder.data.after_25h).toBe(2);
+    expect(s.reminder.data.after_another_hour).toBe(2);
+    expect(s.reminder.data.reminders).toBe(1);
   });
 
   test('a job failing because its provider is already down raises no second alert', () => {

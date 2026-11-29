@@ -16,8 +16,11 @@
 --     so an approved logo the server has since published is never touched. The app's later screening then reads the
 --     private copy, exactly like a build 89 upload (logoStaging.js).
 -- Remaining window (documented, not closable without refusing builds 87 / 88): from the row being stored to the worker's
--- removal, normally a few seconds (the pg_net call), at worst one sweep (1 minute) plus retries if Storage is down.
--- A CDN-cached copy fetched inside that window can outlive the removal for the bucket's cache time. Fully closed only by
+-- removal, normally a few seconds (the pg_net call is sent at commit, after Storage has stored the bytes), at worst one
+-- sweep (1 minute) plus retries if Storage / pg_net / the edge function is down (alerted, see finish_logo_quarantine).
+-- A CDN-cached copy fetched inside that window can outlive the removal for the upload's cache time: Storage serves the
+-- Cache-Control stored with the BYTES at upload (storage-api renderer), so no database rule can shorten it (checked
+-- 2026-11-29 in storage-api v1.11.13). The address is the business folder + a millisecond timestamp. Fully closed only by
 -- 20270442 (M4: before any outside business). Existing files are not touched (they predate this; the orphan check
 -- scripts/live-verify/business-logo-orphans.sql covers them).
 
@@ -106,7 +109,10 @@ as $function$
    where q.object_id = p_object and q.status = 'pending';
 $function$;
 
--- The worker's result: ok = moved (or the object is already gone); else retried with backoff, given up after 30 tries.
+-- The worker's result: ok = moved (or the object is already gone); else retried with backoff (max 15 minutes), NEVER given
+-- up while the file is still public (a give-up would leave it reachable with nobody told). Every move result also feeds
+-- 20270443's job monitor as 'logo-quarantine-moves' (separate from the sweep's own cron job): 3 failed moves within an hour
+-- alert the admins once (reminder per 24 h while failing), the next successful move closes it with one recovery alert.
 create or replace function public.finish_logo_quarantine(p_object uuid, p_ok boolean, p_kind text default null)
 returns text
 language plpgsql
@@ -118,12 +124,17 @@ declare
   v_status text;
 begin
   update private.logo_quarantine
-     set status = case when p_ok then 'done' when v_gone then 'gone' when attempts + 1 >= 30 then 'gave_up' else 'pending' end,
+     set status = case when p_ok then 'done' when v_gone then 'gone' else 'pending' end,
          attempts = attempts + 1, last_failure = case when p_ok then null else left(coalesce(p_kind, 'failed'), 200) end,
          next_attempt_at = now() + least(attempts + 1, 15) * interval '1 minute',
          finished_at = case when p_ok or v_gone then now() end
    where object_id = p_object and status = 'pending'
   returning status into v_status;
+  if v_status = 'done' then
+    perform private._record_service_result('job:logo-quarantine-moves', 'job:logo-quarantine-moves', true, 'job_failed', null, interval '1 hour');
+  elsif v_status = 'pending' then
+    perform private._record_service_result('job:logo-quarantine-moves', 'job:logo-quarantine-moves', false, 'job_failed', null, interval '1 hour');
+  end if;
   return coalesce(v_status, 'not_pending');
 end;
 $function$;
