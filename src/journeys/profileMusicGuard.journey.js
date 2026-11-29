@@ -88,6 +88,12 @@ d('journey: profile music + shared playlist carry no unscreened text or outside 
   ${as('playlist_outside', 'v_c', `insert into shared_playlist_items (match_id, added_by, song_title, album_art) values (v_match, v_c, 'J447 s', 'https://evil.example/p.jpg')`)}
   ${as('playlist_spotify', 'v_c', `insert into shared_playlist_items (match_id, added_by, song_title, spotify_track_id, album_art, preview_url) values (v_match, v_c, 'J447 s', ${q(ID)}, ${q(ART)}, 'https://p.scdn.co/mp3-preview/abc123?cid=def456')`)}
   ${rec('playlist_rows', `(select count(*) from shared_playlist_items where match_id = v_match)`)}
+
+  -- E. a 1:1 chat GIF: GIPHY's own hosts only (the conversation itself is not screened)
+  ${as('gif_outside', 'v_c', `insert into messages (match_id, sender_id, body, gif_url) values (v_match, v_c, '', 'https://evil.example/t.gif')`)}
+  ${as('gif_lookalike', 'v_c', `insert into messages (match_id, sender_id, body, gif_url) values (v_match, v_c, '', 'https://media.giphy.com.evil.example/media/x/giphy.gif')`)}
+  ${as('gif_giphy', 'v_c', `insert into messages (match_id, sender_id, body, gif_url) values (v_match, v_c, '', 'https://media2.giphy.com/media/v1.Y2lkPTc5/3o7aD2saalBwwftBIY/giphy.gif?cid=79&rid=giphy.gif&ct=g')`)}
+  ${as('text_message', 'v_c', `insert into messages (match_id, sender_id, body) values (v_match, v_c, 'J447 plain text is not screened')`)}
 `, { realUgcScreening: true }));
   });
 
@@ -128,6 +134,14 @@ d('journey: profile music + shared playlist carry no unscreened text or outside 
     expect(s.playlist_outside.data.hint).toBe('music_invalid');
     expect(s.playlist_spotify.data).toBe('ok');
     expect(s.playlist_rows.data).toBe(1);
+  });
+
+  test('E: a chat GIF must be a GIPHY address; plain chat text is untouched', () => {
+    expect(s.text_message.data).toBe('ok');
+    if (!s.fixed.data) { expect(s.gif_outside.data).toBe('ok'); return; }
+    expect(s.gif_outside.data).toEqual(expect.objectContaining({ hint: 'gif_invalid' }));
+    expect(s.gif_lookalike.data.hint).toBe('gif_invalid');
+    expect(s.gif_giphy.data).toBe('ok');
   });
 
   test('D: clearing needs no screening; other profile edits are untouched', () => {

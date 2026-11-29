@@ -1,5 +1,5 @@
 -- Rollback of 20270447 (profile music + shared playlist guard). REOPENS the gap: a direct API write can again store any
--- track text and any outside image / audio address on a profile or a shared playlist. Pending held track lists are marked
+-- track text and any outside image / audio address on a profile, a shared playlist or a chat GIF. Pending held track lists are marked
 -- superseded (the published list stays; nothing held becomes visible).
 update private.ugc_held_items set status = 'superseded'
  where status = 'pending' and target_table = 'profiles' and field = 'favorite_tracks';
@@ -22,6 +22,9 @@ begin
   if position(v_ins in v_src) > 0 then execute replace(v_src, v_ins, ''); end if;
 end $patch$;
 
+drop trigger if exists zz_chat_gif_guard on public.messages;
+drop function if exists private.chat_gif_guard();
+drop function if exists private.giphy_url_ok(text);
 drop trigger if exists zz_playlist_media_guard on public.shared_playlist_items;
 drop trigger if exists zzz_screen_profile_music on public.profiles;
 drop function if exists private.playlist_media_guard();

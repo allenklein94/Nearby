@@ -8,7 +8,8 @@
 --   track.artist, and track.albumArt loaded as an IMAGE). The app fills it from Spotify, but a direct API write could put
 --   any text there (20270373 screens bio, prompts, basics, never this column) and any outside image address (an
 --   unscreened picture, and a tracking request from every viewer's phone). shared_playlist_items.album_art / preview_url
---   (a dating match's shared playlist) had the same outside-address hole.
+--   (a dating match's shared playlist) had the same outside-address hole, and so did messages.gif_url (a 1:1 chat GIF is
+--   stored as a raw address and loaded as an image by the other person: any outside picture, and their IP to its host).
 -- Now:
 --   1. A shape guard on both tables, for every client writer (all builds): favorite_tracks = null or a list of at most 5
 --      objects with only id / name / artist / albumArt / previewUrl; id a Spotify track id; name 1-200 characters, artist
@@ -19,6 +20,9 @@
 --      a screening record for its author (screen-user-content, kind profile_detail); unscreened = refused
 --      ('screening_required'), held = the published list stays and the new one waits for a person (admin approve applies
 --      it); new-row insert with held text = refused ('content_held'). Server writes + the review decision are exempt.
+--   3. messages.gif_url: only GIPHY's own media hosts (what the app's GIF picker sends). The conversation itself is NOT
+--      screened (owner decision 2026-10-31: conversations between people stay report-based); this only checks the field is
+--      what it claims to be. Existing messages are not touched. Builds 87/88 keep working (they send GIPHY addresses).
 --   Not changed: shared playlist song titles (a private tool between two matched people: report-based, like 1:1 chat;
 --   owner decision 2026-10-31 keeps conversations between people reports-based).
 -- Builds <= 88 save favourite tracks without screening, so after this they get "couldn't save" (needs build 89).
@@ -136,6 +140,39 @@ revoke all on function private.playlist_media_guard() from public, anon, authent
 drop trigger if exists zz_playlist_media_guard on public.shared_playlist_items;
 create trigger zz_playlist_media_guard before insert or update on public.shared_playlist_items
   for each row execute function private.playlist_media_guard();
+
+-- ---- 3: chat GIF addresses ----
+create or replace function private.giphy_url_ok(p_url text)
+returns boolean
+language sql
+immutable
+set search_path to 'private', 'public'
+as $function$
+  select p_url is null
+      or p_url ~ '^https://(media[0-9]?|i)\.giphy\.com/media/[A-Za-z0-9._/-]{1,255}(\?[A-Za-z0-9=&._%-]{0,255})?$';
+$function$;
+revoke all on function private.giphy_url_ok(text) from public, anon, authenticated;
+
+create or replace function private.chat_gif_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'private', 'public'
+as $function$
+begin
+  if private._is_server_write() then return new; end if;
+  if tg_op = 'UPDATE' and new.gif_url is not distinct from old.gif_url then return new; end if;
+  if not private.giphy_url_ok(new.gif_url) then
+    raise exception 'That GIF couldn''t be sent.' using errcode = '22023', hint = 'gif_invalid';
+  end if;
+  return new;
+end;
+$function$;
+revoke all on function private.chat_gif_guard() from public, anon, authenticated;
+
+drop trigger if exists zz_chat_gif_guard on public.messages;
+create trigger zz_chat_gif_guard before insert or update of gif_url on public.messages
+  for each row execute function private.chat_gif_guard();
 
 -- ---- the review decision: approving a held track list applies it and records its texts (20270373's two functions) ----
 do $patch$

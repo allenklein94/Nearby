@@ -53,3 +53,19 @@ describe('client and server rules agree (one rule, two copies)', () => {
     expect(svc).toMatch(/preview_url: spotifyMediaUrl\(track\.previewUrl, 'preview'\)/);
   });
 });
+
+describe('chat GIF addresses (20270447 section 3)', () => {
+  const sql = read('supabase/migrations/20270447_profile_music_guard.sql');
+  const m = sql.match(/p_url ~ '(\^https:\/\/\(media[^']+)'/);
+  const re = new RegExp(m[1]);
+  test('the GIF picker sends a GIPHY address the server accepts', () => {
+    expect(read('src/components/GifPickerModal.js')).toMatch(/onSelect\(gif\.images\.original\.url\)/);
+    for (const ok of ['https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif',
+      'https://media2.giphy.com/media/v1.Y2lkPTc5/3o7aD2saalBwwftBIY/giphy.gif?cid=79&rid=giphy.gif&ct=g',
+      'https://i.giphy.com/media/abc/200w.gif']) expect(re.test(ok)).toBe(true);
+  });
+  test('outside and look-alike hosts are refused', () => {
+    for (const bad of ['https://evil.example/t.gif', 'https://media.giphy.com.evil.example/media/x/giphy.gif',
+      'http://media.giphy.com/media/x/giphy.gif', 'https://giphy.com/gifs/x', 'https://media.giphy.com/media/x/y.gif#"><']) expect(re.test(bad)).toBe(false);
+  });
+});
