@@ -45,8 +45,8 @@ const M4A = Buffer.from('000000186674797069736f6d0000020069736f6d69736f32', 'hex
 const HTML = Buffer.from('<html><script>alert(1)</script></html>');
 const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
 
-async function call(who, method, path, { json, body, type } = {}) {
-  const headers = { apikey: keys.anon, Authorization: `Bearer ${tokens[who]}` };
+async function call(who, method, path, { json, body, type, extra } = {}) {
+  const headers = { apikey: keys.anon, Authorization: `Bearer ${tokens[who]}`, ...(extra || {}) };
   if (json) headers['Content-Type'] = 'application/json';
   if (body) headers['Content-Type'] = type;
   const res = await fetch(`${api}${path}`, { method, headers, body: json ? JSON.stringify(json) : body });
@@ -173,6 +173,19 @@ async function cleanup() {
     const direct = await upload('O', 'business-logos', `${P}/direct.png`, JPEG, 'image/png');
     if (direct.ok) uploaded.push(['business-logos', `${P}/direct.png`]);
     if (has0442) check(!direct.ok, 'the public logo bucket takes no client write (20270442)', direct.status);
+    if (has0442) {
+      // the refusal is a storage policy, so no build or header gets around it: an old build's user agent, a forged newer build,
+      // an upsert, or moving / copying the pending (unscreened) logo into the public bucket
+      const asOld = await call('O', 'POST', `/object/business-logos/${P}/old.png`, { body: JPEG, type: 'image/png', extra: { 'User-Agent': 'Nearby/87 CFNetwork/3826 Darwin/25.0.0' } });
+      const asForged = await call('O', 'POST', `/object/business-logos/${P}/forged.png`, { body: JPEG, type: 'image/png', extra: { 'x-nearby-build': '999', 'x-nearby-platform': 'ios' } });
+      const asUpsert = await call('O', 'PUT', `/object/business-logos/${P}/upsert.png`, { body: JPEG, type: 'image/png', extra: { 'x-upsert': 'true' } });
+      const moved = await call('O', 'POST', '/object/move', { json: { bucketId: 'business-logo-uploads', sourceKey: pending, destinationBucket: 'business-logos', destinationKey: `${P}/moved.png` } });
+      const copied = await call('O', 'POST', '/object/copy', { json: { bucketId: 'business-logo-uploads', sourceKey: pending, destinationBucket: 'business-logos', destinationKey: `${P}/copied.png` } });
+      for (const [r, n] of [[asOld, 'old'], [asForged, 'forged'], [asUpsert, 'upsert'], [moved, 'moved'], [copied, 'copied']]) if (r.ok) uploaded.push(['business-logos', `${P}/${n}.png`]);
+      check(!asOld.ok && !asForged.ok && !asUpsert.ok, 'no build header or upsert writes the public logo bucket (old build UA, forged build 999, x-upsert)', `${asOld.status}/${asForged.status}/${asUpsert.status}`);
+      check(!moved.ok && !copied.ok, 'a pending logo can\'t be moved or copied into the public bucket by its owner', `${moved.status}/${copied.status}`);
+      check(!(await publicGet('business-logos', `${P}/moved.png`)) && !(await publicGet('business-logos', `${P}/copied.png`)), 'nothing reached a public address that way');
+    }
     else check(direct.ok, 'builds <= 88 can still upload straight to the public bucket (until 20270442; the server moves it private before screening)', direct.status);
     const served = await upload('service', 'business-logos', `${P}/approved.png`, JPEG, 'image/png');
     if (served.ok) uploaded.push(['business-logos', `${P}/approved.png`]);
