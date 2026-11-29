@@ -9,7 +9,7 @@
 // orphaned files, which the migration queues too.
 // The Storage rules are proven through the real Storage API: scripts/replay/media-report-storage-api.js. Races:
 // scripts/replay/media-report-concurrency.js. Not covered: a phone, production's Storage authentication of the job's key.
-const { runJourney, stepMap, hasToken, actorDeclares, actorsSql } = require('./journeyHarness');
+const { MEMORIES_SCREENED_AS_SERVER, runJourney, stepMap, hasToken, actorDeclares, actorsSql } = require('./journeyHarness');
 
 const d = hasToken ? describe : describe.skip;
 
@@ -44,6 +44,7 @@ d('journey: Stories + memories can be reported, removed, and really deleted (202
     const log = await runJourney(`${actorDeclares(people)}
       v_g uuid; v_m uuid; v_m2 uuid; v_m3 uuid; v_st uuid; v_st2 uuid; v_rep uuid; v_rep2 uuid; v_rep3 uuid; v_rep4 uuid; v_tmp uuid; v_out jsonb; v_hint text; v_val jsonb;
       v_pm text; v_pm2 text; v_pm3 text; v_ps text; v_ps2 text; v_c text;`, `
+  ${MEMORIES_SCREENED_AS_SERVER}
   ${actorsSql({ people, friends: [['v_p', 'v_f']] })}
   update profiles set is_admin = true where id = v_admin;
   delete from private.rate_limit_rules;

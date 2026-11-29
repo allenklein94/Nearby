@@ -216,4 +216,22 @@ const locationAwareSessionSql = (who) => `insert into auth.sessions (id, user_id
   reset role;
   perform set_config('request.jwt.claims', '', true);`;
 
-module.exports = { locationAwareSessionSql, crossingReady, CROSSING_AREA, runJourney, stepMap, hasToken, actorDeclares, actorsSql, journeyPeople, journeyOwner, JOURNEY_PHONE_SET, fixturePhoneWrite, LIFT_GATHERING_CREATION_LIMIT, storedReason, profileReadGrant };
+// For journeys about something OTHER than memory screening (reports, removal, legal holds, who sees a memory): with
+// 20270444 installed, a memory photo is shared only once the server's photo check approved its exact stored object. This
+// stands in for that check inside the journey's rolled-back transaction: every memory is approved, bound to the stored
+// object at its path, as soon as both exist (the real worker does the same after moderate-photo answers). The screening
+// itself is proven by gatheringMemoryScreening.journey.js, which never uses this.
+const MEMORIES_SCREENED_AS_SERVER = `if to_regclass('private.memory_photo_screening') is not null then
+    execute $mss$create or replace function pg_temp.journey_screen_memories() returns trigger language plpgsql security definer set search_path to pg_catalog, public as $f$
+      begin
+        update private.memory_photo_screening m set status = 'approved', object_id = o.id,
+               object_version = to_jsonb(o) ->> 'version', screened_at = now()
+          from public.stories st join storage.objects o on o.bucket_id = 'stories' and o.name = st.media_path
+         where st.id = m.story_id and m.status = 'pending';
+        return null;
+      end $f$$mss$;
+    execute 'create trigger journey_screen_memories after insert on private.memory_photo_screening for each statement execute function pg_temp.journey_screen_memories()';
+    execute 'create trigger journey_screen_memories after insert or update on storage.objects for each statement execute function pg_temp.journey_screen_memories()';
+  end if;`;
+
+module.exports = { MEMORIES_SCREENED_AS_SERVER, locationAwareSessionSql, crossingReady, CROSSING_AREA, runJourney, stepMap, hasToken, actorDeclares, actorsSql, journeyPeople, journeyOwner, JOURNEY_PHONE_SET, fixturePhoneWrite, LIFT_GATHERING_CREATION_LIMIT, storedReason, profileReadGrant };

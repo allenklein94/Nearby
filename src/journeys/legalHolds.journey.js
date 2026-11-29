@@ -14,7 +14,7 @@
 //   7. Nothing is held automatically: a removal creates no hold.
 // One rolled-back transaction. Not covered: races (scripts/replay/legal-hold-concurrency.js), the real Storage API, the real API,
 // any admin screen (none: the three functions are the only interface), what the retention periods should be (legal review).
-const { runJourney, stepMap, hasToken, actorDeclares, actorsSql } = require('./journeyHarness');
+const { MEMORIES_SCREENED_AS_SERVER, runJourney, stepMap, hasToken, actorDeclares, actorsSql } = require('./journeyHarness');
 
 const d = hasToken ? describe : describe.skip;
 
@@ -71,6 +71,7 @@ d('journey: evidence on legal hold survives removal, outcomes and every retentio
       v_removal uuid; v_h1 uuid; v_h2 uuid; v_h3 uuid; v_h4 uuid; v_hphoto2 uuid;
       v_out jsonb; v_hint text; v_res jsonb; v_n bigint;
       v_pre uuid[] := array(select id from private.legal_holds);  -- holds committed before this run (append-only, can't be cleared)`, `
+  ${MEMORIES_SCREENED_AS_SERVER}
   ${actorsSql({ people })}
   update profiles set is_admin = true where id in (v_admin, v_admin2);
   delete from private.rate_limit_rules;
@@ -80,7 +81,8 @@ d('journey: evidence on legal hold survives removal, outcomes and every retentio
            (v_g2, v_host, 'Other meetup', 'Other words', now() + interval '2 days', 26.71, -80.03, 'Coffee', 'abc', 'everyone', true);
   insert into gathering_interest (gathering_id, user_id, status) values (v_g, v_a, 'approved'), (v_g, v_b, 'approved');
   insert into gathering_messages (id, gathering_id, sender_id, body) values (v_msg, v_g, v_a, 'pay me on the side');
-  insert into storage.objects (bucket_id, name) values ('stories', v_a::text || '/held.jpg'), ('stories', v_a::text || '/released.jpg');
+  insert into storage.objects (bucket_id, name) values ('stories', v_a::text || '/held.jpg'), ('stories', v_a::text || '/released.jpg'),
+    ('stories', v_a::text || '/never-uploaded.jpg');  -- 20270444: only an uploaded, screened memory can be seen + reported; its file goes missing after the report (below)
   perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
   set local role authenticated;
   insert into stories (user_id, media_path, gathering_id) values (v_a, v_a::text || '/held.jpg', v_g) returning id into v_mem;
@@ -93,6 +95,8 @@ d('journey: evidence on legal hold survives removal, outcomes and every retentio
   ${report('v_b', 'story', 'v_mem', 'v_rphoto', `'Inappropriate photo'`)}
   ${report('v_b', 'story', 'v_mem2', 'v_rphoto2', `'Inappropriate photo'`)}
   ${report('v_b', 'story', 'v_mem3', 'v_rgone', `'Inappropriate photo'`)}
+  perform set_config('storage.allow_delete_query', 'true', true);
+  delete from storage.objects where bucket_id = 'stories' and name = v_a::text || '/never-uploaded.jpg';
   ${report('v_b', 'gathering', 'v_g2', 'v_rctl')}
   insert into reports (reporter_id, reported_id, reason, content_type, content_id) values (v_x, v_a, 'Harassment or abuse', 'gathering_message', v_msg) returning id into v_rmsg;
   -- review cases: closed long ago, one whose every account will be deleted, and an unheld control

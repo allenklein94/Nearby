@@ -22,6 +22,7 @@ if (!url || !/@(localhost|127\.|172\.|10\.|192\.168\.)/.test(url)) {
 }
 const { Client } = require(process.env.NEARBY_PG_MODULE || 'pg');
 const crypto = require('crypto');
+const { approveMemoryAsServer } = require('./memoryScreeningStandIn');
 
 const HOLD_MS = 120;
 const ROUNDS = 10;
@@ -72,6 +73,7 @@ async function run(step) {
   await db.query('update private.story_media_settings set friends_stories_enabled = true');
 
   let n = 0;
+  const memoryScreening = (await db.query(`select to_regclass('private.memory_photo_screening') is not null t`)).rows[0].t;
   const post = async (gathering) => {
     n += 1;
     const path = `${P}/race-${n}-${crypto.randomUUID().slice(0, 6)}.jpg`;
@@ -81,6 +83,13 @@ async function run(step) {
     const r = await db.query(`insert into stories (user_id, media_path, gathering_id, media_type, expires_at)
       values ($1, $2, $3, 'image', now() + interval '1 day') returning id`, [P, path, gathering]);
     await db.query('commit');
+    if (gathering && memoryScreening) {
+      // 20270444: a memory is seen (and so reportable) only once screened, bound to its stored file; the fixture's file
+      // stands in for the upload and the verdict is recorded as the worker would (triggers were off for the insert above)
+      await db.query(`insert into storage.objects (bucket_id, name) values ('stories', $1)`, [path]);
+      await db.query(`insert into private.memory_photo_screening (story_id, media_path) values ($1, $2) on conflict do nothing`, [r.rows[0].id, path]);
+      await approveMemoryAsServer(db, r.rows[0].id);
+    }
     return { id: r.rows[0].id, path };
   };
   const reportSql = `insert into reports (reporter_id, reason, content_type, content_id) values ($1, 'Other', 'story', $2) returning id`;

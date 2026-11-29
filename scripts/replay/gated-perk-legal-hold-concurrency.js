@@ -17,6 +17,7 @@ if (!url || !/@(localhost|127\.|172\.|10\.|192\.168\.)/.test(url)) {
   process.exit(2);
 }
 const { Client } = require(process.env.NEARBY_PG_MODULE || 'pg');
+const { approveMemoryAsServer } = require('./memoryScreeningStandIn');
 const crypto = require('crypto');
 
 const HOLD_MS = 120;
@@ -139,6 +140,7 @@ const WHY = 'Preservation request from counsel';
       paths.push(path);
       await db.query(`insert into storage.objects (bucket_id, name) values ('stories', $1)`, [path]);
       const story = (await run({ sub: R, sql: `insert into stories (user_id, media_path, gathering_id) values ($1, $2, $3) returning id`, args: [R, path, past] })).rows[0].id;
+      await approveMemoryAsServer(db, story);  // 20270444: the reporter can see it only once screened
       const r1 = await run({ sub: R2, sql: `insert into reports (reporter_id, reason, content_type, content_id) values ($1, 'Inappropriate photo', 'story', $2) returning id`, args: [R2, story] });
       const rep = r1.rows[0].id;
       const res = await Promise.all([run(hold('report', rep, i % 2 ? 40 : 0)),

@@ -11,7 +11,7 @@
 //   7. Community: members lose it, chat included; its gatherings stay; a perk gated on it stops rather than opening up.
 // One rolled-back transaction. Not covered: the screen (unit tests cover its rule), races (scripts/replay/content-removal-concurrency.js),
 // the real API, a real phone, a device still showing a cached screen.
-const { runJourney, stepMap, hasToken, actorDeclares, actorsSql } = require('./journeyHarness');
+const { MEMORIES_SCREENED_AS_SERVER, runJourney, stepMap, hasToken, actorDeclares, actorsSql } = require('./journeyHarness');
 
 const d = hasToken ? describe : describe.skip;
 const WHY = `'Fraudulent event taking payments'`;
@@ -57,6 +57,7 @@ d('journey: an admin removes a reported gathering or community and nobody can re
       v_req uuid := gen_random_uuid(); v_req2 uuid := gen_random_uuid(); v_o1 uuid := gen_random_uuid(); v_o2 uuid := gen_random_uuid();
       v_creq uuid := gen_random_uuid(); v_perk uuid := gen_random_uuid(); v_gperk uuid := gen_random_uuid(); v_plan uuid := gen_random_uuid();
       v_out jsonb; v_hint text; v_res jsonb; v_n bigint; v_copy text; v_copy2 text;`, `
+  ${MEMORIES_SCREENED_AS_SERVER}
   ${actorsSql({ people })}
   update profiles set is_admin = true where id in (v_admin, v_admin2);
   delete from private.rate_limit_rules;
@@ -90,6 +91,7 @@ d('journey: an admin removes a reported gathering or community and nobody can re
   insert into business_reservations (offer_id, status) values (v_o1, 'confirmed');
   insert into brand_offers (id, partner_id, title, reward_type, active, unlock_scope, unlock_community_id, unlock_min_members) values (v_perk, v_p, 'Club perk', 'discount', true, 'community', v_c, 1);
   insert into brand_offers (id, partner_id, title, reward_type, active, gathering_id, unlock_scope, unlock_min_members) values (v_gperk, v_p, 'Attendee perk', 'discount', true, v_g, 'gathering', 1);
+  insert into storage.objects (bucket_id, name, owner) values ('stories', v_a::text || '/memory1.jpg', v_a), ('stories', v_a::text || '/memory2.jpg', v_a);  -- uploaded first (20270444)
   insert into stories (user_id, media_path, gathering_id, is_public, expires_at) values (v_a, v_a::text || '/memory1.jpg', v_past, true, now() + interval '1 hour') returning id into v_mem;
   insert into stories (user_id, media_path, gathering_id, is_public, expires_at) values (v_a, v_a::text || '/memory2.jpg', v_past, true, now() + interval '1 hour') returning id into v_mem2;
 

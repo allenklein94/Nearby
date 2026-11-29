@@ -67,7 +67,20 @@ async function together(steps) {
       where o.data->>'type' = 'business_message_received' and m.partner_id = $1 and ($2::uuid is null or m.conversation_with_id = $2)`,
     [partner, customer ?? null])).rows.map((x) => x.r).sort();
   const savedRules = (await admin.query(`select * from private.rate_limit_rules where action = 'business_message'`)).rows;
+  // 20270445: a customer -> business message is stored only with a screening row for that author + text (as
+  // screen-user-content records it before the app sends). Recorded here as the server; English calibrated for the run.
+  const screens = (await admin.query(`select to_regprocedure('private.ugc_screen_business_message()') is not null t`)).rows[0].t;
+  const savedCal = screens ? (await admin.query(`select * from private.ugc_language_calibration where language = 'en'`)).rows[0] : null;
+  const prescreen = async (steps) => {
+    if (!screens) return;
+    for (const d of steps) {
+      await admin.query(`select public.record_ugc_screening($1, private.ugc_text_sha($2), 'business_message', false, 'low', '{}',
+        array['en']::text[], 'concurrency', 'concurrency')`, [d.sub, d.args[2]]);
+    }
+  };
+  const screenedTogether = async (steps) => { await prescreen(steps); return together(steps); };
   try {
+    if (screens) await admin.query(`update private.ugc_language_calibration set status = 'calibrated', calibrated_at = now(), evidence = 'concurrency' where language = 'en'`);
     await admin.query(`delete from private.rate_limit_rules where action = 'business_message'`);
     await admin.query(`select set_config('app.trusted_update', 'true', false)`);
     const owner = await person('owner');
@@ -83,7 +96,7 @@ async function together(steps) {
     for (const c of customers) await admin.query(`insert into business_followers (brand_partner_id, user_id) values ($1, $2)`, [pid, c]);
 
     console.log('1. one customer, 8 messages, 8 parallel sessions');
-    let run = await together(Array.from({ length: 8 }, (_, i) => msg(customers[0], pid, `Message ${i}`)));
+    let run = await screenedTogether(Array.from({ length: 8 }, (_, i) => msg(customers[0], pid, `Message ${i}`)));
     check(run.every((r) => r.ok), `every message committed (${run.filter((r) => !r.ok).map((r) => r.error).join('; ') || 'no errors'})`);
     const stored = (await admin.query(`select count(*)::int n from business_messages where partner_id = $1 and conversation_with_id = $2`, [pid, customers[0]])).rows[0].n;
     check(stored === 8, `all 8 stored (${stored})`);
@@ -91,7 +104,7 @@ async function together(steps) {
     check(JSON.stringify(got) === JSON.stringify(managers), `exactly one alert per manager (${got.length} alerts)`);
 
     console.log('2. three customers at the same moment');
-    run = await together([1, 2, 3].map((i) => msg(customers[i], pid, 'Hi')));
+    run = await screenedTogether([1, 2, 3].map((i) => msg(customers[i], pid, 'Hi')));
     check(run.every((r) => r.ok), 'every message committed');
     for (const i of [1, 2, 3]) {
       got = await alerts(pid, customers[i]);
@@ -101,10 +114,10 @@ async function together(steps) {
     console.log('3. a message whose transaction rolls back claims nothing');
     await admin.query(`update private.business_message_alert_windows set last_alerted_at = now() - interval '1 hour' where partner_id = $1 and customer_id = $2`, [pid, customers[1]]);
     const before = (await alerts(pid, customers[1])).length;
-    run = await together([msg(customers[1], pid, 'never sent', true)]);
+    run = await screenedTogether([msg(customers[1], pid, 'never sent', true)]);
     check(run[0].ok, 'rolled back cleanly');
     check((await alerts(pid, customers[1])).length === before, 'no alert from the rolled-back message');
-    run = await together([msg(customers[1], pid, 'second try')]);
+    run = await screenedTogether([msg(customers[1], pid, 'second try')]);
     check((await alerts(pid, customers[1])).length === before + 2, 'the next message alerts both managers');
   } finally {
     await admin.query(`delete from push_outbox where recipient_id = any($1::uuid[])`, [ids]);
@@ -116,6 +129,11 @@ async function together(steps) {
       await admin.query(`delete from private.business_memberships where user_id = any($1::uuid[])`, [ids]);
     }
     await admin.query(`delete from brand_partners where id = any($1::uuid[])`, [partners]);
+    if (screens) {
+      await admin.query(`delete from private.ugc_screenings where user_id = any($1::uuid[])`, [ids]);
+      await admin.query(`update private.ugc_language_calibration set status = $1, calibrated_at = $2, evidence = $3 where language = 'en'`,
+        [savedCal.status, savedCal.calibrated_at, savedCal.evidence]);
+    }
     await admin.query(`delete from profiles where id = any($1::uuid[])`, [ids]);
     await admin.query(`delete from auth.users where id = any($1::uuid[])`, [ids]);
     for (const r of savedRules) {

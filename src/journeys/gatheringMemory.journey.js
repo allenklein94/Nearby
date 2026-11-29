@@ -15,7 +15,7 @@
 //      F (not there) nothing, so F's card could never say "📸 N memories"
 // Then Jest runs the client rule the screens use (gatheringMemoryState) on the gathering the database returned.
 // Not covered (device only): the Memories section, the photo picker, the viewer, Plans -> Past on a phone.
-const { runJourney, stepMap, hasToken, actorsSql, journeyPeople } = require('./journeyHarness');
+const { MEMORIES_SCREENED_AS_SERVER, runJourney, stepMap, hasToken, actorsSql, journeyPeople } = require('./journeyHarness');
 const { gatheringMemoryState, memoryCountFor } = require('../utils/gatheringCompletion');
 
 const d = hasToken ? describe : describe.skip;
@@ -35,6 +35,7 @@ d('journey: a completed gathering keeps memories only the people who were there 
     const log = await runJourney(`
       v_h uuid := '${ids.h}'; v_a uuid := '${ids.a}'; v_k uuid := '${ids.k}'; v_f uuid := '${ids.f}';
       g uuid; mem uuid; pub uuid; ord uuid; v_ok boolean; v_n int;`, `
+  ${MEMORIES_SCREENED_AS_SERVER}
   ${actorsSql({ people: ['v_h', 'v_a', 'v_k', 'v_f'] })}
   if to_regclass('private.story_media_settings') is not null then execute 'update private.story_media_settings set friends_stories_enabled = true where id'; end if; -- personal Stories paused by 0390: section 5 checks an ordinary story's rule, not the pause
   -- setup: only the relations this journey names
@@ -55,6 +56,7 @@ d('journey: a completed gathering keeps memories only the people who were there 
 
   -- 1: A adds a memory; F (not there) cannot attach one
   ${as('v_a')}
+  insert into storage.objects (bucket_id, name, owner) values ('stories', v_a::text || '/memory-122.jpg', v_a);
   insert into stories (user_id, media_path, media_type, gathering_id) values (v_a, v_a::text || '/memory-122.jpg', 'image', g) returning id into mem;
   ${asOwner}
   log := log || jsonb_build_array(jsonb_build_object('step', 'added', 'ok', mem is not null));
@@ -75,8 +77,7 @@ d('journey: a completed gathering keeps memories only the people who were there 
   ${sees('seenByFriend', 'v_f', 'mem')}
     ${sees('seenByBlocked', 'v_k', 'mem')}
 
-  -- 3: the media object follows the row
-  insert into storage.objects (bucket_id, name, owner) values ('stories', v_a::text || '/memory-122.jpg', v_a);
+  -- 3: the media object follows the row (uploaded before its row, as the app does; 20270444 binds the screening to it)
   ${as('v_h')}
   log := log || jsonb_build_array(jsonb_build_object('step', 'mediaHost', 'ok', exists (select 1 from storage.objects where bucket_id = 'stories' and name = v_a::text || '/memory-122.jpg')));
   ${asOwner}
@@ -86,6 +87,7 @@ d('journey: a completed gathering keeps memories only the people who were there 
 
   -- 4: a gathering-linked story marked public stays with the people who were there
   ${as('v_a')}
+  insert into storage.objects (bucket_id, name, owner) values ('stories', v_a::text || '/public-122.jpg', v_a);  -- uploaded first (20270444)
   insert into stories (user_id, media_path, media_type, gathering_id, is_public, latitude, longitude) values (v_a, v_a::text || '/public-122.jpg', 'image', g, true, 26.4, -80.1) returning id into pub;
   ${asOwner}
   ${sees('publicMemoryFriend', 'v_f', 'pub')}
