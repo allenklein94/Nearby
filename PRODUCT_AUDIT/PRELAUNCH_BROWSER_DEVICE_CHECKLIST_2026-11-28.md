@@ -14,7 +14,7 @@ NOT TESTED. A result from an older build or an unpublished website is SETUP-BLOC
 | W5 | Website sign-out | yes | headless (mock backend) | real browser (B-1) |
 | W4b | Dashboard save keeps scroll + no full reload | yes | Jest + headless | real browser (B-4) |
 | W4a | 10 business sheets scroll, Title reachable | yes | Jest + headless | real browser short window (B-3) |
-| W4 | Desktop layout | yes (header, page colour, tabs, sized controls, sheet width, text contrast) | Jest guard + headless 1440/390 | real browser (B-2); card grids intentionally NOT added (see §4) |
+| W4 | Desktop layout | yes (header, page colour, tabs, sized controls, sheet width, text contrast, card grid, page field cap) | Jest guard + headless 1440/390 (147/147, 2026-11-29) | real browser (B-2, B-2g) |
 | W1-W3 | Sign-in screen (N mark, width, "We sent a code to {phone}") | yes | headless | real browser (B-5); native review of W3 (10 languages) |
 | B2 | Bookings first + "No bookings yet" | yes, other branch | earlier headless | integrate + publish (own approval) |
 | B3 / 0436 | One Publish = one gathering | yes | journeys, rollback 0 diff | phone (D-6) |
@@ -37,6 +37,7 @@ Run in Chrome + Safari at 1440x900 and 390x844 (responsive mode), light + dark w
 | B-2d | Tell Nearby "Let Nearby understand" button | not full page width at 1440; full width at 390 |
 | B-2e | Secondary text (grey helper lines) | readable; light + dark |
 | B-2f | Every website screen (Conversation, AI Assistant, Host a Gathering, Edit, Set Location, Gathering, chats, Community, Profile, Admin) | header aligned, Back works, screen's own header button (Conversation, CommunityChat, ViewProfile) still there |
+| B-2g | Availability / More ways to offer > Packages / Rewards & Offers with 3+ items, window 1440 then 900 | two cards per row at >= 960 px, one per row below; Opportunities + Bookings always one per row; page text fields (customer notes, spend, Square code) no wider than 560 px |
 | B-3 | Window 1280x600: open each of the 10 sheets (Post Availability first) | every field reachable by scrolling; Title can be filled; keyboard/tab order reaches Post |
 | B-4 | Profile tab, scroll down, change a setting | page does not jump to top or reload; "Saved" shows once; a failed save keeps the typed value |
 | B-5 | Sign-in at 1440 + 390 | N mark gradient visible; column centred, max 420; code screen says "We sent a code to {phone}" |
@@ -58,7 +59,12 @@ Run in Chrome + Safari at 1440x900 and 390x844 (responsive mode), light + dark w
 
 ## 4. Decisions taken inside W4 (for owner review)
 
-- Card grids: NOT added. The profile groups expand in place one at a time (an expanding card inside a grid reflows its
-  neighbours), and Home's "Today" tiles already sit two across. The 1040 px column keeps one readable line length.
+- Card grids (owner, 2026-11-29: finish W4 incl. card grids): ADDED for the three lists of independent, same-kind cards
+  (Availability postings, Occasion Packages, Rewards & Offers), two across from a 960 px window (`webCardGridStyles`).
+  Kept one per row: Opportunities + Bookings (cards carry their own actions and are scrolled to by request id from a push or
+  email link), the profile groups (one expands at a time; a grid would reflow its neighbours). Home's "Today" tiles were
+  already two across.
+- Oversized inputs: the 9 text fields placed directly on a page are capped at 560 px (`webFieldStyle`); fields inside sheets
+  were already inside the 640 px sheet.
 - Sheet buttons stay full width inside their 640 px sheet (a form's own width, not the page's).
 - Secondary text: darker on the website only (4.9:1 light, 5.5:1 dark); the phone app's palette is unchanged.
