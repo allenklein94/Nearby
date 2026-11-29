@@ -125,7 +125,7 @@ export const SYNONYM_GROUPS = [
   { tags: ['Landscaping'], phrases: ['landscaper', 'gardener', 'lawn care', 'lawn mowing', 'mow my lawn', 'yard work', 'lawn service'] },
   { tags: ['Moving'], phrases: ['movers'] },
   { tags: ['Pest Control'], phrases: ['exterminator', 'bed bugs', 'termites'] },
-  { tags: ['HVAC'], phrases: ['ac repair', 'air conditioning', 'heating', 'furnace', 'ac', 'heat pump'] },
+  { tags: ['HVAC'], phrases: ['ac repair', 'air conditioning', 'heating', 'furnace', 'ac', 'heat pump', 'my ac', 'the ac', 'ac unit'] },
   { tags: ['House Painting'], phrases: ['house painter', 'painter', 'interior painting', 'exterior painting'] },
   { tags: ['Storage'], phrases: ['storage unit', 'self storage', 'storage space'] },
   { tags: ['Contractors'], phrases: ['general contractor', 'home improvement', 'remodel', 'remodeling', 'renovation', 'roofer', 'roofing'] },

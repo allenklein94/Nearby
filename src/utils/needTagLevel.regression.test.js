@@ -79,10 +79,20 @@ describe('need decisions survive the group -> per-tag need migration', () => {
     expect(c.category).toBe(tag);
     expect(askKind({ category: c.category, rawText: text })).toBe('want');
   });
-  // Still open (2026-11-29): "fix my AC" resolves to no category ("ac" is not a synonym of HVAC; adding it is a taxonomy
-  // change through the canonical path, taxonomy-miss process, owner approval). Not launch-critical: an unmatched ask
-  // simply gets no business routing, never a wrong one.
-  it.todo('"fix my AC" resolves to HVAC and is a NEED (needs the synonym "ac" -> HVAC, taxonomy-miss process)');
+  // Taxonomy-miss process (2026-11-29): "ac" alone is too short to match inside a sentence (2-letter phrases only match a
+  // whole query), so the HVAC row carries "my ac" / "the ac" / "ac unit". Need still needs task framing in the words (locked
+  // rule): "my ac is broken" is HVAC but stays a want.
+  it.each([['fix my AC'], ['repair the AC']])('"%s" resolves to HVAC and is a NEED', (text) => {
+    const c = classify(text);
+    expect(c.category).toBe('HVAC');
+    expect(askKind({ category: c.category, rawText: text })).toBe('need');
+  });
+  it('"my ac is broken" resolves to HVAC (no task word, so not a need)', () => {
+    expect(classify('my ac is broken').category).toBe('HVAC');
+  });
+  it.each([['back to the academy'], ['accent wall ideas'], ['jazz in the park']])('"%s" never reads as HVAC', (text) => {
+    expect(classify(text).category).not.toBe('HVAC');
+  });
 });
 
 // Item 184 (owner, LOCKED): only the resolved tag decides; the bare Business & Networking group is never a need.
