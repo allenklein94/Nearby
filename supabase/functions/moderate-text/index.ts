@@ -15,7 +15,7 @@ const TOXICITY_THRESHOLD = 0.7;
 // 20270443: every Comprehend call reports its health (source 'text' = the aws_comprehend outage). And the check now FAILS
 // CLOSED (owner, 2026-11-29): when it can't run, the answer is 503 { safe: false, unavailable: true } and the app says
 // "Couldn't check this right now" + Try again; it never answers safe: true without a real result.
-const reportTextHealth = (ok, kind = null, status = null) =>
+const reportTextHealth = (ok: boolean, kind: string | null = null, status: number | null = null) =>
   reportScreeningHealth({ ok, kind, status, source: 'text' }, { url: SUPABASE_URL, key: secretKey() });
 const unavailable = () => new Response(JSON.stringify({ safe: false, unavailable: true, error: "Couldn't check this right now." }), {
   status: 503,
