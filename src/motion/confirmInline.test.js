@@ -40,7 +40,7 @@ describe('confirm inline, never a success dialog (idea 274)', () => {
   });
 
   test('the partner request still returns to the previous screen after its toast', () => {
-    expect(read('screens/RequestBusinessPartnerScreen.js')).toMatch(/showSuccessToast\([^;]*\);\s*navigation\.goBack\(\);/);
+    expect(read('screens/RequestBusinessPartnerScreen.js')).toMatch(/showSuccessToast\([^;]*\);\s*(if \(held\) Alert\.alert\([^;]*\);\s*)?navigation\.goBack\(\);/);
   });
 
   test('screens that moved to the toast drop their own success haptic (the toast plays it once)', () => {
