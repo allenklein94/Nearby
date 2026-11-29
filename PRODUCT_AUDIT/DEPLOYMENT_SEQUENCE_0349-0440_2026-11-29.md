@@ -55,6 +55,13 @@ rollback, owner decides). Every migration keeps its own two codes.
 | 10 | 0418-0429 | website publish (P5) before 0422; `business-stripe-connect-onboarding` (0427); `send-push` | 0422 only after build 88 is on every business-owner device | — |
 | 11 | 0430-0435 | — (0434 enforcement + strict mode stay OFF, each its own later approval) | visit confirmation on app + website; 0433 Friends swipes | — |
 | 12 | 0436-0440 | — | post-deploy API checks for each (`post-deploy.js`): duplicate Publish = one gathering (D-6), personal vs business (B-6/D-7), blocked person absent from contact matching + mutual friends (D-1/D-2), orientation + birthday private by default and switches work (D-3/D-4) | all PASS -> sign-up may be considered for reopening (separate owner decision) |
+| 13 | 0441-0443 | `screen-business-content` + `publish-business-logo` (new) right after 0441 from the same commit; `moderate-photo`, `moderate-text`, `resweep-business-content`, `screen-user-content` with 0443 (M5) | `media-gates-storage-api.js` on prod (signed out can't read offer media, voice intros owner-only); one outage alert end to end on STAGING first | M3, M5 |
+| 14 | 0444-0446 | `moderate-photo` (memory branch) with 0444; `screen-user-content` (business kinds) with 0445; `publish-business-logo` again with 0446 | memory photo hidden until approved (two accounts); 0445 needs-build 89 = floor enforced first (step 15) | M7, M10 (0446) |
+| 15 | Build 89 floor | `app-version-policy.js record-available` 89, `set --min=89 --enforced`, `strict on` (each its own code); 0434 live since step 11 | build 88 sees the update screen, build 87 refused; no Storage write from <= 88 | M9, M13 (window closed) |
+| 16 | 0442, 0445, 0447 (number order with 0443-0447) | `deploy.js` accepts them on the enforced floor (no floor gaps, checked 2026-11-29) | 0442: a real signed-in upload into `business-logos` = 403; `business-logo-orphans.sql` = 0 first | M4, M8, M10, M13 |
+| 17 | 0448-0450 | `screen-user-content` (chat guidance + guest_batch) right after 0448 and again after 0449; publish `docs/occasion-invite.html` + `docs/shared-night.html` from the same commit BEFORE 0449 (floor can't cover those static pages); Privacy sentences 0444/0445/0448/0449 published with their migrations | group-plan chat delivered at once, a high-risk message hidden after; guest page withholds unscreened text | M11, M12 |
+
+Note: steps 13-17 are on branch `post-p2/m7-m8` (Build 89 candidate); 0442/0445/0447 carry `needs-build 89`, which is why the floor (step 15) sits between 0441 and 0442 in practice even though number order is kept (0442 waits; nothing after it deploys first). Strategy: `BUILD89_RELEASE_STRATEGY_2026-11-29.md`.
 
 ## 4. Making it fast without weakening it
 

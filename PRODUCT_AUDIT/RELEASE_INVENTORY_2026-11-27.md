@@ -51,7 +51,7 @@ session, never before it (each tolerates the missing server piece, but the new b
 | review-login | v7 | PIN cap, record-then-count | needs REVIEWER_EMAIL set first (owner); then its own approval | App Review account only |
 | rewrite-offer-plain-language | v3 | `_shared/contentClassifier` | with screen-business-content at 0372 | |
 | screen-business-content | v47 | 0372, 0387, 0399, 0415, 0420, 0426 | at 0372 from main (contains 0415+), per the offer-screening activation checklist section 9 | fails closed without Anthropic credit |
-| screen-user-content | NOT LIVE | new; 20270445 adds kinds business_note / business_message (`_shared/userContentClassifier`) | first deploy with 0373 (Batch 6), from a commit at or after 20270445; link checks need GOOGLE_WEB_RISK key before 0396 | rollback = delete the function (0373 rollback first) |
+| screen-user-content | NOT LIVE | new; 20270445 adds kinds business_note / business_message (`_shared/userContentClassifier`); 20270448 group-chat guidance (ordinary conversation never held); 20270449 guest_batch (guest pages) | first deploy with 0373 (Batch 6), from a commit at or after 20270445; redeploy right after 20270448 and 20270449 (same commit as those); link checks need GOOGLE_WEB_RISK key before 0396 | rollback = delete the function (0373 rollback first) |
 | send-push | v28 | 0421 receipts, 0424/0428 email link | with 0421; again with 0428 (Batch 10) | |
 | setup-review-account | v9 | none | none | |
 | sponsored-stripe-webhook, stripe-connect-webhook | v3 | none | none | |
