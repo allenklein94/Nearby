@@ -132,6 +132,7 @@
   <div id="loaded">
     <div class="emoji">✨</div>
     <h1 id="night-title">A night out</h1>
+    <p class="meta-line" id="night-pending" style="display:none">Some details are still being checked and will appear soon.</p>
     <div class="meta-line" id="night-host"></div>
     <div class="status-badge" id="night-status"></div>
     <div class="stops" id="stops"></div>
@@ -173,6 +174,8 @@
       var p = n.nightDate.split('-');
       when = new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
     }
+    var pending = document.getElementById('night-pending');  // 20270449: unchecked text comes back empty
+    if (pending) pending.style.display = n.detailsPending ? 'block' : 'none';
     document.getElementById('night-status').textContent = [STATUS_LABEL[n.status] || '', when].filter(Boolean).join(' · ');
     var box = document.getElementById('stops');
     (n.stops || []).forEach(function (s) {

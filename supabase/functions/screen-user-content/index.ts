@@ -192,6 +192,31 @@ async function screenChatBatch(admin: any) {
   return json({ claimed: (batch ?? []).length, screened });
 }
 
+// 20270449: guest invitation page texts (occasion plan, shared night), queued by the database's sweep. Same classifier and
+// outcome rule as public text; names judged as names. A failure keeps the row pending (the database retries and alerts).
+async function screenGuestBatch(admin: any) {
+  const { data: batch, error } = await admin.rpc('claim_guest_text_batch', { p_limit: 20 });
+  if (error) { console.error('screen-user-content: guest claim failed', error.message); return json({ error: 'claim failed' }, 500); }
+  let screened = 0;
+  for (const row of batch ?? []) {
+    const verdict = await classifyUserText(String(row.body ?? '').slice(0, MAX_TEXT_LENGTH), row.is_name ? 'name' : 'guest_page');
+    if (!verdict) {
+      await admin.rpc('fail_guest_text_screening', { p_queue_id: row.queue_id, p_error: 'classifier unavailable' });
+      continue;
+    }
+    const { error: recordError } = await admin.rpc('record_guest_text_screening', {
+      p_queue_id: row.queue_id, p_risk: verdict.riskTier, p_categories: verdict.matchedCategories,
+      p_languages: verdict.languages, p_reasoning: verdict.reasoning, p_model: USER_CONTENT_MODEL,
+    });
+    if (recordError) {
+      await admin.rpc('fail_guest_text_screening', { p_queue_id: row.queue_id, p_error: String(recordError.message) });
+    } else {
+      screened += 1;
+    }
+  }
+  return json({ claimed: (batch ?? []).length, screened });
+}
+
 serve(async (req) => {
   // Minimum supported app version (20270434): the database's policy decides, before any work (_shared/appVersion.ts).
   const versionRefusal = await appVersionRefusal(req);
@@ -205,6 +230,10 @@ serve(async (req) => {
     if (body?.mode === 'chat_batch') {
       if (authHeader !== `Bearer ${SERVICE_ROLE_KEY}`) return json({ error: 'Not allowed' }, 403);
       return await screenChatBatch(admin);
+    }
+    if (body?.mode === 'guest_batch') {
+      if (authHeader !== `Bearer ${SERVICE_ROLE_KEY}`) return json({ error: 'Not allowed' }, 403);
+      return await screenGuestBatch(admin);
     }
 
     const { data: userData, error: userError } = await admin.auth.getUser(authHeader.replace('Bearer ', ''));

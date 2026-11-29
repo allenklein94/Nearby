@@ -127,6 +127,7 @@
   <div id="loaded">
     <div class="emoji" id="preview-emoji">🎉</div>
     <h1 id="preview-title">You're invited!</h1>
+    <p id="preview-pending" style="display:none;font-size:14px;opacity:0.75;margin:6px 0">Some details are still being checked and will appear soon.</p>
     <div class="meta-line" id="preview-host"></div>
     <div class="meta-line" id="preview-when"></div>
     <div class="meta-line" id="preview-decided" style="display:none;"></div>
@@ -218,7 +219,8 @@
 
   function renderPreview(preview) {
     document.getElementById('preview-emoji').textContent = OCCASION_EMOJI[preview.occasionType] || '🎉';
-    document.getElementById('preview-title').textContent = "You're invited to " + preview.title;
+    // 20270449: a text not yet checked comes back empty (never shown unchecked)
+    document.getElementById('preview-title').textContent = preview.title ? "You're invited to " + preview.title : "You're invited!";
     document.getElementById('preview-host').textContent = preview.hostDisplayName
       ? 'Hosted by ' + preview.hostDisplayName
       : '';
@@ -241,6 +243,9 @@
         decidedEl.style.display = 'block';
       }
     }
+
+    var pendingEl = document.getElementById('preview-pending');
+    if (pendingEl) pendingEl.style.display = preview.detailsPending ? 'block' : 'none';
 
     var statusEl = document.getElementById('preview-status');
     if (preview.guestStatus === 'joined') {

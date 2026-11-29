@@ -29,13 +29,20 @@ export const APP_LANGUAGES = ['en', 'es', 'de', 'fr', 'pt', 'ht', 'zh', 'vi', 't
 // The kinds of text, so the model knows the context. 'name' = a display or community name.
 export const TEXT_KINDS = ['name', 'bio', 'profile_detail', 'gathering_title', 'gathering_description', 'community_name',
   'community_description', 'question', 'answer', 'comment', 'group_chat',
-  'business_note', 'business_message'];  // M8 (20270445)
+  'business_note', 'business_message',  // M8 (20270445)
+  'guest_page'];  // 20270449: text on a signed-out invitation page
 
 // 20270448 (owner 2026-11-29): group chat is a private conversation among people who chose to talk; screening targets
 // genuine safety violations only, never ordinary conversational language.
 export const GROUP_CHAT_GUIDANCE = `
 
 This is a message in a private group conversation among people planning to meet. Arguments, teasing between friends, swearing, crude jokes and blunt disagreement are "low". Use "high" only for: a threat of violence, harassment or hate aimed at a person, sexual content involving a minor, sharing someone else's private details, or a scam / spam pitch. Use "medium" only for a real but ambiguous sign of one of those.`;
+
+// 20270449: text a host typed that appears on a signed-out, Nearby-branded invitation page sent to people who may not use
+// Nearby (a plan title, a guest's name, a stop's label).
+export const GUEST_PAGE_GUIDANCE = `
+
+This text will be shown on a public invitation page carrying Nearby's name, to a guest who may not use Nearby. Ordinary party and plan titles are "low". Treat as "high": anything posing as Nearby or another company, asking the guest to log in, pay, verify an account or contact someone off the page, links or contact details pushing the guest elsewhere, and any of the prohibited categories.`;
 
 export function normalizeLanguages(raw: unknown): string[] {
   const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : [];
@@ -62,7 +69,7 @@ Prohibited categories: ${JSON.stringify(USER_RISK_CATEGORIES)}.
 Reply with ONLY valid JSON in this exact shape, nothing else:
 {"risk_tier":"low"|"medium"|"high"|"uncertain","matched_categories":[...only values from the list above...],"languages":[ISO 639-1 codes of the languages the text is written in, "und" if none],"reasoning":"<one or two honest sentences>"}
 
-Guidance: "low" = ordinary content with no concerning signal; this should be the overwhelming majority (jokes, slang, mild swearing not aimed at a person, dating-profile flirting are low). "high" = a clear, unambiguous match. "medium" = a real but ambiguous signal a person should look at. "uncertain" = you cannot tell, including when you do not understand the language well enough to judge; never guess "low" for text you cannot read.${kind === 'group_chat' ? GROUP_CHAT_GUIDANCE : ''}`;
+Guidance: "low" = ordinary content with no concerning signal; this should be the overwhelming majority (jokes, slang, mild swearing not aimed at a person, dating-profile flirting are low). "high" = a clear, unambiguous match. "medium" = a real but ambiguous signal a person should look at. "uncertain" = you cannot tell, including when you do not understand the language well enough to judge; never guess "low" for text you cannot read.${kind === 'group_chat' ? GROUP_CHAT_GUIDANCE : kind === 'guest_page' ? GUEST_PAGE_GUIDANCE : ''}`;
 
   let response: Response;
   try {
