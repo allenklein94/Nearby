@@ -28,6 +28,10 @@ d('journey: screening outage alerts (20270387)', () => {
   delete from private.screening_service_failures;
   delete from push_outbox where data->>'type' = 'admin_screening_outage';
 
+  -- 20270443 (per-provider monitoring) rewords the alert and adds 'provider' to the push; the rules here are unchanged
+  log := log || jsonb_build_array(jsonb_build_object('step', 'version', 'ok', true, 'data',
+    to_regprocedure('private.moderation_job_dependency(text)') is not null));
+
   -- 1. healthy traffic: nothing recorded, nothing sent
   perform record_screening_service_result('business-content', true);
   perform record_screening_service_result('business-content', true);
@@ -100,6 +104,9 @@ d('journey: screening outage alerts (20270387)', () => {
     s = stepMap(log);
   }, 120000);
 
+  const v443 = () => s.version.data === true;
+  const T = (old, now) => (v443() ? now : old);
+
   test('healthy traffic records nothing and sends nothing', () => {
     expect(s.healthy.data).toEqual({ failures: 0, outages: 0, pushes: [] });
   });
@@ -110,22 +117,24 @@ d('journey: screening outage alerts (20270387)', () => {
     const to = s.credit.data.pushes.map((p) => p.to).sort();
     expect(to).toEqual(['a1', 'a2']); // the suspended admin and the ordinary person get nothing
     for (const p of s.credit.data.pushes) {
-      expect(p).toMatchObject({ title: 'Offer screening is unavailable', phase: 'open', kind: 'credit' });
-      expect(p.keys).toEqual(['kind', 'phase', 'type']); // no content, business, user, request or key
+      expect(p).toMatchObject({ title: T('Offer screening is unavailable', 'Content screening is unavailable'), phase: 'open', kind: 'credit' });
+      // no content, business, user, request or key (0443 adds only which provider)
+      expect(p.keys).toEqual(T(['kind', 'phase', 'type'], ['kind', 'phase', 'provider', 'type']));
     }
-    expect(s.credit.data.bodies).toEqual(["The screening provider reports no remaining credit. Businesses can't send offers until it's fixed."]);
+    expect(s.credit.data.bodies).toEqual([T("The screening provider reports no remaining credit. Businesses can't send offers until it's fixed.",
+      'The provider reports no remaining credit. Businesses can\'t send offers or update their profile, and people see "Try again" when they post public text. Nothing unscreened is published.')]);
   });
 
   test('after 24 h of continued failures: one reminder per admin, no more that hour', () => {
     expect(s.reminder.data.map((p) => p.to).sort()).toEqual(['a1', 'a2']);
-    expect(s.reminder.data[0].title).toBe('Offer screening is still unavailable');
+    expect(s.reminder.data[0].title).toBe(T('Offer screening is still unavailable', 'Content screening is still unavailable'));
   });
 
   test('the first success closes it and alerts once', () => {
     expect(s.recovered.data.open).toBe(0);
     expect(s.recovered.data.closed).toBe(1);
     expect(s.recovered.data.pushes.map((p) => p.to).sort()).toEqual(['a1', 'a2']);
-    expect(s.recovered.data.pushes[0].title).toBe('Offer screening is working again');
+    expect(s.recovered.data.pushes[0].title).toBe(T('Offer screening is working again', 'Content screening is working again'));
   });
 
   test('transient failures alert only on the third within 10 minutes', () => {

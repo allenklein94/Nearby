@@ -28,6 +28,9 @@
 -- ---------------------------------------------------------------------------------------------------------------------
 alter table private.screening_outages add column if not exists provider text not null default 'anthropic';
 alter table private.screening_service_failures add column if not exists provider text not null default 'anthropic';
+alter table private.screening_service_failures drop constraint if exists screening_service_failures_source_check;
+alter table private.screening_service_failures add constraint screening_service_failures_source_check
+  check (source ~ '^(job:)?[a-z0-9-]{1,40}$');
 alter table private.screening_service_failures drop constraint if exists screening_service_failures_kind_check;
 alter table private.screening_service_failures add constraint screening_service_failures_kind_check
   check (kind in ('credit', 'credentials', 'model', 'rate_limit', 'timeout', 'provider_error', 'bad_reply', 'job_failed', 'job_missed'));
@@ -112,10 +115,10 @@ begin
     v_title := v_what || ' is working again';
     v_body := v_back;
   elsif v_phase = 'reminder' then
-    v_title := v_what || ' is still unavailable';
+    v_title := v_what || case when v_job is not null then ' is still failing' else ' is still unavailable' end;
     v_body := v_reason || ' ' || v_stopped;
   else
-    v_title := v_what || ' is unavailable';
+    v_title := v_what || case when v_job is not null then ' is failing' else ' is unavailable' end;
     v_body := v_reason || ' ' || v_stopped;
   end if;
   for r in select p.id from profiles p where p.is_admin is true and p.suspended_at is null loop
