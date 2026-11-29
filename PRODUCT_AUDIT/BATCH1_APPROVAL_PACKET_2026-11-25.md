@@ -56,13 +56,13 @@ re-apply identical. They restore the production definitions read 2026-10-27/28; 
 production hasn't changed since (no functional drift).
 
 ### Edge function with Batch 1: `moderate-photo` (right after 0349; separate approval)
-- Live: v17 (2026-08-01) = commit 806d524ef byte-for-byte. Saved bundle: `/workspaces/.nearby-verify/catchup/edge-rollback/moderate-photo.live.eszip`.
+- Live: v17 (2026-08-01) = commit 50a125455 line for line (CORRECTED 2026-11-29: 806d524ef's file is empty). Saved bundle: `/workspaces/.nearby-verify/catchup/edge-rollback/moderate-photo.live.eszip`.
 - New: deploy branch source (file-version binding for 0349, SHA-256 for 0357, dHash/pHash for 0368). Type-checks on Deno 2.1.4.
   Also bundles the current `_shared/` (incl. the JWT-key helper without its legacy fallback): first live use of that change.
 - Deploy: `npx supabase functions deploy moderate-photo --project-ref enmosvippabmuqslzrox` from the deploy branch.
 - Verify: upload one profile photo on build 87: it is screened and shows; the photo row carries the file version; logs clean.
   Before 0357/0368 are live the new hash recording calls fail softly (logged, upload unaffected): check that once.
-- Rollback: `git checkout 806d524ef -- supabase/functions/moderate-photo` in a scratch worktree and deploy that.
+- Rollback: `git checkout 50a125455 -- supabase/functions/moderate-photo` in a scratch worktree and deploy that.
 - `delete-account` stays HELD (unchanged).
 
 ## Tier 1 on build 87 (production at 0347), exact list

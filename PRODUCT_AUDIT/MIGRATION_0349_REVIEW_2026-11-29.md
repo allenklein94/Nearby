@@ -21,7 +21,7 @@ Gate met: 0348 live + verified, Coastal Coffee website pass after 0348 = PASS (o
 owner's folder; 0 ID submissions; 1 admin. Same as the 2026-10-27/28 checks. All accounts are the owner's / test.
 
 ## Risks
-- **Window until `moderate-photo` is redeployed:** the live function (806d524ef) writes the verdict without an object id,
+- **Window until `moderate-photo` is redeployed:** the live function (v17 = 50a125455) writes the verdict without an object id,
   so a photo uploaded between 0349 and the redeploy is screened but NOT shown to others (fails safe, never unsafe). Existing
   photos are bound by the backfill and keep showing. Mitigation: deploy `moderate-photo` from main right after (its own
   approval); no uploads in between.
@@ -38,7 +38,7 @@ After 0348 (ledger order). Next: `moderate-photo` from main (calls `photo_screen
 `scripts/rollback/20270349_verification_self_grant_guard.rollback.sql` (61 lines): restores the per-folder storage read,
 the in-place overwrite policy, the extra-photo row policy and the old functions; drops the new functions and columns
 (object-id bindings are lost; screening flags stay). Run only with 0350+ not deployed (newest first). `moderate-photo` back
-to 806d524ef if it was redeployed. Proven earlier: apply + rollback on replay = pre-0349 schema.
+to 50a125455 if it was redeployed (corrected: 806d524ef's file is empty). Proven earlier: apply + rollback on replay = pre-0349 schema.
 
 ## Verification already done (local / rolled back; none is a production deploy)
 - Prod journeys with 0348-0354 as prelude, rolled back: 747/747 (2026-10-28), incl. `photoScreeningBinding`, `trustSafety`.
@@ -58,3 +58,38 @@ to 806d524ef if it was redeployed. Proven earlier: apply + rollback on replay = 
 Fingerprint before/after; journeys photoScreeningBinding + trustSafety on prod (no prelude, rolled back);
 `photo-storage-api.js` read-only against prod storage; then `moderate-photo` deploy (own approval) + one profile-photo upload
 on build 87: screened, shown, file version recorded; "Set as main photo" on build 87. STOP on the first failure.
+
+## Production rolled-back test: RESULT (2026-11-29 ~01:05 UTC, owner's test code)
+- Gates: file sha256 `e14971c0…c11cf` = the code; ledger last 20270348 (no gap, no mismatch); committed at 94fccad3c; no
+  release gate reported "WOULD REFUSE AT DEPLOY"; backup 20261128T173845Z valid to 17:40 UTC today.
+- `deploy.js … --check` with `check:20270349:…`: `CHECK OK: applies cleanly with its ledger row (rolled back; nothing
+  committed)`, 9.9 s, same lock 5 s / statement 120 s / idle-in-transaction 30 s limits. The deploy code was not used.
+- Behaviour test (`/workspaces/.nearby-verify/v513/behaviour.sql`, one transaction, forced rollback, same limits): the same
+  eight attacks run before and after applying 0349, under the real `authenticated` role with real accounts' claims:
+
+| Attack | Before 0349 (today) | After 0349 |
+|---|---|---|
+| mark own main photo screened | stored true | stays false |
+| new account inserts its profile as admin / premium / screened | stored all true | all false |
+| insert an already-approved ID submission | stored approved | refused (RLS) |
+| admin approves own ID submission | approved | refused "You can't review your own verification" |
+| point own main photo at another person's screened file | stored | refused "Photo not found" |
+| overwrite own photo files in place | 8 rows updated | 0 rows |
+| make self admin | stays false (existing guard) | stays false |
+| mark own extra photo screened | refused (column grant) | refused |
+
+- The 12 screened photos: 3 main + 9 extra all bound to their exact file (12/12). Visibility to every other signed-in account
+  compared before vs after: no screened photo became hidden or newly visible. Only two files stop being readable by others:
+  one UNSCREENED extra photo and one file no photo row points to (the known exposure 0349 closes). Of the 12, the 5 extras
+  of the account whose main photo is unscreened were not visible to others before and stay hidden (its profile isn't
+  visible); the other 7 stay visible to every other account. Anon: no access before or after.
+- Journeys on prod with 0349 as rolled-back prelude: photoScreeningBinding, profileColumnPrivacy, appVersionCompatibility
+  24/24 PASS. trustSafety (11) needs 0350's `id_verified` column, so it only runs with 0349-0354 together (as before,
+  747/747 on 2026-10-28); not run now (only 0349 was approved for testing).
+- Afterwards: 25-measure fingerprint (ledger, functions + ACLs, policies incl. storage, column + table grants, triggers,
+  profiles + profile_photos row content, profile-photos objects with metadata, all objects, buckets, ID submissions, admins,
+  auth users, push outbox, cron) IDENTICAL before / after check / after behaviour test. 0 idle-in-transaction, 0 other
+  active sessions, 0 lock waits; the rollback test's temporary auth user does not exist; 0349's functions + columns absent.
+  No external calls (no edge function, no push: outbox unchanged).
+- moderate-photo packet: `MODERATE_PHOTO_DEPLOY_PACKET_2026-11-29.md` (rollback commit corrected to 50a125455).
+- Permanent deploy NOT done; needs the deploy code `20270349:e14971c0…c11cf` + a fresh backup check.
