@@ -145,7 +145,12 @@ async function held(fn) {
     console.log('5. plan chat: one message, two parallel high verdicts');
     const pr = await admin.query(`insert into plans (plan_type, created_by, title, status, scheduled_at) values ('experience', $1, 'Race night', 'draft', now() + interval '3 days') returning id`, [host]);
     const planId = pr.rows[0].id;
+    // sent as the signed-in host (a superuser insert is a server write, which is never queued)
+    await admin.query('begin');
+    await admin.query(`select set_config('request.jwt.claims', json_build_object('sub', $1::text, 'role', 'authenticated')::text, true)`, [host]);
+    await admin.query('set local role authenticated');
     const msg = await admin.query(`insert into plan_messages (plan_id, sender_id, body) values ($1, $2, 'race message') returning id`, [planId, host]);
+    await admin.query('commit');
     const msgId = msg.rows[0].id;
     const qrow = (await admin.query(`select id from private.ugc_chat_queue where target_table = 'plan_messages' and message_id = $1`, [msgId])).rows[0];
     check(!!qrow, 'the plan message was queued after delivery');
