@@ -286,6 +286,10 @@ function logoStorage(admin: any) {
       if (status === 409 || /exists|duplicate/i.test(String((error as any)?.message ?? ''))) return 'exists';
       throw error;
     },
+    async remove(bucket: string, path: string) {
+      const { error } = await admin.storage.from(bucket).remove([path]);
+      if (error) throw error;
+    },
   };
 }
 
@@ -678,13 +682,14 @@ What makes them different: ${differentiator || '(none)'}`;
       const logoChanged = logoUrl !== null && logoUrl !== (currentPartner?.logo_url ?? null);
       // Logo upload (2026-10-10): a new logo must be a file Nearby stores for this business (public bucket business-logos,
       // write-once), never a typed external address, so the screened image cannot change after approval.
-      // 20270441: the bytes come from the PRIVATE upload bucket at the same path (a build <= 88 upload: the public one),
-      // and only those classified bytes are published to the public address, after approval (logoStaging.js).
+      // 20270441: the bytes come from the PRIVATE upload bucket at the same path (a build <= 88 upload in the public one is
+      // first moved there and removed from the public bucket), and only those classified bytes are published to the public
+      // address, after approval (logoStaging.js).
       const logoPath = logoChanged ? logoPathFromUrl(SUPABASE_URL, partnerId, logoUrl) : null;
       if (logoChanged && !logoPath) {
         return json({ error: 'Upload your logo as an image file.' }, 400);
       }
-      let logoFile: { bytes: Uint8Array; contentType: string; sha256: string; staged: boolean } | null = null;
+      let logoFile: { bytes: Uint8Array; contentType: string; sha256: string; staged: boolean; moved: boolean } | null = null;
       if (logoChanged) {
         const read = await readLogo(logoStorage(admin), logoPath);
         if ('service' in read) return screeningUnavailable();

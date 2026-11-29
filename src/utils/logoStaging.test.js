@@ -9,7 +9,7 @@ const URL_BASE = 'https://ref.supabase.co';
 const P = '11111111-2222-3333-4444-555555555555';
 const png = (n) => new Uint8Array([137, 80, 78, 71, n]);
 
-function fakeStorage(files = {}, { failDownload = false, failUpload = false } = {}) {
+function fakeStorage(files = {}, { failDownload = false, failUpload = false, failRemove = false } = {}) {
   const store = { ...files };
   const calls = [];
   return {
@@ -28,6 +28,11 @@ function fakeStorage(files = {}, { failDownload = false, failUpload = false } = 
       if (store[key]) return 'exists';
       store[key] = { bytes, contentType };
       return 'ok';
+    },
+    async remove(bucket, path) {
+      calls.push(['remove', bucket, path]);
+      if (failRemove) throw new Error('storage down');
+      delete store[`${bucket}/${path}`];
     },
   };
 }
@@ -56,9 +61,32 @@ describe('readLogo', () => {
     expect(r.staged).toBe(true);
     expect(r.sha256).toBe(await sha256Hex(png(1), webcrypto.subtle));
   });
-  test('falls back to a build <= 88 upload in the public bucket (not staged)', async () => {
+  test('a build <= 88 upload in the public bucket is moved private BEFORE classification', async () => {
     const s = fakeStorage({ [`${LOGO_PUBLIC_BUCKET}/${P}/l.png`]: { bytes: png(2), contentType: 'image/png' } });
-    expect((await readLogo(s, `${P}/l.png`)).staged).toBe(false);
+    const r = await readLogo(s, `${P}/l.png`);
+    expect(r).toMatchObject({ staged: true, moved: true, sha256: await sha256Hex(png(2), webcrypto.subtle) });
+    expect(s.store[`${LOGO_PUBLIC_BUCKET}/${P}/l.png`]).toBeUndefined();          // no longer public
+    expect(s.store[`${LOGO_UPLOAD_BUCKET}/${P}/l.png`].bytes).toEqual(png(2));   // same bytes, private
+    // the public copy is removed only after the private copy exists
+    const order = s.calls.filter((c) => c[0] !== 'download').map((c) => `${c[0]}:${c[1]}`);
+    expect(order).toEqual([`upload:${LOGO_UPLOAD_BUCKET}`, `remove:${LOGO_PUBLIC_BUCKET}`]);
+  });
+  test('the move failing = retry, nothing classified', async () => {
+    const files = { [`${LOGO_PUBLIC_BUCKET}/${P}/l.png`]: { bytes: png(2), contentType: 'image/png' } };
+    expect(await readLogo(fakeStorage(files, { failRemove: true }), `${P}/l.png`)).toEqual({ service: true });
+    expect(await readLogo(fakeStorage(files, { failUpload: true }), `${P}/l.png`)).toEqual({ service: true });
+  });
+  test('a different private file already at that path refuses the move; an unusable public upload is removed', async () => {
+    const bad = fakeStorage({ [`${LOGO_PUBLIC_BUCKET}/${P}/l.svg`]: { bytes: png(2), contentType: 'image/svg+xml' } });
+    expect((await readLogo(bad, `${P}/l.svg`)).error).toBeTruthy();
+    expect(bad.store[`${LOGO_PUBLIC_BUCKET}/${P}/l.svg`]).toBeUndefined();
+    const race = fakeStorage({ [`${LOGO_PUBLIC_BUCKET}/${P}/l.png`]: { bytes: png(2), contentType: 'image/png' } });
+    const realDownload = race.download.bind(race);
+    let n = 0;
+    race.download = async (b, p) => { n += 1; if (b === LOGO_UPLOAD_BUCKET && n > 1) return { bytes: png(7), contentType: 'image/png' }; return realDownload(b, p); };
+    race.upload = async () => 'exists';
+    expect((await readLogo(race, `${P}/l.png`)).error).toMatch(/changed/);
+    expect(race.store[`${LOGO_PUBLIC_BUCKET}/${P}/l.png`]).toBeDefined(); // refused before removing anything
   });
   test('missing file = input problem, storage failure = retry', async () => {
     expect(await readLogo(fakeStorage(), `${P}/l.png`)).toEqual({ error: expect.any(String) });

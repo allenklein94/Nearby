@@ -143,3 +143,26 @@ as $$
 $$;
 revoke all on function public.approved_logo_for_screening(uuid) from public, anon, authenticated;
 grant execute on function public.approved_logo_for_screening(uuid) to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- 5. Every user-media bucket declares the file types and size it takes
+-- ---------------------------------------------------------------------------------------------------------------------
+-- Four buckets accepted ANY type and size (LIVE on prod), so a client could store e.g. HTML, SVG or a script and hand out a
+-- signed link to it. Each now takes only what the app uploads there (checked against every client upload call, builds 87 /
+-- 88 / the website, 2026-11-29), so no current build is refused. Applies to new uploads only; existing files are unchanged
+-- (prod: chat-media 7 files: jpeg, png, quicktime; profile-photos 17: jpeg + 2 legacy m4a; offer media 1 jpeg).
+--   profile-photos        photos (jpeg, png, webp), 10 MB
+--   profile-audio         voice intros (m4a), 10 MB
+--   chat-media            chat photos (jpeg, png), videos (quicktime), voice notes (m4a), 50 MB (the project's own maximum)
+--   business-offer-media  offer photos + videos (the website sends the browser's own type), 50 MB; screening still caps a
+--                         video at 25 MB with its own message
+update storage.buckets set file_size_limit = 10485760, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
+ where id = 'profile-photos';
+update storage.buckets set file_size_limit = 10485760, allowed_mime_types = array['audio/m4a', 'audio/x-m4a', 'audio/mp4']
+ where id = 'profile-audio';
+update storage.buckets set file_size_limit = 52428800,
+       allowed_mime_types = array['image/jpeg', 'image/png', 'video/quicktime', 'audio/m4a', 'audio/x-m4a', 'audio/mp4']
+ where id = 'chat-media';
+update storage.buckets set file_size_limit = 52428800,
+       allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/quicktime', 'video/mp4', 'video/webm']
+ where id = 'business-offer-media';

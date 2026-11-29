@@ -11,6 +11,9 @@ begin
   end if;
 end $$;
 
+update storage.buckets set file_size_limit = null, allowed_mime_types = null
+ where id in ('profile-photos', 'profile-audio', 'chat-media', 'business-offer-media');
+
 drop function if exists public.approved_logo_for_screening(uuid);
 drop policy if exists "Pending logos visible to their business and admins" on storage.objects;
 drop policy if exists "Business owners can upload a logo for screening" on storage.objects;

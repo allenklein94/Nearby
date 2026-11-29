@@ -43,15 +43,35 @@ function checkBytes(bytes, contentType) {
 }
 
 // deps.download(bucket, path) -> { bytes: Uint8Array, contentType } | null (missing) ; throws on a storage failure.
-// Result: { bytes, contentType, sha256, staged } | { error } (input problem) | { service: true } (storage failure: retry).
+// deps.remove(bucket, path) ; throws on a storage failure.
+// Result: { bytes, contentType, sha256, staged: true, moved } | { error } (input problem) | { service: true } (retry).
+// A build <= 88 uploads straight into the PUBLIC bucket (still allowed until 20270442). Such a file is moved into the private
+// bucket and removed from the public one BEFORE it is classified, so from here on it is handled exactly like a new build's
+// upload: public again only once approved (publishLogo / publishApprovedLogo), never while held, refused, or while the
+// classifier is down. The move is refused (nothing classified) if the public copy can't be removed.
 export async function readLogo(deps, path) {
   let found;
-  let staged = true;
+  let moved = false;
   try {
     found = await deps.download(LOGO_UPLOAD_BUCKET, path);
     if (!found) {
-      staged = false; // build <= 88: uploaded straight to the public bucket (still allowed until 20270442)
       found = await deps.download(LOGO_PUBLIC_BUCKET, path);
+      if (found) {
+        const contentType = String(found.contentType || '').split(';')[0].trim();
+        const bad = checkBytes(found.bytes, contentType);
+        if (bad) {
+          await deps.remove(LOGO_PUBLIC_BUCKET, path); // an unusable public upload never stays reachable either
+          return bad;
+        }
+        const put = await deps.upload(LOGO_UPLOAD_BUCKET, path, found.bytes, contentType);
+        if (put === 'exists') {
+          const staged = await deps.download(LOGO_UPLOAD_BUCKET, path);
+          const same = staged && (await sha256Hex(staged.bytes, deps.subtle)) === (await sha256Hex(found.bytes, deps.subtle));
+          if (!same) return { error: 'This logo changed while it was being checked. Upload it again.' };
+        }
+        await deps.remove(LOGO_PUBLIC_BUCKET, path);
+        moved = true;
+      }
     }
   } catch (_e) {
     return { service: true };
@@ -60,7 +80,7 @@ export async function readLogo(deps, path) {
   const contentType = String(found.contentType || '').split(';')[0].trim();
   const bad = checkBytes(found.bytes, contentType);
   if (bad) return bad;
-  return { bytes: found.bytes, contentType, sha256: await sha256Hex(found.bytes, deps.subtle), staged };
+  return { bytes: found.bytes, contentType, sha256: await sha256Hex(found.bytes, deps.subtle), staged: true, moved };
 }
 
 // Writes approved bytes to the public address. deps.upload(bucket, path, bytes, contentType) -> 'ok' | 'exists' ; throws on
