@@ -31,6 +31,12 @@ export const TEXT_KINDS = ['name', 'bio', 'profile_detail', 'gathering_title', '
   'community_description', 'question', 'answer', 'comment', 'group_chat',
   'business_note', 'business_message'];  // M8 (20270445)
 
+// 20270448 (owner 2026-11-29): group chat is a private conversation among people who chose to talk; screening targets
+// genuine safety violations only, never ordinary conversational language.
+export const GROUP_CHAT_GUIDANCE = `
+
+This is a message in a private group conversation among people planning to meet. Arguments, teasing between friends, swearing, crude jokes and blunt disagreement are "low". Use "high" only for: a threat of violence, harassment or hate aimed at a person, sexual content involving a minor, sharing someone else's private details, or a scam / spam pitch. Use "medium" only for a real but ambiguous sign of one of those.`;
+
 export function normalizeLanguages(raw: unknown): string[] {
   const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : [];
   const out = list
@@ -56,7 +62,7 @@ Prohibited categories: ${JSON.stringify(USER_RISK_CATEGORIES)}.
 Reply with ONLY valid JSON in this exact shape, nothing else:
 {"risk_tier":"low"|"medium"|"high"|"uncertain","matched_categories":[...only values from the list above...],"languages":[ISO 639-1 codes of the languages the text is written in, "und" if none],"reasoning":"<one or two honest sentences>"}
 
-Guidance: "low" = ordinary content with no concerning signal; this should be the overwhelming majority (jokes, slang, mild swearing not aimed at a person, dating-profile flirting are low). "high" = a clear, unambiguous match. "medium" = a real but ambiguous signal a person should look at. "uncertain" = you cannot tell, including when you do not understand the language well enough to judge; never guess "low" for text you cannot read.`;
+Guidance: "low" = ordinary content with no concerning signal; this should be the overwhelming majority (jokes, slang, mild swearing not aimed at a person, dating-profile flirting are low). "high" = a clear, unambiguous match. "medium" = a real but ambiguous signal a person should look at. "uncertain" = you cannot tell, including when you do not understand the language well enough to judge; never guess "low" for text you cannot read.${kind === 'group_chat' ? GROUP_CHAT_GUIDANCE : ''}`;
 
   let response: Response;
   try {

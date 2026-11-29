@@ -97,7 +97,7 @@ function SnapshotLogo({ snapshot, colors }) {
 // message is shown again); "Keep hidden" leaves it unpublished. Never an account action: those stay in Admin review.
 const USER_TARGET_LABELS = {
   profiles: 'Profile', gatherings: 'Gathering', communities: 'Community', gathering_questions: 'Gathering Q&A',
-  photo_comments: 'Photo comment', community_messages: 'Community chat', gathering_messages: 'Gathering chat',
+  photo_comments: 'Photo comment', community_messages: 'Community chat', gathering_messages: 'Gathering chat', plan_messages: 'Group plan chat',
 };
 const USER_KIND_LABELS = {
   new_row: 'New, waiting to be shown', edit: 'Edit, waiting to replace the shown text',
