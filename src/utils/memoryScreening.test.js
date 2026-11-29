@@ -59,6 +59,10 @@ describe('20270444 (SQL)', () => {
     expect(sql).toMatch(/create policy "Memories shared only once screened" on public\.stories\s+as restrictive for select/);
     expect(sql).toMatch(/create policy "Memory files shared only once screened" on storage\.objects\s+as restrictive for select/);
   });
+  test('never widens schema access (the policy helpers live in public, like viewer_was_at_gathering)', () => {
+    expect(sql).not.toMatch(/grant usage on schema private/i);
+    expect(sql).toMatch(/revoke all on function public\.memory_story_shareable\(uuid, uuid, uuid\), public\.memory_object_shareable\(uuid, text, text\)\s+from public, anon;/);
+  });
   test('the verdict functions are service-role only; the screening table has no client grant', () => {
     expect(sql).toMatch(/revoke all on private\.memory_photo_screening from public, anon, authenticated/);
     expect(sql).toMatch(/grant execute on function public\.memory_screening_target\(uuid\), public\.record_memory_screening\(uuid, uuid, text, boolean\),\s+public\.fail_memory_screening\(uuid, text\), public\.claim_due_memory_screenings\(integer\) to service_role/);

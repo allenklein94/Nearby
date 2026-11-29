@@ -68,7 +68,7 @@ select s.id, s.media_path from public.stories s where s.gathering_id is not null
 on conflict (story_id) do nothing;
 
 -- Shareable = not a memory, or the poster, or an admin, or approved for exactly this stored object.
-create or replace function private.memory_story_shareable(p_story uuid, p_gathering uuid, p_user uuid)
+create or replace function public.memory_story_shareable(p_story uuid, p_gathering uuid, p_user uuid)
 returns boolean
 language sql
 stable
@@ -86,7 +86,7 @@ as $function$
            and o.id = m.object_id and (to_jsonb(o) ->> 'version') is not distinct from m.object_version);
 $function$;
 
-create or replace function private.memory_object_shareable(p_object uuid, p_name text, p_version text)
+create or replace function public.memory_object_shareable(p_object uuid, p_name text, p_version text)
 returns boolean
 language sql
 stable
@@ -100,21 +100,20 @@ as $function$
                   where s.media_path = p_name and m.status = 'approved' and m.object_id = p_object
                     and m.object_version is not distinct from p_version);
 $function$;
-revoke all on function private.memory_story_shareable(uuid, uuid, uuid), private.memory_object_shareable(uuid, text, text)
+revoke all on function public.memory_story_shareable(uuid, uuid, uuid), public.memory_object_shareable(uuid, text, text)
   from public, anon;
-grant execute on function private.memory_story_shareable(uuid, uuid, uuid), private.memory_object_shareable(uuid, text, text)
+grant execute on function public.memory_story_shareable(uuid, uuid, uuid), public.memory_object_shareable(uuid, text, text)
   to authenticated, service_role;
-grant usage on schema private to authenticated;
 
 drop policy if exists "Memories shared only once screened" on public.stories;
 create policy "Memories shared only once screened" on public.stories
   as restrictive for select to authenticated
-  using (private.memory_story_shareable(id, gathering_id, user_id));
+  using (public.memory_story_shareable(id, gathering_id, user_id));
 
 drop policy if exists "Memory files shared only once screened" on storage.objects;
 create policy "Memory files shared only once screened" on storage.objects
   as restrictive for select to authenticated
-  using (bucket_id <> 'stories' or private.memory_object_shareable(id, name, to_jsonb(objects) ->> 'version'));
+  using (bucket_id <> 'stories' or public.memory_object_shareable(id, name, to_jsonb(objects) ->> 'version'));
 
 -- ---- the screening worker's functions (service role only) ----
 
