@@ -2,17 +2,36 @@
 // A freshly replayed database has nobody in it, and several concurrency scripts expect a business owner and customers. LOCAL replay database only.
 //   node scripts/replay/concurrency-people.js seed    adds them if missing (safe to repeat)
 //   node scripts/replay/concurrency-people.js clean   removes only these
+//   node scripts/replay/concurrency-people.js sweep   removes accounts a crashed or interrupted concurrency script left behind
+//     (every test email domain below, so a killed run can never make the next run fail on a taken phone/email); run before seed.
 const crypto = require('crypto');
 const { Client } = require(process.env.NEARBY_PG_MODULE || 'pg');
 
 const DOMAIN = 'concurrency-people.local.invalid';
+// Every email domain a *-concurrency.js script gives its throwaway accounts (guard: concurrencyCleanup.test.js keeps this complete).
+const LEFTOVER_DOMAINS = ['concurrency.invalid', 'crossed-paths.invalid', 'friend-burst.invalid', 'local.invalid', 'profile-serve.invalid'];
+
+// Refuse anything but a local/private database: sweep deletes accounts by email domain.
+function assertLocal(url) {
+  const host = new URL(url).hostname;
+  const ok = host === 'localhost' || /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+  if (!ok || /supabase\.(co|com)/.test(url)) throw new Error(`refusing non-local database host ${host}`);
+}
 
 (async () => {
   const url = process.env.NEARBY_LOCAL_DB_URL;
   if (!url) throw new Error('NEARBY_LOCAL_DB_URL is required: this never runs against production.');
+  assertLocal(url);
   const db = new Client({ connectionString: url });
   await db.connect();
-  if (process.argv[2] === 'clean') {
+  if (process.argv[2] === 'sweep') {
+    const patterns = LEFTOVER_DOMAINS.map((d) => `%@${d}`);
+    const { rows } = await db.query(`select id from auth.users where email like any($1::text[])`, [patterns]);
+    const ids = rows.map((r) => r.id);
+    await db.query(`delete from profiles where id = any($1::uuid[])`, [ids]);
+    await db.query(`delete from auth.users where id = any($1::uuid[])`, [ids]);
+    console.log(`swept ${ids.length}`);
+  } else if (process.argv[2] === 'clean') {
     const { rows } = await db.query(`select id from auth.users where email like $1`, [`%@${DOMAIN}`]);
     const ids = rows.map((r) => r.id);
     const partners = (await db.query(`select managed_partner_id p from profiles where id = any($1::uuid[]) and managed_partner_id is not null`, [ids])).rows.map((r) => r.p);

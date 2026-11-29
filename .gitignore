@@ -21,3 +21,22 @@ supabase/.temp/
 # rule above.
 !docs/business/**
 __pycache__/
+
+# Production backups, edge-function bundle archives and their checksums never enter Git (owner, 2026-11-29).
+# They live in /workspaces/.nearby-verify/backups (outside the repo); these patterns stop an accidental copy.
+# Guard: scripts/backup/backupFilesIgnored.test.js
+*.gpg
+*.dump
+*.dump.sha256
+*.tar
+*.tar.gz
+*.tgz
+*.tar.gz.sha256
+*.tar.gpg.sha256
+*.passphrase
+.passphrase
+nearby-backup-*
+edge-bundles-*
+prod-*.psql
+source-*.psql
+backups/
