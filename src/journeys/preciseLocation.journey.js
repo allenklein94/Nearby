@@ -219,6 +219,7 @@ d('journey: precise gathering location only for the host and approved attendees,
 
   log := log || jsonb_build_array(jsonb_build_object('step', 'grants', 'ok', true, 'data', jsonb_build_object(
     'anon_table_select', has_table_privilege('anon', 'public.gatherings', 'SELECT'),
+    'has_creation_request_id', exists (select 1 from pg_attribute where attrelid = 'public.gatherings'::regclass and attname = 'creation_request_id' and not attisdropped),
     'auth_table_select', has_table_privilege('authenticated', 'public.gatherings', 'SELECT'),
     'unreadable_for_anon', (select coalesce(jsonb_agg(attname order by attname), '[]'::jsonb) from pg_attribute
       where attrelid = 'public.gatherings'::regclass and attnum > 0 and not attisdropped
@@ -334,9 +335,10 @@ d('journey: precise gathering location only for the host and approved attendees,
     expect(data('grants')).toEqual({
       anon_table_select: false, auth_table_select: false,
       // + Google's place ID and the location's provenance (owner 2026-10-22, migration 20270333): private like the point.
-      // + creation_request_id once 20270436 (B3) is installed: insert-only, never readable
-      unreadable_for_anon: [...(data('grants').unreadable_for_anon.includes('creation_request_id') ? ['creation_request_id'] : []), 'google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
-      unreadable_for_authenticated: [...(data('grants').unreadable_for_authenticated.includes('creation_request_id') ? ['creation_request_id'] : []), 'google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
+      // + creation_request_id once 20270436 (B3) is installed: insert-only, never readable (REQUIRED whenever the column exists)
+      unreadable_for_anon: [...(data('grants').has_creation_request_id ? ['creation_request_id'] : []), 'google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
+      unreadable_for_authenticated: [...(data('grants').has_creation_request_id ? ['creation_request_id'] : []), 'google_place_id', 'location_source', 'precise_lat', 'precise_lng'],
+      has_creation_request_id: data('grants').has_creation_request_id,
       host_can_still_write_point: true, private_schema_usage: false, secret_readable: false, pin_fn_callable: false,
       old_per_gathering_pin_exists: false,
       count_single_exists: false, anon_distances: false, anon_meetup: false,
