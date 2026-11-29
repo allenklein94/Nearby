@@ -104,3 +104,51 @@ commits. Its result is presented to the owner before any deploy code is asked fo
   nothing behind. It does not prove behaviour after a real deploy: that is the post-deploy plan (privacy API checks with the
   dedicated test account, then the owner's Coastal Coffee website pass, before 0349).
 - Permanent deploy still needs the SEPARATE deploy code `20270348:12372a27…a515` from the owner.
+
+## 8. PERMANENT DEPLOY: RESULT (2026-11-29 00:26:05 UTC, owner's deploy code)
+- Before: file sha256 = `12372a27…a515` = the approved code (identical on main); prod ledger last = 20270347, no mismatch;
+  backup 20261128T173845Z verified 17:40 UTC (restored in isolation, encrypted, owner downloaded + matched the hash), inside
+  deploy.js's 24 h window; working tree clean; `deploy.js` sends exactly the one named file + its ledger row (same lock
+  5 s / statement 120 s / idle-in-transaction 30 s limits as the check).
+- `DEPLOYED + RECORDED`: version 20270348, deployed, commit dfbd9c49, approval_ref "owner, 2026-11-29, chat: proceed with
+  permanent deployment of 0348 only, stop after 0348", session b1828cfe. `migration:status`: 0348 recorded, nothing else.
+- Fingerprint (read-only, `/workspaces/.nearby-verify/fp-{before,after,after2}.json`): authenticated readable profile columns
+  107 -> 19; table-wide SELECT true -> false; `get_my_profile` 0 -> 1; profile rows 4 -> 4; policies 173 -> 173 (36 rewritten:
+  md5 changed as expected); queued pushes 2 -> 2 (the same two ids, pre-existing); 0 lock waits, 0 idle-in-transaction after.
+- Journeys on prod, no prelude, rolled back: profileColumnPrivacy, appVersionCompatibility, datingConsent, friendDiscoveryChoice,
+  pushTokenPrivacy = 35/35.
+- Signed-in real API (dedicated test account, read-only): pushTokenPrivacySignedIn PASS; profileColumnPrivacySignedIn 9/10:
+  the own-row check is SETUP-BLOCKED, not a failure: the dedicated test account has NO profile row (checked read-only: auth
+  user yes, profile no), so `get_my_profile()` correctly returns nothing. Every cross-user / view / signed-out check in that
+  file PASSED through the real API.
+- N6 direct check (forced-rollback transaction ending in `raise exception`, statement 30 s / lock 3 s; impersonates two real
+  profiles; fingerprint identical afterwards): `get_my_profile` SECURITY DEFINER, EXECUTE = authenticated + service_role only
+  (anon false); as A: 1 row, the caller, private column readable; A reading B's birthdate = refused 42501; B's public row still
+  visible; signed out (anon) calling it = refused 42501.
+- Still exposed after 0348 (by design, later migrations): sexual_orientation through `people_visible_to_me` (2 profiles set;
+  0439), connected birthdays (0440), contact matching / mutual friends / occasions across blocks (0382/0438). 10 accounts, all
+  owner/test; sign-up closed in Auth.
+- NEXT: owner repeats the Coastal Coffee website pass now. 0349 only after that pass is reported PASS and its own approval.
+
+## 9. Coastal Coffee website pass AFTER 0348: RESULT (owner, 2026-11-29)
+Same rows as the baseline (`COASTAL_COFFEE_BASELINE_2026-11-28.md`), published site unchanged (c6475034d), Edge InPrivate.
+| # | Test | Result | Notes |
+|---|---|---|---|
+| 1 | Fresh sign-in + existing session | PASS | existing session survived a forced refresh; all InPrivate windows closed, fresh window, signed in again, dashboard loaded |
+| 2 | Home | PASS | loaded normally |
+| 3 | Opportunities | PASS | page + empty states correct |
+| 4 | Bookings | PASS with existing findings | personal gatherings, duplicates, Downtown runners, Claude under Most Engaged = same as baseline (B1/B3, pending) |
+| 5 | Availability | PASS with existing findings | Availability, Promotions, Occasion Packages, Rewards & Offers, Signature Experiences load |
+| 6 | Profile price level set + revert | PASS with existing finding W4b | $$ saved + survived refresh; cleared + survived refresh; jump to top remains |
+| 7 | Sign out | NOT TESTED | W5 (no sign-out control) not published |
+No new functional regression. New observation (added to W4b): refreshing the browser on Profile returns to Home.
+
+Read-only production check afterwards (2026-11-29 ~01:00 UTC, `/workspaces/.nearby-verify/fp-post-website.json`):
+Coastal Coffee price_level / booking_mode / weather_setting / max_group_size all NULL (= baseline, revert confirmed);
+ledger last 20270348; authenticated readable profile columns 19, table-wide SELECT false; profiles 4, partners 1,
+gatherings 26 (newest 2026-10-20), business requests 0, offers 0, auth users 10 (newest 2026-10-27); push outbox 2 queued
+(the same ids 85370, 85371); public policies 173. No unintended production data change.
+
+Still OPEN: the own-row signed-in API check (needs a populated authorized test profile, sequence P6); sign-out (W5);
+build 87 Dating Browse + Crossed Paths on the phone (expected to load after 0348); physical-device verification.
+Gate for 0349 met: website pass reported PASS. 0349 still needs its own check code, then its own deploy code.

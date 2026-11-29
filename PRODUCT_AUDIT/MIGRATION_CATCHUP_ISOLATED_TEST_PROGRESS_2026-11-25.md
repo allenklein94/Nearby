@@ -23,12 +23,12 @@ LOCAL ONLY (isolated Docker network, never production). Nothing deployed, build 
 
 | Function | Live | Live source = | Deploy from | When | Type check |
 |---|---|---|---|---|---|
-| moderate-photo | v17, 2026-08-01 | commit 806d524ef (byte match) | deploy branch (= main: 0349 file-version binding, 0357 SHA-256, 0368 dHash/pHash) | right after 0349 | Deno 2.1.4 OK (newest Deno flags 2 type-only Uint8Array errors) |
-| report-presence | v13, 2026-10-28 | commit 806d524ef (byte match) | deploy branch | right after 0363 | OK |
+| moderate-photo | v17, 2026-08-01 | ~~commit 806d524ef (byte match)~~ WRONG (file empty): 50a125455 (corrected 2026-11-29) | deploy branch (= main: 0349 file-version binding, 0357 SHA-256, 0368 dHash/pHash) | right after 0349 | Deno 2.1.4 OK (newest Deno flags 2 type-only Uint8Array errors) |
+| report-presence | v13, 2026-10-28 | ~~commit 806d524ef (byte match)~~ WRONG (file empty): 582c727ee (corrected 2026-11-29) | deploy branch | right after 0363 | OK |
 | screen-business-content | v47, 2026-10-28 | no commit matches (recovered source + key helper); saved bundle = rollback reference | deploy branch (0372 + 0415 + 0420 code) | at 0372 | OK |
 | delete-account | v9 | | HELD (unchanged decision) | | |
 
-Each redeploy also bundles the current `_shared/` (incl. the JWT-rotation helper whose legacy fallback is removed in code): the first redeploy is also the first live use of that change. Rollback = `supabase functions deploy <name>` from commit 806d524ef (moderate-photo, report-presence); screen-business-content has no source commit for its live version, so extract its index.ts from the saved bundle BEFORE its redeploy (do this once the deploy is approved).
+Each redeploy also bundles the current `_shared/` (incl. the JWT-rotation helper whose legacy fallback is removed in code): the first redeploy is also the first live use of that change. Rollback = `supabase functions deploy <name>` from commit 806d524ef (moderate-photo, report-presence); CORRECTION 2026-11-29: both files are EMPTY at 806d524ef. moderate-photo's live source = 50a125455 (`MODERATE_PHOTO_DEPLOY_PACKET_2026-11-29.md`); report-presence: identify the commit matching its live v13 bundle (or use the saved bundle) before 0363; screen-business-content has no source commit for its live version, so extract its index.ts from the saved bundle BEFORE its redeploy (do this once the deploy is approved).
 
 ## Build 88 checklist (Phase 2, 0373-0432): what must be true
 

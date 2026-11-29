@@ -17,6 +17,7 @@ published for migrations that start new processing (rule 8). Recovery beyond a r
 verified backup (procedure: section 5).
 
 ## 2. Edge functions
+Rollback sources verified against the live bundles 2026-11-29: `EDGE_FUNCTION_ROLLBACK_SOURCES_2026-11-29.md` (supersedes any 806d524ef reference).
 Recovery for every redeploy: BEFORE deploying, save the live bundle (`supabase functions download <slug>` into
 `/workspaces/.nearby-verify/backups/functions-<ts>/`, mode 700); rollback = deploy that saved copy. Functions whose repo
 source is unchanged since their live version need nothing. "With" = deploy right after that migration, same approval
@@ -39,11 +40,11 @@ session, never before it (each tolerates the missing server piece, but the new b
 | generate-courage-message, generate-icebreaker, generate-introduction, generate-strengths | v5/v8/v4/v7 | none | none | need Anthropic credit |
 | get-online-status | v4 | none | none | |
 | moderate-chat-image | v3 | none | none | no app build calls it; recommend disabling, separate approval |
-| moderate-photo | v17 | 0349 binding, 0357/0368 fingerprints | right after 0349 (Batch 1, packet) | fingerprint RPCs skipped until 0357/0368 exist (PGRST202), so nothing stored before its Privacy sentence |
+| moderate-photo | v18 (2026-11-29, from 64c8e492; was v17 = 50a125455) | DEPLOYED with 0349 | done 2026-11-29 01:19 UTC | fingerprint RPCs skipped until 0357/0368 exist (PGRST202), so nothing stored before its Privacy sentence |
 | moderate-text | v10 | none | none | |
 | read-offer-creative | v3 | none | none | |
 | rehearsal-chat | v6 | none | none | |
-| report-presence | v13 | 0363 signals, 0384 crossed paths | with 0363 (Batch 3); again with 0384 if its code differs | |
+| report-presence | v13 | 0363 signals, 0384 crossed paths | with 0363 (Batch 3); again with 0384 if its code differs | rollback = 582c727ee + its `_shared/` (83/83; 806d524ef is EMPTY) |
 | resweep-business-content | v4 | `_shared/contentClassifier` | with screen-business-content at 0372 | |
 | revenuecat-webhook | v3 | none | none | |
 | review-login | v7 | PIN cap, record-then-count | needs REVIEWER_EMAIL set first (owner); then its own approval | App Review account only |
