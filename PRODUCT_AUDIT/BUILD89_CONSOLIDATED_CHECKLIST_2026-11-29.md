@@ -9,6 +9,7 @@ Earlier checklists are folded in by ID; their own documents keep the exact steps
 
 | # | Step | Why |
 |---|---|---|
+| 0.0 | **Make the next build number 89 (found 2026-11-30):** EAS keeps the build number remotely (`appVersionSource: remote`, `autoIncrement`); its last iOS build is 87, so the next production build would be **88**, and an enforced floor of 89 would then refuse the very build that carries the fixes. Run `! npx eas-cli build:version:set -p ios` and enter **88** (the next build then gets 89). Check: `npx eas-cli build:version:get -p ios` prints 88 before building, the finished build shows 89. | the version floor, `record-available --build=89` and every document say 89 |
 | 0.1 | EAS build 89 from `post-p2/m7-m8` (exact commit recorded in CLAUDE.md), TestFlight, processed by Apple | the only build these checks count on |
 | 0.2 | Staging iPhone build (`--profile staging`) from the same commit | staging-only checks (marked S) |
 | 0.3 | Staging-only Anthropic org funded + key on staging; staging-only AWS IAM user (Rekognition + Comprehend) on staging | sections 3, 4 (otherwise SETUP-BLOCKED) |

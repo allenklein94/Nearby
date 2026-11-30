@@ -57,6 +57,11 @@ Both are used, in this order, so no step depends on every old device updating by
 3. `deploy.js` then accepts 0442, 0445, 0447 on the enforced floor (`serverFloorGaps` is empty for all three, checked
    2026-11-29) instead of requiring every older build retired; each still needs its own approval, backup and evidence.
 4. Before 0442: `scripts/live-verify/business-logo-orphans.sql` = 0 unapproved public files.
+5. (2026-11-30) Number order: `deploy.js` refuses a migration while a later one is recorded, so the floor sits between 0441
+   and 0442, and 0442 -> 0447 then deploy in strict order (corrected in `DEPLOYMENT_SEQUENCE_0349-0440_2026-11-29.md` steps 13-15).
+   The floor reads a client-sent build identifier, so it only stops HONEST old builds; a forged header passes it. The
+   boundary against a deliberate attacker is 0442 (no client write policy on `business-logos` at all), so keep the gap
+   between enforcing the floor and 0442 as short as possible (same session).
 
 Not covered by the floor (stays a retire-old-build or publish-first requirement): 0449 touches the two static guest pages'
 endpoints, so `docs/occasion-invite.html` + `docs/shared-night.html` are published from the same commit FIRST (the old pages
