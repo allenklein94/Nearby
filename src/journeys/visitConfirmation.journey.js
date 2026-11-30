@@ -1,3 +1,4 @@
+// Dates: the harness gives test people America/New_York; "today" below is computed in that zone (the server judges the visit day in the requester's zone), so the journey passes at any hour (it failed 00:00-05:00 UTC when it used the UTC current_date).
 // Journey (owner decisions 2026-11-21; migration 20270430): the business is authoritative for a visit.
 // A customer's "Mark as done" is personal (customer_done_at): it completes their plan and counts for "N plans this month",
 // but never as a confirmed visit, redemption, offer value, reputation, funnel or performance figure. The business's
@@ -31,7 +32,7 @@ d('journey: customer "Mark as done" is personal; business "Confirm visit" is the
     on conflict (request_id, partner_id) do update set status = 'offered', offer_type = 'standard', valid_until = null
     returning id into v_offer;
   perform accept_business_offer(v_offer);
-  update business_requests set gathering_id = null, date = current_date + 3, time_window_start = null where id = v_req;
+  update business_requests set gathering_id = null, date = (now() at time zone 'America/New_York')::date + 3, time_window_start = null where id = v_req;
 
   -- 1. before the visit day both sides are refused
   v_msg := '';
@@ -42,7 +43,7 @@ d('journey: customer "Mark as done" is personal; business "Confirm visit" is the
      'ok', v_msg not like '%NO ERROR%' and (select customer_done_at is null and visit_confirmed_at is null and status = 'accepted' from business_request_offers where id = v_offer),
      'data', jsonb_build_object('message', v_msg)));
 
-  update business_requests set date = current_date - 2 where id = v_req;
+  update business_requests set date = (now() at time zone 'America/New_York')::date - 2 where id = v_req;
 
   -- 2. strangers and another business are refused
   perform set_config('request.jwt.claims', json_build_object('sub', v_x, 'role', 'authenticated')::text, true);
@@ -132,7 +133,7 @@ d('journey: customer "Mark as done" is personal; business "Confirm visit" is the
     on conflict (request_id, partner_id) do update set status = 'offered', offer_type = 'standard', valid_until = null
     returning id into v_offer2;
   perform accept_business_offer(v_offer2);
-  update business_requests set gathering_id = null, date = current_date, time_window_start = null where id = v_req2;
+  update business_requests set gathering_id = null, date = (now() at time zone 'America/New_York')::date, time_window_start = null where id = v_req2;
   perform set_config('request.jwt.claims', json_build_object('sub', v_owner, 'role', 'authenticated')::text, true);
   v_res := complete_business_reservation(v_offer2);
   select to_jsonb(o) into v_row from business_request_offers o where id = v_offer2;
@@ -149,7 +150,7 @@ d('journey: customer "Mark as done" is personal; business "Confirm visit" is the
     on conflict (request_id, partner_id) do update set status = 'offered', offer_type = 'standard', valid_until = null
     returning id into v_offer3;
   perform accept_business_offer(v_offer3);
-  update business_requests set gathering_id = null, date = current_date - 1, time_window_start = null where id = v_req3;
+  update business_requests set gathering_id = null, date = (now() at time zone 'America/New_York')::date - 1, time_window_start = null where id = v_req3;
   v_res := complete_business_reservation(v_offer3);
   select to_jsonb(o) into v_row from business_request_offers o where id = v_offer3;
   select count(*) into v_events from domain_events where type = 'OFFER_REDEEMED' and object_id = v_offer3;

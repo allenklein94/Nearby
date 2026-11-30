@@ -44,7 +44,7 @@ d('journey: orientation + birthday are shared only by choice (0439 / 0440)', () 
   ${rec('state', `jsonb_build_object(
       'orient', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'sexual_orientation_visible'),
       'bday', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'share_birthday_with_connections'))`)}
-  update profiles set sexual_orientation = 'Journey-O', timezone = 'UTC' where id in (v_b, v_x);
+  update profiles set sexual_orientation = 'Journey-O', timezone = 'UTC' where id in (v_b, v_c, v_e, v_h, v_far, v_x);
 
   -- ===== Orientation =====
   ${rec('orient_default', `(select to_jsonb(p) -> 'sexual_orientation_visible' from profiles p where id = v_b)`)}
