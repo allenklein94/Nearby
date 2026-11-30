@@ -113,7 +113,7 @@ d('journey: offer evidence under report / investigation / hold + admin offer his
   delete from private.account_review_cases where id = v_case;
   ${note('case_gone_purged', `to_jsonb(private.purge_offer_evidence())`)}
   ${note('case_gone_kept', kept('o7'))}
-  ${note('purge_logged', `(select count(*) from private.offer_evidence_purge_log)`)}
+  ${note('purge_logged', `(select count(*) from private.offer_evidence_purge_log where at >= transaction_timestamp())`)}
 
   -- ===== 4. access =====
   ${as('history_non_admin', 'v_o', `perform public.admin_business_offer_history(v_p, 50)`)}

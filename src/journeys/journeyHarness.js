@@ -93,8 +93,12 @@ end $ugc$;
 
 async function runJourney(declare, rawBody, { unscreened = false, realUgcScreening = false } = {}) {
   const body = unscreened ? rawBody : rawBody.replace(SCREENED_CALLS, 'pg_temp.j_$1(');
+  // Hosted Storage (found on staging 2026-11-30) refuses any direct SQL delete of storage rows unless
+  // storage.allow_delete_query is 'true'. Journeys stand in for the Storage API with such deletes, so it is set for THIS
+  // transaction only (set_config local; the journey always rolls back). Nearby's own triggers and policies still run.
   const sql = `${prelude()}${SCREENING_STAND_INS}${realUgcScreening ? '' : UGC_STAND_IN}do $j$ declare log jsonb := '[]'::jsonb; ${declare}
 begin
+perform set_config('storage.allow_delete_query', 'true', true);
 ${body}
 raise exception 'JOURNEY_LOG %', log::text;
 end $j$;`;
