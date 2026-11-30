@@ -287,6 +287,17 @@ describe('functions-deploy.sh refuses before calling the Supabase CLI', () => {
 
 describe('independent outbound audit (owner condition on approval B)', () => {
   const A = require('./outboundAudit');
+  test('pattern-only hosts: exactly two named functions, only their link-check hosts (2026-11-30)', () => {
+    expect(A.PATTERN_ONLY_HOSTS).toEqual({
+      'private._update_url_channel(text,text)': ['apps.apple.com', 'play.google.com', 'testflight.apple.com'],
+      'private.spotify_media_url_ok(text,text)': ['i.scdn.co', 'p.scdn.co'],
+    });
+    const sql = A.auditSql(REF);
+    expect(sql).toContain("continue when r.k = 'function' and coalesce(pattern_only -> r.o, '[]'::jsonb) ? h;");
+    expect(sql).toContain("regexp_matches(replace(r.t, '\\.', '.'),");
+    // a production reference is matched before (and independently of) the host exemption
+    expect(sql.indexOf('production reference')).toBeLessThan(sql.indexOf('pattern_only -> r.o'));
+  });
   test('refuses production\'s ref and anything malformed', () => {
     expect(() => A.auditSql(PRODUCTION_REF)).toThrow(/not a staging ref/);
     expect(() => A.auditSql('x')).toThrow(/not a staging ref/);

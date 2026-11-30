@@ -19,6 +19,14 @@ const PRODUCTION_PUBLISHABLE_KEY = 'sb_publishable_NU_9KSD7wft-FDSHclDHuw_6vsUDr
 // Outside hosts staging code may call: none of them reaches a person. api.openweathermap.org = weather lookups with a key
 // from the vault (staging has none unless the owner adds one).
 const OUTSIDE_HOSTS = Object.freeze(['api.openweathermap.org']);
+// Hosts that appear ONLY as link-validation patterns inside one named function: the database never contacts them, the
+// function only checks whether a stored link starts with them (found on staging 2026-11-30: 20270434's update-link channel,
+// 20270447's Spotify media allowlist). Exempt only inside the function named, only these exact hosts; a production
+// reference is still refused everywhere, and any other host in these functions still fails.
+const PATTERN_ONLY_HOSTS = Object.freeze({
+  'private._update_url_channel(text,text)': Object.freeze(['apps.apple.com', 'play.google.com', 'testflight.apple.com']),
+  'private.spotify_media_url_ok(text,text)': Object.freeze(['i.scdn.co', 'p.scdn.co']),
+});
 const MARK = 'STAGING_AUDIT_FAILED';
 
 // The ref as it appears inside base64 / base64url text (legacy JWT payloads): every byte alignment, edge characters dropped.
@@ -47,6 +55,7 @@ declare
   pats text[] := ${arr(productionPatterns())};
   allowed text[] := ${arr([`${stagingRef}.supabase.co`, ...OUTSIDE_HOSTS])};
   own_ref text := ${lit(stagingRef)};
+  pattern_only jsonb := ${lit(JSON.stringify(PATTERN_ONLY_HOSTS))}::jsonb;
   hits text[] := '{}';
   q text;
   r record;
@@ -82,7 +91,9 @@ begin
     for h in select distinct lower(m[1]) from regexp_matches(r.t, '([a-z0-9]{20})\\.supabase\\.(?:co|in|net)', 'gi') m loop
       if h <> own_ref then hits := hits || format('%s %s: another Supabase project (%s)', r.k, r.o, h); end if;
     end loop;
-    for h in select distinct lower(m[1]) from regexp_matches(r.t, '(?:https?|wss?)://([A-Za-z0-9.-]+)', 'gi') m loop
+    -- A regex-escaped dot ('\\.') reads as '.', so a pattern's host is read whole (apps\\.apple\\.com = apps.apple.com).
+    for h in select distinct lower(m[1]) from regexp_matches(replace(r.t, '\\.', '.'), '(?:https?|wss?)://([A-Za-z0-9.-]+)', 'gi') m loop
+      continue when r.k = 'function' and coalesce(pattern_only -> r.o, '[]'::jsonb) ? h;
       if not (h = any (allowed)) then hits := hits || format('%s %s: outbound host %s', r.k, r.o, h); end if;
     end loop;
   end loop;
@@ -126,4 +137,4 @@ async function runAudit(run, stagingRef) {
   }
 }
 
-module.exports = { auditSql, runAudit, base64Fragments, productionPatterns, OUTSIDE_HOSTS, MARK, PRODUCTION_PUBLISHABLE_KEY };
+module.exports = { PATTERN_ONLY_HOSTS, auditSql, runAudit, base64Fragments, productionPatterns, OUTSIDE_HOSTS, MARK, PRODUCTION_PUBLISHABLE_KEY };
