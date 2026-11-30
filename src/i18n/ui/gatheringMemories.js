@@ -62,7 +62,7 @@ export default {
     removeBody: "Il disparaîtra pour toutes les personnes qui étaient là.",
     count: { one: "📸 {count} souvenir", other: "📸 {count} souvenirs" },
     report: "Signaler",
-    checking: "Vous seul pouvez voir ceci jusqu'à ce qu'elle passe la vérification des photos de Nearby.",
+    checking: "Vous seul pouvez voir cette photo jusqu'à ce qu'elle passe la vérification des photos de Nearby.",
     notShared: "Non partagée : cette photo n'a pas passé la vérification des photos de Nearby.",
   },
   pt: {
