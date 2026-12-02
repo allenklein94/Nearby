@@ -70,7 +70,29 @@ async function runSql(query) {
 }
 
 // An explicit project (the staging target passes the ref from scripts/lib/stagingTarget.js; never a default).
+// The Management API sometimes cannot open its connection to a small hosted database ("Connection terminated due to
+// connection timeout": raised while CONNECTING, so the query never ran). Only that error is retried, with backoff; every
+// retry is counted on stderr (and appended to NEARBY_SQL_RETRY_LOG when set) so a run reports how many it needed.
+const CONNECT_TIMEOUT = /Connection terminated due to connection timeout/;
+const CONNECT_RETRY_DELAYS_MS = [2000, 5000, 10000, 20000];
+
 async function runSqlOnRef(ref, query) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await runSqlOnRefOnce(ref, query);
+    } catch (e) {
+      if (!CONNECT_TIMEOUT.test(String(e?.message || '')) || attempt >= CONNECT_RETRY_DELAYS_MS.length) throw e;
+      const note = `[db] connect timeout, retry ${attempt + 1} after ${CONNECT_RETRY_DELAYS_MS[attempt]} ms`;
+      process.stderr.write(`${note}\n`);
+      if (process.env.NEARBY_SQL_RETRY_LOG) {
+        require('fs').appendFileSync(process.env.NEARBY_SQL_RETRY_LOG, `${new Date().toISOString()} ${note}\n`);
+      }
+      await new Promise((r) => setTimeout(r, CONNECT_RETRY_DELAYS_MS[attempt]));
+    }
+  }
+}
+
+async function runSqlOnRefOnce(ref, query) {
   if (!/^[a-z0-9]{20}$/.test(String(ref || ''))) throw new Error('runSqlOnRef needs a 20-character project ref');
   const token = requireToken();
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
