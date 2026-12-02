@@ -69,5 +69,7 @@ the real-browser pass is the owner's.
 
 ## E. Done in this session (2026-12-02)
 
-- Uninterrupted staging journey run: see `BUILD89_RUN_2026-11-30.md` section 10 for the result.
-- Migration 20270345 on staging: see section 10 of the same file.
+Owner restarted staging (healthy 02:37 UTC). Full uninterrupted journey run 1692/1692 with 0 retries; 0345 verified live;
+bootstrap off-by-one fixed; test OTP renewal NOT possible with the scoped token (owner, dashboard). Details: `BUILD89_RUN_2026-11-30.md`
+section 10. Section D's "cause not confirmed" now reads: memory-bound instance (swaps at idle); collapse came with overlapping heavy
+jobs; a single run is fine.
