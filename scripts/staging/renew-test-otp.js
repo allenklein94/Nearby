@@ -105,7 +105,7 @@ async function main(argv = process.argv.slice(2), env = process.env, fetchImpl =
   if (!argv.includes('--apply')) { console.log('dry run: add --apply to write'); return; }
 
   const w = await call(token, ref, 'PATCH', patch, fetchImpl);
-  if (w.status < 200 || w.status >= 300) throw new Error(`write refused (${w.status}); nothing changed by this script`);
+  if (w.status < 200 || w.status >= 300) throw new Error(`write refused (${w.status}: ${String((w.json && (w.json.message || w.json.error)) || "").slice(0, 300)}); nothing changed by this script`);
   const after = await call(token, ref, 'GET', null, fetchImpl);
   if (after.status !== 200 || !after.json) throw new Error(`read-back failed (${after.status}): check the dashboard`);
   console.log(`staging after: ${summary(after.json)}`);
