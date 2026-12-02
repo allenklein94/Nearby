@@ -227,7 +227,8 @@ function runner(target, env = process.env) {
 // which must differ from SUPABASE_ACCESS_TOKEN (an access token reaches every project in the account, so the REF isolates;
 // a separate token keeps a production session's token from ever being the one that touches staging, and the reverse).
 // Refused too: NEARBY_LOCAL_DB_URL or SUPABASE_PROJECT_REF set (the target must be unambiguous).
-function stagingRunner(env = process.env, fetchImpl = (...a) => fetch(...a), opts = {}) {
+const realFetch = (...a) => fetch(...a);
+function stagingRunner(env = process.env, fetchImpl = realFetch, opts = {}) {
   if (env.NEARBY_LOCAL_DB_URL) throw new Error('NEARBY_LOCAL_DB_URL is set: refusing --target=staging (unset it)');
   if (env.SUPABASE_PROJECT_REF) throw new Error('SUPABASE_PROJECT_REF is set: refusing --target=staging (the ref comes only from NEARBY_STAGING_REF or .claude/staging.json)');
   const { stagingRef } = require('../lib/stagingTarget');
@@ -243,6 +244,7 @@ function stagingRunner(env = process.env, fetchImpl = (...a) => fetch(...a), opt
     // 429 = the Management API's throttler refused the request before any SQL ran (no transaction started), so it is the
     // ONE status retried, with backoff (found on the hosted bootstrap 2026-11-18). Every other failure surfaces at once.
     run: async (sql) => {
+      if (fetchImpl === realFetch) require('../lib/stagingLock').acquireStagingLock({ env }); // one job at a time on staging
       const waits = opts.retryWaitsMs || [5000, 10000, 20000, 40000, 60000, 60000, 60000];
       for (let attempt = 0; ; attempt += 1) {
         const res = await fetchImpl(`https://api.supabase.com/v1/projects/${ref}/database/query`, {

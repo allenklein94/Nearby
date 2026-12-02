@@ -94,6 +94,7 @@ async function runSqlOnRef(ref, query) {
 
 async function runSqlOnRefOnce(ref, query) {
   if (!/^[a-z0-9]{20}$/.test(String(ref || ''))) throw new Error('runSqlOnRef needs a 20-character project ref');
+  if (ref !== 'enmosvippabmuqslzrox') require('../../lib/stagingLock').acquireStagingLock(); // one job at a time on staging
   const token = requireToken();
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
     method: 'POST',

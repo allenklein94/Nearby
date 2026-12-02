@@ -37,6 +37,11 @@ Two setup items first, both staging-only:
 - **Renew the staging test OTP** (expired 2026-11-28 15:23 UTC, `STAGING_TEST_OTP_2026-11-21.md`): one more week for the
   same fictional number, staging Auth only. Needs your approval.
 
+- **Outstanding setup, not tonight:** a staging-only Google Maps key restricted to `com.allenklein.nearby.staging`
+  (`NEARBY_STAGING_GOOGLE_MAPS_API_KEY` in the Expo staging project, then a new staging build). Until then every Google map
+  screen in the staging app is blank: record those checks as SETUP-BLOCKED, never FAIL. Hosted photo-storage (Storage API
+  media-gates) run against staging: still pending (local runs pass).
+
 Then (each `(S)` line of the consolidated checklist that does NOT need a provider key):
 - N-5 Music Mode (Spotify links), N-6 1:1 chat GIF, N-10 old-build behaviour once the staging floor is set (needs a second device).
 - Onboarding 2a-2c (fresh staging account via test OTP), D-1..D-8 of the prelaunch checklist (0436-0440 are live on staging).
@@ -73,3 +78,11 @@ Owner restarted staging (healthy 02:37 UTC). Full uninterrupted journey run 1692
 bootstrap off-by-one fixed; test OTP renewal NOT possible with the scoped token (owner, dashboard). Details: `BUILD89_RUN_2026-11-30.md`
 section 10. Section D's "cause not confirmed" now reads: memory-bound instance (swaps at idle); collapse came with overlapping heavy
 jobs; a single run is fine.
+
+### Later the same night
+- 20270345's missing ledger row ADDED on staging (owner approved): record only, never re-run, via `reconcile.js
+  --record-applied` (presence check in the same transaction, 'historical' row, file identical at bootstrap commit ceeccb36,
+  applied_at = 0346's time as an upper bound). Existing 107 rows byte-identical before/after; `migration:status` = recorded.
+- One job at a time on staging is now ENFORCED: `scripts/lib/stagingLock.js`, taken by every non-production Management API
+  query (`live-verify/lib/db.js`, `ledger.js` stagingRunner); a second process is refused naming the holder. Shown live: a
+  holder kept it, a second query and `migration:status` were both refused, released on exit.
