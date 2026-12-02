@@ -1,0 +1,31 @@
+# Staging Auth config token (owner, 2026-12-02)
+
+**Purpose:** let Claude renew the staging test sign-in code's expiry without the owner using the dashboard each week.
+Used ONLY by `scripts/staging/renew-test-otp.js`. Nothing else reads it.
+
+**Scope (set when creating it in Supabase):**
+- Project: `nearby-staging` (hxsioiiulubavhogzipo) only. Never production, never "all projects".
+- Permissions: Auth config read + write. Nothing else.
+- Expiry: the end of the staging test period (owner sets the date; record it below).
+
+**Storage:** one line in the gitignored `/workspaces/Nearby/.claude/staging-auth-token`, mode 600. Never printed, pasted in
+chat or committed. The ordinary staging token (`.claude/staging-access-token`) is unchanged and is never used for this.
+
+**What the script enforces (tests: `renew-test-otp.test.js`):** production must refuse the token (401/403) before anything runs;
+the token must not be the account token or the ordinary staging token; staging ref only from `stagingTarget.js`; only an
+existing test-number list is renewed (never created or changed); expiry in the future and at most 14 days ahead; the write sends
+the unchanged list + the new expiry only; every other auth setting is re-read and compared (hash) after the write; numbers and
+codes are never printed.
+
+**Known limit:** Auth config write as a permission could change ANY staging auth setting if used outside this script. The script
+is the safeguard, not the token. Production is unaffected either way.
+
+**Revocation (when staging testing ends, or at once if the token is ever exposed):**
+1. Supabase Dashboard > Account > Access Tokens: delete the token.
+2. Claude confirms it now gets 401 on staging, then deletes `.claude/staging-auth-token` (shred).
+3. Record the date below.
+
+| Event | Date | Notes |
+|---|---|---|
+| Created | | expiry: |
+| Revoked | | |

@@ -1,0 +1,63 @@
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { buildRenewalPatch, changedKeys, main } = require('./renew-test-otp');
+
+const NOW = new Date('2026-12-02T12:00:00Z');
+const CFG = { sms_test_otp: '15551234567=123456', sms_test_otp_valid_until: '2026-11-28T00:00:00Z', external_email_enabled: true, disable_signup: true };
+
+describe('renew-test-otp: what it sends', () => {
+  test('only the unchanged list + the new expiry', () => {
+    expect(buildRenewalPatch(CFG, '2026-12-09', NOW)).toEqual({ sms_test_otp: CFG.sms_test_otp, sms_test_otp_valid_until: '2026-12-09T23:59:59.000Z' });
+  });
+  test('never creates a test number', () => {
+    expect(() => buildRenewalPatch({ sms_test_otp: '' }, '2026-12-09', NOW)).toThrow(/nothing to renew/);
+    expect(() => buildRenewalPatch({}, '2026-12-09', NOW)).toThrow(/nothing to renew/);
+  });
+  test('refuses past, malformed and too-far dates', () => {
+    expect(() => buildRenewalPatch(CFG, '2026-12-01', NOW)).toThrow(/future/);
+    expect(() => buildRenewalPatch(CFG, '12/09/2026', NOW)).toThrow(/YYYY-MM-DD/);
+    expect(() => buildRenewalPatch(CFG, '2026-12-17', NOW)).toThrow(/14 days/);
+  });
+});
+
+describe('renew-test-otp: other settings', () => {
+  test('expiry alone = no change reported', () => {
+    expect(changedKeys(CFG, { ...CFG, sms_test_otp_valid_until: 'x' })).toEqual([]);
+  });
+  test('any other difference is named', () => {
+    expect(changedKeys(CFG, { ...CFG, disable_signup: false, new_key: 1 })).toEqual(['disable_signup', 'new_key']);
+  });
+});
+
+describe('renew-test-otp: production and token gates', () => {
+  let dir;
+  const env = () => ({ NEARBY_STAGING_REF: 'hxsioiiulubavhogzipo', NEARBY_STAGING_AUTH_TOKEN_FILE: path.join(dir, 'staging-auth-token') });
+  beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'otp-')); fs.writeFileSync(path.join(dir, 'staging-auth-token'), 'tok-auth\n'); });
+  const fetcher = (prodStatus, calls) => async (url, opts) => {
+    calls.push([url, opts.method]);
+    if (url.includes('enmosvippabmuqslzrox')) return { status: prodStatus, text: async () => '{}' };
+    return { status: 200, text: async () => JSON.stringify(CFG) };
+  };
+
+  test('production answering = nothing read or written on staging', async () => {
+    const calls = [];
+    await expect(main(['renew', '--until=2026-12-09', '--apply'], env(), fetcher(200, calls))).rejects.toThrow(/must be refused/);
+    expect(calls).toHaveLength(1);
+  });
+  test('dry run never writes', async () => {
+    const calls = [];
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    await main(['renew', '--until=2026-12-09'], env(), fetcher(403, calls));
+    expect(calls.map((c) => c[1])).toEqual(['GET', 'GET']);
+  });
+  test('the ordinary staging token or the account token is refused', async () => {
+    fs.writeFileSync(path.join(dir, 'staging-access-token'), 'tok-auth\n');
+    await expect(main(['status'], env(), fetcher(403, []))).rejects.toThrow(/ordinary staging token/);
+    fs.unlinkSync(path.join(dir, 'staging-access-token'));
+    await expect(main(['status'], { ...env(), SUPABASE_ACCESS_TOKEN: 'tok-auth' }, fetcher(403, []))).rejects.toThrow(/account-wide/);
+  });
+  test('production ref as staging = refused', async () => {
+    await expect(main(['status'], { ...env(), NEARBY_STAGING_REF: 'enmosvippabmuqslzrox' }, fetcher(403, []))).rejects.toThrow(/PRODUCTION/);
+  });
+});
