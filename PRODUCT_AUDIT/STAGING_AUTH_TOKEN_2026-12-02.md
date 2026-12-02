@@ -31,4 +31,4 @@ is the safeguard, not the token. Production is unaffected either way.
 | Created (1st, Auth config only) | 2026-12-02 | could not write (403 project_admin_write); deleted by the owner |
 | Created (2nd, + project admin write, temporary) | 2026-12-02 | production 403 checked; renewal applied |
 | Renewed | 2026-12-02 | test code expiry 2026-11-28 15:23 -> 2026-12-09 23:59:59 UTC; list hash unchanged; no other auth setting changed (all keys compared); real sign-in on staging: code request 200 (test-otp, no SMS), verify 200, session 200, signed out 204 |
-| Revoked | | |
+| Revoked | 2026-12-02 | owner deleted the temporary token; verified: staging 401 + production 401; local file shredded. Next renewal (code expires 2026-12-09) needs a new temporary token, same steps |
