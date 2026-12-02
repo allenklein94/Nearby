@@ -5,7 +5,8 @@ Used ONLY by `scripts/staging/renew-test-otp.js`. Nothing else reads it.
 
 **Scope (set when creating it in Supabase):**
 - Project: `nearby-staging` (hxsioiiulubavhogzipo) only. Never production, never "all projects".
-- Permissions: Auth config read + write. Nothing else.
+- Permissions: Auth config read + write + project admin write (Supabase refuses any auth config change without
+  `project_admin_write`, found 2026-12-02: the first token, Auth config only, got 403 and was deleted). Nothing else.
 - Expiry: the end of the staging test period (owner sets the date; record it below).
 
 **Storage:** one line in the gitignored `/workspaces/Nearby/.claude/staging-auth-token`, mode 600. Never printed, pasted in
@@ -27,5 +28,7 @@ is the safeguard, not the token. Production is unaffected either way.
 
 | Event | Date | Notes |
 |---|---|---|
-| Created | | expiry: |
+| Created (1st, Auth config only) | 2026-12-02 | could not write (403 project_admin_write); deleted by the owner |
+| Created (2nd, + project admin write, temporary) | 2026-12-02 | production 403 checked; renewal applied |
+| Renewed | 2026-12-02 | test code expiry 2026-11-28 15:23 -> 2026-12-09 23:59:59 UTC; list hash unchanged; no other auth setting changed (all keys compared); real sign-in on staging: code request 200 (test-otp, no SMS), verify 200, session 200, signed out 204 |
 | Revoked | | |

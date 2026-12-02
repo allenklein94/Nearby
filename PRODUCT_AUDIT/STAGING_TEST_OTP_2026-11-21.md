@@ -32,3 +32,7 @@ PATCH `https://api.supabase.com/v1/projects/hxsioiiulubavhogzipo/config/auth` wi
 `{"external_phone_enabled": false, "sms_test_otp": "", "sms_test_otp_valid_until": null, "sms_provider": "twilio"}`,
 then read the config back and confirm phone off and no test entry. Optional: delete the staging user above
 (staging admin API). The entry also stops working by itself after 2026-11-28 15:23 UTC.
+
+## Renewed 2026-12-02
+Expiry 2026-12-09 23:59:59 UTC via `scripts/staging/renew-test-otp.js` (expiry only; every other auth setting compared
+unchanged). The dashboard can't save it without Twilio fields; the API can. Sign-in re-verified on staging (no SMS sent).
