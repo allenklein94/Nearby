@@ -48,3 +48,42 @@ test('migration mode: the committed 0417 file verbatim, ledger row with a note, 
   expect(() => migrationPlan('20270417', false, 'r', {})).toThrow(/NEARBY_SESSION_ID/);
   expect(() => migrationPlan('2027041', false, 'r', env)).toThrow();
 });
+
+describe('record-only mode (--record-applied, owner 2026-12-02)', () => {
+  const { recordAppliedPlan } = require('./reconcile');
+  const env = { NEARBY_SESSION_ID: 's', NEARBY_APPROVAL_REF: 'owner approval' };
+  const COMMIT = 'ceeccb363c936e430c05c90b1727eac1ed769151';
+  const migrationText = require('fs').readFileSync(require('path').join(__dirname, '../../supabase/migrations/20270345_migration_ledger.sql'), 'utf8');
+
+  test('never runs the migration file; presence check, one historical row, one reconciliation row', () => {
+    const p = recordAppliedPlan('20270345', false, COMMIT, '2026-11-18T12:26:10.147859Z', env);
+    expect(p.text).not.toContain('create table private.migration_ledger');
+    expect(p.text).not.toContain(migrationText.slice(0, 200));
+    expect(p.text).toContain('NOT PRESENT');
+    expect(p.text).toContain("'historical'");
+    expect(p.text.match(/insert into private\.migration_ledger/g)).toHaveLength(1);
+    expect(p.text).toContain("insert into private.staging_reconciliation");
+    expect(p.text).not.toMatch(/\b(update|delete)\s+(from\s+)?private\.migration_ledger/i);
+    expect(p.text.indexOf('already recorded')).toBeLessThan(p.text.indexOf('NOT PRESENT'));
+    expect(p.text.indexOf('NOT PRESENT')).toBeLessThan(p.text.indexOf('insert into private.migration_ledger'));
+    expect(p.text.trim().endsWith('commit;')).toBe(true);
+  });
+
+  test('check mode ends in the rollback marker, never a commit', () => {
+    const p = recordAppliedPlan('20270345', true, COMMIT, '2026-11-18T12:26:10.147859Z', env);
+    expect(p.text).toContain('NEARBY_RECONCILE_CHECK_ROLLBACK');
+    expect(p.text).not.toContain('commit;');
+  });
+
+  test('refuses a bad commit, a missing time, no presence check, no approval', () => {
+    expect(() => recordAppliedPlan('20270345', true, 'abc', '2026-11-18T12:26:10Z', env)).toThrow(/40-character/);
+    expect(() => recordAppliedPlan('20270345', true, COMMIT, 'soon', env)).toThrow(/ISO/);
+    expect(() => recordAppliedPlan('20270346', true, COMMIT, '2026-11-18T12:26:10Z', env)).toThrow(/no presence check/);
+    expect(() => recordAppliedPlan('20270345', true, COMMIT, '2026-11-18T12:26:10Z', {})).toThrow(/NEARBY_APPROVAL_REF/);
+  });
+
+  test('refuses when the file differs at the commit it was applied from', () => {
+    // 8d0278c60^ predates the file: git show fails, so it is refused either way
+    expect(() => recordAppliedPlan('20270345', true, require('child_process').execFileSync('git', ['rev-parse', '8d0278c60^']).toString().trim(), '2026-11-18T12:26:10Z', env)).toThrow();
+  });
+});

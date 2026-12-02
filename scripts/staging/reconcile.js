@@ -8,6 +8,13 @@
 //     order, and writes its private.migration_ledger row (record_kind 'deployed', its real sha256 + commit) with a note
 //     saying so. Refused if the version is already recorded or the file is uncommitted/modified. deploy.js itself still
 //     refuses out-of-order versions; this is the one recorded exception, staging only.
+//   node scripts/staging/reconcile.js --record-applied=<version> --applied-commit=<sha> --applied-before=<ISO time> [--check]
+//     RECORD ONLY (owner approved 2026-12-02 for 20270345): for a migration staging already applied but never recorded. Runs
+//     NOTHING from the migration file: runs its read-only presence check (scripts/staging/reconcile/presence/<version>.sql,
+//     raises unless every object is there), checks the file is byte-identical at --applied-commit (the commit it was applied
+//     from), then inserts ONE 'historical' ledger row (applied_at = --applied-before, an upper bound, said in the note) and a
+//     private.staging_reconciliation row. Refused if the version is already recorded. Existing rows are never touched (the
+//     ledger is append-only anyway).
 // Target: ONLY ledger.js's stagingRunner (ref from .claude/staging.json / NEARBY_STAGING_REF, token NEARBY_STAGING_ACCESS_TOKEN,
 // production's ref and token refused). --check = same transaction, always rolled back. Refuses an id already recorded.
 const crypto = require('crypto');
@@ -62,11 +69,60 @@ values (${lit(version)}, 'deployed', ${lit(f.sha256)}, ${lit(f.commit)}, now(), 
 ${tail}` };
 }
 
+function recordAppliedPlan(version, check, appliedCommit, appliedBefore, env, repoRoot = path.join(__dirname, '../..')) {
+  if (!/^[0-9]{8}$/.test(version || '')) throw new Error('--record-applied needs an 8-digit version');
+  if (!/^[0-9a-f]{40}$/.test(appliedCommit || '')) throw new Error('--applied-commit needs the full 40-character commit');
+  if (!appliedBefore || Number.isNaN(Date.parse(appliedBefore))) throw new Error('--applied-before needs an ISO time');
+  const L = require('../migrations/ledger');
+  const file = fs.readdirSync(path.join(repoRoot, 'supabase/migrations')).find((f) => f.startsWith(`${version}_`) && f.endsWith('.sql'));
+  if (!file) throw new Error(`no migration ${version}`);
+  const rel = `supabase/migrations/${file}`;
+  const f = L.migrationFacts(rel, repoRoot);
+  if (!f.tracked || !f.clean || f.headSha256 !== f.sha256) throw new Error(`${file} must be committed and unmodified`);
+  const { execFileSync } = require('child_process');
+  const then = execFileSync('git', ['-C', repoRoot, 'show', `${appliedCommit}:${rel}`]);
+  if (crypto.createHash('sha256').update(then).digest('hex') !== f.sha256) throw new Error(`${file} differs at ${appliedCommit}: refused`);
+  const presenceFile = path.join(DIR, 'presence', `${version}.sql`);
+  if (!fs.existsSync(presenceFile)) throw new Error(`no presence check for ${version} (scripts/staging/reconcile/presence/${version}.sql)`);
+  const presence = fs.readFileSync(presenceFile, 'utf8');
+  const sess = String(env.NEARBY_SESSION_ID || '').trim();
+  const appr = String(env.NEARBY_APPROVAL_REF || '').trim();
+  if (!sess || !appr) throw new Error('needs NEARBY_SESSION_ID and NEARBY_APPROVAL_REF');
+  const note = `STAGING reconciliation, RECORD ONLY: applied by scripts/staging/bootstrap.js from ${appliedCommit} but never recorded `
+    + `(bootstrap off-by-one, fixed 2026-12-02). Not re-run. applied_at = the next migration's applied_at, an upper bound; `
+    + `presence verified in this transaction by scripts/staging/reconcile/presence/${version}.sql.`;
+  const id = `${version}_ledger_record`;
+  const tail = check ? `do $$ begin raise exception '${MARK}'; end $$;` : 'commit;';
+  return { sha: f.sha256, id, text: `begin;
+do $$ begin if exists (select 1 from private.migration_ledger where version = ${lit(version)}) then
+  raise exception 'migration ${version} already recorded'; end if; end $$;
+${presence}
+;
+insert into private.migration_ledger (version, record_kind, file_sha256, git_commit, applied_at, approval_ref, session_id, notes)
+values (${lit(version)}, 'historical', ${lit(f.sha256)}, ${lit(appliedCommit)}, ${lit(appliedBefore)}::timestamptz, ${lit(appr)}, ${lit(sess)}, ${lit(note)});
+insert into private.staging_reconciliation (id, reason, file_sha256) values (${lit(id)}, ${lit(`record-only ledger row for ${version}`)}, ${lit(f.sha256)});
+${tail}` };
+}
+
 async function main(argv, env = process.env) {
   const id = argv.find((a) => !a.startsWith('--'));
   const mig = (argv.find((a) => a.startsWith('--migration=')) || '').split('=')[1];
   const check = argv.includes('--check');
+  const arg = (k) => (argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=');
+  const rec = arg('record-applied');
   const { name, run, ref } = stagingRunner(env);
+  if (rec) {
+    const p = recordAppliedPlan(rec, check, arg('applied-commit'), arg('applied-before'), env);
+    console.log(`target: ${name}\nrecord only: ${rec}\nsha256: ${p.sha}\nmode: ${check ? 'check (rolled back)' : 'apply'}`);
+    try { await run(p.text); } catch (e) {
+      if (check && (e.message || '').includes(MARK)) { console.log('CHECK OK: present, records cleanly (rolled back)'); return 0; }
+      console.error(`FAILED (nothing committed): ${e.message}`); return 1;
+    }
+    if (check) { console.error('CHECK FAILED: did not end in its rollback marker'); return 1; }
+    const rows = await run(`select version, record_kind, file_sha256, git_commit, applied_at from private.migration_ledger where version = ${lit(rec)}`);
+    console.log(`RECORDED: ${JSON.stringify(rows)}`);
+    return rows.length === 1 && rows[0].file_sha256 === p.sha && rows[0].record_kind === 'historical' ? 0 : 1;
+  }
   const { sha, text } = mig ? migrationPlan(mig, check, ref, env) : plan(id, check, ref);
   console.log(`target: ${name}\nreconciliation: ${mig ? `migration ${mig}` : id}\nsha256: ${sha}\nmode: ${check ? 'check (rolled back)' : 'apply'}`);
   try { await run(text); } catch (e) {
@@ -82,4 +138,4 @@ async function main(argv, env = process.env) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(1); });
-module.exports = { main, plan, migrationPlan, DIR };
+module.exports = { main, plan, migrationPlan, recordAppliedPlan, DIR };
