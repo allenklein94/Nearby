@@ -50,7 +50,24 @@ W5 sign-out first (security), then W4a sheets at 1280x600, W4b saves, W4 layout 
 and a staging business owner account (Stage B fixtures). Headless runs already pass (147/147 + 128/128, local, mocked Supabase);
 the real-browser pass is the owner's.
 
-## D. Done in this session (2026-12-02)
+## D. Staging outage, 2026-12-02 (what the evidence shows; cause NOT confirmed)
+
+- Last database log line 01:52:00 UTC (routine cron jobs). From then on: health db/rest/auth UNHEALTHY, pooler healthy, direct
+  connection "connection to database not available", the instance's own metrics endpoint HTTP 522 (origin unreachable): the
+  whole instance stopped answering, not just a slow query.
+- Load just before it: 01:42-01:49 a full journey run (1692 tests over the Management API) AND the Build 89 static
+  compatibility check (one 632 KB catalog query) ran at the same time on a Free-plan (nano, shared CPU, ~0.5 GB RAM) instance.
+  The run at 02:02-02:08 ("clean") fell entirely inside the outage: its 202 failures are all connection timeouts.
+- No "too many connections", out-of-memory or shutdown line was logged before it went silent. The last checkpoint took 171 s,
+  but that alone proves nothing (checkpoints are spread over time by design). Memory exhaustion under that combined load is the
+  most likely explanation; disk I/O limits are possible. Neither is confirmed: the scoped token can't read disk or infra
+  metrics (`infra_disk_config_read` missing) and the metrics endpoint is down with the instance.
+- Not a plan question yet (owner: no upgrade). To avoid a repeat: one heavy job at a time on staging (never journeys beside a
+  catalog check), journeys in band (already), and read the instance metrics right after the restart and after the run.
+- Background load while idle, for reference: about 60 cron jobs, several every minute (screening retries, quarantine sweep,
+  chat/guest-text kicks); their WAL is mostly forced segment switches (32-49 MB per 5 min), not real writes.
+
+## E. Done in this session (2026-12-02)
 
 - Uninterrupted staging journey run: see `BUILD89_RUN_2026-11-30.md` section 10 for the result.
 - Migration 20270345 on staging: see section 10 of the same file.
