@@ -13,7 +13,7 @@
 // What apply does, in order (everything besides running the migration files is listed here):
 //  1. refuses unless the public schema is empty (a fresh project) and the code matches;
 //  2. every migration file up to and including --through (default 20270347 = what production runs today), in filename order,
-//     each in ONE transaction (as production applies them); files after the ledger migration (20270345) are recorded in
+//     each in ONE transaction (as production applies them); the ledger migration (20270345) and every later file are recorded in
 //     private.migration_ledger as 'deployed' with approval_ref "staging bootstrap <code>" (the ledger migration itself writes
 //     the same baseline/historical rows it wrote on production; their text describes production);
 //  3. production's operational step around 20270294 (scripts/replay/from-scratch-replay.sh): the category code-inventory sync
@@ -39,6 +39,9 @@ const { auditSql, runAudit } = require('./outboundAudit');
 const REPO = path.resolve(__dirname, '../..');
 const { PRODUCTION_REF } = require('../lib/stagingTarget');
 const LEDGER_VERSION = '20270345';
+// The ledger migration and every later file get a 'deployed' row in their own transaction, exactly as production's deploy.js
+// does (0345 records itself once its table exists). Fixed 2026-12-02: it was `>`, so staging never got 0345's own row.
+const recordsLedgerRow = (version) => version >= LEDGER_VERSION;
 const INVENTORY_MIGRATION = '20270294_v1_category_pass.sql';
 const DEFAULT_THROUGH = '20270347';
 
@@ -139,7 +142,7 @@ async function apply({ run, ref, through, env, log = console.log, resumeAfter = 
     const base = path.basename(m.rel);
     if (base === INVENTORY_MIGRATION) await run(inventorySql('f62ff7e9^1'));
     const sql = fs.readFileSync(path.join(REPO, m.rel), 'utf8');
-    const record = m.version > LEDGER_VERSION
+    const record = recordsLedgerRow(m.version)
       ? `\ninsert into private.migration_ledger (version, record_kind, file_sha256, git_commit, applied_at, approval_ref, session_id, notes)
 values (${lit(m.version)}, 'deployed', ${lit(m.sha256)}, ${lit(commit)}, now(), ${lit(`staging bootstrap ${p.code}`)}, ${lit(session)}, 'STAGING project bootstrap (scripts/staging/bootstrap.js)');`
       : '';
@@ -171,4 +174,4 @@ async function main(argv, env = process.env) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(1); });
-module.exports = { plan, apply, repointSql, approvalCode, migrationList, LEFTOVER_SQL, PRODUCTION_REF };
+module.exports = { recordsLedgerRow, plan, apply, repointSql, approvalCode, migrationList, LEFTOVER_SQL, PRODUCTION_REF };
