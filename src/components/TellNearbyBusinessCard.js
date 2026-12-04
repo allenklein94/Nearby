@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { webControlStyle } from '../utils/webLayout'; // W4: a lone button never spans the desktop column
+import { webControlStyle, webTextAreaStyle } from '../utils/webLayout'; // W4: a lone button never spans the desktop column
 import { useLanguage } from '../context/LanguageContext';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, StyleSheet } from 'react-native';
@@ -166,7 +166,7 @@ export default function TellNearbyBusinessCard({ partner, onApplied, onOpenProfi
       <Text style={styles.title}>{t('ui.bizComp.tellNearbyAboutYourBusiness')}</Text>
       <Text style={styles.helper}>{t('ui.bizComp.aSentenceOrTwoIs')}</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, webTextAreaStyle()]}
         value={text}
         onChangeText={setText}
         placeholder={t('ui.bizComp.wereAnItalianRestaurantWith')}

@@ -10,6 +10,7 @@ export const WEB_HEADER_HEIGHT = 56;
 export const WEB_WIDE_MIN = 720;   // below this a browser window keeps the phone layout (tabs etc.)
 export const WEB_GRID_MIN = 960;   // from this window width, lists of independent cards sit two across
 export const WEB_FIELD_MAX = 560;  // a text field placed directly on a page (sheets are already capped at WEB_SHEET_MAX)
+export const WEB_TEXTAREA_MAX = 680; // a free-writing box on a page (a paragraph about the business): owner F3, 2026-12-04, 640-720
 
 // Secondary text on the website meets WCAG AA (4.5:1) on the page and card backgrounds. The app keeps its palette.
 export const WEB_TEXT_TERTIARY = Object.freeze({ light: '#776B62', dark: '#8A8AA6' });
@@ -55,6 +56,12 @@ export function webSectionTabStyles(windowWidth, isWeb = IS_WEB) {
 // with its own Save button keeps the button right beside it.
 export function webFieldStyle(isWeb = IS_WEB) {
   return isWeb ? { maxWidth: WEB_FIELD_MAX } : null;
+}
+
+// A box for writing a paragraph (Tell Nearby about your business) placed directly on a page: a little wider than a
+// one-line field, never the whole 1040 px column (staging finding F3: 978 px at 1440). Phone + narrow windows: full width.
+export function webTextAreaStyle(isWeb = IS_WEB) {
+  return isWeb ? { maxWidth: WEB_TEXTAREA_MAX, width: '100%' } : null;
 }
 
 // Lists of independent, same-kind cards (postings, packages, rewards) on a wide window: two across. Never used for a list

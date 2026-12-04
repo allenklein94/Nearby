@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 import {
   webFrameStyle, webSheetStyle, webControlStyle, webReadableColors, webSectionTabStyles, webCardGridStyles, webFieldStyle,
-  WEB_GRID_MIN, WEB_FIELD_MAX,
+  WEB_GRID_MIN, WEB_FIELD_MAX, WEB_TEXTAREA_MAX, webTextAreaStyle,
   WEB_FRAME_MAX, WEB_SHEET_MAX, WEB_CONTROL_MAX, WEB_TEXT_TERTIARY,
 } from './webLayout';
 import { lightColors, darkColors } from '../theme';
@@ -91,6 +91,12 @@ describe('W4 card grid + page fields (owner, 2026-11-29)', () => {
     expect(g.item.width).toBe('49%');
     expect(webFieldStyle(true)).toEqual({ maxWidth: WEB_FIELD_MAX });
     expect(WEB_FIELD_MAX).toBeLessThan(WEB_SHEET_MAX);
+    // F3 (owner 2026-12-04): a paragraph box on a page is capped between 640 and 720, never the 1040 column; phone = none.
+    expect(WEB_TEXTAREA_MAX).toBeGreaterThanOrEqual(640);
+    expect(WEB_TEXTAREA_MAX).toBeLessThanOrEqual(720);
+    expect(webTextAreaStyle(true)).toEqual({ maxWidth: WEB_TEXTAREA_MAX, width: '100%' });
+    expect(webTextAreaStyle(false)).toBeNull();
+    expect(require('fs').readFileSync(require('path').join(__dirname, '../components/TellNearbyBusinessCard.js'), 'utf8')).toMatch(/style=\{\[styles\.input, webTextAreaStyle\(\)\]\}/);
   });
   test('dashboard: grid only on postings, packages and rewards; never Opportunities or Bookings', () => {
     const src = read('screens/BusinessDashboardScreen.js');
