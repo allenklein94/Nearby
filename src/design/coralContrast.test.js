@@ -63,6 +63,8 @@ function files(dir) {
 const PROP = /(?<![A-Za-z])color:\s*([^,}\n]*)/g;
 const JSX = /(?<![A-Za-z])(?:color|tintColor|placeholderTextColor)=\{([^}\n]*)/g;
 const TINT = /(?<![A-Za-z])[a-zA-Z]*TintColor:\s*([^,}\n]*)/g;
+// Decoration drawn with the action coral by locked design (not text): item 25/12's outline glow.
+const DECORATION = /<AssemblyGlow\s*$/;
 const CORAL = /\bcolors\.(primary|brand)\b(?!Muted|Text)/;
 
 test('no text or icon is coloured with the fill coral (primary) or the brand coral', () => {
@@ -70,7 +72,7 @@ test('no text or icon is coloured with the fill coral (primary) or the brand cor
   for (const f of files(SRC)) {
     const s = fs.readFileSync(f, 'utf8');
     for (const re of [PROP, JSX, TINT]) {
-      for (const m of s.matchAll(re)) if (CORAL.test(m[1])) offenders.push(`${path.relative(SRC, f)}: ${m[0].trim()}`);
+      for (const m of s.matchAll(re)) if (CORAL.test(m[1]) && !DECORATION.test(s.slice(Math.max(0, m.index - 40), m.index))) offenders.push(`${path.relative(SRC, f)}: ${m[0].trim()}`);
     }
   }
   expect(offenders).toEqual([]);
