@@ -24,6 +24,8 @@ NOT TESTED. A result from an older build or an unpublished website is SETUP-BLOC
 | 0440 | Birthday sharing opt-in | yes | journey, real PostgREST | phone (D-4), native review |
 | 0435 | Gathering cuisine | yes, other branch | integration replay + journeys | phone (device-findings checklist) |
 
+**Automated staging run 2026-12-04:** `STAGING_WEBSITE_RUN_2026-12-04.md` (W5, W4a, W4b, W4, B2, B1, B3 results + finding F1: website edge-function calls blocked by CORS).
+
 ## 2. Browser checklist (business website, real browser, real backend = staging; never production test data)
 
 Run in Chrome + Safari at 1440x900 and 390x844 (responsive mode), light + dark where noted.
