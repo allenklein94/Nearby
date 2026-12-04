@@ -151,6 +151,7 @@ import { isGatheringUpcoming } from '../utils/objectState';
 import { categoryOutcomeLine, categoryRatingLine, offerPriceLabel } from '../utils/outcomeDisplay';
 import { countLabel } from '../utils/plural';
 import { bestTimeLine } from '../utils/bestTime';
+import { initialDashboardTab, readDashboardTab, writeDashboardTab } from '../utils/webDashboardTab';
 import ToggleRow from '../components/ToggleRow';
 import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
 // Tab, tool, offer-type and duration labels live in ui.bizDash3 (11 languages), keyed by `key`.
@@ -391,9 +392,13 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
   const styles = getStyles(colors, shadow);
   const [showAiAutomation, setShowAiAutomation] = useState(false); // AI Automation opens in place (audit B10)
   const [section, setSectionRaw] = useState(() => {
-    const initial = route?.params?.initialSection ?? 'home';
+    // F2: on the website a refresh keeps the tab (utils/webDashboardTab.js); an explicit destination still wins.
+    const initial = initialDashboardTab(route?.params?.initialSection, Platform.OS === 'web' ? readDashboardTab() : null);
     return LEGACY_SECTION_TAB[initial] ?? initial;
   });
+  useEffect(() => {
+    if (Platform.OS === 'web') writeDashboardTab(section);
+  }, [section]);
   // "More tools" (bottom of Home): which supporting tool is expanded in place. Never a tab of its own.
   const [openTool, setOpenTool] = useState(route?.params?.initialSection === 'insights' ? 'analytics' : null);
   const setSection = (key) => {

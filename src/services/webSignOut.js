@@ -1,7 +1,8 @@
 // W5 (owner, 2026-11-28; mandatory pre-launch security fix): signing out of the business website, e.g. on a shared computer.
 // 1. Ends THIS browser's session on the server (scope 'local': the owner's phone and other browsers stay signed in).
 // 2. Removes what this browser kept for that person: the session itself (supabase-js), their saved form drafts
-//    (services/formDrafts.js, which hold offer text) and a pending alert-email link (utils/businessWebLink.js).
+//    (services/formDrafts.js, which hold offer text), a pending alert-email link (utils/businessWebLink.js) and the
+//    remembered dashboard tab (utils/webDashboardTab.js).
 // 3. Navigation needs nothing: the session becomes null and BusinessWebNavigator shows Login, unmounting every signed-in
 //    screen, so Back can never return to the dashboard.
 // supabase-js removes the local session even when the server can't be reached (auth-js _signOut), so the browser is signed
@@ -10,6 +11,7 @@
 import { supabase } from './supabase';
 import { formDrafts } from './formDrafts';
 import { BUSINESS_WEB_LINK_KEY } from '../utils/businessWebLink';
+import { clearDashboardTab } from '../utils/webDashboardTab';
 
 export async function signOutOfWebsite({
   auth = supabase.auth,
@@ -20,6 +22,7 @@ export async function signOutOfWebsite({
   try { userId = (await auth.getSession())?.data?.session?.user?.id || null; } catch { /* signed out already */ }
   const removedDrafts = userId ? await drafts.clearUser(userId) : 0;
   try { win?.sessionStorage?.removeItem(BUSINESS_WEB_LINK_KEY); } catch { /* private mode */ }
+  clearDashboardTab(win); // F2: the next person to sign in on this browser starts on Home
   let serverConfirmed = true;
   try {
     const { error } = await auth.signOut({ scope: 'local' });
