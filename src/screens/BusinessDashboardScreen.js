@@ -153,6 +153,7 @@ import { countLabel } from '../utils/plural';
 import { bestTimeLine } from '../utils/bestTime';
 import { initialDashboardTab, readDashboardTab, writeDashboardTab } from '../utils/webDashboardTab';
 import ToggleRow from '../components/ToggleRow';
+import AppearancePicker from '../components/AppearancePicker';
 import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
 // Tab, tool, offer-type and duration labels live in ui.bizDash3 (11 languages), keyed by `key`.
 const SECTIONS = [
@@ -6612,6 +6613,13 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
               {showAiAutomation && <BusinessAIAutomationPanel partnerId={selectedPartner.id} partnerName={selectedPartner.name} />}
                 <BusinessNotificationPreferences />
                 {Platform.OS === 'web' && <BusinessEmailNotifications />}
+                {/* F5: the website's appearance (System follows the browser). The phone app sets it in its own Settings. */}
+                {Platform.OS === 'web' && (
+                  <View style={{ marginTop: spacing.md }}>
+                    <Text style={styles.offerTitle} accessibilityRole="header">{t('settings.appearance')}</Text>
+                    <AppearancePicker style={{ marginTop: spacing.xs }} />
+                  </View>
+                )}
 
                 {/* Phase 7 (Business Web, CLAUDE.md) -- Stripe Connect
                     onboarding's native-scheme OAuth return has no web

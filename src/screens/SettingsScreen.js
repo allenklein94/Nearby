@@ -46,6 +46,7 @@ import { showSuccessToast } from '../motion';
 import { clearHiddenSponsors } from '../services/sponsored';
 import { loadSoundCuesEnabled, setSoundCuesEnabled, subscribeSoundCuesEnabled } from '../services/soundCues';
 import { soundCuesSupported } from '../utils/soundCues';
+import AppearancePicker from '../components/AppearancePicker';
 import ToggleRow from '../components/ToggleRow';
 import { PRIMARY_BUTTON } from '../constants/buttonStates';
 function toE164(rawInput) {
@@ -106,7 +107,7 @@ const RELATIONSHIP_SECTIONS = [
 
 export default function SettingsScreen({ navigation, route }) {
   const { isAdmin } = useAuth();
-  const { colors, shadow, isDark, toggleTheme } = useTheme();
+  const { colors, shadow, isDark } = useTheme();
   const { t, language, setLanguage } = useLanguage();
   const styles = getStyles(colors, shadow);
   const [userId, setUserId] = useState(null);
@@ -774,9 +775,8 @@ export default function SettingsScreen({ navigation, route }) {
 
         <Text style={styles.sectionLabel} accessibilityRole="header">{t('settings.appearance')}</Text>
         <View style={styles.card}>
-          <ToggleRow style={styles.settingRow} value={isDark} onValueChange={toggleTheme} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.settings.darkModeA11y')}>
-            <Text style={styles.settingLabel}>{t('settings.darkMode')}</Text>
-          </ToggleRow>
+          {/* F5: System / Light / Dark (System = the default for anyone who never chose). */}
+          <AppearancePicker style={styles.settingRow} />
           {soundCuesSupported(Platform.OS) ? (
             <>
               <View style={styles.divider} />
