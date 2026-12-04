@@ -45,7 +45,7 @@ export default function AgeRangePicker({ min, max, onChange, label: labelProp })
       </View>
       {!(showExact || exactSaved) ? (
         <TouchableOpacity onPress={() => setShowExact(true)} accessibilityRole="button" style={{ marginTop: spacing.sm }}>
-          <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>{t('ui.ageRange.exactAges')}</Text>
+          <Text style={{ color: colors.primaryText, fontSize: 14, fontWeight: '600' }}>{t('ui.ageRange.exactAges')}</Text>
         </TouchableOpacity>
       ) : (
       <>

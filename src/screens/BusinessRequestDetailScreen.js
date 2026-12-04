@@ -1310,7 +1310,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
             no separate card above the offers. */}
         {request && parentPlan && (
           <TouchableOpacity onPress={() => navigation.navigate('PlanDetail', { planId: parentPlan.id })} accessibilityRole="button" accessibilityLabel={t('ui.planDetail.partOf', { title: parentPlan.title || t('ui.planDetail.yourNight') })}>
-            <Text style={{ color: colors.primary, fontWeight: '700', marginBottom: spacing.sm }}>{t('ui.planDetail.partOf', { title: parentPlan.title || t('ui.planDetail.yourNight') })} →</Text>
+            <Text style={{ color: colors.primaryText, fontWeight: '700', marginBottom: spacing.sm }}>{t('ui.planDetail.partOf', { title: parentPlan.title || t('ui.planDetail.yourNight') })} →</Text>
           </TouchableOpacity>
         )}
         {planSummary && (
@@ -1712,7 +1712,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
             <OfferAssembly key={`${o.id}:${o.status === 'pending' ? 'pending' : 'reply'}`} offer={o}>
             <View collapsable={false} ref={(el) => { cardRefs.current[o.id] = el; if (focusOfferId === o.id) focusCardRef.current = el; }} style={[styles.offerCard, focusOfferId === o.id && styles.offerCardFocused]} onLayout={(e) => onOfferLayout(o.id, e)}>
             {/* The finish: one coral outline glow (~300 ms) as the card completes; nothing at all outside an assembly. */}
-            <AssemblyGlow color={colors.primary} radius={radius.lg} inset={focusOfferId === o.id ? 2 : 1} />
+            <AssemblyGlow color={colors.primaryText} radius={radius.lg} inset={focusOfferId === o.id ? 2 : 1} />
             {isVisitConfirmed(o) ? (
               <OfferProgressGlow key={progressKey(o)} play={visitPlayKeys.has(progressKey(o))} color={colors.success} radius={radius.lg} timing={SEQUENCES.visitConfirmed} />
             ) : null}
@@ -1912,7 +1912,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
                     accessibilityLabel={t('ui.requestDetail.markAsDoneA11y')}
                     accessibilityRole="button"
                   >
-                    {actingOfferId === o.id ? <ActivityIndicator color={colors.primary} size="small" /> : <Text style={styles.completeButtonText}>{t('ui.requestDetail.markAsDone')}</Text>}
+                    {actingOfferId === o.id ? <ActivityIndicator color={colors.primaryText} size="small" /> : <Text style={styles.completeButtonText}>{t('ui.requestDetail.markAsDone')}</Text>}
                   </TouchableOpacity>
                   )}
                   <TouchableOpacity
@@ -2081,7 +2081,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
                           accessibilityLabel={t('ui.requestDetail.tryAgainForA11y', { label: entry.label })}
                           accessibilityRole="button"
                         >
-                          {busy ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={styles.addonActionText}>{t('ui.requestDetail.tryAgain')}</Text>}
+                          {busy ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Text style={styles.addonActionText}>{t('ui.requestDetail.tryAgain')}</Text>}
                         </TouchableOpacity>
                       )}
                       {entry.kind === 'addon' && (entry.state === 'pending' || entry.state === 'offered') && (
@@ -2264,11 +2264,11 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
             <Text style={styles.cancelLink}>{t('ui.requestDetail.thisRequestExpiredBeforeA')}</Text>
             {expiredAction === 'reopen' ? (
               <TouchableOpacity onPress={handleReopen} disabled={cancelling} accessibilityLabel={t('ui.requestDetail.reopenThisRequestA11y')} accessibilityRole="button">
-                <Text style={[styles.cancelLink, { color: colors.primary, fontWeight: '700' }]}>{cancelling ? t('ui.requestDetail.reopening') : t('ui.requestDetail.reopenRequest')}</Text>
+                <Text style={[styles.cancelLink, { color: colors.primaryText, fontWeight: '700' }]}>{cancelling ? t('ui.requestDetail.reopening') : t('ui.requestDetail.reopenRequest')}</Text>
               </TouchableOpacity>
             ) : expiredAction === 'ask_again_tomorrow' ? (
               <TouchableOpacity onPress={handleAskAgainTomorrow} accessibilityLabel={t('ui.requestDetail.askAgainTomorrow')} accessibilityRole="button">
-                <Text style={[styles.cancelLink, { color: colors.primary, fontWeight: '700' }]}>{t('ui.requestDetail.askAgainTomorrow')}</Text>
+                <Text style={[styles.cancelLink, { color: colors.primaryText, fontWeight: '700' }]}>{t('ui.requestDetail.askAgainTomorrow')}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -2319,7 +2319,7 @@ const getStyles = (colors) => StyleSheet.create({
   notificationReasonDismiss: { paddingLeft: spacing.sm },
   notificationReasonDismissText: { color: colors.textTertiary, fontSize: 15, fontWeight: '600' },
   widerRadiusButton: { marginTop: spacing.sm, alignSelf: 'flex-start' },
-  widerRadiusButtonText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  widerRadiusButtonText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   // Item 90 ("the Plan itself becomes the source of truth" -- CLAUDE.md):
   // the one real, single canonical plan-state block -- every real
   // participant looking at this same request sees the same title/date/
@@ -2362,7 +2362,7 @@ const getStyles = (colors) => StyleSheet.create({
   planSummaryLine: { ...typography.body, color: colors.textSecondary, marginTop: 2 },
   planSummaryActionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.sm },
   sharePlanCardLink: { alignSelf: 'flex-start' },
-  sharePlanCardLinkText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  sharePlanCardLinkText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   hiddenShareCardWrap: { position: 'absolute', top: -9999, left: -9999, opacity: 0 },
   rawText: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.xs },
   timeline: { marginBottom: spacing.lg },
@@ -2390,7 +2390,7 @@ const getStyles = (colors) => StyleSheet.create({
   offerPrice: { ...typography.body, color: colors.textPrimary, fontWeight: '700', marginBottom: spacing.sm },
   offerViewedIndicator: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.sm },
   completeButton: { borderWidth: 1, borderColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center', marginTop: spacing.xs },
-  completeButtonText: { color: colors.primary, fontWeight: '700' },
+  completeButtonText: { color: colors.primaryText, fontWeight: '700' },
   cancelReservationButton: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center', marginTop: spacing.xs },
   cancelReservationButtonText: { color: colors.danger, fontWeight: '700' },
   cancelLink: { color: colors.textTertiary, fontSize: 14, textAlign: 'center', marginTop: spacing.lg },
@@ -2411,18 +2411,18 @@ const getStyles = (colors) => StyleSheet.create({
   occasionContextText: { ...typography.body, color: colors.textPrimary, fontWeight: '600' },
   groupPlanBannerText: { ...typography.body, color: colors.textPrimary, marginBottom: spacing.xs },
   groupPlanBannerButton: { alignSelf: 'flex-start' },
-  groupPlanBannerButtonText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  groupPlanBannerButtonText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   inviteSomeoneLink: { marginTop: spacing.lg, alignSelf: 'flex-start' },
-  inviteSomeoneLinkText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  inviteSomeoneLinkText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   groupPlanSection: { marginTop: spacing.lg, marginBottom: spacing.md },
   groupPlanSectionTitle: { ...typography.body, color: colors.textPrimary, fontWeight: '700', marginBottom: 2 },
   groupChatLink: { marginTop: spacing.lg, alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   groupChatLinkText: { ...typography.body, color: colors.textPrimary, fontWeight: '700' },
   // "ok do it": same framing GatheringConfirmationScreen's own
   // suggestedInviteeIds header already uses.
-  suggestedInviteeHeader: { ...typography.caption, color: colors.primary, fontWeight: '700', marginBottom: 2 },
+  suggestedInviteeHeader: { ...typography.caption, color: colors.primaryText, fontWeight: '700', marginBottom: 2 },
   helperText: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
-  uberLinkText: { ...typography.body, color: colors.primary, fontWeight: '700', marginBottom: spacing.sm },
+  uberLinkText: { ...typography.body, color: colors.primaryText, fontWeight: '700', marginBottom: spacing.sm },
   candidateRow: {
     backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
     padding: spacing.sm, marginBottom: spacing.xs,
@@ -2439,7 +2439,7 @@ const getStyles = (colors) => StyleSheet.create({
   // spacing/weight as an addon timeline row, no new visual language.
   organizerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 },
   addonRowActions: { flexDirection: 'row', marginTop: spacing.xs, flexWrap: 'wrap' },
-  addonActionText: { ...typography.caption, color: colors.primary, fontWeight: '700', marginRight: spacing.md },
+  addonActionText: { ...typography.caption, color: colors.primaryText, fontWeight: '700', marginRight: spacing.md },
   addonRemoveText: { ...typography.caption, color: colors.textTertiary, fontWeight: '700' },
   // Item 81 ("One Plan can contain multiple businesses," CLAUDE.md): the
   // real chronological timeline row -- a fixed-width time column
@@ -2468,7 +2468,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, marginTop: spacing.sm, backgroundColor: colors.surface,
   },
   timelineFormTimeButton: { marginTop: spacing.sm, alignSelf: 'flex-start' },
-  timelineFormTimeButtonText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  timelineFormTimeButtonText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   timelineFormActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },
   timelineFormSubmitButton: {
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.lg,

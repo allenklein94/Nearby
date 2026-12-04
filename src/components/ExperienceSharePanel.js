@@ -159,7 +159,7 @@ const getStyles = (colors) => StyleSheet.create({
   muted: { color: colors.textSecondary, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   name: { color: colors.textPrimary, fontWeight: '600' },
-  link: { color: colors.primary, fontWeight: '700' },
+  link: { color: colors.primaryText, fontWeight: '700' },
   action: { paddingVertical: spacing.sm },
   picker: { marginTop: spacing.xs },
   input: { ...typography.body, color: colors.textPrimary, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.xs },

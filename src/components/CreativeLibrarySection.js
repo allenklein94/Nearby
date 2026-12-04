@@ -168,8 +168,8 @@ const getStyles = (colors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', marginTop: spacing.md },
   state: { fontWeight: '700', fontSize: 15 },
   detail: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
-  link: { color: colors.primary, fontWeight: '600' },
+  link: { color: colors.primaryText, fontWeight: '600' },
   remove: { color: colors.danger, fontWeight: '600' },
   addButton: { marginTop: spacing.md, alignSelf: 'flex-start', paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary },
-  addText: { color: colors.primary, fontWeight: '600' },
+  addText: { color: colors.primaryText, fontWeight: '600' },
 });

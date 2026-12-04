@@ -93,6 +93,6 @@ const getStyles = (colors) =>
     title: { ...typography.headline, fontSize: 15, color: colors.textPrimary },
     meta: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
     chevron: { color: colors.textTertiary, fontSize: 20 },
-    actionLabel: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+    actionLabel: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
     stateLabel: { color: colors.textTertiary, fontWeight: '600', fontSize: 12 },
   });

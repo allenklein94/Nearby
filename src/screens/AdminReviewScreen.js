@@ -365,7 +365,7 @@ const getStyles = (colors) => StyleSheet.create({
   date: { ...typography.small, color: colors.textTertiary, marginTop: spacing.sm },
   event: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
   empty: { color: colors.textTertiary, textAlign: 'center', marginTop: spacing.xxl },
-  link: { ...typography.caption, color: colors.primary, fontWeight: '700' },
+  link: { ...typography.caption, color: colors.primaryText, fontWeight: '700' },
   photoRow: { gap: spacing.md, paddingVertical: spacing.sm },
   account: { width: 200 },
   photo: { width: 200, height: 200, borderRadius: radius.md, backgroundColor: colors.surface, marginTop: spacing.xs },

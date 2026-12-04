@@ -177,7 +177,7 @@ const getStyles = (colors) => StyleSheet.create({
   chip: { backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   chipText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },
-  chipTextSelected: { color: colors.primary },
+  chipTextSelected: { color: colors.primaryText },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md },
   submitButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
   submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },

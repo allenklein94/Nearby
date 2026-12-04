@@ -189,7 +189,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full,
     marginBottom: spacing.md,
   },
-  badgeText: { color: colors.primary, fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
+  badgeText: { color: colors.primaryText, fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
   title: { ...typography.display, color: colors.textPrimary, marginBottom: spacing.xs },
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.lg },
   featuresCard: {

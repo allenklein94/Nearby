@@ -41,7 +41,7 @@ export default function PlanCompletionRow({
 
   function segmentColor(stage, tappable) {
     if (stage === PLAN_STAGE_DONE) return colors.success;
-    if (tappable && stage !== PLAN_STAGE_DONE) return colors.primary;
+    if (tappable && stage !== PLAN_STAGE_DONE) return colors.primaryText;
     if (stage === PLAN_STAGE_PENDING) return colors.textSecondary;
     return colors.textTertiary;
   }

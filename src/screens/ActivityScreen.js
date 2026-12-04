@@ -603,7 +603,7 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
 
       {!loading && !loadError && activityLoadNotice(loadFailures) && (
         <TouchableOpacity onPress={load} style={{ marginHorizontal: spacing.lg, marginBottom: spacing.sm }} accessibilityRole="button" accessibilityLabel={t('ui.activity.retryA11y')}>
-          <Text style={{ color: colors.textSecondary, fontSize: 13 }}>{activityLoadNotice(loadFailures)} <Text style={{ color: colors.primary, fontWeight: '700' }}>{t('ui.common.tryAgainArrow')}</Text></Text>
+          <Text style={{ color: colors.textSecondary, fontSize: 13 }}>{activityLoadNotice(loadFailures)} <Text style={{ color: colors.primaryText, fontWeight: '700' }}>{t('ui.common.tryAgainArrow')}</Text></Text>
         </TouchableOpacity>
       )}
 
@@ -816,7 +816,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center', lineHeight: 20 },
   emptyActionsRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
-  emptyActionText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  emptyActionText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   // Phase 8 section H (Activity): was a bordered/shadowed radius.lg box per
   // row -- read as a stack of separate cards. Flattened to a plain timeline
   // row (bottom divider only, no fill/border/shadow) per the locked H plan
@@ -832,7 +832,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   lockIconSmall: { position: 'absolute', left: 16, top: 16, fontSize: 18 },
   rowTitle: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14 },
   rowSubtitle: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
-  viewLink: { color: colors.primary, fontWeight: '700', fontSize: 12, marginTop: 4 },
+  viewLink: { color: colors.primaryText, fontWeight: '700', fontSize: 12, marginTop: 4 },
   inlineButton: { backgroundColor: colors.primary, borderRadius: radius.full, width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   inlineButtonDone: { backgroundColor: colors.success },
   declineInlineButton: { backgroundColor: colors.surfaceElevated },

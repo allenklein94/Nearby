@@ -585,7 +585,7 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
 
   function compatibilityColor(score) {
     if (score >= 70) return colors.success;
-    if (score >= 40) return colors.primary;
+    if (score >= 40) return colors.primaryText;
     return colors.textTertiary;
   }
 
@@ -723,7 +723,7 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
         accessibilityLabel={t('ui.dating.filtersA11y', { filtersSummaryText: filtersSummaryText })}
         accessibilityRole="button"
       >
-        <Feather name="sliders" size={14} color={filtersSummaryCount > 0 ? colors.primary : colors.textSecondary} />
+        <Feather name="sliders" size={14} color={filtersSummaryCount > 0 ? colors.primaryText : colors.textSecondary} />
         <Text style={[styles.filtersButtonLabel, filtersSummaryCount > 0 && styles.filtersButtonLabelActive]}>{t('ui.dating.filters')}</Text>
         <Text style={styles.filtersButtonSummary} numberOfLines={1}>{filtersSummaryText}</Text>
       </TouchableOpacity>
@@ -1044,14 +1044,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   filtersButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   filtersButtonLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  filtersButtonLabelActive: { color: colors.primary },
+  filtersButtonLabelActive: { color: colors.primaryText },
   filtersButtonSummary: { color: colors.textTertiary, fontSize: 13, maxWidth: 180 },
   emptyState: { alignItems: 'center', paddingTop: spacing.xxl, paddingHorizontal: spacing.xl },
   emptyEmoji: { fontSize: 40, marginBottom: spacing.md },
   emptyTitle: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.xs },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center' },
   emptyActionsRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
-  emptyActionText: { ...typography.body, color: colors.primary, fontWeight: '700', marginTop: spacing.md },
+  emptyActionText: { ...typography.body, color: colors.primaryText, fontWeight: '700', marginTop: spacing.md },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -1084,7 +1084,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   compatText: { fontSize: 12, fontWeight: '700' },
   proximityRow: { marginBottom: spacing.xs },
   proximityText: { ...typography.small, color: colors.textTertiary },
-  viewOnMapText: { color: colors.primary, fontSize: 12, fontWeight: '700', marginTop: 2 },
+  viewOnMapText: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginTop: 2 },
   overviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.lg },
   overviewTitle: { ...typography.headline, color: colors.textPrimary },
   overviewClose: { color: colors.textTertiary, fontSize: 20 },
@@ -1110,7 +1110,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flex: 1,
     alignItems: 'center',
   },
-  waveButtonText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  waveButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   moreButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
   moreButtonText: { color: colors.textTertiary, fontSize: 20, fontWeight: '700' },
   undoBanner: {
@@ -1120,5 +1120,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
   },
   undoText: { color: colors.background, fontSize: 14, fontWeight: '600' },
-  undoButton: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  undoButton: { color: colors.primaryOnInverse, fontSize: 14, fontWeight: '700' }, // F4: coral on the inverted (textPrimary) banner
 });

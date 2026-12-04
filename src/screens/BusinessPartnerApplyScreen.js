@@ -679,7 +679,7 @@ export default function BusinessPartnerApplyScreen({ navigation, route }) {
             accessibilityLabel="Let AI help fill this in"
           >
             {classifying ? (
-              <ActivityIndicator color={colors.primary} />
+              <ActivityIndicator color={colors.primaryText} />
             ) : (
               <Text style={styles.aiButtonText}>✨ Let AI help fill this in</Text>
             )}
@@ -1146,14 +1146,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   resultName: { ...typography.body, color: colors.textPrimary, fontWeight: '700' },
   resultAddress: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
   locationRow: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm },
-  locationRowText: { ...typography.body, color: colors.primary, fontWeight: '600' },
+  locationRowText: { ...typography.body, color: colors.primaryText, fontWeight: '600' },
   emptyText: { ...typography.caption, color: colors.textTertiary, marginTop: spacing.md, textAlign: 'center' },
   manualLink: { marginTop: spacing.lg, alignItems: 'center' },
-  manualLinkText: { ...typography.body, color: colors.primary, fontWeight: '600' },
-  backLink: { ...typography.body, color: colors.primary, fontWeight: '600', marginBottom: spacing.md },
+  manualLinkText: { ...typography.body, color: colors.primaryText, fontWeight: '600' },
+  backLink: { ...typography.body, color: colors.primaryText, fontWeight: '600', marginBottom: spacing.md },
   confirmBanner: { backgroundColor: colors.primaryMuted, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, borderWidth: 1.5, borderColor: colors.primary },
   confirmTitle: { ...typography.headline, color: colors.textPrimary },
   confirmSubtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   aiButton: { ...PRIMARY_BUTTON, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.primary, alignItems: 'center', marginTop: spacing.sm },
-  aiButtonText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  aiButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
 });

@@ -54,7 +54,7 @@ export default function GatheringStatusBadge({ status, label, variant = 'pill', 
 
   const { bg, fg } =
     meta.tone === 'active'
-      ? { bg: colors.primaryMuted, fg: colors.primary }
+      ? { bg: colors.primaryMuted, fg: colors.primaryText }
       : meta.tone === 'pending'
       ? { bg: colors.surfaceElevated, fg: colors.textSecondary }
       : { bg: colors.surfaceElevated, fg: colors.textTertiary };

@@ -120,6 +120,6 @@ const getStyles = (colors) => StyleSheet.create({
   sendButtonSent: { backgroundColor: colors.success },
   sendButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   emptyText: { color: colors.textTertiary, textAlign: 'center', paddingVertical: spacing.xl, lineHeight: 20 },
-  retry: { color: colors.primary, textAlign: 'center', fontSize: 14, fontWeight: '600', paddingVertical: spacing.xl },
+  retry: { color: colors.primaryText, textAlign: 'center', fontSize: 14, fontWeight: '600', paddingVertical: spacing.xl },
   closeText: { color: colors.textTertiary, textAlign: 'center', fontSize: 14 },
 });

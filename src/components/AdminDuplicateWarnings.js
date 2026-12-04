@@ -75,7 +75,7 @@ function getStyles(colors) {
     row: { marginTop: spacing.sm },
     line: { color: colors.textPrimary, fontSize: 13 },
     muted: { color: colors.textTertiary, fontSize: 12 },
-    action: { color: colors.primary, fontWeight: '700', fontSize: 13, marginTop: 4 },
+    action: { color: colors.primaryText, fontWeight: '700', fontSize: 13, marginTop: 4 },
     input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: spacing.xs, color: colors.textPrimary, marginTop: 4, fontSize: 13 },
   });
 }

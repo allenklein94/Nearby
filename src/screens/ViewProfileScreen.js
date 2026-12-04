@@ -239,7 +239,7 @@ export default function ViewProfileScreen({ route, navigation }) {
               accessibilityLabel={t('ui.viewProfile.reportOrBlockA11y', { name: data?.display_name || t('ui.viewProfile.thisPersonA11y') })}
               accessibilityRole="button"
             >
-              <Text style={{ color: colors.primary, fontSize: 20 }}>⋯</Text>
+              <Text style={{ color: colors.primaryText, fontSize: 20 }}>⋯</Text>
             </TouchableOpacity>
           ) : null,
       });
@@ -358,7 +358,7 @@ export default function ViewProfileScreen({ route, navigation }) {
 
   const badges = [
     profile.id_verified && { icon: '✓', label: t('ui.viewProfile.badge.verified'), color: colors.success },
-    profile.is_premium && { icon: '✨', label: t('ui.viewProfile.badge.premium'), color: colors.primary },
+    profile.is_premium && { icon: '✨', label: t('ui.viewProfile.badge.premium'), color: colors.primaryText },
     isNewHere(profile.created_at) && { icon: '🌱', label: t('ui.viewProfile.badge.newHere'), color: colors.textSecondary },
   ].filter(Boolean);
 
@@ -399,7 +399,7 @@ export default function ViewProfileScreen({ route, navigation }) {
 
   function compatibilityColor(score) {
     if (score >= 70) return colors.success;
-    if (score >= 40) return colors.primary;
+    if (score >= 40) return colors.primaryText;
     return colors.textTertiary;
   }
 
@@ -820,7 +820,7 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, padding: spacing.sm,
     marginBottom: spacing.md, alignSelf: 'flex-start',
   },
-  intentionText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  intentionText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   intentionChangeText: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
   badgesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.md },
   badge: {
@@ -856,14 +856,14 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
     borderRadius: radius.full,
   },
-  interestChipText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  interestChipText: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
   addFriendButton: {
     alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.primary,
     borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
     marginBottom: spacing.md,
   },
   addFriendButtonSent: { borderColor: colors.success },
-  addFriendButtonText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  addFriendButtonText: { color: colors.primaryText, fontSize: 12, fontWeight: '700' },
   justConnectedToast: { color: colors.success, fontSize: 13, fontWeight: '700', marginBottom: spacing.xs },
   friendRequestRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   messageButton: {
@@ -873,7 +873,7 @@ const getStyles = (colors) => StyleSheet.create({
   },
   messageButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   chemistryDiaryLink: { alignSelf: 'flex-start', marginBottom: spacing.md },
-  chemistryDiaryLinkText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
+  chemistryDiaryLinkText: { color: colors.primaryText, fontSize: 13, fontWeight: '600' },
   mutualFriendsText: { color: colors.textSecondary, fontSize: 13, marginBottom: spacing.sm },
   upcomingOccasionsBlock: { marginBottom: spacing.sm },
   emptyText: { color: colors.textTertiary, textAlign: 'center', marginTop: spacing.xxl },

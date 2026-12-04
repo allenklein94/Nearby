@@ -99,7 +99,7 @@ function VoiceBubble({ audioPath, isMe, colors }) {
       accessibilityRole="button"
     >
       {loading ? (
-        <ActivityIndicator size="small" color={isMe ? '#fff' : colors.primary} />
+        <ActivityIndicator size="small" color={isMe ? '#fff' : colors.primaryText} />
       ) : (
         <Text style={{ fontSize: 18 }}>{playing ? '⏸' : '▶️'}</Text>
       )}
@@ -343,7 +343,7 @@ export default function ChatScreen({ route, navigation }) {
             accessibilityLabel={t('ui.chat.chatOptionsA11y')}
             accessibilityRole="button"
           >
-            <Text style={{ color: colors.primary, fontSize: 20 }}>⋯</Text>
+            <Text style={{ color: colors.primaryText, fontSize: 20 }}>⋯</Text>
           </TouchableOpacity>
         </View>
       ),
@@ -439,7 +439,7 @@ export default function ChatScreen({ route, navigation }) {
               accessibilityLabel={t('ui.chat.chatOptionsA11y')}
               accessibilityRole="button"
             >
-              <Text style={{ color: colors.primary, fontSize: 20 }}>⋯</Text>
+              <Text style={{ color: colors.primaryText, fontSize: 20 }}>⋯</Text>
             </TouchableOpacity>
           </View>
         ),
@@ -1213,7 +1213,7 @@ export default function ChatScreen({ route, navigation }) {
                 accessibilityRole="button"
               >
                 {loadingIcebreaker ? (
-                  <ActivityIndicator color={colors.primary} />
+                  <ActivityIndicator color={colors.primaryText} />
                 ) : (
                   <Text style={styles.icebreakerEmptyText}>{t('ui.chat.getAnAiIcebreakerSuggestion')}</Text>
                 )}
@@ -1277,7 +1277,7 @@ export default function ChatScreen({ route, navigation }) {
                   <TouchableOpacity accessibilityRole="button" onLongPress={() => showReactionPicker(item.id)} activeOpacity={0.85}>
                     {mediaUrls[item.id] === undefined ? (
                       <View style={[styles.gifBubble, { justifyContent: 'center', alignItems: 'center' }]}>
-                        <ActivityIndicator color={colors.primary} />
+                        <ActivityIndicator color={colors.primaryText} />
                       </View>
                     ) : mediaUrls[item.id] === null ? (
                       <View style={[styles.gifBubble, { justifyContent: 'center', alignItems: 'center', padding: spacing.md }]}>
@@ -1425,7 +1425,7 @@ export default function ChatScreen({ route, navigation }) {
                 accessibilityLabel={t('ui.chat.getAnAiIcebreakerSuggestionA11y')}
                 accessibilityRole="button"
               >
-                {loadingIcebreaker ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={styles.icebreakerButtonText}>✨</Text>}
+                {loadingIcebreaker ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Text style={styles.icebreakerButtonText}>✨</Text>}
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -1480,7 +1480,7 @@ export default function ChatScreen({ route, navigation }) {
                 accessibilityLabel={t('ui.chat.recordAVoiceMessageA11y')}
                 accessibilityRole="button"
               >
-                {uploadingVoice ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={{ fontSize: 18 }}>🎤</Text>}
+                {uploadingVoice ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Text style={{ fontSize: 18 }}>🎤</Text>}
               </TouchableOpacity>
             )}
           </View>
@@ -1541,7 +1541,7 @@ const getStyles = (colors) => StyleSheet.create({
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center', paddingHorizontal: spacing.xl },
   firstMessageHint: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm, fontWeight: '600' },
   icebreakerEmptyButton: { marginTop: spacing.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary },
-  icebreakerEmptyText: { color: colors.primary, fontWeight: '600', fontSize: 13 },
+  icebreakerEmptyText: { color: colors.primaryText, fontWeight: '600', fontSize: 13 },
   bubbleRow: { marginBottom: spacing.md, maxWidth: '78%' },
   rowLeft: { alignSelf: 'flex-start' },
   rowRight: { alignSelf: 'flex-end' },
@@ -1567,7 +1567,7 @@ const getStyles = (colors) => StyleSheet.create({
     padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
   },
   stalledText: { color: colors.textSecondary, fontSize: 13, flex: 1 },
-  stalledLink: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  stalledLink: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
   typingRow: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xs },
   typingBubble: { backgroundColor: colors.surfaceElevated, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, alignSelf: 'flex-start' },
   typingText: { color: colors.textTertiary, fontSize: 12, fontStyle: 'italic' },
@@ -1614,7 +1614,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.sm,
     marginLeft: spacing.sm,
   },
-  sendText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+  sendText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   micButton: {
     justifyContent: 'center', alignItems: 'center',
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginLeft: spacing.sm,

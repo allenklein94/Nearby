@@ -120,7 +120,7 @@ export default function SharedPlaylistScreen({ route }) {
           onChangeText={handleSearch}
           accessibilityLabel={t('ui.sharedPlaylist.searchSpotifyForASongA11y')}
         />
-        {searching && <ActivityIndicator color={colors.primary} style={{ marginRight: spacing.sm }} />}
+        {searching && <ActivityIndicator color={colors.primaryText} style={{ marginRight: spacing.sm }} />}
       </View>
 
       {searchResults.length > 0 ? (
@@ -147,7 +147,7 @@ export default function SharedPlaylistScreen({ route }) {
                 <Text style={styles.resultName} numberOfLines={1}>{item.name}</Text>
                 <Text style={styles.resultArtist} numberOfLines={1}>{item.artist}</Text>
               </View>
-              {adding === item.id ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.addIcon}>+</Text>}
+              {adding === item.id ? <ActivityIndicator color={colors.primaryText} /> : <Text style={styles.addIcon}>+</Text>}
             </TouchableOpacity>
             </View>
           )}
@@ -211,7 +211,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   resultArtPlaceholder: {},
   resultName: { color: colors.textPrimary, fontWeight: '700', fontSize: 14 },
   resultArtist: { color: colors.textTertiary, fontSize: 12 },
-  addIcon: { color: colors.primary, fontSize: 22, fontWeight: '300', width: 28, textAlign: 'center' },
+  addIcon: { color: colors.primaryText, fontSize: 22, fontWeight: '300', width: 28, textAlign: 'center' },
   emptyState: { alignItems: 'center', paddingTop: spacing.xxl },
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { color: colors.textTertiary, textAlign: 'center' },

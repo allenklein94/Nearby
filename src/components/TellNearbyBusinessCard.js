@@ -260,7 +260,7 @@ const getStyles = (colors) => StyleSheet.create({
   chipNew: { borderColor: colors.primary },
   chipOff: { opacity: 0.45 },
   chipTextOff: { textDecorationLine: 'line-through' },
-  link: { color: colors.primary, fontSize: 13, fontWeight: '600', marginTop: spacing.sm },
+  link: { color: colors.primaryText, fontSize: 13, fontWeight: '600', marginTop: spacing.sm },
   chipText: { color: colors.textPrimary, fontSize: 13 },
   row: { flexDirection: 'row', alignItems: 'center' },
   savedText: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.sm },

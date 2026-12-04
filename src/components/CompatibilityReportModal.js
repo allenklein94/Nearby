@@ -242,7 +242,7 @@ const getStyles = (colors) => StyleSheet.create({
     borderWidth: 1, borderColor: colors.primary, borderRadius: radius.full,
     paddingVertical: spacing.sm, alignItems: 'center', marginBottom: spacing.md,
   },
-  introButtonText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  introButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   introCard: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, padding: spacing.md,
     marginBottom: spacing.md,
@@ -251,7 +251,7 @@ const getStyles = (colors) => StyleSheet.create({
   sectionLabel: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.sm, marginTop: spacing.md, textTransform: 'uppercase', letterSpacing: 0.5 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   matchChip: { backgroundColor: colors.primaryMuted, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  matchChipText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  matchChipText: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   rowLabel: { color: colors.textSecondary, fontSize: 14 },
   rowValueMatch: { color: colors.success, fontWeight: '700', fontSize: 14 },

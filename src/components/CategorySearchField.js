@@ -66,6 +66,6 @@ const getStyles = (colors) => StyleSheet.create({
   clear: { marginLeft: spacing.sm, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   clearText: { color: colors.textSecondary, fontSize: 16, fontWeight: '700' },
   toggle: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }, // + hitSlop 6 above/below = 44 px touch target
-  toggleText: { color: colors.primary, fontSize: 14, fontWeight: '600' },
+  toggleText: { color: colors.primaryText, fontSize: 14, fontWeight: '600' },
   noMatch: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.xs },
 });

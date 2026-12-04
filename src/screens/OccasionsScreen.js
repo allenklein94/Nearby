@@ -966,7 +966,7 @@ const getStyles = (colors) => StyleSheet.create({
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { color: colors.textTertiary, textAlign: 'center' },
   emptyPlanButton: { marginTop: spacing.md },
-  emptyPlanButtonText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  emptyPlanButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   personHeader: { ...typography.bodyBold, color: colors.textPrimary, marginBottom: spacing.xs, fontSize: 15 },
   card: {
     flexDirection: 'row', alignItems: 'center',
@@ -996,7 +996,7 @@ const getStyles = (colors) => StyleSheet.create({
   },
   chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   chipText: { color: colors.textSecondary, fontSize: 13 },
-  chipTextSelected: { color: colors.primary, fontWeight: '700' },
+  chipTextSelected: { color: colors.primaryText, fontWeight: '700' },
   input: {
     backgroundColor: colors.surfaceElevated, color: colors.textPrimary, borderRadius: radius.md,
     padding: spacing.sm, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.sm,
@@ -1011,8 +1011,8 @@ const getStyles = (colors) => StyleSheet.create({
   addButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xs },
   addButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   calendarSectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },
-  calendarManageLink: { color: colors.primary, fontWeight: '600', fontSize: 13 },
-  calendarActionPrimary: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  calendarManageLink: { color: colors.primaryText, fontWeight: '600', fontSize: 13 },
+  calendarActionPrimary: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   modalSheet: {
     backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,

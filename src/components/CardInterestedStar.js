@@ -24,7 +24,7 @@ export default function CardInterestedStar({ title, on, flashKey, onPress, color
         flashKey={flashKey}
         label={on ? '★' : '☆'}
         savedLabel="✓"
-        style={[styles.glyph, { color: on ? colors.primary : (color ?? colors.textTertiary) }]}
+        style={[styles.glyph, { color: on ? colors.primaryText : (color ?? colors.textTertiary) }]}
       />
     </TouchableOpacity>
   );

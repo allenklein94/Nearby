@@ -680,10 +680,10 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // the real primary action on this screen.
   followButton: { ...PRIMARY_BUTTON, flex: 1, borderWidth: 1, borderColor: colors.primary, alignItems: 'center' },
   followingButton: { backgroundColor: colors.surface, borderColor: colors.border },
-  followButtonText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+  followButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   followingButtonText: { color: colors.textSecondary },
   messageButton: { ...PRIMARY_BUTTON, flex: 1, borderWidth: 1, borderColor: colors.primary, alignItems: 'center' },
-  messageButtonText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+  messageButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   // Item 37: the real primary, context-aware CTA for "looking at a
   // business" -- filled coral, same treatment followButton used to have.
   planHereButton: {

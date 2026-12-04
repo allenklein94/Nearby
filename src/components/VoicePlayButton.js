@@ -70,7 +70,7 @@ export default function VoicePlayButton({ getUrl, label: labelProp, style, iconS
       accessibilityRole="button"
     >
       {loading ? (
-        <ActivityIndicator size="small" color={colors.primary} />
+        <ActivityIndicator size="small" color={colors.primaryText} />
       ) : (
         <Text style={{ fontSize: iconSize }}>{playing ? '⏸' : '▶️'}</Text>
       )}

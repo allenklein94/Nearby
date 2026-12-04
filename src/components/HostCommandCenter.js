@@ -163,7 +163,7 @@ const getStyles = (colors) => StyleSheet.create({
   inviteRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 3, gap: spacing.sm },
   inviteName: { color: colors.textPrimary, fontSize: 14, flexShrink: 1 },
   inviteStatus: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  link: { color: colors.primary, fontSize: 13, fontWeight: '600', marginTop: spacing.xs },
+  link: { color: colors.primaryText, fontSize: 13, fontWeight: '600', marginTop: spacing.xs },
   actionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   actionChip: {
     borderWidth: 1, borderColor: colors.border, borderRadius: radius.full,

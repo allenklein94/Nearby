@@ -195,7 +195,7 @@ const getStyles = (colors) => StyleSheet.create({
   modeToggleButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   modeToggleIcon: { fontSize: 16 },
   modeToggleText: { color: colors.textSecondary, fontWeight: '700', fontSize: 14 },
-  modeToggleTextActive: { color: colors.primary },
+  modeToggleTextActive: { color: colors.primaryText },
   groupChatsRow: { paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   groupChatChip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full,

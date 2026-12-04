@@ -44,5 +44,5 @@ const styles = (colors, spacing, typography) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   name: { color: colors.textPrimary, fontWeight: '600' },
   context: { color: colors.textSecondary, marginTop: 2 },
-  action: { color: colors.primary, fontWeight: '600', marginLeft: spacing.sm },
+  action: { color: colors.primaryText, fontWeight: '600', marginLeft: spacing.sm },
 });

@@ -1226,7 +1226,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   participantsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm },
   participantChip: { backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   participantText: { color: colors.textSecondary, fontSize: 12 },
-  inviteMoreLink: { color: colors.primary, fontWeight: '700', fontSize: 13, marginBottom: spacing.xs },
+  inviteMoreLink: { color: colors.primaryText, fontWeight: '700', fontSize: 13, marginBottom: spacing.xs },
   inviteMorePanel: {
     backgroundColor: colors.surfaceElevated, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginTop: spacing.xs,
@@ -1244,7 +1244,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   voteButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 12 },
   voteButtonTextActive: { color: '#fff' },
   decideLink: { paddingHorizontal: spacing.sm, paddingVertical: 6 },
-  decideLinkText: { color: colors.primary, fontWeight: '700', fontSize: 12 },
+  decideLinkText: { color: colors.primaryText, fontWeight: '700', fontSize: 12 },
   proposeCard: {
     backgroundColor: colors.surfaceElevated, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginTop: spacing.md,

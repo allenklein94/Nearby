@@ -276,7 +276,7 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
   // not real logic worth extracting into its own module.
   function compatibilityColor(score) {
     if (score >= 70) return colors.success;
-    if (score >= 40) return colors.primary;
+    if (score >= 40) return colors.primaryText;
     return colors.textTertiary;
   }
 
@@ -642,7 +642,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   modeSwitchButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   modeSwitchText: { ...typography.small, color: colors.textSecondary, fontWeight: '600' },
-  modeSwitchTextActive: { color: colors.primary },
+  modeSwitchTextActive: { color: colors.primaryText },
   // Taxonomy Post-Implementation Audit remediation (CLAUDE.md, Aug 28
   // 2026), item 4: values copied verbatim from DiscoveryScreen.js's own
   // accordionContainer/accordionHeader/accordionHeaderLabel/
@@ -669,8 +669,8 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   filterChip: { borderRadius: radius.full, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   filterChipText: { ...typography.small, color: colors.textSecondary },
-  filterChipTextActive: { color: colors.primary, fontWeight: '600' },
-  customizeLink: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  filterChipTextActive: { color: colors.primaryText, fontWeight: '600' },
+  customizeLink: { color: colors.primaryText, fontSize: 12, fontWeight: '700' },
   explainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.xl },
   explainerEmoji: { fontSize: 48, marginBottom: spacing.md },
   explainerTitle: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.sm },

@@ -76,7 +76,7 @@ function UpdateRequired({ snap }) {
         {web ? null : (
           <Pressable onPress={check} disabled={snap.checking} accessibilityRole="button" style={styles.secondary}
             accessibilityState={{ busy: !!snap.checking, disabled: !!snap.checking }}>
-            <Text style={[styles.secondaryText, { color: colors.primary }]}>
+            <Text style={[styles.secondaryText, { color: colors.primaryText }]}>
               {snap.checking ? t('ui.appUpdate.checking') : t('ui.appUpdate.checkAgain')}
             </Text>
           </Pressable>
@@ -102,7 +102,7 @@ function OptionalUpdateNotice({ url }) {
         <Text style={[styles.noticeText, { color: colors.textPrimary }]}>{t('ui.appUpdate.optionalTitle')}</Text>
         {web || url ? (
           <Pressable onPress={() => openUpdate(url)} accessibilityRole="button" hitSlop={8} style={styles.noticeAction}>
-            <Text style={[styles.noticeActionText, { color: colors.primary }]}>
+            <Text style={[styles.noticeActionText, { color: colors.primaryText }]}>
               {web ? t('ui.appUpdate.reloadButton') : t('ui.appUpdate.optionalUpdate')}
             </Text>
           </Pressable>

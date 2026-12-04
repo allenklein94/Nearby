@@ -93,10 +93,10 @@ const getStyles = (colors, bordered) => StyleSheet.create({
   container: bordered
     ? { backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary, padding: spacing.md }
     : { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  kicker: { ...typography.caption, color: colors.primary, fontWeight: '700', marginBottom: 2 },
+  kicker: { ...typography.caption, color: colors.primaryText, fontWeight: '700', marginBottom: 2 },
   venue: { ...typography.body, color: colors.textPrimary, fontWeight: '700' },
   sub: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   desc: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
   linkRow: { marginTop: spacing.xs },
-  link: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  link: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
 });

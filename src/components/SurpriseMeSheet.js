@@ -111,7 +111,7 @@ function getStyles(colors) {
     },
     chipActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
     chipText: { color: colors.textSecondary, fontWeight: '600', fontSize: 13 },
-    chipTextActive: { color: colors.primary },
+    chipTextActive: { color: colors.primaryText },
     submitButton: {
       ...PRIMARY_BUTTON,
       backgroundColor: colors.primary, alignItems: 'center',

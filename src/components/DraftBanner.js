@@ -16,7 +16,7 @@ export default function DraftBanner({ savedAt, what = 'draft', onContinue, onDis
       <Text style={[styles.title, { color: colors.textPrimary }]}>{lead}{ago ? ` ${t('ui.shared.draft.savedAgo', { ago })}` : ''}</Text>
       <View style={styles.row}>
         <TouchableOpacity onPress={onContinue} accessibilityRole="button" accessibilityLabel={t('ui.shared.draft.continue')}>
-          <Text style={[styles.primary, { color: colors.primary }]}>{t('ui.shared.draft.continue')}</Text>
+          <Text style={[styles.primary, { color: colors.primaryText }]}>{t('ui.shared.draft.continue')}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onDiscard} accessibilityRole="button" accessibilityLabel={t('ui.shared.draft.startOver')}>
           <Text style={[styles.secondary, { color: colors.textSecondary }]}>{t('ui.shared.draft.startOver')}</Text>

@@ -181,5 +181,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   buttonRow: { position: 'absolute', bottom: spacing.xl, flexDirection: 'row', gap: spacing.xl, alignItems: 'center' },
   emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
   emptyEmoji: { fontSize: 40, marginBottom: spacing.md },
-  emptyActionText: { ...typography.body, color: colors.primary, fontWeight: '700', marginTop: spacing.md },
+  emptyActionText: { ...typography.body, color: colors.primaryText, fontWeight: '700', marginTop: spacing.md },
 });

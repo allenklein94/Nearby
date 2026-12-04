@@ -4255,11 +4255,11 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                       accessibilityRole="button"
                     >
                       {postingMoment ? (
-                        <ActivityIndicator color={colors.primary} />
+                        <ActivityIndicator color={colors.primaryText} />
                       ) : entitlements && !hasEntitlement(entitlements, 'business_moments') ? (
-                        <Text style={[styles.postUpdateButtonText, { color: colors.primary }]}>{t('ui.bizDash1.postAMomentGrowthFeature')}</Text>
+                        <Text style={[styles.postUpdateButtonText, { color: colors.primaryText }]}>{t('ui.bizDash1.postAMomentGrowthFeature')}</Text>
                       ) : (
-                        <Text style={[styles.postUpdateButtonText, { color: colors.primary }]}>{t('ui.bizDash1.postAMomentVisible24h')}</Text>
+                        <Text style={[styles.postUpdateButtonText, { color: colors.primaryText }]}>{t('ui.bizDash1.postAMomentVisible24h')}</Text>
                       )}
                     </TouchableOpacity>
                   )}
@@ -4584,7 +4584,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                         {expandedMemberId === m.user_id && (
                           <View style={styles.memberHistoryPanel}>
                             {loadingMemberHistory && !memberHistories[m.user_id] ? (
-                              <ActivityIndicator color={colors.primary} size="small" />
+                              <ActivityIndicator color={colors.primaryText} size="small" />
                             ) : (
                               (memberHistories[m.user_id] ?? []).map((g) => (
                                 <Text key={g.gathering_id} style={styles.memberHistoryLine}>
@@ -4791,7 +4791,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                               {v.actions.map((a) => (
                                 <TouchableOpacity key={a} disabled={busySubmissionId === sub.id} onPress={() => handleSubmissionAction(sub, a)} accessibilityRole="button"
                                   accessibilityLabel={a === 'retry' ? t('ui.bizDash2.tryAgainA11y') : a === 'edit' ? t('ui.bizDash2.editAndResendA11y') : t('ui.bizDash2.dismissA11y')}>
-                                  <Text style={{ color: a === 'dismiss' ? colors.textSecondary : colors.primary, fontWeight: '700' }}>
+                                  <Text style={{ color: a === 'dismiss' ? colors.textSecondary : colors.primaryText, fontWeight: '700' }}>
                                     {a === 'retry' ? t('ui.bizDash2.tryAgain') : a === 'edit' ? t('ui.bizDash2.editAndResend') : t('ui.bizDash2.dismiss')}
                                   </Text>
                                 </TouchableOpacity>
@@ -4832,7 +4832,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   <View style={{ alignItems: 'center', paddingVertical: spacing.md }}>
                     <EmptyCopy id="business_opportunities" />
                     <TouchableOpacity onPress={() => openPostAvailabilityModal()} accessibilityRole="button" accessibilityLabel={t('ui.bizDash2.postAvailabilitySoNearbyCanA11y')} style={{ marginTop: spacing.sm }}>
-                      <Text style={{ color: colors.primary, fontWeight: '700' }}>{t('ui.bizDash2.postAvailability')}</Text>
+                      <Text style={{ color: colors.primaryText, fontWeight: '700' }}>{t('ui.bizDash2.postAvailability')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
@@ -5142,7 +5142,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                         accessibilityLabel={t('ui.bizDash2.viewOpportunitiesA11y')}
                         accessibilityRole="button"
                       >
-                        <Text style={{ color: colors.primary, fontWeight: '600', fontSize: 14 }}>{t('ui.bizDash2.viewOpportunities')}</Text>
+                        <Text style={{ color: colors.primaryText, fontWeight: '600', fontSize: 14 }}>{t('ui.bizDash2.viewOpportunities')}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -7040,7 +7040,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   accessibilityRole="button"
                   accessibilityLabel={editLogoUrlInput ? t('ui.bizHelp.logo.replace') : t('ui.bizHelp.logo.upload')}
                 >
-                  <Text style={{ color: colors.primary, fontWeight: '600' }}>
+                  <Text style={{ color: colors.primaryText, fontWeight: '600' }}>
                     {uploadingLogo ? t('ui.bizHelp.logo.uploading') : editLogoUrlInput ? t('ui.bizHelp.logo.replace') : t('ui.bizHelp.logo.upload')}
                   </Text>
                 </TouchableOpacity>
@@ -7620,7 +7620,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   accessibilityRole="button"
                   accessibilityLabel={t('ui.bizDash3.useSuggestedTitleA11y', { occasionOfferTitleSuggestion: occasionOfferTitleSuggestion })}
                 >
-                  <Text style={[styles.offerDescription, { color: colors.primary, marginBottom: 0 }]}>{t('ui.bizDash3.use', { occasionOfferTitleSuggestion: occasionOfferTitleSuggestion })}</Text>
+                  <Text style={[styles.offerDescription, { color: colors.primaryText, marginBottom: 0 }]}>{t('ui.bizDash3.use', { occasionOfferTitleSuggestion: occasionOfferTitleSuggestion })}</Text>
                 </TouchableOpacity>
               )}
               <TextInput
@@ -7640,7 +7640,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   accessibilityRole="button"
                   accessibilityLabel={t('ui.bizDash3.seeItInPlainLanguageA11y')}
                 >
-                  <Text style={{ color: colors.primary, fontWeight: '600' }}>{requestingPlainLanguage ? t('ui.bizDash3.rewording') : t('ui.bizDash3.seeItInPlainLanguage')}</Text>
+                  <Text style={{ color: colors.primaryText, fontWeight: '600' }}>{requestingPlainLanguage ? t('ui.bizDash3.rewording') : t('ui.bizDash3.seeItInPlainLanguage')}</Text>
                 </TouchableOpacity>
               ) : null}
               {plainLanguageSuggestion?.none ? (
@@ -7656,7 +7656,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     <Text style={[styles.offerDescription, { marginBottom: 0, color: colors.textSecondary }]}>{t('ui.bizDash3.yourPriceDiscountTimesAnd')}</Text>
                     <View style={{ flexDirection: 'row', marginTop: spacing.xs }}>
                       <TouchableOpacity onPress={applyPlainLanguageSuggestion} style={{ marginRight: spacing.md }} accessibilityRole="button" accessibilityLabel={t('ui.bizDash3.useThisWordingA11y')}>
-                        <Text style={{ color: colors.primary, fontWeight: '600' }}>{t('ui.bizDash3.useThisWording')}</Text>
+                        <Text style={{ color: colors.primaryText, fontWeight: '600' }}>{t('ui.bizDash3.useThisWording')}</Text>
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => setPlainLanguageSuggestion(null)} accessibilityRole="button" accessibilityLabel={t('ui.bizDash3.keepMyWordingA11y')}>
                         <Text style={{ color: colors.textSecondary, fontWeight: '600' }}>{t('ui.bizDash3.keepMine')}</Text>
@@ -7808,7 +7808,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   accessibilityRole="button"
                   accessibilityLabel={t('ui.bizDash3.readThisForMeFillsA11y')}
                 >
-                  <Text style={{ color: colors.primary, fontWeight: '600' }}>{readingCreative ? t('ui.bizDash3.reading') : t('ui.bizDash3.readThisForMe')}</Text>
+                  <Text style={{ color: colors.primaryText, fontWeight: '600' }}>{readingCreative ? t('ui.bizDash3.reading') : t('ui.bizDash3.readThisForMe')}</Text>
                 </TouchableOpacity>
               ) : null}
               {creativeDetected?.none ? (
@@ -8785,7 +8785,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   sectionTabActive: { backgroundColor: colors.primaryMuted },
   sectionTabIcon: { fontSize: 16 },
   sectionTabLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', marginTop: 2 },
-  sectionTabLabelActive: { color: colors.primary },
+  sectionTabLabelActive: { color: colors.primaryText },
   welcomeCard: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
     padding: spacing.md, marginBottom: spacing.lg,
@@ -8811,14 +8811,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.lg,
   },
-  briefBestOpportunity: { color: colors.primary, fontWeight: '700', fontSize: 14, marginTop: spacing.sm },
+  briefBestOpportunity: { color: colors.primaryText, fontWeight: '700', fontSize: 14, marginTop: spacing.sm },
   briefSuggestion: { color: colors.textSecondary, fontSize: 13, fontStyle: 'italic' },
   welcomeCardHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   welcomeCardTitle: { ...typography.headline, color: colors.textPrimary },
   welcomeCardClose: { color: colors.textTertiary, fontSize: 16, fontWeight: '700', paddingLeft: spacing.sm },
   welcomeCardBody: { color: colors.textSecondary, fontSize: 14, marginTop: spacing.xs, marginBottom: spacing.md },
   welcomeCardStep: { paddingVertical: spacing.xs },
-  welcomeCardStepText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  welcomeCardStepText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   sectionHeader: { ...typography.caption, color: colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   statCard: {
@@ -8851,7 +8851,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     alignItems: 'center', marginTop: spacing.xl,
   },
   postUpdateButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  viewProfileLink: { color: colors.primary, fontWeight: '600', fontSize: 14, textAlign: 'center', marginTop: spacing.md },
+  viewProfileLink: { color: colors.primaryText, fontWeight: '600', fontSize: 14, textAlign: 'center', marginTop: spacing.md },
   createOfferButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, alignSelf: 'flex-start', marginBottom: spacing.md },
   createOfferButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   offerCard: {
@@ -8868,7 +8868,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   lockedFeatureTitle: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14 },
   lockedFeatureDescription: { color: colors.textSecondary, fontSize: 12, marginTop: 4, lineHeight: 17 },
-  lockedFeatureCta: { color: colors.primary, fontSize: 13, fontWeight: '700', marginTop: spacing.sm },
+  lockedFeatureCta: { color: colors.primaryText, fontSize: 13, fontWeight: '700', marginTop: spacing.sm },
   offerTitle: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14 },
   offerDescription: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
   offerRedemptionCount: { color: colors.textSecondary, fontSize: 12, fontWeight: '700', marginTop: 4 },
@@ -8888,10 +8888,10 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   breakdownText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700', marginTop: 4 },
   taskRow: { backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.xs },
   taskText: { color: colors.textPrimary, fontSize: 13 },
-  attachRewardText: { color: colors.primary, fontSize: 12, fontWeight: '700', marginTop: 4 },
+  attachRewardText: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginTop: 4 },
   memberHistoryPanel: { marginTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
   memberHistoryLine: { color: colors.textSecondary, fontSize: 12, marginBottom: 2 },
-  messageMemberLink: { color: colors.primary, fontSize: 12, fontWeight: '700', marginTop: spacing.sm },
+  messageMemberLink: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginTop: spacing.sm },
   notesLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', marginTop: spacing.md, textTransform: 'uppercase' },
   notesInput: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.sm, fontSize: 13, borderWidth: 1, borderColor: colors.border, marginTop: spacing.xs, minHeight: 40 },
   smallActionButton: { paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', minWidth: 80 },
@@ -8901,7 +8901,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     padding: spacing.md, marginTop: spacing.md,
   },
   growthLine: { color: colors.textPrimary, fontSize: 13, marginBottom: 2 },
-  backLink: { color: colors.primary, fontWeight: '700', marginBottom: spacing.md },
+  backLink: { color: colors.primaryText, fontWeight: '700', marginBottom: spacing.md },
   messageBubble: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.sm, marginBottom: spacing.sm, alignSelf: 'flex-start', maxWidth: '80%', borderWidth: 1, borderColor: colors.border },
   messageBubbleFromBusiness: { backgroundColor: colors.primary, alignSelf: 'flex-end', borderColor: colors.primary },
   messageText: { color: colors.textPrimary, fontSize: 14 },
@@ -8913,7 +8913,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.sm,
   },
-  modalCloseText: { color: colors.primary, fontWeight: '600' },
+  modalCloseText: { color: colors.primaryText, fontWeight: '600' },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   // W4: on the website a sheet is a centred, readable-width form (webSheetStyle); the phone keeps the full-width sheet.
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg, ...webSheetStyle() },

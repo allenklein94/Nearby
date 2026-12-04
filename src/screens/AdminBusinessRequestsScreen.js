@@ -259,7 +259,7 @@ export default function AdminBusinessRequestsScreen() {
                           accessibilityRole="button"
                           accessibilityLabel={`Use existing category ${m.pathLabel}`}
                         >
-                          <Text style={[styles.contact, { fontWeight: '700', color: colors.primary }]}>{m.pathLabel}</Text>
+                          <Text style={[styles.contact, { fontWeight: '700', color: colors.primaryText }]}>{m.pathLabel}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -269,7 +269,7 @@ export default function AdminBusinessRequestsScreen() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                   {BUSINESS_CATEGORIES.map((c) => (
                     <TouchableOpacity key={c.key} onPress={() => setEmGroup((p) => ({ ...p, [flag.phrase_key]: c.key }))} accessibilityRole="button" accessibilityState={{ selected: emGroup[flag.phrase_key] === c.key }} accessibilityLabel={c.label}>
-                      <Text style={[styles.contact, emGroup[flag.phrase_key] === c.key && { fontWeight: '800', color: colors.primary }]}>{c.label}</Text>
+                      <Text style={[styles.contact, emGroup[flag.phrase_key] === c.key && { fontWeight: '800', color: colors.primaryText }]}>{c.label}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -283,7 +283,7 @@ export default function AdminBusinessRequestsScreen() {
                 />
                 <View style={{ flexDirection: 'row', gap: spacing.md }}>
                   <TouchableOpacity onPress={() => handleResolveEmerging(flag)} accessibilityRole="button" accessibilityLabel={`Add category ${flag.sample_phrase}`}>
-                    <Text style={[styles.contact, { fontWeight: '700', color: colors.primary }]}>＋ Add category</Text>
+                    <Text style={[styles.contact, { fontWeight: '700', color: colors.primaryText }]}>＋ Add category</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => handleDismissEmerging(flag)} accessibilityRole="button" accessibilityLabel={`Dismiss ${flag.sample_phrase}`}>
                     <Text style={styles.contact}>Not a category</Text>
@@ -343,7 +343,7 @@ export default function AdminBusinessRequestsScreen() {
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                       {BUSINESS_CATEGORIES.map((c) => (
                         <TouchableOpacity key={c.key} onPress={() => { setMapCategory(c.key); setMapSub(null); }} accessibilityRole="button" accessibilityState={{ selected: mapCategory === c.key }} accessibilityLabel={c.label}>
-                          <Text style={[styles.contact, mapCategory === c.key && { fontWeight: '800', color: colors.primary }]}>{c.label}</Text>
+                          <Text style={[styles.contact, mapCategory === c.key && { fontWeight: '800', color: colors.primaryText }]}>{c.label}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -351,7 +351,7 @@ export default function AdminBusinessRequestsScreen() {
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs }}>
                         {subcategoryOptionsFor(mapCategory).map((sub) => (
                           <TouchableOpacity key={sub} onPress={() => setMapSub(mapSub === sub ? null : sub)} accessibilityRole="button" accessibilityState={{ selected: mapSub === sub }} accessibilityLabel={sub}>
-                            <Text style={[styles.contact, mapSub === sub && { fontWeight: '800', color: colors.primary }]}>{sub}</Text>
+                            <Text style={[styles.contact, mapSub === sub && { fontWeight: '800', color: colors.primaryText }]}>{sub}</Text>
                           </TouchableOpacity>
                         ))}
                       </View>
@@ -370,7 +370,7 @@ export default function AdminBusinessRequestsScreen() {
                         />
                         {newTagText.trim().length >= 2 ? (
                           <TouchableOpacity onPress={() => handleAddCategory(item)} accessibilityRole="button" accessibilityLabel={`Add category ${newTagText.trim()}`}>
-                            <Text style={[styles.contact, { fontWeight: '700', color: colors.primary }]}>＋ Add "{newTagText.trim()}"</Text>
+                            <Text style={[styles.contact, { fontWeight: '700', color: colors.primaryText }]}>＋ Add "{newTagText.trim()}"</Text>
                           </TouchableOpacity>
                         ) : null}
                       </View>
@@ -496,7 +496,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   approveButton: { flex: 1, backgroundColor: colors.success, borderRadius: radius.full, paddingVertical: 12, alignItems: 'center' },
   approveButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   requestInfoButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.surfaceElevated, alignItems: 'center', borderWidth: 1, borderColor: colors.primary },
-  requestInfoButtonText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  requestInfoButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   denyButton: { flex: 1, backgroundColor: colors.surfaceElevated, borderRadius: radius.full, paddingVertical: 12, alignItems: 'center' },
   denyButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },
   notesInputRow: { marginTop: spacing.sm },

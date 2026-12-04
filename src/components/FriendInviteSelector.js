@@ -101,7 +101,7 @@ export default function FriendInviteSelector({ selectedIds, onChange, navigation
 export { selectedFriendIdList, keepEligible, selectionFromSuggested };
 
 const getStyles = (colors) => StyleSheet.create({
-  emptyActionText: { color: colors.primary, fontWeight: '700', fontSize: 13, marginTop: -spacing.sm },
+  emptyActionText: { color: colors.primaryText, fontWeight: '700', fontSize: 13, marginTop: -spacing.sm },
   friendRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   avatar: { width: 40, height: 40, borderRadius: 20, marginRight: spacing.sm, backgroundColor: colors.surfaceElevated },
   friendName: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },

@@ -1608,7 +1608,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   snapshotInfo: { flex: 1 },
   snapshotName: { ...typography.headline, color: colors.textPrimary, fontSize: 20 },
   snapshotBio: { ...typography.caption, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.sm },
-  snapshotEditLink: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  snapshotEditLink: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   editSectionDivider: {
     borderTopWidth: 1, borderTopColor: colors.border, marginTop: spacing.xl, paddingTop: spacing.lg, marginBottom: spacing.sm,
   },
@@ -1767,7 +1767,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
     borderRadius: radius.full,
   },
-  interestSummaryChipText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  interestSummaryChipText: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
   chipTextSelected: { color: '#fff' },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button, marginTop: spacing.sm },
   buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
@@ -1783,7 +1783,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderWidth: 1.5, borderColor: colors.primary, borderStyle: 'dashed',
     borderRadius: radius.md, padding: spacing.md, alignItems: 'center', marginBottom: spacing.sm,
   },
-  addPromptText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  addPromptText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   voiceIntroRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm,

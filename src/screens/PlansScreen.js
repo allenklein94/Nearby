@@ -450,5 +450,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   emptyEmoji: { fontSize: 32, marginBottom: spacing.sm },
   emptyText: { color: colors.textTertiary, fontSize: 13, textAlign: 'center', paddingHorizontal: spacing.lg },
   emptyActionsRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
-  emptyActionText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  emptyActionText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
 });

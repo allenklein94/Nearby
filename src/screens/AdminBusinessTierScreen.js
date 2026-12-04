@@ -114,7 +114,7 @@ export default function AdminBusinessTierScreen() {
                     accessibilityRole="button"
                   >
                     {changingId === item.id ? (
-                      <ActivityIndicator color={item.tier === tier ? '#fff' : colors.primary} size="small" />
+                      <ActivityIndicator color={item.tier === tier ? '#fff' : colors.primaryText} size="small" />
                     ) : (
                       <Text style={[styles.chipText, item.tier === tier && styles.chipTextSelected]}>
                         {tierDisplayLabel(tier)}

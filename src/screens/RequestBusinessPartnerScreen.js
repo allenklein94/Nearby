@@ -216,7 +216,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.md,
   },
-  changeLink: { ...typography.caption, color: colors.primary },
+  changeLink: { ...typography.caption, color: colors.primaryText },
   submitButton: {
     backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md,
     alignItems: 'center', marginTop: spacing.md,
@@ -225,5 +225,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   emptyState: { alignItems: 'center', paddingTop: spacing.xl },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.lg },
   emptyLink: { paddingVertical: spacing.sm },
-  emptyLinkText: { ...typography.headline, color: colors.primary },
+  emptyLinkText: { ...typography.headline, color: colors.primaryText },
 });

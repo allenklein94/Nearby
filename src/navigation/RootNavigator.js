@@ -234,7 +234,7 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarLabel: t(`ui.nav.tab.${lcFirst(route.name)}`),
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryText,
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
         tabBarButton: (props) => (
@@ -246,7 +246,7 @@ function MainTabs() {
         tabBarIcon: ({ focused, size }) => {
           const iconSet = TAB_ICONS[route.name];
           const iconName = focused ? iconSet.active : iconSet.inactive;
-          return <Ionicons name={iconName} size={size} color={focused ? colors.primary : colors.textTertiary} />;
+          return <Ionicons name={iconName} size={size} color={focused ? colors.primaryText : colors.textTertiary} />;
         },
       })}
     >

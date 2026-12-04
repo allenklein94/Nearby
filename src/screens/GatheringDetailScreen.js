@@ -831,7 +831,7 @@ export default function GatheringDetailScreen({ route, navigation }) {
           </Text>
           {seesPlan && parentPlan && (
             <TouchableOpacity onPress={() => navigation.navigate('PlanDetail', { planId: parentPlan.id })} accessibilityRole="button" accessibilityLabel={t('ui.planDetail.partOf', { title: parentPlan.title || t('ui.planDetail.yourNight') })}>
-              <Text style={{ color: colors.primary, fontWeight: '700', marginTop: spacing.xs }}>{t('ui.planDetail.partOf', { title: parentPlan.title || t('ui.planDetail.yourNight') })} →</Text>
+              <Text style={{ color: colors.primaryText, fontWeight: '700', marginTop: spacing.xs }}>{t('ui.planDetail.partOf', { title: parentPlan.title || t('ui.planDetail.yourNight') })} →</Text>
             </TouchableOpacity>
           )}
           {/* Item 109 (CLAUDE.md, "make the visibility model explicit"): a
@@ -1613,13 +1613,13 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   perkKicker: { color: colors.warning, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   perkTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   perkSub: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
-  perkSubLink: { color: colors.primary, fontWeight: '600' },
+  perkSubLink: { color: colors.primaryText, fontWeight: '600' },
   perkDesc: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.xs },
   businessOfferCard: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
     padding: spacing.md,
   },
-  businessOfferKicker: { color: colors.primary, fontSize: 12, fontWeight: '700', marginBottom: 2 },
+  businessOfferKicker: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   businessOfferTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   businessOfferSub: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   businessReadyBanner: {
@@ -1641,9 +1641,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
     padding: spacing.md,
   },
-  communityKicker: { color: colors.primary, fontSize: 12, fontWeight: '700', marginBottom: 2 },
+  communityKicker: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   communityTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
-  communitySub: { color: colors.primary, fontSize: 13, marginTop: 2, fontWeight: '600' },
+  communitySub: { color: colors.primaryText, fontSize: 13, marginTop: 2, fontWeight: '600' },
   organizerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   organizerAvatar: { width: 44, height: 44, borderRadius: 22 },
   organizerName: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
@@ -1653,7 +1653,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     padding: spacing.md, alignItems: 'center',
   },
   hostBannerText: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', marginBottom: spacing.xs },
-  hostBannerLink: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  hostBannerLink: { color: colors.primaryText, fontSize: 14, fontWeight: '700' },
   youreInPanel: {
     marginTop: spacing.xl, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.lg, alignItems: 'center',

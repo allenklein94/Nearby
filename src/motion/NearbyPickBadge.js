@@ -50,5 +50,5 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: 2,
     marginBottom: 2,
   },
-  text: { ...typography.caption, color: colors.primary, fontWeight: '700' },
+  text: { ...typography.caption, color: colors.primaryText, fontWeight: '700' },
 });

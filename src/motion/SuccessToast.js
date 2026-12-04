@@ -87,7 +87,7 @@ export function SuccessToastHost() {
       >
         <View style={toast.undo ? styles.textWithAction : null}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>
-            <Text style={{ color: colors.primary }}>✓ </Text>{toast.title}
+            <Text style={{ color: colors.primaryText }}>✓ </Text>{toast.title}
           </Text>
           {toast.message ? <Text style={[styles.message, { color: colors.textSecondary }]}>{toast.message}</Text> : null}
         </View>
@@ -99,7 +99,7 @@ export function SuccessToastHost() {
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             style={styles.undo}
           >
-            <Text style={[styles.undoText, { color: colors.primary }]}>Undo</Text>
+            <Text style={[styles.undoText, { color: colors.primaryText }]}>Undo</Text>
           </TouchableOpacity>
         ) : null}
       </Animated.View>

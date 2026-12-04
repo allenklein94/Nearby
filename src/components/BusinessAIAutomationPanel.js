@@ -381,7 +381,7 @@ export default function BusinessAIAutomationPanel({ partnerId, partnerName }) {
             accessibilityLabel={canUndo ? 'Undo this change' : 'Withdraw this offer'}
           >
             {busy ? (
-              <ActivityIndicator color={colors.primary} size="small" />
+              <ActivityIndicator color={colors.primaryText} size="small" />
             ) : (
               <Text style={styles.logActionButtonText}>{canUndo ? 'Undo' : 'Withdraw Offer'}</Text>
             )}
@@ -631,12 +631,12 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   levelTitle: { ...typography.bodyBold, color: colors.textPrimary, flex: 1 },
   lockBadge: { fontSize: 14 },
   levelDescription: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, marginTop: spacing.xs, marginLeft: 24 },
-  upgradeHint: { color: colors.primary, fontSize: 12, fontWeight: '700', marginTop: spacing.xs, marginLeft: 24 },
+  upgradeHint: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginTop: spacing.xs, marginLeft: 24 },
   sectionDivider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.lg },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionHeader: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 16 },
   sectionSubtext: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, marginTop: spacing.xs, marginBottom: spacing.md },
-  addLink: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  addLink: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   emptyText: { color: colors.textTertiary, fontSize: 13, fontStyle: 'italic', marginTop: spacing.xs },
   policyCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
@@ -649,7 +649,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   policyStatusOff: { color: colors.textTertiary },
   policyMeta: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
   policyActionsRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.sm },
-  policyActionText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  policyActionText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   logRow: {
     backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.sm,
@@ -660,7 +660,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   logMeta: { color: colors.textTertiary, fontSize: 12, marginTop: 1 },
   logBody: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.xs, marginLeft: 24 },
   logActionButton: { marginTop: spacing.sm, marginLeft: 24, alignSelf: 'flex-start' },
-  logActionButtonText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  logActionButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   modalSheet: {
     backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
@@ -687,7 +687,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   experienceOptionSelected: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
   experienceOptionText: { color: colors.textPrimary, fontSize: 14 },
-  experienceCheckmark: { color: colors.primary, fontWeight: '800' },
+  experienceCheckmark: { color: colors.primaryText, fontWeight: '800' },
   toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },
   modalButtonRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg, marginBottom: spacing.md },
   cancelButton: {

@@ -206,6 +206,6 @@ const getStyles = (colors) => StyleSheet.create({
   statePill: { backgroundColor: colors.surfaceElevated, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6, minWidth: 70, alignItems: 'center' },
   statePillText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   emptyText: { color: colors.textTertiary, textAlign: 'center', paddingVertical: spacing.xl, lineHeight: 20 },
-  shareLink: { color: colors.primary, textAlign: 'center', fontSize: 14, fontWeight: '600' },
+  shareLink: { color: colors.primaryText, textAlign: 'center', fontSize: 14, fontWeight: '600' },
   closeText: { color: colors.textTertiary, textAlign: 'center', fontSize: 14 },
 });

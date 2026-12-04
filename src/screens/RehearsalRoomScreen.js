@@ -160,7 +160,7 @@ export default function RehearsalRoomScreen({ navigation }) {
             accessibilityLabel={t('ui.rehearsal.sendPracticeMessageA11y')}
             accessibilityRole="button"
           >
-            {sending ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={styles.sendText}>{t('ui.rehearsal.send')}</Text>}
+            {sending ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Text style={styles.sendText}>{t('ui.rehearsal.send')}</Text>}
           </TouchableOpacity>
         </View>
       </KeyboardSafeView>
@@ -184,8 +184,8 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: colors.primaryMuted, padding: spacing.md,
   },
-  practiceBannerText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
-  endText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  practiceBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
+  endText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   bubbleRow: { marginBottom: spacing.md, maxWidth: '80%' },
   rowLeft: { alignSelf: 'flex-start' },
   rowRight: { alignSelf: 'flex-end' },
@@ -197,5 +197,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   input: { flex: 1, backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, maxHeight: 100, borderWidth: 1, borderColor: colors.border },
   sendButton: { justifyContent: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginLeft: spacing.sm },
-  sendText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+  sendText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
 });

@@ -327,7 +327,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   partnerName: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 16 },
   tierBadge: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
-  tierMedium: { color: colors.primary },
+  tierMedium: { color: colors.primaryText },
   tierUncertain: { color: colors.textSecondary },
   tierHigh: { color: colors.danger },
   resweepBadge: {

@@ -183,7 +183,7 @@ export default function DateCheckInModal({ visible, onClose, matchId, matchName,
             accessibilityRole="button"
           >
             {sharingLocation ? (
-              <ActivityIndicator color={colors.primary} />
+              <ActivityIndicator color={colors.primaryText} />
             ) : (
               <Text style={styles.locationButtonText}>{t('ui.dateCheckIn.shareMyLocationNow')}</Text>
             )}
@@ -205,7 +205,7 @@ const getStyles = (colors) => StyleSheet.create({
   title: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.sm },
   description: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.sm, lineHeight: 20 },
   contactHint: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.lg },
-  contactHintLink: { ...typography.caption, color: colors.primary, fontWeight: '700', marginBottom: spacing.lg },
+  contactHintLink: { ...typography.caption, color: colors.primaryText, fontWeight: '700', marginBottom: spacing.lg },
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs },
   input: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.lg },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center' },
@@ -214,7 +214,7 @@ const getStyles = (colors) => StyleSheet.create({
     ...PRIMARY_BUTTON,
     borderWidth: 1, borderColor: colors.primary, alignItems: 'center', marginTop: spacing.md,
   },
-  locationButtonText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  locationButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   locationHint: { ...typography.small, color: colors.textTertiary, textAlign: 'center', marginTop: spacing.xs },
   stopTrackingButton: { borderColor: colors.danger },
   stopTrackingButtonText: { color: colors.danger, fontWeight: '700', fontSize: 14 },

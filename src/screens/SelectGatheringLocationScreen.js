@@ -174,7 +174,7 @@ const getStyles = (colors) => StyleSheet.create({
     ...PRIMARY_BUTTON,
     borderWidth: 1, borderColor: colors.primary, alignItems: 'center',
   },
-  currentLocationText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  currentLocationText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   confirmButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center' },
   confirmButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

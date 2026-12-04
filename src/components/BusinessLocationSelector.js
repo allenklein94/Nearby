@@ -72,7 +72,7 @@ export default function BusinessLocationSelector({ onSwitched, children = null }
             {row.address ? <Text style={styles.rowAddress} numberOfLines={1}>{row.address}</Text> : null}
           </View>
           {switching === row.partner_id ? <ActivityIndicator size="small" color={colors.textSecondary} />
-            : row.is_selected ? <Ionicons name="checkmark" size={18} color={colors.primary} /> : null}
+            : row.is_selected ? <Ionicons name="checkmark" size={18} color={colors.primaryText} /> : null}
         </TouchableOpacity>
       ))}
     </View>

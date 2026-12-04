@@ -660,7 +660,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, color: colors.textPrimary, marginRight: spacing.sm,
   },
   budgetSaveButton: { borderWidth: 1, borderColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  budgetSaveButtonText: { color: colors.primary, fontWeight: '700' },
+  budgetSaveButtonText: { color: colors.primaryText, fontWeight: '700' },
   offerCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.md,

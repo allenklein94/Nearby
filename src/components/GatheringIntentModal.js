@@ -107,7 +107,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   optionSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   optionEmoji: { fontSize: 20, marginRight: spacing.sm },
   optionLabel: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
-  optionLabelSelected: { color: colors.primary },
+  optionLabelSelected: { color: colors.primaryText },
   submitButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.md, ...shadow.button },
   submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   skipText: { color: colors.textTertiary, textAlign: 'center', fontSize: 14 },

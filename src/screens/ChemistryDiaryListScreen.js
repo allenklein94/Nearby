@@ -284,8 +284,8 @@ const getStyles = (colors) => StyleSheet.create({
     marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.primary,
   },
   insightsHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  insightsTitle: { ...typography.bodyBold, color: colors.primary, fontSize: 15 },
-  insightsChevron: { color: colors.primary, fontSize: 16 },
+  insightsTitle: { ...typography.bodyBold, color: colors.primaryText, fontSize: 15 },
+  insightsChevron: { color: colors.primaryText, fontSize: 16 },
   insightsTeaser: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.xs, lineHeight: 18 },
   insightsHint: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.lg, fontStyle: 'italic' },
   insightsBody: { marginTop: spacing.md },
@@ -308,6 +308,6 @@ const getStyles = (colors) => StyleSheet.create({
   deleteText: { color: colors.danger, fontSize: 12, opacity: 0.7 },
   signalsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm },
   signalChip: { backgroundColor: colors.primaryMuted, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  signalChipText: { color: colors.primary, fontSize: 12, fontWeight: '600' },
+  signalChipText: { color: colors.primaryText, fontSize: 12, fontWeight: '600' },
   noteText: { ...typography.body, color: colors.textSecondary, lineHeight: 20 },
 });

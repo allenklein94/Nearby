@@ -262,7 +262,7 @@ export default function GatheringPublishedPanel({ topInset = 0, gathering, gathe
                       accessibilityRole="button"
                     >
                       {invitingCircleId === circle.id ? (
-                        <ActivityIndicator size="small" color={colors.primary} />
+                        <ActivityIndicator size="small" color={colors.primaryText} />
                       ) : (
                         <Text style={[styles.circleChipText, (allInvited || isEmpty) && styles.circleChipTextDone]}>{label}</Text>
                       )}
@@ -355,10 +355,10 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minHeight: 32, justifyContent: 'center',
   },
   circleChipDone: { backgroundColor: colors.surfaceElevated },
-  circleChipText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
+  circleChipText: { color: colors.primaryText, fontSize: 13, fontWeight: '600' },
   circleChipTextDone: { color: colors.textTertiary },
   emptyText: { color: colors.textTertiary, textAlign: 'center', paddingVertical: spacing.xl, lineHeight: 20 },
-  emptyActionText: { color: colors.primary, fontWeight: '700', fontSize: 13, marginTop: -spacing.sm, paddingBottom: spacing.md },
+  emptyActionText: { color: colors.primaryText, fontWeight: '700', fontSize: 13, marginTop: -spacing.sm, paddingBottom: spacing.md },
   friendRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   avatar: { width: 40, height: 40, borderRadius: 20, marginRight: spacing.sm, backgroundColor: colors.surfaceElevated },
   avatarPlaceholder: {},

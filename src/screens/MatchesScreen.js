@@ -286,7 +286,7 @@ export default function MatchesScreen({ navigation }) {
 
   function compatibilityColor(score) {
     if (score >= 70) return colors.success;
-    if (score >= 40) return colors.primary;
+    if (score >= 40) return colors.primaryText;
     return colors.textTertiary;
   }
 
@@ -520,13 +520,13 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, padding: spacing.md,
     marginHorizontal: spacing.lg, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.primary,
   },
-  offersBannerText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
-  offersBannerArrow: { color: colors.primary, fontSize: 18, fontWeight: '700' },
+  offersBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
+  offersBannerArrow: { color: colors.primaryText, fontSize: 18, fontWeight: '700' },
   emptyState: { alignItems: 'center', paddingTop: spacing.xxl },
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center' },
   emptyActionsRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.md },
-  emptyActionText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  emptyActionText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   cardWrap: { marginBottom: spacing.sm },
   card: {
     flexDirection: 'row',
@@ -560,6 +560,6 @@ const getStyles = (colors) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', marginRight: spacing.xs,
     paddingHorizontal: spacing.sm, paddingVertical: 6,
   },
-  planDateButtonText: { fontSize: 12, fontWeight: '700', color: colors.primary },
+  planDateButtonText: { fontSize: 12, fontWeight: '700', color: colors.primaryText },
   chevron: { color: colors.textTertiary, fontSize: 20, fontWeight: '700' },
 });

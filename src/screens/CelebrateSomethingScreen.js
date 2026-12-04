@@ -2252,7 +2252,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   progressDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border, marginBottom: 6 },
   progressDotActive: { backgroundColor: colors.primary },
   progressLabel: { fontSize: 12, color: colors.textTertiary, fontWeight: '600' },
-  progressLabelActive: { color: colors.primary },
+  progressLabelActive: { color: colors.primaryText },
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.sm, marginTop: spacing.md, textTransform: 'uppercase', letterSpacing: 0.5 },
   sublabel: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs, marginTop: spacing.md },
   helperText: { color: colors.textTertiary, fontSize: 13, marginTop: spacing.md, lineHeight: 18 },
@@ -2270,7 +2270,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // Item 100: the "Ask a quick question" expand-in-place panel, same
   // Progressive Depth shape as GroupOccasionPlanScreen's own "+ Invite More
   // Guests" panel -- a link that expands in place, never a new screen.
-  expandLinkText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  expandLinkText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   expandPanel: { marginTop: spacing.sm, gap: spacing.xs },
   input: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.md, fontSize: 15, borderWidth: 1, borderColor: colors.border, marginTop: spacing.xs },
   // Item 74: the "Custom Occasion" free-text description box.
@@ -2282,7 +2282,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm,
   },
   askBusinessButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  createOwnLinkText: { color: colors.primary, fontWeight: '600', fontSize: 14, textAlign: 'center' },
+  createOwnLinkText: { color: colors.primaryText, fontWeight: '600', fontSize: 14, textAlign: 'center' },
   dateDisplay: {
     marginTop: spacing.md, backgroundColor: colors.surfaceElevated, borderRadius: radius.md,
     padding: spacing.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center',

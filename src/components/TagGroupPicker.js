@@ -164,7 +164,7 @@ function getStyles(colors) {
     groupHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.md, minHeight: 44 },
     groupTitle: { ...typography.body, color: colors.textPrimary, flex: 1 },
     groupRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    groupCount: { ...typography.caption, color: colors.primary },
+    groupCount: { ...typography.caption, color: colors.primaryText },
     chevron: { ...typography.body, color: colors.textTertiary },
     groupBody: { paddingBottom: spacing.md },
   });

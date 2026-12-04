@@ -514,7 +514,7 @@ const getStyles = (colors) => StyleSheet.create({
   progressDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border, marginBottom: 6 },
   progressDotActive: { backgroundColor: colors.primary },
   progressLabel: { fontSize: 12, color: colors.textTertiary, fontWeight: '600' },
-  progressLabelActive: { color: colors.primary },
+  progressLabelActive: { color: colors.primaryText },
   badge: {
     alignSelf: 'flex-start',
     backgroundColor: colors.primaryMuted,
@@ -523,7 +523,7 @@ const getStyles = (colors) => StyleSheet.create({
     borderRadius: radius.full,
     marginBottom: spacing.md,
   },
-  badgeText: { color: colors.primary, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
+  badgeText: { color: colors.primaryText, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs, marginTop: spacing.md },
   input: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.md, justifyContent: 'center', minHeight: 50, borderWidth: 1, borderColor: colors.border },
   photoPicker: {
@@ -552,7 +552,7 @@ const getStyles = (colors) => StyleSheet.create({
   checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkmark: { color: '#fff', fontSize: 14, fontWeight: '700' },
   consentText: { ...typography.caption, color: colors.textSecondary, flex: 1, lineHeight: 19 },
-  link: { color: colors.primary, textDecorationLine: 'underline' },
+  link: { color: colors.primaryText, textDecorationLine: 'underline' },
   navRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl },
   backButton: { ...PRIMARY_BUTTON, paddingHorizontal: spacing.lg,
     borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',

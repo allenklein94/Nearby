@@ -92,7 +92,7 @@ export default function CommunityCalendar({ gatherings, selectedDate, onSelectDa
 const getStyles = (colors) => StyleSheet.create({
   container: { marginBottom: spacing.md },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  navArrow: { fontSize: 20, color: colors.primary, paddingHorizontal: spacing.md, fontWeight: '700' },
+  navArrow: { fontSize: 20, color: colors.primaryText, paddingHorizontal: spacing.md, fontWeight: '700' },
   monthLabel: { ...typography.bodyBold, color: colors.textPrimary },
   weekdayRow: { flexDirection: 'row' },
   weekdayLabel: { flex: 1, textAlign: 'center', color: colors.textTertiary, fontSize: 12, fontWeight: '700' },
@@ -102,7 +102,7 @@ const getStyles = (colors) => StyleSheet.create({
   dayText: { color: colors.textPrimary, fontSize: 13 },
   dayTextMuted: { color: colors.textTertiary },
   dayTextToday: { fontWeight: '800' },
-  dayTextSelected: { color: colors.primary, fontWeight: '800' },
+  dayTextSelected: { color: colors.primaryText, fontWeight: '800' },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.textSecondary, marginTop: 2 },
   dotSelected: { backgroundColor: colors.textSecondary },
 });

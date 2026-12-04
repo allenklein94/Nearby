@@ -202,6 +202,6 @@ const getStyles = (colors) => StyleSheet.create({
   ctaText: { ...typography.body, color: '#fff', fontWeight: '600' },
   item: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.xs },
   itemTitle: { ...typography.body, color: colors.textPrimary, fontWeight: '600' },
-  ctaCheck: { fontSize: 20, color: colors.primary, marginRight: spacing.sm },
-  link: { ...typography.caption, color: colors.primary, marginTop: spacing.xs },
+  ctaCheck: { fontSize: 20, color: colors.primaryText, marginRight: spacing.sm },
+  link: { ...typography.caption, color: colors.primaryText, marginTop: spacing.xs },
 });

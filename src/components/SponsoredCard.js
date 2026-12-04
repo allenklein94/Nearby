@@ -56,7 +56,7 @@ function getStyles(colors, shadow) {
     by: { ...typography.caption, color: colors.textTertiary, flex: 1 },
     title: { ...typography.headline, color: colors.textPrimary },
     description: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
-    view: { color: colors.primary, fontWeight: '700', fontSize: 13, marginTop: spacing.sm },
+    view: { color: colors.primaryText, fontWeight: '700', fontSize: 13, marginTop: spacing.sm },
     controls: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.md },
     link: { ...typography.caption, color: colors.textTertiary, textDecorationLine: 'underline' },
     whyText: { ...typography.caption, color: colors.textTertiary, marginTop: spacing.sm },

@@ -453,7 +453,7 @@ export default function DateProposalScreen({ navigation, route }) {
                     accessibilityRole="button"
                   >
                     {searchingNearby ? (
-                      <ActivityIndicator color={colors.primary} />
+                      <ActivityIndicator color={colors.primaryText} />
                     ) : (
                       <Text style={styles.findNearbyButtonText}>{t('ui.dateProposal.findSomethingNearby')}</Text>
                     )}
@@ -565,7 +565,7 @@ const getStyles = (colors) => StyleSheet.create({
   quickCategoryChipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   quickCategoryEmoji: { fontSize: 14 },
   quickCategoryLabel: { ...typography.small, color: colors.textSecondary },
-  quickCategoryLabelSelected: { color: colors.primary, fontWeight: '600' },
+  quickCategoryLabelSelected: { color: colors.primaryText, fontWeight: '600' },
   textArea: {
     ...typography.body, color: colors.textPrimary, backgroundColor: colors.surface,
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
@@ -576,7 +576,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.primaryMuted,
     marginBottom: spacing.sm,
   },
-  findNearbyButtonText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  findNearbyButtonText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   nearbyEmptyText: { ...typography.caption, color: colors.textTertiary, fontStyle: 'italic' },
   nearbyResultsList: { gap: spacing.xs },
   nearbyResultCard: {

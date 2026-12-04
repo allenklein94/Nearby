@@ -318,6 +318,6 @@ const getStyles = (colors) => StyleSheet.create({
   infoMeta: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
   infoDescription: { ...typography.body, color: colors.textSecondary, marginTop: spacing.md, lineHeight: 20 },
   infoLinkRow: { marginTop: spacing.lg },
-  infoLinkText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+  infoLinkText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   infoCloseText: { color: colors.textTertiary, textAlign: 'center', fontSize: 14 },
 });

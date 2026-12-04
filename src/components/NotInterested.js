@@ -56,7 +56,7 @@ export function NotInterestedLine({ title, kindDownRanked, onUndo, style }) {
         accessibilityLabel={t('ui.notInterested.undoA11y', { title })}
         testID="not-interested-undo"
       >
-        <Text style={[styles.undo, { color: colors.primary }]}>{t('ui.notInterested.undo')}</Text>
+        <Text style={[styles.undo, { color: colors.primaryText }]}>{t('ui.notInterested.undo')}</Text>
       </TouchableOpacity>
     </View>
   );

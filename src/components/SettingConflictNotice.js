@@ -20,7 +20,7 @@ export default function SettingConflictNotice({ messages = [], onSave = null, sa
         <View style={styles.row}>
           {messages.length === 0 ? <Text style={[styles.note, { color: colors.textSecondary }]}>{t('ui.bizComp.notSavedYet')}</Text> : null}
           <TouchableOpacity onPress={onSave} disabled={saving} accessibilityRole="button" accessibilityLabel={t('ui.bizComp.saveThisChangeA11y')}>
-            <Text style={[styles.save, { color: colors.primary, opacity: saving ? 0.5 : 1 }]}>{saving ? t('ui.bizComp.saving') : t('ui.bizComp.save')}</Text>
+            <Text style={[styles.save, { color: colors.primaryText, opacity: saving ? 0.5 : 1 }]}>{saving ? t('ui.bizComp.saving') : t('ui.bizComp.save')}</Text>
           </TouchableOpacity>
         </View>
       ) : null}

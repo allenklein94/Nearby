@@ -532,12 +532,12 @@ const getStyles = (colors) =>
     heightInput: { flex: 1, textAlign: 'center' },
     heightDash: { color: colors.textTertiary },
     helperText: { ...typography.small, color: colors.textTertiary, marginTop: spacing.sm, lineHeight: 16 },
-    linkText: { ...typography.body, color: colors.primary, fontWeight: '600' },
+    linkText: { ...typography.body, color: colors.primaryText, fontWeight: '600' },
     button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.lg, ...shadow.button },
     buttonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
     strengthsButton: {
       backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primary,
       paddingVertical: spacing.md, alignItems: 'center', marginBottom: spacing.lg,
     },
-    strengthsButtonText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+    strengthsButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   });

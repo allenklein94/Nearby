@@ -65,5 +65,5 @@ const getStyles = (colors) => StyleSheet.create({
   pieceText: { ...typography.caption, color: colors.textSecondary },
   tick: { ...typography.caption, color: colors.success, fontWeight: '700' },
   badge: { alignSelf: 'flex-start', backgroundColor: colors.primaryMuted, borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  badgeText: { ...typography.caption, color: colors.primary, fontWeight: '700' },
+  badgeText: { ...typography.caption, color: colors.primaryText, fontWeight: '700' },
 });

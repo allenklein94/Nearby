@@ -193,7 +193,7 @@ export default function YourProgressDetails({ momentum, insights, navigation, on
 
 const getStyles = (colors, shadow) => StyleSheet.create({
   emptyText: { color: colors.textTertiary, fontSize: 13, textAlign: 'center', lineHeight: 19 },
-  emptyActionText: { color: colors.primary, fontWeight: '700', fontSize: 13, textAlign: 'center' },
+  emptyActionText: { color: colors.primaryText, fontWeight: '700', fontSize: 13, textAlign: 'center' },
   streakCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, alignItems: 'center', marginBottom: spacing.lg,

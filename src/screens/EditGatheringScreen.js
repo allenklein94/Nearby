@@ -618,7 +618,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   scaleOption: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   scaleOptionSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   scaleOptionText: { color: colors.textSecondary, fontWeight: '700', fontSize: 14 },
-  scaleOptionTextSelected: { color: colors.primary },
+  scaleOptionTextSelected: { color: colors.primaryText },
   scaleLabelsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
   scaleEndLabel: { color: colors.textTertiary, fontSize: 12 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md },
@@ -626,7 +626,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   timelineTimeInput: { width: 90 },
   timelineRemoveButton: { paddingHorizontal: spacing.xs },
   timelineRemoveText: { color: colors.textTertiary, fontSize: 20, fontWeight: '700' },
-  addStepText: { color: colors.primary, fontWeight: '700', fontSize: 14, marginTop: spacing.xs },
+  addStepText: { color: colors.primaryText, fontWeight: '700', fontSize: 14, marginTop: spacing.xs },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
   buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

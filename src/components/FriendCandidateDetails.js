@@ -75,7 +75,7 @@ export default function FriendCandidateDetails({ item, compatibilityColor, bioLi
           <Ionicons
             name={REASON_CATEGORY_ICONS[sharedBits[0].category]}
             size={13}
-            color={colors.primary}
+            color={colors.primaryText}
             style={styles.sharedIcon}
           />
           <Text style={styles.sharedText}>{sharedBits.map((b) => b.text).join(' · ')}</Text>
@@ -111,7 +111,7 @@ const getStyles = (colors) => StyleSheet.create({
   // gap" convention.
   sharedRow: { flexDirection: 'row', alignItems: 'center' },
   sharedIcon: { marginRight: 4 },
-  sharedText: { ...typography.small, color: colors.primary, fontWeight: '600', marginBottom: spacing.xs },
+  sharedText: { ...typography.small, color: colors.primaryText, fontWeight: '600', marginBottom: spacing.xs },
   bio: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.sm },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: { backgroundColor: colors.surfaceElevated, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },

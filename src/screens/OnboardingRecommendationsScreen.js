@@ -133,7 +133,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   cardTitle: { color: colors.textPrimary, fontWeight: '700', fontSize: 15 },
   cardDate: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
   cardMatch: { color: colors.textSecondary, fontSize: 12, fontWeight: '700', marginTop: 4 },
-  cardAction: { color: colors.primary, fontWeight: '700', fontSize: 14, marginRight: 6 },
+  cardAction: { color: colors.primaryText, fontWeight: '700', fontSize: 14, marginRight: 6 },
   cardChevron: { color: colors.textTertiary, fontSize: 18, fontWeight: '700' },
   emptyState: { alignItems: 'center', paddingTop: spacing.xxl },
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },

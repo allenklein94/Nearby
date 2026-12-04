@@ -13,7 +13,9 @@
     --background: #FFF8F3;
     --surface: #FFFFFF;
     --surface-elevated: #FFEEE2;
-    --primary: #FF6B5B;
+    --brand: #FF6B5B; /* identity only (F4, 2026-12-04) */
+    --primary: #DC2E2E; /* fills + borders: white text >= 4.5:1 */
+    --primary-text: #C22424; /* coral text >= 4.5:1 */
     --primary-muted: rgba(255, 107, 91, 0.12);
     --text-primary: #2D2420;
     --text-secondary: #6B5D54;
@@ -36,7 +38,9 @@
       --background: #14141f;
       --surface: #1e1e30;
       --surface-elevated: #262640;
-      --primary: #ff4d6d;
+      --brand: #ff4d6d;
+      --primary: #DE2150;
+      --primary-text: #FC7383;
       --primary-muted: rgba(255, 77, 109, 0.15);
       --text-primary: #ffffff;
       --text-secondary: #a8a8c0;
@@ -61,7 +65,7 @@
     justify-content: space-between;
   }
   .brand { display: flex; align-items: center; font-weight: 800; font-size: 20px; letter-spacing: -0.3px; color: var(--text-primary); text-decoration: none; }
-  .brand span { color: var(--primary); }
+  .brand span { color: var(--brand); } /* the logotype keeps the brand coral */
   .brand svg { flex-shrink: 0; margin-right: 8px; }
   nav.top a { color: var(--text-secondary); text-decoration: none; font-weight: 600; font-size: 14px; margin-left: var(--space-lg); white-space: nowrap; }
   /* Phone: the nav gets its own row under the logo; each link stays on one line, the row wraps between links if it must */
@@ -101,7 +105,7 @@
   .cta-button:active { transform: translateY(1px); }
   .cta-button.secondary {
     background: transparent;
-    color: var(--primary);
+    color: var(--primary-text);
     border: 1.5px solid var(--primary);
     box-shadow: none;
     padding: 14.5px 34.5px;
@@ -149,7 +153,7 @@
   .apply-category-chip.selected {
     background: var(--primary-muted);
     border-color: var(--primary);
-    color: var(--primary);
+    color: var(--primary-text);
   }
   .apply-checkbox-row { display: flex; align-items: flex-start; gap: var(--space-sm); margin: var(--space-lg) 0; }
   .apply-checkbox-row input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; width: 18px; height: 18px; }
@@ -177,7 +181,7 @@
   }
   .apply-success h3 { font-size: 20px; color: var(--text-primary); margin: 0 0 var(--space-sm); }
   .apply-success p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 var(--space-sm); }
-  .apply-success .phone-callout { font-weight: 700; color: var(--primary); }
+  .apply-success .phone-callout { font-weight: 700; color: var(--primary-text); }
 
   /* Sections */
   section { padding: var(--space-xxl) 0; }
@@ -276,7 +280,7 @@
     min-width: 130px;
     flex: 1 1 130px;
   }
-  .loop-step .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--primary); margin-bottom: var(--space-xs); }
+  .loop-step .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--primary-text); margin-bottom: var(--space-xs); }
   .loop-step .desc { font-size: 13px; color: var(--text-secondary); }
   .loop-arrow { display: flex; align-items: center; color: var(--text-tertiary); font-size: 20px; font-weight: 700; }
 
@@ -293,7 +297,7 @@
     padding: var(--space-xl);
     box-shadow: 0 4px 12px rgba(212, 168, 140, 0.15);
   }
-  .way-card .num { font-size: 12px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: var(--space-sm); }
+  .way-card .num { font-size: 12px; font-weight: 800; color: var(--primary-text); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: var(--space-sm); }
   .way-card h3 { font-size: 18px; font-weight: 700; margin: 0 0 var(--space-sm); color: var(--text-primary); }
   .way-card p { font-size: 14px; color: var(--text-secondary); margin: 0 0 var(--space-md); }
   .request-flow {
@@ -347,7 +351,7 @@
   .picker-chip.selected {
     background: var(--primary-muted);
     border-color: var(--primary);
-    color: var(--primary);
+    color: var(--primary-text);
   }
 
   /* Demo / phone mockup — reuses BusinessProfileScreen.js's real section shapes */
@@ -384,7 +388,7 @@
     padding: 10px; font-size: 13px; font-weight: 700;
   }
   .mock-follow { background: var(--primary); color: #fff; }
-  .mock-message { border: 1px solid var(--primary); color: var(--primary); }
+  .mock-message { border: 1px solid var(--primary); color: var(--primary-text); }
   .mock-section { margin-bottom: var(--space-lg); }
   .mock-section-header {
     font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
@@ -441,7 +445,7 @@
   .step { text-align: center; }
   .step .num {
     width: 36px; height: 36px; border-radius: 50%;
-    background: var(--primary-muted); color: var(--primary);
+    background: var(--primary-muted); color: var(--primary-text);
     display: flex; align-items: center; justify-content: center;
     font-weight: 800; font-size: 15px; margin: 0 auto var(--space-sm);
   }
@@ -487,7 +491,7 @@
   .faq-item { border-bottom: 1px solid var(--border); padding: var(--space-md) 0; }
   .faq-item summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--text-primary); list-style: none; }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary:before { content: "+ "; color: var(--primary); }
+  .faq-item summary:before { content: "+ "; color: var(--primary-text); }
   .faq-item[open] summary:before { content: "– "; }
   .faq-item p { font-size: 14px; color: var(--text-secondary); margin: var(--space-sm) 0 0; }
 

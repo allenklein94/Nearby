@@ -25,7 +25,7 @@ export default function PullToRefresh({ refreshing, onRefresh, ...rest }) {
     <RefreshControl
       refreshing={refreshing}
       onRefresh={onRefresh}
-      tintColor={colors.primary}
+      tintColor={colors.primaryText}
       colors={Platform.OS === 'android' ? [colors.primary] : undefined}
       {...rest}
     />

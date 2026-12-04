@@ -233,7 +233,7 @@ const getStyles = (colors) => StyleSheet.create({
   calloutTitle: { ...typography.bodyBold, color: '#1a1a1a', fontSize: 14 },
   calloutHost: { color: '#666', fontSize: 12, marginTop: 2 },
   calloutDistance: { color: '#888', fontSize: 12, marginTop: 2 },
-  calloutAction: { color: colors.primary, fontSize: 12, fontWeight: '700', marginTop: 6 },
+  calloutAction: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginTop: 6 },
   approxCaption: {
     position: 'absolute', top: spacing.sm, left: spacing.sm, right: 64,
     backgroundColor: colors.surfaceElevated, borderRadius: radius.md, paddingHorizontal: spacing.sm, paddingVertical: 4, opacity: 0.92,
@@ -250,5 +250,5 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.md, alignItems: 'center',
   },
   emptyNoticeAction: { marginTop: spacing.sm, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, minHeight: 44, justifyContent: 'center' },
-  emptyNoticeActionText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  emptyNoticeActionText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
 });

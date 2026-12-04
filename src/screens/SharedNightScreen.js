@@ -105,8 +105,8 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm, ...shadow.card },
   stepRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   stepDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  stepMark: { width: 28, color: colors.primary, fontSize: 16, fontWeight: '700' },
+  stepMark: { width: 28, color: colors.primaryText, fontSize: 16, fontWeight: '700' },
   stepLabel: { color: colors.textPrimary, fontWeight: '600', fontSize: 16 },
   linkButton: { alignSelf: 'flex-start', marginTop: spacing.lg },
-  link: { color: colors.primary, fontWeight: '700' },
+  link: { color: colors.primaryText, fontWeight: '700' },
 });

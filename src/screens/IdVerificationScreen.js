@@ -162,7 +162,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   rejectedText: { color: colors.textSecondary, fontSize: 13 },
   stepLabel: { ...typography.bodyBold, color: colors.textPrimary, marginTop: spacing.lg, marginBottom: spacing.sm },
   captureButton: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl, alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderStyle: 'dashed' },
-  captureButtonText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+  captureButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   preview: { width: '100%', height: 200, borderRadius: radius.lg, backgroundColor: colors.surfaceElevated },
   submitButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
   submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },

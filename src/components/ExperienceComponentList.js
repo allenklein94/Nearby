@@ -82,7 +82,7 @@ export default function ExperienceComponentList({ experience, renderItem, naviga
                       borderRadius: radius.lg, borderWidth: 1, borderColor: isPicked ? colors.primary : colors.border,
                     }}
                   >
-                    <Text style={{ ...typography.caption, color: isPicked ? colors.primary : colors.textSecondary, fontWeight: '600' }}>
+                    <Text style={{ ...typography.caption, color: isPicked ? colors.primaryText : colors.textSecondary, fontWeight: '600' }}>
                       {isPicked ? t('ui.experienceList.inYourNight') : t('ui.experienceList.addToYourNight')}
                     </Text>
                   </TouchableOpacity>

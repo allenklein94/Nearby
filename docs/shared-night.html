@@ -15,7 +15,9 @@
     --background: #FFF8F3;
     --surface: #FFFFFF;
     --surface-elevated: #FFEEE2;
-    --primary: #FF6B5B;
+    --brand: #FF6B5B; /* identity only (F4, 2026-12-04) */
+    --primary: #DC2E2E; /* fills + borders: white text >= 4.5:1 */
+    --primary-text: #C22424; /* coral text >= 4.5:1 */
     --primary-muted: rgba(255, 107, 91, 0.12);
     --text-primary: #2D2420;
     --text-secondary: #6B5D54;
@@ -31,7 +33,9 @@
       --background: #14141f;
       --surface: #1e1e30;
       --surface-elevated: #262640;
-      --primary: #ff4d6d;
+      --brand: #ff4d6d;
+      --primary: #DE2150;
+      --primary-text: #FC7383;
       --primary-muted: rgba(255, 77, 109, 0.15);
       --text-primary: #ffffff;
       --text-secondary: #a8a8c0;
@@ -64,7 +68,7 @@
     box-shadow: 0 8px 30px rgba(0,0,0,0.08);
   }
   .brand { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: var(--text-primary); text-decoration: none; margin-bottom: 20px; }
-  .brand span { color: var(--primary); }
+  .brand span { color: var(--brand); } /* the logotype keeps the brand coral */
   .brand svg { margin-right: 8px; }
   .emoji { font-size: 44px; margin-bottom: 8px; }
   h1 { font-size: 21px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.2px; }
@@ -81,14 +85,14 @@
     padding: 13px 10px; cursor: pointer; border: 1.5px solid var(--primary);
   }
   .rsvp-button.yes { background: var(--primary); color: #fff; border: none; }
-  .rsvp-button.no { background: transparent; color: var(--primary); }
+  .rsvp-button.no { background: transparent; color: var(--primary-text); }
   .cta-button {
     display: block; width: 100%; background: var(--primary); color: #fff;
     font-weight: 700; font-size: 16px; border: none; border-radius: var(--radius-full);
     padding: 15px; cursor: pointer; margin-top: 24px; text-decoration: none;
   }
   .cta-button.secondary {
-    background: transparent; color: var(--primary); border: 1.5px solid var(--primary);
+    background: transparent; color: var(--primary-text); border: 1.5px solid var(--primary);
     margin-top: 10px; padding: 13.5px;
   }
   .fine-print { margin-top: 14px; font-size: 12px; color: var(--text-tertiary); }
@@ -97,7 +101,7 @@
   .stops { text-align: left; margin-top: 18px; }
   .stop { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
   .stop:first-child { border-top: none; }
-  .stop-mark { width: 24px; color: var(--primary); font-weight: 800; }
+  .stop-mark { width: 24px; color: var(--primary-text); font-weight: 800; }
   .stop-label { font-weight: 700; }
 </style>
 </head>

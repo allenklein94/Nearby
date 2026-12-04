@@ -71,5 +71,5 @@ const getStyles = (colors) => StyleSheet.create({
   detail: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   match: { color: colors.textPrimary, fontSize: 13, fontWeight: '600', marginTop: 2 },
   action: { alignSelf: 'flex-start', marginTop: spacing.sm },
-  actionText: { color: colors.primary, fontSize: 14, fontWeight: '600' },
+  actionText: { color: colors.primaryText, fontSize: 14, fontWeight: '600' },
 });

@@ -1330,7 +1330,7 @@ export default function HomeScreen({ navigation }) {
           <Ionicons
             name={INTENT_RESULT_ICONS[item.type]}
             size={18}
-            color={colors.primary}
+            color={colors.primaryText}
             style={styles.intentResultIcon}
           />
           <View style={styles.intentResultTextCol}>
@@ -1381,7 +1381,7 @@ export default function HomeScreen({ navigation }) {
         <Ionicons
           name={INTENT_RESULT_ICONS[item.type] ?? 'people-outline'}
           size={18}
-          color={colors.primary}
+          color={colors.primaryText}
           style={styles.intentResultIcon}
         />
         <View style={styles.intentResultTextCol}>
@@ -1394,7 +1394,7 @@ export default function HomeScreen({ navigation }) {
         </View>
         {/* Item 72/135/196: a business or gathering result names the action its tap takes (a status is neutral, never coral). */}
         {row.action ? (
-          <Text style={{ color: row.action.kind === 'status' ? colors.textSecondary : colors.primary, fontWeight: '700', marginRight: 4 }}>{row.action.label}</Text>
+          <Text style={{ color: row.action.kind === 'status' ? colors.textSecondary : colors.primaryText, fontWeight: '700', marginRight: 4 }}>{row.action.label}</Text>
         ) : null}
         <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
       </TouchableOpacity>
@@ -1861,13 +1861,13 @@ export default function HomeScreen({ navigation }) {
                               accessibilityRole="button"
                               accessibilityLabel={[`${lane.label}: ${row.title}`, row.reason, row.meta, row.action?.label].filter(Boolean).join(', ')}
                             >
-                              <Ionicons name={INTENT_RESULT_ICONS[item.type] ?? 'sparkles-outline'} size={18} color={colors.primary} style={styles.intentResultIcon} />
+                              <Ionicons name={INTENT_RESULT_ICONS[item.type] ?? 'sparkles-outline'} size={18} color={colors.primaryText} style={styles.intentResultIcon} />
                               <View style={styles.intentResultTextCol}>
                                 <Text style={styles.intentResultTitle} numberOfLines={1}>{row.title}</Text>
                                 {row.reason ? <Text style={styles.intentResultSubtitle} numberOfLines={1}>{row.reason}</Text> : null}
                                 {row.meta ? <Text style={[styles.intentResultSubtitle, row.warn && { color: colors.danger }]} numberOfLines={1}>{row.meta}</Text> : null}
                               </View>
-                              {row.action ? <Text style={{ color: row.action.kind === 'status' ? colors.textSecondary : colors.primary, fontWeight: '700', marginRight: 4 }}>{row.action.label}</Text> : null}
+                              {row.action ? <Text style={{ color: row.action.kind === 'status' ? colors.textSecondary : colors.primaryText, fontWeight: '700', marginRight: 4 }}>{row.action.label}</Text> : null}
                               <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
                             </TouchableOpacity>
                             );
@@ -2542,7 +2542,7 @@ export default function HomeScreen({ navigation }) {
                   <Ionicons
                     name={occasionRecall.recall_shareable_with_business ? 'checkbox' : 'square-outline'}
                     size={16}
-                    color={occasionRecall.recall_shareable_with_business ? colors.primary : colors.textTertiary}
+                    color={occasionRecall.recall_shareable_with_business ? colors.primaryText : colors.textTertiary}
                   />
                   <Text style={[styles.outcomePromptSubtext, { marginLeft: spacing.xs, flex: 1 }]} numberOfLines={2}>
                     {t('ui.home.recognize', { name: occasionRecall.partnerName })}
@@ -2691,7 +2691,7 @@ export default function HomeScreen({ navigation }) {
                 accessibilityRole="button"
               >
                 <View style={styles.bannerContent}>
-                  <Ionicons name="notifications-outline" size={16} color={colors.primary} style={styles.bannerIcon} />
+                  <Ionicons name="notifications-outline" size={16} color={colors.primaryText} style={styles.bannerIcon} />
                   <Text style={styles.pendingInvitesBannerText}>
                     {t('ui.home.pendingInvites', { count: pendingInvitesCount })}
                   </Text>
@@ -2708,7 +2708,7 @@ export default function HomeScreen({ navigation }) {
                 accessibilityRole="button"
               >
                 <View style={styles.bannerContent}>
-                  <Ionicons name="gift-outline" size={16} color={colors.primary} style={styles.bannerIcon} />
+                  <Ionicons name="gift-outline" size={16} color={colors.primaryText} style={styles.bannerIcon} />
                   <Text style={styles.perksBannerText}>{t('ui.home.perksUnlocked', { count: perksCount })}</Text>
                 </View>
                 <Text style={styles.perksBannerArrow}>›</Text>
@@ -3047,15 +3047,15 @@ const getStyles = (colors) => StyleSheet.create({
   intentResultSubtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   friendRequestActions: { flexDirection: 'row', marginTop: spacing.xs, gap: spacing.md },
   friendRequestActionText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  friendRequestActionTextPrimary: { color: colors.primary, fontSize: 13, fontWeight: '700' },
-  intentResultsCreateNew: { color: colors.primary, fontWeight: '600', fontSize: 14, marginTop: spacing.sm },
+  friendRequestActionTextPrimary: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
+  intentResultsCreateNew: { color: colors.primaryText, fontWeight: '600', fontSize: 14, marginTop: spacing.sm },
   intentResultsDismiss: { color: colors.textTertiary, fontSize: 13, marginTop: spacing.sm },
   // "Surprise Me" (critique item 28) -- a text-link-weight entry point
   // (no fill, no border) so it never competes visually with the coral
   // "Find it" button right above it; the same "secondary but still
   // coral-colored text" treatment intentResultsCreateNew already uses.
   surpriseMeLink: { alignSelf: 'flex-start', marginTop: spacing.sm },
-  surpriseMeLinkText: { color: colors.primary, fontWeight: '600', fontSize: 13 },
+  surpriseMeLinkText: { color: colors.primaryText, fontWeight: '600', fontSize: 13 },
   surpriseCard: { marginBottom: spacing.sm },
   surpriseConnectedText: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs, marginLeft: spacing.xl },
   surpriseActionsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs, marginBottom: spacing.sm },
@@ -3081,11 +3081,11 @@ const getStyles = (colors) => StyleSheet.create({
   planInfo: { flex: 1 },
   planTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '700' },
   planMeta: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
-  makePlanLink: { color: colors.primary, fontWeight: '700', fontSize: 12, marginTop: 4 },
+  makePlanLink: { color: colors.primaryText, fontWeight: '700', fontSize: 12, marginTop: 4 },
   planChevron: { color: colors.textTertiary, fontSize: 18 },
   subLabelSpaced: { marginTop: spacing.md },
   seeAllPlansButton: { alignItems: 'center', paddingVertical: spacing.xs, marginBottom: spacing.lg },
-  seeAllPlansText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  seeAllPlansText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   quickActionChip: {
     alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     paddingVertical: spacing.md, paddingHorizontal: spacing.md, marginRight: spacing.sm, minWidth: 84,
@@ -3121,15 +3121,15 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
     padding: spacing.md, marginBottom: spacing.md,
   },
-  perksBannerText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
-  perksBannerArrow: { color: colors.primary, fontSize: 18, fontWeight: '700' },
+  perksBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
+  perksBannerArrow: { color: colors.primaryText, fontSize: 18, fontWeight: '700' },
   pendingInvitesBanner: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
     padding: spacing.md, marginBottom: spacing.md,
   },
-  pendingInvitesBannerText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
-  pendingInvitesBannerArrow: { color: colors.primary, fontSize: 18, fontWeight: '700' },
+  pendingInvitesBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
+  pendingInvitesBannerArrow: { color: colors.primaryText, fontSize: 18, fontWeight: '700' },
   // Shared by every banner/label/stat row that pairs a small Ionicons glyph
   // with adjacent text — bannerContent lets a left-aligned icon+text group
   // sit inside a space-between row (banners) without stretching; bannerIcon
@@ -3154,7 +3154,7 @@ const getStyles = (colors) => StyleSheet.create({
   outcomePromptButtonEmoji: { fontSize: 20, marginBottom: 2 },
   outcomePromptButtonLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
   predictiveActButton: { alignSelf: 'flex-start', paddingVertical: 6 },
-  predictiveActButtonText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  predictiveActButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   firstRunCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.lg,
@@ -3166,7 +3166,7 @@ const getStyles = (colors) => StyleSheet.create({
   firstRunItemTitle: { ...typography.body, color: colors.textPrimary, fontWeight: '700' },
   firstRunItemMeta: { ...typography.caption, color: colors.textTertiary, marginTop: 1 },
   firstRunFooter: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs, marginBottom: spacing.sm },
-  firstRunGotIt: { color: colors.primary, fontWeight: '700', fontSize: 13, alignSelf: 'flex-start' },
+  firstRunGotIt: { color: colors.primaryText, fontWeight: '700', fontSize: 13, alignSelf: 'flex-start' },
   forecastCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.lg,
@@ -3204,7 +3204,7 @@ const getStyles = (colors) => StyleSheet.create({
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
   sectionHeaderText: { ...typography.caption, color: colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5 },
   quickPicksHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  quickPicksEditLink: { ...typography.caption, color: colors.primary, marginBottom: spacing.sm },
+  quickPicksEditLink: { ...typography.caption, color: colors.primaryText, marginBottom: spacing.sm },
   subLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '700', marginBottom: spacing.xs, marginTop: spacing.xs },
   subLabelRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs, marginTop: spacing.xs },
   subLabelText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
@@ -3253,7 +3253,7 @@ const getStyles = (colors) => StyleSheet.create({
   noticedTextWrap: { flex: 1 },
   noticedText: { color: colors.textSecondary, fontSize: 13, marginBottom: 2 },
   recapSummary: { color: colors.textPrimary, fontSize: 13 },
-  recapLink: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  recapLink: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   trendingCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm },
   trendingTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
   trendingMeta: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
@@ -3263,5 +3263,5 @@ const getStyles = (colors) => StyleSheet.create({
   quietTitle: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.xs },
   quietText: { color: colors.textSecondary, fontSize: 13, textAlign: 'center', lineHeight: 18 },
   browseButton: { alignItems: 'center', paddingVertical: spacing.md, marginTop: spacing.md },
-  browseButtonText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  browseButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
 });

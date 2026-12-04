@@ -68,7 +68,7 @@ function getStyles(colors) {
     saveButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md },
     saveButtonText: { ...typography.bodyBold, color: '#fff' },
     resetButton: { paddingVertical: spacing.md, alignItems: 'center' },
-    resetButtonText: { ...typography.caption, color: colors.primary },
+    resetButtonText: { ...typography.caption, color: colors.primaryText },
     cancelButton: { paddingVertical: spacing.sm, alignItems: 'center' },
     cancelButtonText: { ...typography.caption, color: colors.textTertiary },
   });

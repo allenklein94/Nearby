@@ -2,12 +2,20 @@ export const lightColors = {
   background: '#FFF8F3',
   surface: '#FFFFFF',
   surfaceElevated: '#FFEEE2',
-  primary: '#FF6B5B',
+  // Coral, three roles (owner F4, 2026-12-04: WCAG AA everywhere, brand kept; guard src/design/coralContrast.test.js):
+  //   brand       = Nearby's identity coral, for decoration only (logo marks, gradients, glows): never text, never under text.
+  //   primary     = the coral of actions: button fills (white text on it >= 4.5:1), selected outlines, switch tracks, borders.
+  //   primaryText = coral as text or an icon (links, "→", selected tab labels, coral headings): >= 4.5:1 on every surface,
+  //                 including the coral tint primaryMuted.
+  brand: '#FF6B5B',
+  primary: '#DC2E2E',
+  primaryText: '#C22424',
+  primaryOnInverse: '#FF6B5B', // coral text on an inverted (textPrimary) banner, e.g. the Undo bar: 5.4:1
   primaryMuted: 'rgba(255, 107, 91, 0.12)',
   textPrimary: '#2D2420',
   textSecondary: '#6B5D54',
   textTertiary: '#A69B92',
-  success: '#2F8A5B',
+  success: '#297950', // F4: was #2F8A5B (4.28:1 on white); now >= 4.6:1 on every light surface
   danger: '#C62F3B',
   warning: '#9A6210',
   info: '#3B6EA5',
@@ -41,7 +49,10 @@ export const darkColors = {
   background: '#14141f',
   surface: '#1e1e30',
   surfaceElevated: '#262640',
-  primary: '#ff4d6d',
+  brand: '#ff4d6d',
+  primary: '#DE2150',
+  primaryText: '#FC7383',
+  primaryOnInverse: '#C22424', // on the white inverted banner: 5.9:1
   primaryMuted: 'rgba(255, 77, 109, 0.15)',
   textPrimary: '#ffffff',
   textSecondary: '#a8a8c0',
@@ -109,7 +120,7 @@ export function getShadow(isDark) {
       elevation: isDark ? 6 : 4,
     },
     button: {
-      shadowColor: isDark ? '#ff4d6d' : '#FF6B5B',
+      shadowColor: isDark ? darkColors.brand : lightColors.brand, // decoration: the brand coral glow
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: isDark ? 0.3 : 0.25,
       shadowRadius: 8,

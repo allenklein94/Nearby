@@ -232,7 +232,7 @@ const getStyles = (colors) => StyleSheet.create({
   viewer: { flex: 1, backgroundColor: colors.background },
   viewerHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', margin: spacing.lg },
   viewerTitle: { ...typography.display, color: colors.textPrimary },
-  close: { color: colors.primary, fontWeight: '700' },
+  close: { color: colors.primaryText, fontWeight: '700' },
   viewerItem: { marginBottom: spacing.lg, paddingHorizontal: spacing.lg },
   viewerItemHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
   poster: { color: colors.textPrimary, fontWeight: '700' },
@@ -242,5 +242,5 @@ const getStyles = (colors) => StyleSheet.create({
   full: { width: '100%', height: 400, borderRadius: radius.lg },
   shareRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm, flexWrap: 'wrap' },
   shareNote: { color: colors.textSecondary, fontSize: 13, flexShrink: 1 },
-  retry: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  retry: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
 });

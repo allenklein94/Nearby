@@ -73,7 +73,7 @@ export default function PlanCard({
   const badgeColors = !meta
     ? null
     : meta.tone === 'active'
-    ? { bg: colors.primaryMuted, fg: colors.primary }
+    ? { bg: colors.primaryMuted, fg: colors.primaryText }
     : meta.tone === 'negative'
     ? { bg: colors.surfaceElevated, fg: colors.danger }
     : meta.tone === 'past'

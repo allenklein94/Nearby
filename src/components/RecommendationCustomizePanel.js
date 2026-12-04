@@ -156,7 +156,7 @@ const getStyles = (colors) => StyleSheet.create({
   panel: { paddingTop: spacing.sm, paddingBottom: spacing.md },
   sectionHeader: { ...typography.caption, color: colors.textTertiary, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm, marginTop: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, fontStyle: 'italic' },
-  emptyActionText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  emptyActionText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.full,

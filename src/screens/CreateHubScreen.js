@@ -388,7 +388,7 @@ export default function CreateHubScreen({ navigation, route }) {
                     accessibilityRole="button"
                   >
                     <View style={styles.primaryCardIconWrap}>
-                      <Ionicons name={opt.icon} size={24} color={colors.primary} />
+                      <Ionicons name={opt.icon} size={24} color={colors.primaryText} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.primaryCardLabel}>{t(`ui.createHub.primary.${opt.key}.label`)}</Text>
@@ -449,7 +449,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   title: { ...typography.display, color: colors.textPrimary, marginBottom: 2 },
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.lg },
-  backLink: { color: colors.primary, fontWeight: '600', marginBottom: spacing.md },
+  backLink: { color: colors.primaryText, fontWeight: '600', marginBottom: spacing.md },
   browseLink: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.md, paddingHorizontal: spacing.lg,
@@ -511,7 +511,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   chipText: { color: colors.textSecondary, fontSize: 13 },
-  chipTextSelected: { color: colors.primary, fontWeight: '700' },
+  chipTextSelected: { color: colors.primaryText, fontWeight: '700' },
   whoForDetailBox: { marginBottom: spacing.md },
   input: {
     backgroundColor: colors.surfaceElevated, color: colors.textPrimary, borderRadius: radius.md,

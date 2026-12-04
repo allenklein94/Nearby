@@ -45,5 +45,5 @@ const getStyles = (colors) => StyleSheet.create({
   hit: { paddingVertical: spacing.sm, minHeight: 44, justifyContent: 'center' },
   back: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
   signIn: { color: colors.textTertiary, fontSize: 13 },
-  signInStrong: { color: colors.primary, fontWeight: '700' },
+  signInStrong: { color: colors.primaryText, fontWeight: '700' },
 });

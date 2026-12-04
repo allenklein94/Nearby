@@ -2098,7 +2098,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
         </View>
         {/* Item 72/135/196: a business or gathering result names the action its tap takes (a status is neutral, never coral). */}
         {row.action ? (
-          <Text style={[styles.intentSearchResultChevron, { color: row.action.kind === 'status' ? colors.textSecondary : colors.primary, fontWeight: '700' }]}>{row.action.label} ›</Text>
+          <Text style={[styles.intentSearchResultChevron, { color: row.action.kind === 'status' ? colors.textSecondary : colors.primaryText, fontWeight: '700' }]}>{row.action.label} ›</Text>
         ) : (
           <Text style={styles.intentSearchResultChevron}>›</Text>
         )}
@@ -2918,7 +2918,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
                 accessibilityLabel={t('ui.discover.postStory')}
                 accessibilityRole="button"
               >
-                {postingStory ? <ActivityIndicator size="small" color={colors.primary} /> : <Ionicons name={FUNCTIONAL_ICONS.camera} size={FUNCTIONAL_ICON_SIZE} color={colors.primary} />}
+                {postingStory ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Ionicons name={FUNCTIONAL_ICONS.camera} size={FUNCTIONAL_ICON_SIZE} color={colors.primaryText} />}
               </TouchableOpacity>
             </View>
           </View>
@@ -3850,7 +3850,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', margin: spacing.lg }}>
             <Text style={styles.title}>{gatheringStoryViewer?.title}</Text>
             <TouchableOpacity onPress={() => setGatheringStoryViewer(null)} accessibilityLabel={t('ui.common.close')} accessibilityRole="button">
-              <Text style={{ color: colors.primary, fontWeight: '700' }}>{t('ui.common.close')}</Text>
+              <Text style={{ color: colors.primaryText, fontWeight: '700' }}>{t('ui.common.close')}</Text>
             </TouchableOpacity>
           </View>
           <FlatList
@@ -3920,7 +3920,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   modeToggleButtonActive: { borderBottomColor: colors.primary },
   modeToggleIcon: { fontSize: 15 },
   modeToggleText: { color: colors.textTertiary, fontWeight: '600', fontSize: 14 },
-  modeToggleTextActive: { color: colors.primary, fontWeight: '700' },
+  modeToggleTextActive: { color: colors.primaryText, fontWeight: '700' },
   // Aug 30 2026 (CLAUDE.md, external UX critique response): the People
   // mode's own inner Dating/Friends choice -- a real, deliberately lighter
   // treatment than the outer mode toggle above (auto-width pill chips,
@@ -3935,7 +3935,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   peopleSubToggleButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   peopleSubToggleIcon: { fontSize: 13 },
   peopleSubToggleText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },
-  peopleSubToggleTextActive: { color: colors.primary },
+  peopleSubToggleTextActive: { color: colors.primaryText },
   // Discover UX cleanup item 8: deliberately small and plain (no fill, no
   // coral) -- a utility icon, not a primary action, per the user's own
   // "don't make it another prominent card or CTA."
@@ -3974,7 +3974,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   filterChipIcon: { fontSize: 13, marginRight: 4 },
   filterChipText: { color: colors.textSecondary, fontWeight: '700', fontSize: 12 },
-  filterChipTextActive: { color: colors.primary },
+  filterChipTextActive: { color: colors.primaryText },
   viewToggleButton: {
     width: 36, height: 36, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center',
     backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
@@ -4004,7 +4004,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.primary, padding: spacing.md, marginBottom: spacing.md,
   },
-  weatherBannerText: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  weatherBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   // Decision 5 (CLAUDE.md, Aug 27 2026): reuses the exact weatherBanner
   // color language (primaryMuted bg, primary border) -- a real, honest
   // "primary" hero treatment already established on this screen, not a
@@ -4019,7 +4019,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.lg, marginTop: spacing.md, minWidth: 120, alignItems: 'center',
   },
-  createItButtonText: { color: colors.surface, fontWeight: '700', fontSize: 14 },
+  createItButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 }, // F4: white on the coral fill in both modes
   card: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
     borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
@@ -4038,7 +4038,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // card's real next-action word (coral, an actual action) vs. the
   // current user's own real RSVP state (muted, informational only --
   // "coral = action, not decoration").
-  cardActionLabel: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  cardActionLabel: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   cardStateLabel: { color: colors.textTertiary, fontWeight: '600', fontSize: 12 },
   // Hero tier -- full-bleed image/gradient card for a gathering whose own
   // real score cleared HERO_SCORE. Height fits a title + one meta line +
@@ -4106,7 +4106,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // so Recommended/Trending read as one grouped signal, not two
   // competing top-level sections.
   subLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '700', marginBottom: spacing.xs, marginTop: spacing.xs },
-  seeAllInline: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  seeAllInline: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   emptyText: { color: colors.textTertiary, marginBottom: spacing.lg },
   emptyTextTight: { color: colors.textTertiary, marginBottom: spacing.xs },
   loadingCaption: { ...typography.caption, color: colors.textTertiary, textAlign: 'center', marginTop: spacing.xs },
@@ -4127,5 +4127,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   intentSearchResultTitle: { ...typography.body, color: colors.textPrimary, fontWeight: '600' },
   intentSearchResultSubtitle: { ...typography.caption, color: colors.textTertiary },
   intentSearchResultChevron: { color: colors.textTertiary, fontSize: 18 },
-  emptyActionText: { color: colors.primary, fontWeight: '700', marginBottom: spacing.lg },
+  emptyActionText: { color: colors.primaryText, fontWeight: '700', marginBottom: spacing.lg },
 });

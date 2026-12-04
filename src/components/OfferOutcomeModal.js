@@ -175,7 +175,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
   chipText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },
-  chipTextSelected: { color: colors.primary },
+  chipTextSelected: { color: colors.primaryText },
   input: {
     backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
     padding: spacing.sm, color: colors.textPrimary, minHeight: 60, textAlignVertical: 'top',

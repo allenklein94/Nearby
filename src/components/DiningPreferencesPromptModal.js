@@ -84,7 +84,7 @@ function getStyles(colors) {
     chip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
     chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
     chipText: { ...typography.caption, color: colors.textPrimary },
-    chipTextSelected: { color: colors.primary, fontWeight: '700' },
+    chipTextSelected: { color: colors.primaryText, fontWeight: '700' },
     saveButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md },
     saveButtonText: { ...typography.bodyBold, color: '#fff' },
     cancelButton: { paddingVertical: spacing.md, alignItems: 'center' },

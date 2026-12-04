@@ -99,6 +99,6 @@ export default function SuccessAnimation({ text = "It's happening. 🎉", tone =
 
 const getStyles = (colors) => StyleSheet.create({
   container: { alignItems: 'center', marginBottom: spacing.sm },
-  glyph: { fontSize: 30, textAlign: 'center', color: colors.primary, fontWeight: '700' },
+  glyph: { fontSize: 30, textAlign: 'center', color: colors.primaryText, fontWeight: '700' },
   text: { ...typography.body, color: colors.textPrimary, fontWeight: '700', marginTop: spacing.xs, textAlign: 'center' },
 });

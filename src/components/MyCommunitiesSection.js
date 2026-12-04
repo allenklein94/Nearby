@@ -163,5 +163,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   emptyState: { alignItems: 'center', paddingVertical: spacing.lg },
   emptyEmoji: { fontSize: 40, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center', paddingHorizontal: spacing.xl },
-  emptyActionText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  emptyActionText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
 });

@@ -192,7 +192,7 @@ const getStyles = (colors) => StyleSheet.create({
   albumArtPlaceholder: {},
   trackName: { color: colors.textPrimary, fontWeight: '700', fontSize: 14 },
   trackArtist: { color: colors.textTertiary, fontSize: 12 },
-  checkmark: { color: colors.primary, fontSize: 18, fontWeight: '700', width: 24, textAlign: 'center' },
+  checkmark: { color: colors.primaryText, fontSize: 18, fontWeight: '700', width: 24, textAlign: 'center' },
   saveButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', margin: spacing.lg },
   saveButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

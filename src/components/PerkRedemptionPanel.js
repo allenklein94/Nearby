@@ -190,7 +190,7 @@ const getStyles = (colors) => StyleSheet.create({
   followAskTitle: { ...typography.bodyBold, color: colors.textPrimary },
   followAskBody: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
   followAskRow: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.sm },
-  linkText: { color: colors.primary, fontSize: 13, fontWeight: '700', marginBottom: spacing.sm },
+  linkText: { color: colors.primaryText, fontSize: 13, fontWeight: '700', marginBottom: spacing.sm },
   secondaryText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
   actionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   redeemButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.primary, alignItems: 'center' },

@@ -278,7 +278,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   compatText: { fontSize: 12, fontWeight: '700' },
   proximityText: { ...typography.small, color: colors.textTertiary, marginBottom: spacing.sm },
   bio: { ...typography.body, color: colors.textSecondary },
-  sharedText: { color: colors.primary, fontSize: 12, fontWeight: '600', marginTop: spacing.xs },
+  sharedText: { color: colors.primaryText, fontSize: 12, fontWeight: '600', marginTop: spacing.xs },
   buttonRow: {
     position: 'absolute', bottom: spacing.xl, flexDirection: 'row', gap: spacing.lg, alignItems: 'flex-start',
   },

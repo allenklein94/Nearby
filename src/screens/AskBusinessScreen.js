@@ -681,7 +681,7 @@ export default function AskBusinessScreen({ navigation, route }) {
           ) : (<>
           {pickBusiness && pickedPartner && (
             <TouchableOpacity onPress={() => setPickedPartner(null)} accessibilityRole="button" accessibilityLabel={t('ui.requestPartner.change')}>
-              <Text style={{ color: colors.primary, fontWeight: '700', marginBottom: spacing.xs }}>← {t('ui.requestPartner.change')}</Text>
+              <Text style={{ color: colors.primaryText, fontWeight: '700', marginBottom: spacing.xs }}>← {t('ui.requestPartner.change')}</Text>
             </TouchableOpacity>
           )}
           <Text style={styles.heading}>
@@ -997,7 +997,7 @@ export default function AskBusinessScreen({ navigation, route }) {
                 accessibilityRole="button"
               >
                 {searchingNearby ? (
-                  <ActivityIndicator color={colors.primary} />
+                  <ActivityIndicator color={colors.primaryText} />
                 ) : (
                   <Text style={styles.findNearbyButtonText}>{t('ui.askBusiness.findOptionsNearby')}</Text>
                 )}
@@ -1214,7 +1214,7 @@ const getStyles = (colors) => StyleSheet.create({
     padding: spacing.md, marginBottom: spacing.lg,
   },
   matchedAvailabilityTitle: { ...typography.body, fontWeight: '700', color: colors.textPrimary, marginBottom: 2 },
-  matchedAvailabilityText: { ...typography.body, color: colors.primary, fontWeight: '600', marginBottom: 2 },
+  matchedAvailabilityText: { ...typography.body, color: colors.primaryText, fontWeight: '600', marginBottom: 2 },
   matchedAvailabilityDescription: { ...typography.caption, color: colors.textSecondary },
   recapCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
@@ -1245,13 +1245,13 @@ const getStyles = (colors) => StyleSheet.create({
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
   chipTextSelected: { color: '#fff' },
-  inlineLinkText: { color: colors.primary, fontWeight: '600', fontSize: 13, marginTop: spacing.xs },
+  inlineLinkText: { color: colors.primaryText, fontWeight: '600', fontSize: 13, marginTop: spacing.xs },
   findNearbyButton: {
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary,
     paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.primaryMuted,
     marginBottom: spacing.sm,
   },
-  findNearbyButtonText: { ...typography.body, color: colors.primary, fontWeight: '700' },
+  findNearbyButtonText: { ...typography.body, color: colors.primaryText, fontWeight: '700' },
   nearbyEmptyText: { ...typography.caption, color: colors.textTertiary, fontStyle: 'italic' },
   nearbyResultsList: { gap: spacing.xs },
   nearbyResultCard: {

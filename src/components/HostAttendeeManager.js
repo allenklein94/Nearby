@@ -233,7 +233,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border,
   },
   reviewCount: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
-  reviewLink: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  reviewLink: { color: colors.primaryText, fontSize: 14, fontWeight: '700' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   approve: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
   approveText: { color: '#fff', fontSize: 12, fontWeight: '700' },
