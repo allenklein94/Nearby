@@ -1,0 +1,84 @@
+diff --git a/node_modules/react-native-web/dist/cjs/modules/createDOMProps/index.js b/node_modules/react-native-web/dist/cjs/modules/createDOMProps/index.js
+index d643013..5980813 100644
+--- a/node_modules/react-native-web/dist/cjs/modules/createDOMProps/index.js
++++ b/node_modules/react-native-web/dist/cjs/modules/createDOMProps/index.js
+@@ -45,6 +45,25 @@ var pointerEventsStyles = _StyleSheet2.default.create({
+   }
+ });
+ var createDOMProps = (elementType, props, options) => {
++  // Nearby patch (2026-12-04, website accessibility): React Native's accessibilityState reaches the DOM as ARIA.
++  // react-native-web 0.21 forwards only aria-* props, so every accessibilityState (307 in the app) was silently dropped:
++  // a screen reader on the website never heard selected / expanded / checked / disabled / busy. An explicit aria-* prop wins.
++  // selected -> aria-selected on roles that support it (tab, option, row, ...), aria-pressed on anything else (a button).
++  if (props && props.accessibilityState) {
++    var _nearbyState = props.accessibilityState;
++    var _nearbyRole = props.role != null ? props.role : props.accessibilityRole;
++    props = Object.assign({}, props);
++    delete props.accessibilityState;
++    var _nearbySet = (k, v) => { if (v != null && props[k] == null) props[k] = v; };
++    _nearbySet('aria-busy', _nearbyState.busy);
++    _nearbySet('aria-checked', _nearbyState.checked);
++    _nearbySet('aria-disabled', _nearbyState.disabled);
++    _nearbySet('aria-expanded', _nearbyState.expanded);
++    if (_nearbyState.selected != null) {
++      var _nearbySelectable = ['tab', 'option', 'row', 'gridcell', 'treeitem', 'columnheader', 'rowheader'].indexOf(_nearbyRole) !== -1;
++      _nearbySet(_nearbySelectable ? 'aria-selected' : 'aria-pressed', _nearbyState.selected);
++    }
++  }
+   if (!props) {
+     props = emptyObject;
+   }
+diff --git a/node_modules/react-native-web/dist/cjs/modules/forwardedProps/index.js b/node_modules/react-native-web/dist/cjs/modules/forwardedProps/index.js
+index dc7a7a3..124775e 100644
+--- a/node_modules/react-native-web/dist/cjs/modules/forwardedProps/index.js
++++ b/node_modules/react-native-web/dist/cjs/modules/forwardedProps/index.js
+@@ -28,6 +28,7 @@ var accessibilityProps = exports.accessibilityProps = {
+   'aria-activedescendant': true,
+   'aria-atomic': true,
+   'aria-autocomplete': true,
++  accessibilityState: true, // Nearby patch: read by createDOMProps, turned into aria-* there
+   'aria-busy': true,
+   'aria-checked': true,
+   'aria-colcount': true,
+diff --git a/node_modules/react-native-web/dist/modules/createDOMProps/index.js b/node_modules/react-native-web/dist/modules/createDOMProps/index.js
+index 18f5e8b..bf0dcdf 100644
+--- a/node_modules/react-native-web/dist/modules/createDOMProps/index.js
++++ b/node_modules/react-native-web/dist/modules/createDOMProps/index.js
+@@ -41,6 +41,25 @@ var pointerEventsStyles = StyleSheet.create({
+   }
+ });
+ var createDOMProps = (elementType, props, options) => {
++  // Nearby patch (2026-12-04, website accessibility): React Native's accessibilityState reaches the DOM as ARIA.
++  // react-native-web 0.21 forwards only aria-* props, so every accessibilityState (307 in the app) was silently dropped:
++  // a screen reader on the website never heard selected / expanded / checked / disabled / busy. An explicit aria-* prop wins.
++  // selected -> aria-selected on roles that support it (tab, option, row, ...), aria-pressed on anything else (a button).
++  if (props && props.accessibilityState) {
++    var _nearbyState = props.accessibilityState;
++    var _nearbyRole = props.role != null ? props.role : props.accessibilityRole;
++    props = Object.assign({}, props);
++    delete props.accessibilityState;
++    var _nearbySet = (k, v) => { if (v != null && props[k] == null) props[k] = v; };
++    _nearbySet('aria-busy', _nearbyState.busy);
++    _nearbySet('aria-checked', _nearbyState.checked);
++    _nearbySet('aria-disabled', _nearbyState.disabled);
++    _nearbySet('aria-expanded', _nearbyState.expanded);
++    if (_nearbyState.selected != null) {
++      var _nearbySelectable = ['tab', 'option', 'row', 'gridcell', 'treeitem', 'columnheader', 'rowheader'].indexOf(_nearbyRole) !== -1;
++      _nearbySet(_nearbySelectable ? 'aria-selected' : 'aria-pressed', _nearbyState.selected);
++    }
++  }
+   if (!props) {
+     props = emptyObject;
+   }
+diff --git a/node_modules/react-native-web/dist/modules/forwardedProps/index.js b/node_modules/react-native-web/dist/modules/forwardedProps/index.js
+index 2e60013..d3fb6c2 100644
+--- a/node_modules/react-native-web/dist/modules/forwardedProps/index.js
++++ b/node_modules/react-native-web/dist/modules/forwardedProps/index.js
+@@ -24,6 +24,7 @@ export var accessibilityProps = {
+   'aria-activedescendant': true,
+   'aria-atomic': true,
+   'aria-autocomplete': true,
++  accessibilityState: true, // Nearby patch: read by createDOMProps, turned into aria-* there
+   'aria-busy': true,
+   'aria-checked': true,
+   'aria-colcount': true,
