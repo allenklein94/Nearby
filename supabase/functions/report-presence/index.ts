@@ -1,5 +1,5 @@
 import { secretKey } from '../_shared/supabaseKeys.ts';
-import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
+import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
 

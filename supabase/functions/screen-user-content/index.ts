@@ -19,7 +19,7 @@
 // a destination that can't be checked without visiting it (shortener, private address), or over the link / lookup caps, = 'refuse' with nothing recorded; Web Risk down or the
 // lookup budget used up = 503 'link_check_unavailable', nothing recorded. Either way the database refuses the write.
 // No URL is ever logged.
-import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
+import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { secretKey } from '../_shared/supabaseKeys.ts';
 import { classifyUserText, TEXT_KINDS, USER_CONTENT_MODEL } from '../_shared/userContentClassifier.ts';

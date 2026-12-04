@@ -1,7 +1,7 @@
 // Recovered 2026-10-28 from the LIVE bundle (generate-introduction v3, Management API function-body endpoint): the deployed,
 // type-stripped JavaScript, verbatim. Not redeployed. Its SUPABASE_SERVICE_ROLE_KEY is already the project's new secret key
 // at runtime (digest compared 2026-10-28), so it does not depend on the legacy JWT secret.
-import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
+import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');

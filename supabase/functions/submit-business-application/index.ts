@@ -1,5 +1,5 @@
 import { secretKey } from '../_shared/supabaseKeys.ts';
-import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
+import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
@@ -22,11 +22,8 @@ const SERVICE_ROLE_KEY = secretKey();
 // application already uses; nothing about approval/denial/needs-info is
 // duplicated here.
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+// Browser access (CORS) is decided once, by serveWeb (_shared/webCors.js): only Nearby's own website pages may call this.
+const CORS_HEADERS: Record<string, string> = {};
 
 // Same 19 real keys BusinessPartnerApplyScreen.js's own BUSINESS_CATEGORIES
 // exports (expanded 2026-09-06 alongside the gatheringCategories.js taxonomy
@@ -96,9 +93,6 @@ async function hashIp(ip: string): Promise<string> {
 }
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  }
   if (req.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   }

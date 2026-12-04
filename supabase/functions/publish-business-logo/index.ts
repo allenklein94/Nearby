@@ -3,7 +3,7 @@
 // bytes (SHA-256 must equal what the classifier saw) to the public business-logos address the approved profile already
 // names. Admins only; idempotent (a second call answers ok). Nothing else ever writes the public bucket except
 // screen-business-content after a low-risk result. Called by the website's Content Review "Approve" (AdminContentReviewScreen).
-import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
+import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { secretKey } from '../_shared/supabaseKeys.ts';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
@@ -11,10 +11,8 @@ import { publishApprovedLogo, quarantinePublicLogo } from '../_shared/logoStagin
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_ROLE_KEY = secretKey();
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-nearby-build, x-nearby-platform',
-};
+// Browser access (CORS) is decided once, by serveWeb (_shared/webCors.js): never set here.
+const cors: Record<string, string> = {};
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -62,7 +60,6 @@ async function quarantine(admin: any, objectId: string) {
 }
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const versionRefusal = await appVersionRefusal(req, cors);
   if (versionRefusal) return versionRefusal;
   try {

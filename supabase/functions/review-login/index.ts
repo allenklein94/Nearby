@@ -3,7 +3,7 @@
 // at runtime (digest compared 2026-10-28), so it does not depend on the legacy JWT secret.
 // ONE change from the live bundle: the App Store reviewer's email is read from REVIEWER_EMAIL instead of being
 // inline (this repository is public). Before ever redeploying this file, set that secret to the live value.
-import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
+import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');

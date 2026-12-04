@@ -1,7 +1,7 @@
 import { secretKey } from '../_shared/supabaseKeys.ts';
 // Supabase Edge Function: moderate-photo
 
-import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
+import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import jpeg from 'npm:jpeg-js@0.4.4';
 import { perceptualHashes } from '../_shared/perceptualHash.js';
