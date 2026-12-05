@@ -4544,7 +4544,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 )}
 
                 {communities.length === 0 ? (
-                  <View style={{ alignItems: 'center' }}>
+                  // 2026-12-05 screenshot review: the two empty states touched (button straight into the next heading).
+                  <View style={{ alignItems: 'center', marginTop: spacing.xl }}>
                     {/* Thursday plan item 25: same finding as the
                         gatherings empty state above -- this section is
                         scoped to communities.hosting_partner_id = this

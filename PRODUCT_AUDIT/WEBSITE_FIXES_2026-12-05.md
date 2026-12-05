@@ -94,6 +94,24 @@ The one failure (WebKit light, first run): four dashboard reads logged "Load fai
 in flight; same checks clean in WebKit dark and in the full WebKit rerun. Recorded as a flake, not a defect.
 Jest 661/661 suites, 8,996 tests (6ec44f18e). Web export of 6ec44f18e clean; iOS export NOT run on this branch.
 
+### Rerun after Option B (2026-12-05, local export of 32990ec05 against real staging, read-only)
+| Run | Result | Covers |
+|---|---|---|
+| t12 button states (Chromium, light + dark) | first 8/24: **found a defect**, then **24/24** | every coral-filled control on the 5 tabs: label vs fill at rest, hover, mouse held down; keyboard focus ring; no production request. The defect: buttons with no explicit `activeOpacity` faded to react-native-web's default **0.2** while held (label 1.27-1.35:1). Fixed for the website in `patches/react-native-web+0.21.2.patch` (default 0.85, both module builds; guard in `coralContrast.test.js`, fails on a revert). |
+| t11 sweep (Chromium + WebKit) | **98/98** | as before: appearance, contrast of every visible text on all tabs + form screens light + dark, widths, keyboard, secondary screens + Back |
+
+Screenshots (updated, 46 files): `/workspaces/Nearby-screenshots-2026-12-05.zip` (B-* = each tab, both engines, light + dark;
+S-* = button states rest/held + focus; E-* = Host a Gathering chips). Taken before one later spacing fix (the two Bookings empty
+states now have a gap between them, 2026-12-05). Jest 661/661 suites, 9,010 tests at 80ea73df0; design + i18n suites after.
+
+Residuals, recorded, not changed:
+- **Phone app press feedback:** native buttons with no explicit `activeOpacity` still dim to React Native's standard 0.2 while a
+  finger is down (the website patch doesn't reach iOS). 328 of 329 explicit values are 0.85 already. Changing the native default
+  = a react-native patch + a new build; your call (recommended: yes, in the next candidate, for one consistent pressed look).
+- **Dark mode: error red vs coral** are close in hue (`#ff5056` vs `#ff4d6d`; the error red has to stay darker than the coral and
+  still reach 4.5:1, which leaves almost no room). Destructive actions are still told apart by shape: outlined, never filled
+  (never colour alone). A truly separate dark error colour = changing the dark coral, a brand decision.
+
 ## 5. Screenshot review (status 2026-12-05: 1, 2, 3, 6, 7 FIXED; 4 and 5 = your call, kept as built)
 1. **"Completed 0" beside three "Redeemed" cards** (Opportunities strip): not a data error. Completed counts only THIS month's
    business-confirmed visits (`utils/businessPipeline.js`) and those were in November, but the strip doesn't say "this month".
