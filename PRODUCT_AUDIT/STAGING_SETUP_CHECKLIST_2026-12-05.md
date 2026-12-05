@@ -27,9 +27,12 @@ moderation key. Database at 0450 (+0417). 36 edge functions = tag `build-89-rc1-
    `nearby-staging` ONLY, permissions = Auth config read + write + project admin write (Supabase refuses the change without the
    last one; found 2026-12-02), expiry = tomorrow. Copy it.
 2. In a codespace terminal (NOT the Claude prompt, so the token never enters the conversation):
-   `read -rs T && umask 077 && printf '%s' "$T" > /workspaces/Nearby/.claude/staging-auth-token && unset T && echo saved`
-   then paste the token and press Enter.
-3. Tell Claude "token saved". Claude runs `renew-test-otp.js status`, then `renew --until=2026-12-19` (dry run), then `--apply`
+   `read -rs T && printf '%s' "$T" > /workspaces/Nearby/.claude/staging-auth-token && chmod 600 /workspaces/Nearby/.claude/staging-auth-token && unset T && echo saved`
+   then paste the token and press Enter (nothing shows while you paste). The `chmod 600` matters: this codespace ignores
+   `umask`, so without it the file would be readable by every process (checked 2026-12-05).
+3. Tell Claude "token saved". Claude runs, from `post-b89/website-fixes` (the script is only on that branch; checked
+   2026-12-05: it reaches the token check and stops there while no token exists):
+   `NEARBY_STAGING_REF=hxsioiiulubavhogzipo NEARBY_STAGING_AUTH_TOKEN_FILE=/workspaces/Nearby/.claude/staging-auth-token node scripts/staging/renew-test-otp.js status`, then `renew --until=2026-12-19` (dry run), then `--apply`
    (production must refuse the token first, only the expiry changes, every other Auth setting is compared after), signs in once
    on staging with the test number, then asks you to delete the token (Account > Access Tokens > delete), confirms 401, and
    shreds the file. Record: `STAGING_AUTH_TOKEN_2026-12-02.md`.
