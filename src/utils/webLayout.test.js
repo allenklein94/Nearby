@@ -52,7 +52,9 @@ describe('W4 website screens', () => {
     const screens = nav.match(/<Stack\.Screen name="[A-Za-z]+"/g).length;
     // formPage(...) = webPageOptions + a capped form column (one definition, counted once per screen that uses it).
     const withHeader = (nav.match(/options=\{(?:\(\{ route \}\) => )?(?:webPageOptions|formPage)\(/g) || []).length;
-    expect(nav).toMatch(/const formPage = \(title\) => \(\{ \.\.\.webPageOptions\(title\)/);
+    expect(nav).toMatch(/const formPage = \(title\) => \(\{ \.\.\.webPageOptions\(title, undefined, \{ form: true \}\)/);
+    // 2026-12-05: a form page's header sits on the same 680 px column as its form (WebPageHeader `form`).
+    expect(read('components/WebPageHeader.js')).toMatch(/form \? webFormFrameStyle\(true\) : webFrameStyle\(true\)/);
     expect(withHeader).toBe(screens - 3); // Login, CompleteProfile, BusinessWebHome draw their own top
   });
   test('the page colour fills the whole window (no grey bands beside the column)', () => {

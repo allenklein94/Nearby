@@ -505,5 +505,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     padding: spacing.sm, color: colors.textPrimary, fontSize: 13, minHeight: 60, textAlignVertical: 'top',
   },
   sendNotesButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.sm },
-  sendNotesButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  sendNotesButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
 });

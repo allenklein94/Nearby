@@ -3,6 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { View, Text, TouchableOpacity, TextInput, StyleSheet, Platform, Alert } from 'react-native';
 import PlatformDateTimeInput from './PlatformDateTimeInput';
 import { useTheme } from '../context/ThemeContext';
+import FieldError from './FieldError';
 import { spacing, radius, typography } from '../theme';
 import { setBusinessOperatingHours } from '../services/brandOffers';
 import { operatingHoursProblem, formatClock, blankWeek, DAY_ORDER, DAY_SHORT, MAX_INTERVALS_PER_DAY } from '../utils/operatingStatus';
@@ -222,7 +223,7 @@ export default function BusinessHoursEditor({ partner, onSaved }) {
               }}
             />
           ) : null}
-          {problem ? <Text style={styles.problem}>{problem}</Text> : null}
+          <FieldError message={problem ? problem : null} />
           <View style={styles.actions}>
             <TouchableOpacity style={[styles.primary, (saving) && disabledButtonStyle(colors)]} onPress={() => save(draft)} disabled={saving} accessibilityRole="button" accessibilityLabel={t('ui.bizComp.saveHoursA11y')}>
               <Text style={styles.primaryText}>{saving ? t('ui.bizComp.saving') : t('ui.bizComp.saveHours')}</Text>
@@ -261,7 +262,6 @@ const makeStyles = (colors) => StyleSheet.create({
   chipTextSelected: { color: colors.primaryText },
   remove: { color: colors.textTertiary, fontSize: 16, paddingHorizontal: spacing.xs },
   link: { color: colors.primaryText, fontWeight: '700', marginTop: spacing.xs },
-  problem: { color: colors.danger, marginTop: spacing.sm, fontWeight: '600' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   primary: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.md },
   primaryText: { color: colors.onPrimary, fontWeight: '700' },

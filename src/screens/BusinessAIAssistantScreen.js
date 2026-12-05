@@ -95,7 +95,7 @@ const getStyles = (colors) => StyleSheet.create({
   bubbleQuestion: { backgroundColor: colors.primary, alignSelf: 'flex-end' },
   bubbleAnswer: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start' },
   bubbleError: { backgroundColor: colors.danger + '20', borderWidth: 1, borderColor: colors.danger, alignSelf: 'flex-start' },
-  bubbleQuestionText: { color: '#fff', fontSize: 14, lineHeight: 20 },
+  bubbleQuestionText: { color: colors.onPrimary, fontSize: 14, lineHeight: 20 },
   bubbleAnswerText: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
   inputWrap: { flexDirection: 'row', gap: spacing.sm, padding: spacing.lg, paddingTop: spacing.sm },
   input: {

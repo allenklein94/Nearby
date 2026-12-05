@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, TextInput, StyleSheet, Alert } from 'reac
 import { disabledButtonStyle } from '../constants/buttonStates';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import FieldError from './FieldError';
 import { spacing, radius, typography } from '../theme';
 import { getBusinessContactDetails, setBusinessContactDetails } from '../services/brandOffers';
 import { contactDetailsProblem, contactDetailsRefusal } from '../utils/businessContactDetails';
@@ -105,7 +106,7 @@ export default function BusinessContactDetails({ partnerId }) {
             maxLength={30}
             accessibilityLabel={t('ui.bizComp.contactDetailsPhone')}
           />
-          {problem === 'phone' ? <Text style={styles.problem}>{t('ui.bizComp.contactDetailsInvalidPhone')}</Text> : null}
+          <FieldError message={problem === 'phone' ? t('ui.bizComp.contactDetailsInvalidPhone') : null} />
           <Text style={styles.label}>{t('ui.bizComp.contactDetailsWebsite')}</Text>
           <TextInput
             style={styles.input}
@@ -118,7 +119,7 @@ export default function BusinessContactDetails({ partnerId }) {
             maxLength={200}
             accessibilityLabel={t('ui.bizComp.contactDetailsWebsite')}
           />
-          {problem === 'website' ? <Text style={styles.problem}>{t('ui.bizComp.contactDetailsInvalidWebsite')}</Text> : null}
+          <FieldError message={problem === 'website' ? t('ui.bizComp.contactDetailsInvalidWebsite') : null} />
           <View style={styles.actions}>
             <TouchableOpacity style={[styles.primary, saving && disabledButtonStyle(colors)]} onPress={save} disabled={saving} accessibilityRole="button" accessibilityLabel={t('ui.bizComp.contactDetailsSave')}>
               <Text style={styles.primaryText}>{saving ? t('ui.bizComp.saving') : t('ui.bizComp.contactDetailsSave')}</Text>
@@ -141,7 +142,6 @@ const makeStyles = (colors) => StyleSheet.create({
   label: { color: colors.textSecondary, fontWeight: '700', marginTop: spacing.sm, marginBottom: 4 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, color: colors.textPrimary, backgroundColor: colors.surface },
   link: { color: colors.primaryText, fontWeight: '700' },
-  problem: { color: colors.danger, marginTop: spacing.xs, fontWeight: '600' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   primary: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.md },
   primaryText: { color: colors.onPrimary, fontWeight: '700' },

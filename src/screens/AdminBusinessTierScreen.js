@@ -114,7 +114,7 @@ export default function AdminBusinessTierScreen() {
                     accessibilityRole="button"
                   >
                     {changingId === item.id ? (
-                      <ActivityIndicator color={item.tier === tier ? '#fff' : colors.primaryText} size="small" />
+                      <ActivityIndicator color={item.tier === tier ? colors.onPrimary : colors.primaryText} size="small" />
                     ) : (
                       <Text style={[styles.chipText, item.tier === tier && styles.chipTextSelected]}>
                         {tierDisplayLabel(tier)}
@@ -155,5 +155,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textPrimary, fontWeight: '700', fontSize: 13 },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
 });

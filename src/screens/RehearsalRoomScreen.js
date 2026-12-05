@@ -193,7 +193,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   myBubble: { backgroundColor: colors.primary, borderBottomRightRadius: 4 },
   theirBubble: { backgroundColor: colors.surface, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.border },
   bubbleText: { color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
-  myBubbleText: { color: '#fff' },
+  myBubbleText: { color: colors.onPrimary },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   input: { flex: 1, backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, maxHeight: 100, borderWidth: 1, borderColor: colors.border },
   sendButton: { justifyContent: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginLeft: spacing.sm },

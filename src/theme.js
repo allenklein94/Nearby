@@ -23,7 +23,12 @@ export const lightColors = {
   textSecondary: '#6B5D54',
   textTertiary: '#A69B92',
   success: '#297950', // F4: was #2F8A5B (4.28:1 on white); now >= 4.6:1 on every light surface
+  // Errors + destructive actions (2026-12-05): their own tokens, never the action coral. danger = error text / icons +
+  // destructive outlines; dangerMuted = an error banner's tint; onDanger = text on a filled danger (count badge).
   danger: '#C62F3B',
+  dangerBorder: '#C62F3B',
+  dangerMuted: 'rgba(198, 47, 59, 0.10)',
+  onDanger: '#FFFFFF',
   warning: '#9A6210',
   info: '#3B6EA5',
   expired: '#8A7F77',
@@ -68,7 +73,13 @@ export const darkColors = {
   textSecondary: '#a8a8c0',
   textTertiary: '#6e6e8a',
   success: '#4ade80',
-  danger: '#ff5056', // 2026-12-05: was #f2555f (4.35:1 on surfaceElevated); now >= 4.5:1 on every dark surface, still darker than the coral
+  // 2026-12-05: a red-orange, visibly apart from the pink dark coral (#ff4d6d) AND the coral link text (#FC7383): CIELAB
+  // distance >= 30 from both (design/coralContrast.test.js); >= 4.7:1 on every dark surface. Was #f2555f (4.35:1 on raised
+  // cards), then #ff5056 (same hue as the coral). Text on a filled danger = onDanger (dark), never white (3:1).
+  danger: '#FF5A36',
+  dangerBorder: '#FF5A36',
+  dangerMuted: 'rgba(255, 90, 54, 0.14)',
+  onDanger: '#140C0B',
   warning: '#E0A84A',
   info: '#6FA3E0',
   expired: '#8a8aa3',

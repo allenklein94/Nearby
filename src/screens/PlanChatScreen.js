@@ -1,3 +1,4 @@
+import FieldError from '../components/FieldError';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import EmptyCopy from '../components/EmptyCopy';
@@ -222,7 +223,7 @@ export default function PlanChatScreen({ route, navigation }) {
 
         {!!sendError && (
           <View style={styles.sendErrorBanner}>
-            <Text style={styles.sendErrorText}>{sendError}</Text>
+            <FieldError center message={sendError} />
           </View>
         )}
         <View style={styles.inputRow}>
@@ -272,9 +273,8 @@ const getStyles = (colors) => StyleSheet.create({
   bubble: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.sm, borderWidth: 1, borderColor: colors.border },
   bubbleMe: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   bubbleText: { color: colors.textPrimary, fontSize: 14 },
-  bubbleTextMe: { color: '#fff' },
+  bubbleTextMe: { color: colors.onPrimary },
   sendErrorBanner: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
-  sendErrorText: { color: colors.danger, fontSize: 12, textAlign: 'center' },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', padding: spacing.md, gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   input: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.textPrimary, maxHeight: 100, borderWidth: 1, borderColor: colors.border },
   sendButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },

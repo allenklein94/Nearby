@@ -23,6 +23,13 @@ function lum(hex) {
   return rgb(hex).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
     .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
 }
+function lab(hex) {
+  const [r, g, b] = rgb(hex).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const [x, y, z] = [(r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047, r * 0.2126 + g * 0.7152 + b * 0.0722, (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883].map(f);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+const deltaE = (a, b) => { const [p, q] = [lab(a), lab(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
 const MODES = { light: lightColors, dark: darkColors };
@@ -55,9 +62,19 @@ describe.each(Object.entries(MODES))('%s mode coral', (_n, app) => {
     expect(app.brand).toBe(_n === 'light' ? '#FF6B5B' : '#ff4d6d');
     expect(app.primary).toBe(app.brand);
   });
-  test('the action coral never looks like an error: danger stays a distinct, deeper red', () => {
+  // Errors never look like the action coral (owner, 2026-12-05): danger is its own token, clearly apart (CIELAB distance)
+  // from the coral fill; in dark mode also from the coral link text (light mode's link text is itself a deep red, so there
+  // the icon + words carry it: every inline error goes through FieldError's alert icon, test below).
+  test('the action coral never looks like an error: danger is a clearly different colour', () => {
     expect(app.danger).not.toBe(app.primary);
-    expect(lum(app.danger)).toBeLessThan(lum(app.primary));
+    expect(deltaE(app.danger, app.primary)).toBeGreaterThanOrEqual(20);
+    if (_n === 'dark') expect(deltaE(app.danger, app.primaryText)).toBeGreaterThanOrEqual(25);
+    expect(deltaE(app.danger, app.warning)).toBeGreaterThanOrEqual(30);
+  });
+  test('text on a filled danger (count badge, destructive button) reads onDanger >= 4.5:1', () => {
+    expect(ratio(app.onDanger, app.danger)).toBeGreaterThanOrEqual(4.5);
+    expect(app.dangerBorder).toBeTruthy();
+    expect(app.dangerMuted).toBeTruthy();
   });
   test('error / destructive text (danger) >= 4.5:1 on every surface (2026-12-05: dark was 4.35:1 on raised cards)', () => {
     for (const bg of surfaces(app)) expect(ratio(app.danger, bg)).toBeGreaterThanOrEqual(4.5);
@@ -145,4 +162,20 @@ test('the static website pages use the same three coral roles (text never var(--
     expect(s).toMatch(/--primary: #ff4d6d;[\s\S]*--primary-border: #ff4d6d;[\s\S]*--primary-text: #FC7383;/);
     expect([f, /background: var\(--primary\);\s*color: #fff/.test(s)]).toEqual([f, false]);
   }
+});
+
+// One inline error look (2026-12-05): an alert icon + words in danger, never colour alone. A Text styled with an error /
+// problem style key coloured danger must go through FieldError instead.
+test('inline errors carry an icon: FieldError has one, and no screen draws a danger-coloured error Text of its own', () => {
+  const fe = fs.readFileSync(path.join(SRC, 'components/FieldError.js'), 'utf8');
+  expect(fe).toMatch(/<Ionicons name="alert-circle"/);
+  const offenders = [];
+  for (const f of files(SRC)) {
+    const s = fs.readFileSync(f, 'utf8');
+    for (const m of s.matchAll(/^\s*(\w*(?:[Ee]rror|[Pp]roblem)\w*):\s*\{[^}\n]*color:\s*colors\.danger/gm)) {
+      if (/historyError|errorDetail/.test(m[1])) continue; // errorDetail = Paywall's monospace debug line // a tappable "couldn't load older messages · tap to retry" row (button, not a field error)
+      offenders.push(`${path.relative(SRC, f)}: ${m[1]}`);
+    }
+  }
+  expect(offenders).toEqual([]);
 });

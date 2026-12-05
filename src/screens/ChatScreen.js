@@ -1,3 +1,4 @@
+import FieldError from '../components/FieldError';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Image, ActivityIndicator, AppState } from 'react-native';
@@ -1385,7 +1386,7 @@ export default function ChatScreen({ route, navigation }) {
 
         {!!sendError && (
           <View style={styles.sendErrorBanner}>
-            <Text style={styles.sendErrorText}>{sendError}</Text>
+            <FieldError center message={sendError} />
           </View>
         )}
 
@@ -1550,7 +1551,7 @@ const getStyles = (colors) => StyleSheet.create({
   myBubble: { backgroundColor: colors.primary, borderBottomRightRadius: 4 },
   theirBubble: { backgroundColor: colors.surface, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.border },
   bubbleText: { color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
-  myBubbleText: { color: '#fff' },
+  myBubbleText: { color: colors.onPrimary },
   translateButton: { padding: 4 },
   translateButtonText: { fontSize: 14 },
   gifBubble: { width: 180, height: 180, borderRadius: radius.lg, backgroundColor: colors.surfaceElevated },
@@ -1576,7 +1577,6 @@ const getStyles = (colors) => StyleSheet.create({
   },
   blockedText: { color: colors.textSecondary, fontSize: 13, textAlign: 'center', lineHeight: 18 },
   sendErrorBanner: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
-  sendErrorText: { color: colors.danger, fontSize: 12, textAlign: 'center' },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',

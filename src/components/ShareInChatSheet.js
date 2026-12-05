@@ -89,7 +89,7 @@ export default function ShareInChatSheet({ visible, onClose, gatheringId, gather
                     accessibilityRole="button"
                   >
                     {sendingId === item.matchId ? (
-                      <ActivityIndicator size="small" color="#fff" />
+                      <ActivityIndicator size="small" color={colors.onPrimary} />
                     ) : (
                       <Text style={styles.sendButtonText}>{sentIds[item.matchId] ? t('ui.shareInChat.sent') : t('ui.shareInChat.send')}</Text>
                     )}
@@ -118,7 +118,7 @@ const getStyles = (colors) => StyleSheet.create({
   name: { flex: 1, color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   sendButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6, minWidth: 70, alignItems: 'center' },
   sendButtonSent: { backgroundColor: colors.success },
-  sendButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  sendButtonText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   emptyText: { color: colors.textTertiary, textAlign: 'center', paddingVertical: spacing.xl, lineHeight: 20 },
   retry: { color: colors.primaryText, textAlign: 'center', fontSize: 14, fontWeight: '600', paddingVertical: spacing.xl },
   closeText: { color: colors.textTertiary, textAlign: 'center', fontSize: 14 },

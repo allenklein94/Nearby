@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import FieldError from './FieldError';
 import { View, Text, TouchableOpacity, TextInput, StyleSheet, Linking, Alert } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { radius, spacing, typography } from '../theme';
@@ -133,8 +134,8 @@ export default function SponsoredPromotionsPanel({ offers = [] }) {
               </TouchableOpacity>
             ))}
           </View>
-          {slotProblem ? <Text style={styles.error}>{slotProblem}</Text> : null}
-          {message ? <Text style={styles.error}>{message.key ? t(message.key) : message.text}</Text> : null}
+          <FieldError message={slotProblem} />
+          <FieldError message={message ? (message.key ? t(message.key) : message.text) : null} />
 
           <TouchableOpacity style={[styles.cta, !canSubmit && disabledButtonStyle(colors)]} disabled={!canSubmit} onPress={buy} accessibilityRole="button" accessibilityLabel={t('ui.bizComp.continueToPaymentA11y')}>
             <Text style={styles.ctaText}>{price ? t('ui.bizComp.continueToPayment', { price: price }) : t('ui.bizComp.continueToPayment2')}</Text>
@@ -197,7 +198,6 @@ const getStyles = (colors) => StyleSheet.create({
   chipText: { ...typography.caption, color: colors.textPrimary },
   chipTextOn: { color: colors.onPrimary },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, color: colors.textPrimary, marginTop: spacing.xs },
-  error: { ...typography.caption, color: colors.danger, marginTop: spacing.xs },
   cta: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md },
   ctaText: { ...typography.body, color: colors.onPrimary, fontWeight: '600' },
   item: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.xs },

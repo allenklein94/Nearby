@@ -113,5 +113,5 @@ const getStyles = (colors) => StyleSheet.create({
   chipTextOn: { color: colors.primaryText, fontWeight: '600' },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, color: colors.textPrimary, marginTop: spacing.xs },
   cta: { backgroundColor: colors.danger, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.sm },
-  ctaText: { ...typography.body, color: '#fff', fontWeight: '600' },
+  ctaText: { ...typography.body, color: colors.onDanger, fontWeight: '600' },
 });

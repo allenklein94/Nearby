@@ -595,7 +595,7 @@ const getStyles = (colors) => StyleSheet.create({
   circleToggleName: { color: colors.textPrimary, fontSize: 15 },
   acceptButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
   acceptButtonSent: { backgroundColor: colors.success },
-  acceptButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  acceptButtonText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   declineButton: { backgroundColor: colors.surfaceElevated, borderRadius: radius.full, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   declineButtonText: { color: colors.textTertiary, fontSize: 14, fontWeight: '700' },
   emptyState: { alignItems: 'center', paddingTop: spacing.xl },

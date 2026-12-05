@@ -802,7 +802,7 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
 const getStyles = (colors, shadow) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   offerCta: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2, marginLeft: spacing.sm },
-  offerCtaText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
+  offerCtaText: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   headerTitle: { ...typography.title, color: colors.textPrimary },

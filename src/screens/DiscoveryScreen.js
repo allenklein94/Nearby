@@ -1099,7 +1099,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flex: 1,
     alignItems: 'center',
   },
-  noticeButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  noticeButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   waveButton: {
     backgroundColor: colors.surfaceElevated,
     borderRadius: radius.full,

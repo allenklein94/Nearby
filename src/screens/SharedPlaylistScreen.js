@@ -225,5 +225,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   artist: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   addedBy: { color: colors.textTertiary, fontSize: 12, marginTop: spacing.xs },
   openButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  openButtonText: { color: '#fff', fontWeight: '700', fontSize: 12 },
+  openButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
 });

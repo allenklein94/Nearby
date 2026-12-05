@@ -159,7 +159,7 @@ export default function InviteFriendsModal({
                       accessibilityRole="button"
                     >
                       {invitingId === item.id ? (
-                        <ActivityIndicator size="small" color="#fff" />
+                        <ActivityIndicator size="small" color={colors.onPrimary} />
                       ) : (
                         <Text style={styles.inviteButtonText}>{t(INVITE_ROW_LABEL_KEYS[state])}</Text>
                       )}
@@ -202,7 +202,7 @@ const getStyles = (colors) => StyleSheet.create({
   friendName: { flex: 1, color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   inviteButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6, minWidth: 70, alignItems: 'center' },
   inviteButtonSent: { backgroundColor: colors.success },
-  inviteButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  inviteButtonText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   statePill: { backgroundColor: colors.surfaceElevated, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6, minWidth: 70, alignItems: 'center' },
   statePillText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   emptyText: { color: colors.textTertiary, textAlign: 'center', paddingVertical: spacing.xl, lineHeight: 20 },

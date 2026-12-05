@@ -1199,7 +1199,7 @@ export default function GatheringDetailScreen({ route, navigation }) {
                       accessibilityLabel={t('ui.gatheringDetail.lookNowA11y')}
                       accessibilityRole="button"
                     >
-                      {firingBusinessRequest ? <ActivityIndicator color="#fff" /> : <Text style={styles.businessReadyButtonText}>{t('ui.gatheringDetail.lookNow')}</Text>}
+                      {firingBusinessRequest ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.businessReadyButtonText}>{t('ui.gatheringDetail.lookNow')}</Text>}
                     </TouchableOpacity>
                   </View>
                 ) : myPartnershipRequest?.status === 'approved' ? (
@@ -1629,7 +1629,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   businessReadyText: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', marginBottom: 2 },
   businessReadyCaption: { color: colors.textTertiary, fontSize: 12, marginBottom: spacing.sm },
   businessReadyButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center' },
-  businessReadyButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  businessReadyButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   businessHelpChooser: { marginTop: spacing.sm },
   businessHelpChooserOption: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,

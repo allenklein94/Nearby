@@ -86,7 +86,13 @@ function scanFile(file, { parser, traverse }) {
       }
     }
   }
-  traverse(ast, { JSXElement(p) { if (p.findParent((q) => q.isJSXElement() || q.isJSXFragment())) return; visit(p.node, false); p.skip(); } });
+  // A root = JSX with no enclosing JSX, or JSX inside a prop (renderItem={...}, ListHeaderComponent=...): those templates
+  // are never children of the element, so visit() would not reach them (2026-12-05: chat bubbles were missed this way).
+  traverse(ast, { JSXElement(p) {
+    const up = p.findParent((q) => q.isJSXElement() || q.isJSXFragment() || q.isJSXAttribute());
+    if (up && !up.isJSXAttribute()) return;
+    visit(p.node, false); // no p.skip(): props holding JSX must still be reached
+  } });
   return hits;
 }
 

@@ -5,6 +5,7 @@ import FromWhatYouSaidCard from '../components/FromWhatYouSaidCard';
 import { fromWhatYouSaidRows, fromWhatYouSaidOnStep, fromWhatYouSaidGuidance, fromWhatYouSaidSettles } from '../utils/fromWhatYouSaid';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform, ScrollView, Keyboard, TouchableWithoutFeedback, ActivityIndicator } from 'react-native';
+import FieldError from '../components/FieldError';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Haptics from 'expo-haptics';
 import { createGathering, isFirstGatheringHosted } from '../services/gatherings';
@@ -591,13 +592,10 @@ export default function CreateGatheringScreen({ navigation, route }) {
   function fieldError(field) {
     const p = problemFor(shownProblems, field);
     return p ? (
-      <Text
+      <FieldError
         ref={(r) => { if (r) errorRefs.current[field] = r; else delete errorRefs.current[field]; }}
-        style={styles.fieldError}
-        accessibilityLiveRegion="polite"
-      >
-        {t(ERROR_TEXT[p.code])}
-      </Text>
+        message={t(ERROR_TEXT[p.code])}
+      />
     ) : null;
   }
   useEffect(() => {
@@ -1619,7 +1617,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
             <Text style={styles.publishCheckTitle}>{t('ui.gatheringForm.error.fixBeforePublishing')}</Text>
             {finalProblems.map((p) => (
               <View key={`${p.step}-${p.field}`} style={styles.publishCheckRow}>
-                <Text style={styles.fieldError}>{t(ERROR_TEXT[p.code])}</Text>
+                <FieldError message={t(ERROR_TEXT[p.code])} style={{ flex: 1 }} />
                 {STEP_DEFS.some((s) => s.key === p.step) && (
                   <TouchableOpacity onPress={() => goToStep(p.step)} accessibilityRole="button">
                     <Text style={styles.whenAdjustLink}>{t('ui.gatheringForm.error.goToStep', { step: STEP_DEFS.find((s) => s.key === p.step).label })}</Text>
@@ -1777,7 +1775,6 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
   chipTextSelected: { color: colors.onPrimary },
   helperText: { color: colors.textTertiary, fontSize: 12, marginTop: spacing.xs },
-  fieldError: { color: colors.danger, fontSize: 13, marginTop: spacing.xs, marginBottom: spacing.xs },
   publishCheck: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
   publishCheckTitle: { ...typography.caption, color: colors.textPrimary, fontWeight: '700' },
   publishCheckRow: { marginTop: spacing.xs },
