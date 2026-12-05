@@ -68,7 +68,7 @@ export default function ChemistryDiaryListScreen({ navigation, route }) {
 
   const load = useCallback(async () => {
     try {
-      const data = await getMyChemistryEntries();
+      const data = await getMyChemistryEntries({ strict: true });
       setEntries(data);
       setLoadError(false);
     } catch (e) {

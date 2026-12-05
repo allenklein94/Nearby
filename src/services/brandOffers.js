@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { pulseNoteNeedsScreening, cleanNote } from '../utils/businessNoteScreening';
 import { supabase, functionUrl } from './supabase';
 import { functionFetch } from './functionFetch';
@@ -601,13 +602,10 @@ export async function sendMessageToBusiness(partnerId, body) {
 // loadNeedsAttention() (BusinessDashboardScreen.js) filtered on it, a
 // real pre-existing bug (always-true `!undefined`) fixed as part of this
 // pass since it's the exact field this rewrite now returns correctly.
-export async function getBusinessConversations(partnerId) {
+export async function getBusinessConversations(partnerId, opts = {}) {
   const { data, error } = await supabase.rpc('get_business_conversations_summary', { partner_id_param: partnerId });
 
-  if (error) {
-    console.error('getBusinessConversations error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getBusinessConversations', opts);
 
   return (data ?? []).map((row) => ({
     userId: row.conversation_with_id,
@@ -1304,17 +1302,14 @@ export async function getBusinessDiscoveryStats(partnerId) {
   return data;
 }
 
-export async function getMyBusinessOffers(partnerId) {
+export async function getMyBusinessOffers(partnerId, opts = {}) {
   const { data, error } = await supabase
     .from('brand_offers')
     .select('*')
     .eq('partner_id', partnerId)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getMyBusinessOffers error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyBusinessOffers', opts);
   return data ?? [];
 }
 

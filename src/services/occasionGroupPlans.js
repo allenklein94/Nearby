@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 // "Group planning for an Occasion" (CLAUDE.md, direct user follow-up to the
 // Occasion rename/simplify pass). User's own example: "Sarah's 30th
 // Birthday," invite 8 friends, everyone proposes/votes on what to do
@@ -258,11 +259,8 @@ export function occasionGroupPlanGuestInviteShareUrl(guestToken) {
   return `${GITHUB_PAGES_BASE}/occasion-invite.html?t=${guestToken}`;
 }
 
-export async function getMyOccasionGroupPlans() {
+export async function getMyOccasionGroupPlans(opts = {}) {
   const { data, error } = await supabase.rpc('get_my_occasion_group_plans');
-  if (error) {
-    console.error('getMyOccasionGroupPlans error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyOccasionGroupPlans', opts);
   return data ?? [];
 }

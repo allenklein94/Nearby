@@ -29,7 +29,7 @@ export default function LegacyLibraryScreen({ navigation }) {
 
   const load = useCallback(async () => {
     try {
-      const data = await getLegacyEntries();
+      const data = await getLegacyEntries(30, { strict: true });
       setEntries(data);
       setLoadError(false);
     } catch (e) {

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { presentRecoverableError } from '../utils/recoverableError';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform, ActivityIndicator } from 'react-native';
 import KeyboardSafeView from '../components/KeyboardSafeView';
+import LoadErrorState from '../components/LoadErrorState';
+import LoadNotice from '../components/LoadNotice';
 import { NLoader } from '../motion';
 import { addMemoryItem, getMemoryItems } from '../services/memoryVault';
 import { checkTextModeration, textCheckUnavailable } from '../services/textModeration';
@@ -35,6 +37,10 @@ export default function MemoryVaultScreen({ route }) {
   const [drafts, setDrafts] = useState({});
   const [submittingCategory, setSubmittingCategory] = useState(null);
   const [loading, setLoading] = useState(true);
+  // utils/loadParts.js: a failed read is never an empty vault. First load = the Try Again state; a later failed reload
+  // keeps the memories shown + one notice.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [everLoaded, setEverLoaded] = useState(false);
 
   useEffect(() => {
     load();
@@ -56,8 +62,14 @@ export default function MemoryVaultScreen({ route }) {
   }, []);
 
   async function load() {
-    const data = await getMemoryItems(matchId);
-    setMemories(data);
+    try {
+      const data = await getMemoryItems(matchId, { strict: true });
+      setMemories(data);
+      setLoadFailed(false);
+      setEverLoaded(true);
+    } catch (e) {
+      setLoadFailed(true);
+    }
     setLoading(false);
   }
 
@@ -92,10 +104,19 @@ export default function MemoryVaultScreen({ route }) {
     );
   }
 
+  if (loadFailed && !everLoaded) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <LoadErrorState onRetry={load} />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardSafeView>
         <ScrollView contentContainerStyle={{ padding: spacing.lg }}>
+          {loadFailed && <LoadNotice text={t('ui.shared.loadError.title')} onRetry={load} />}
           <Text style={styles.headerTitle} accessibilityRole="header">{t('memoryVault.title')}</Text>
           <Text style={styles.headerSubtitle}>
             {t('memoryVault.subtitle')}

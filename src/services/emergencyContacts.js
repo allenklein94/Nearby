@@ -1,6 +1,7 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 
-export async function getMyEmergencyContacts() {
+export async function getMyEmergencyContacts(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
   if (!userId) return [];
@@ -11,10 +12,7 @@ export async function getMyEmergencyContacts() {
     .eq('user_id', userId)
     .order('created_at', { ascending: true });
 
-  if (error) {
-    console.error('getMyEmergencyContacts error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyEmergencyContacts', opts);
   return data ?? [];
 }
 

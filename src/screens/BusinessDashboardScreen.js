@@ -138,6 +138,8 @@ import { classifyBusinessCategory } from '../constants/businessCategoryClassifie
 import { INTEREST_OPTIONS, subcategoryOptionsFor, businessTagOptions, toggleSecondaryCategory, isCustomerOnlyTag } from '../constants/gatheringCategories';
 import SponsoredPromotionsPanel from '../components/SponsoredPromotionsPanel';
 import LoadErrorState from '../components/LoadErrorState';
+import LoadNotice from '../components/LoadNotice';
+import { singleLoadNotice } from '../utils/homeLoadNotice';
 import BusinessNotificationPreferences from '../components/BusinessNotificationPreferences';
 import BusinessEmailNotifications from '../components/BusinessEmailNotifications';
 import { useTheme } from '../context/ThemeContext';
@@ -657,6 +659,10 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
   const [visitFrequency, setVisitFrequency] = useState(null);
   const [discoveryStats, setDiscoveryStats] = useState(null);
   const [partnershipRequests, setPartnershipRequests] = useState([]);
+  // utils/loadParts.js: which business lists failed on their last read. A failed list keeps what it showed and says so
+  // with Try again; its empty state ("No opportunities", "No messages", ...) shows only after a real empty load.
+  const [bizLoadFailures, setBizLoadFailures] = useState([]);
+  const markLoad = (key, ok) => setBizLoadFailures((cur) => (ok ? cur.filter((k) => k !== key) : (cur.includes(key) ? cur : [...cur, key])));
   // "The Offer System" Phase 2 (see CLAUDE.md's own plan, Gap 2): a real,
   // standing fulfillment policy the owner sets once, instead of a
   // one-time availability posting.
@@ -2168,11 +2174,13 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
 
   async function loadPartnershipRequests(partnerId) {
     try {
-      const results = await getPendingPartnershipRequestsForPartner(partnerId);
+      const results = await getPendingPartnershipRequestsForPartner(partnerId, { strict: true });
+      markLoad('partnershipRequests', true);
       setPartnershipRequests(results);
     } catch (e) {
       // Non-fatal -- the rest of the dashboard already loaded independently.
       console.error('loadPartnershipRequests failed', e);
+      markLoad('partnershipRequests', false);
     }
   }
 
@@ -3382,7 +3390,14 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
 
   async function loadOffers(partnerId) {
     try {
-      const results = await getMyBusinessOffers(partnerId);
+      let results;
+      try {
+        results = await getMyBusinessOffers(partnerId, { strict: true });
+      } catch (e) {
+        markLoad('businessOffers', false);
+        return;
+      }
+      markLoad('businessOffers', true);
       setOffers(results);
       const counts = await getRedemptionCounts(results.map((o) => o.id));
       setOfferRedemptionCounts(counts);
@@ -3422,7 +3437,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
 
   async function loadConversations(partnerId) {
     try {
-      const results = await getBusinessConversations(partnerId);
+      const results = await getBusinessConversations(partnerId, { strict: true });
+      markLoad('businessMessages', true);
       setConversations(results);
       setConversationsLoadedFor(partnerId);
       return results;
@@ -3432,7 +3448,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       // .then(loadNeedsAttention) chain in useFocusEffect from silently
       // never running at all on a failure.
       console.error('loadConversations failed', e);
-      return [];
+      markLoad('businessMessages', false);
+      return null;
     }
   }
 
@@ -3456,7 +3473,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       // last_from_business column now (see getBusinessConversations) — the
       // old client-grouped version never actually carried this field, so
       // this filter was silently always true (`!undefined`) before.
-      const unreadCount = conversationsList.filter((c) => !c.fromBusiness).length;
+      // A failed inbox read (null) is not "nothing waiting": no task line here, the inbox itself says it didn't load.
+      const unreadCount = (conversationsList ?? []).filter((c) => !c.fromBusiness).length;
       if (unreadCount > 0) {
         tasks.push({ label: `${unreadCount} conversation${unreadCount === 1 ? '' : 's'} waiting for a reply`, onPress: () => setSection('inbox_modal') });
       }
@@ -4508,6 +4526,9 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
 
             {section === 'bookings' && (
               <>
+                {bizLoadFailures.includes('partnershipRequests') && (
+                  <LoadNotice text={singleLoadNotice('partnershipRequests')} onRetry={() => loadPartnershipRequests(selectedPartner.id)} />
+                )}
                 {partnershipRequests.length > 0 && (
                   <>
                     <Text style={styles.sectionHeader}>{t('ui.bizDash1.partnershipRequests')}</Text>
@@ -4844,14 +4865,17 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     </View>
                   );
                 })()}
-                {scoredOpportunities.length === 0 ? (
+                {opportunitiesLoaded === false && (
+                  <LoadNotice text={singleLoadNotice('businessOpportunities')} onRetry={() => loadOpportunities(selectedPartner.id)} />
+                )}
+                {scoredOpportunities.length === 0 ? (opportunitiesLoaded === false ? null : (
                   <View style={{ alignItems: 'center', paddingVertical: spacing.md }}>
                     <EmptyCopy id="business_opportunities" />
                     <TouchableOpacity onPress={() => openPostAvailabilityModal()} accessibilityRole="button" accessibilityLabel={t('ui.bizDash2.postAvailabilitySoNearbyCanA11y')} style={{ marginTop: spacing.sm }}>
                       <Text style={{ color: colors.primaryText, fontWeight: '700' }}>{t('ui.bizDash2.postAvailability')}</Text>
                     </TouchableOpacity>
                   </View>
-                ) : (
+                )) : (
                   (() => {
                   const displayedOpportunities = focusFirst(scoredOpportunities, focusRequestId);
                   // Item 48: the first few never-shown opportunities, in this order, arrive with the signal.
@@ -5664,9 +5688,12 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     <Text style={styles.smallActionButtonText}>{t('ui.bizDash2.createOffer')}</Text>
                   </TouchableOpacity>
                 </View>
-                {offers.length === 0 ? (
+                {bizLoadFailures.includes('businessOffers') && (
+                  <LoadNotice text={singleLoadNotice('businessOffers')} onRetry={() => loadOffers(selectedPartner.id)} />
+                )}
+                {offers.length === 0 ? (bizLoadFailures.includes('businessOffers') ? null : (
                   <EmptyCopy id="business_offers" />
-                ) : (
+                )) : (
                   <View style={WEB_GRID?.grid}>{offers.map((offer) => (
                     <View key={offer.id} style={[styles.offerCard, WEB_GRID?.item]}>
                       <View style={{ flex: 1 }}>
@@ -6849,6 +6876,8 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     </TouchableOpacity>
                   </View>
                 </View>
+              ) : bizLoadFailures.includes('businessMessages') && conversations.length === 0 ? (
+                <LoadNotice text={singleLoadNotice('businessMessages')} onRetry={() => loadConversations(selectedPartner.id)} />
               ) : conversations.length === 0 ? (
                 <EmptyCopy id="business_messages" />
               ) : (

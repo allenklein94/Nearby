@@ -26,7 +26,7 @@ export default {
     loadNotice: {
       frame: "Part of {subject} didn't load ({list}), so what's shown may be incomplete.",
       subject: { home: 'Home', activity: 'Activity', friends: "Friends", plans: "Plans", community: "this community", gathering: "this gathering", invite: "this list" },
-      part: { people: 'people nearby', gatherings: 'nearby gatherings', interests: 'your interests', interested: 'gatherings you are interested in', groupPlans: 'your group plans', offers: 'nearby perks', crossedPaths: 'people who crossed paths with you', businessUpdates: 'updates from businesses you follow', businessActivity: 'business request updates', friends: "your friends", friendRequests: "friend requests", suggestedFriends: "people you may know", joinRequests: "join requests", invitations: "invitations", communityGatherings: "this community's gatherings", communityMembers: "members", communityOffers: "community perks" },
+      part: { people: 'people nearby', gatherings: 'nearby gatherings', interests: 'your interests', interested: 'gatherings you are interested in', groupPlans: 'your group plans', offers: 'nearby perks', crossedPaths: 'people who crossed paths with you', businessUpdates: 'updates from businesses you follow', businessActivity: 'business request updates', friends: "your friends", friendRequests: "friend requests", suggestedFriends: "people you may know", joinRequests: "join requests", invitations: "invitations", communityGatherings: "this community's gatherings", communityMembers: "members", communityOffers: "community perks", businessOpportunities: "customer requests", businessMessages: "your messages", businessOffers: "your offers", partnershipRequests: "partnership requests" },
       single: "Couldn't load {part}.",
     },
     firstRun: {
@@ -65,7 +65,7 @@ export default {
     loadNotice: {
       frame: 'Parte de {subject} no se cargó ({list}), así que puede faltar algo.',
       subject: { home: 'Inicio', activity: 'Actividad', friends: "Amigos", plans: "Planes", community: "esta comunidad", gathering: "esta reunión", invite: "esta lista" },
-      part: { people: 'gente cerca', gatherings: 'reuniones cercanas', interests: 'tus intereses', interested: 'reuniones que te interesan', groupPlans: 'tus planes en grupo', offers: 'beneficios cercanos', crossedPaths: 'gente con la que te cruzaste', businessUpdates: 'novedades de negocios que sigues', businessActivity: 'novedades de solicitudes a negocios', friends: "tus amigos", friendRequests: "solicitudes de amistad", suggestedFriends: "personas que quizá conozcas", joinRequests: "solicitudes para unirse", invitations: "invitaciones", communityGatherings: "las reuniones de esta comunidad", communityMembers: "miembros", communityOffers: "beneficios de la comunidad" },
+      part: { people: 'gente cerca', gatherings: 'reuniones cercanas', interests: 'tus intereses', interested: 'reuniones que te interesan', groupPlans: 'tus planes en grupo', offers: 'beneficios cercanos', crossedPaths: 'gente con la que te cruzaste', businessUpdates: 'novedades de negocios que sigues', businessActivity: 'novedades de solicitudes a negocios', friends: "tus amigos", friendRequests: "solicitudes de amistad", suggestedFriends: "personas que quizá conozcas", joinRequests: "solicitudes para unirse", invitations: "invitaciones", communityGatherings: "las reuniones de esta comunidad", communityMembers: "miembros", communityOffers: "beneficios de la comunidad", businessOpportunities: "las solicitudes de clientes", businessMessages: "tus mensajes", businessOffers: "tus ofertas", partnershipRequests: "las solicitudes de colaboración" },
       single: "No pudimos cargar {part}.",
     },
     firstRun: {
@@ -104,7 +104,7 @@ export default {
     loadNotice: {
       frame: 'Ein Teil von {subject} wurde nicht geladen ({list}), daher fehlt vielleicht etwas.',
       subject: { home: 'Start', activity: 'Aktivität', friends: "Freunde", plans: "Pläne", community: "dieser Community", gathering: "diesem Treffen", invite: "dieser Liste" },
-      part: { people: 'Leute in der Nähe', gatherings: 'Treffen in der Nähe', interests: 'deine Interessen', interested: 'Treffen, die dich interessieren', groupPlans: 'deine Gruppenpläne', offers: 'Vorteile in der Nähe', crossedPaths: 'Leute, denen du begegnet bist', businessUpdates: 'Neuigkeiten von Geschäften, denen du folgst', businessActivity: 'Neuigkeiten zu Anfragen an Geschäfte', friends: "deine Freunde", friendRequests: "Freundschaftsanfragen", suggestedFriends: "Leute, die du vielleicht kennst", joinRequests: "Beitrittsanfragen", invitations: "Einladungen", communityGatherings: "die Treffen dieser Community", communityMembers: "Mitglieder", communityOffers: "Community-Vorteile" },
+      part: { people: 'Leute in der Nähe', gatherings: 'Treffen in der Nähe', interests: 'deine Interessen', interested: 'Treffen, die dich interessieren', groupPlans: 'deine Gruppenpläne', offers: 'Vorteile in der Nähe', crossedPaths: 'Leute, denen du begegnet bist', businessUpdates: 'Neuigkeiten von Geschäften, denen du folgst', businessActivity: 'Neuigkeiten zu Anfragen an Geschäfte', friends: "deine Freunde", friendRequests: "Freundschaftsanfragen", suggestedFriends: "Leute, die du vielleicht kennst", joinRequests: "Beitrittsanfragen", invitations: "Einladungen", communityGatherings: "die Treffen dieser Community", communityMembers: "Mitglieder", communityOffers: "Community-Vorteile", businessOpportunities: "Kundenanfragen", businessMessages: "deine Nachrichten", businessOffers: "deine Angebote", partnershipRequests: "Partnerschaftsanfragen" },
       single: "Folgendes konnte nicht geladen werden: {part}.",
     },
     firstRun: {
@@ -143,7 +143,7 @@ export default {
     loadNotice: {
       frame: 'Une partie de {subject} n’a pas pu se charger ({list}) ; l’affichage peut être incomplet.',
       subject: { home: 'l’accueil', activity: 'l’activité', friends: "Amis", plans: "Plans", community: "cette communauté", gathering: "cette sortie", invite: "cette liste" },
-      part: { people: 'les personnes à proximité', gatherings: 'les rencontres à proximité', interests: 'vos intérêts', interested: 'les rencontres qui vous intéressent', groupPlans: 'vos projets de groupe', offers: 'les avantages à proximité', crossedPaths: 'les personnes croisées', businessUpdates: 'les nouvelles des commerces suivis', businessActivity: 'le suivi des demandes aux commerces', friends: "tes amis", friendRequests: "demandes d'ami", suggestedFriends: "personnes que tu connais peut-être", joinRequests: "demandes de participation", invitations: "invitations", communityGatherings: "les sorties de cette communauté", communityMembers: "membres", communityOffers: "avantages de la communauté" },
+      part: { people: 'les personnes à proximité', gatherings: 'les rencontres à proximité', interests: 'vos intérêts', interested: 'les rencontres qui vous intéressent', groupPlans: 'vos projets de groupe', offers: 'les avantages à proximité', crossedPaths: 'les personnes croisées', businessUpdates: 'les nouvelles des commerces suivis', businessActivity: 'le suivi des demandes aux commerces', friends: "tes amis", friendRequests: "demandes d'ami", suggestedFriends: "personnes que tu connais peut-être", joinRequests: "demandes de participation", invitations: "invitations", communityGatherings: "les sorties de cette communauté", communityMembers: "membres", communityOffers: "avantages de la communauté", businessOpportunities: "les demandes des clients", businessMessages: "tes messages", businessOffers: "tes offres", partnershipRequests: "les demandes de partenariat" },
       single: "Impossible de charger : {part}.",
     },
     firstRun: {
@@ -182,7 +182,7 @@ export default {
     loadNotice: {
       frame: 'Parte de {subject} não carregou ({list}), então pode estar incompleto.',
       subject: { home: 'Início', activity: 'Atividade', friends: "Amigos", plans: "Planos", community: "esta comunidade", gathering: "este encontro", invite: "esta lista" },
-      part: { people: 'pessoas por perto', gatherings: 'encontros por perto', interests: 'seus interesses', interested: 'encontros em que você tem interesse', groupPlans: 'seus planos em grupo', offers: 'benefícios por perto', crossedPaths: 'pessoas que cruzaram com você', businessUpdates: 'novidades de estabelecimentos que você segue', businessActivity: 'novidades de pedidos a estabelecimentos', friends: "seus amigos", friendRequests: "pedidos de amizade", suggestedFriends: "pessoas que você talvez conheça", joinRequests: "pedidos para participar", invitations: "convites", communityGatherings: "os encontros desta comunidade", communityMembers: "membros", communityOffers: "benefícios da comunidade" },
+      part: { people: 'pessoas por perto', gatherings: 'encontros por perto', interests: 'seus interesses', interested: 'encontros em que você tem interesse', groupPlans: 'seus planos em grupo', offers: 'benefícios por perto', crossedPaths: 'pessoas que cruzaram com você', businessUpdates: 'novidades de estabelecimentos que você segue', businessActivity: 'novidades de pedidos a estabelecimentos', friends: "seus amigos", friendRequests: "pedidos de amizade", suggestedFriends: "pessoas que você talvez conheça", joinRequests: "pedidos para participar", invitations: "convites", communityGatherings: "os encontros desta comunidade", communityMembers: "membros", communityOffers: "benefícios da comunidade", businessOpportunities: "os pedidos de clientes", businessMessages: "suas mensagens", businessOffers: "suas ofertas", partnershipRequests: "os pedidos de parceria" },
       single: "Não foi possível carregar {part}.",
     },
     firstRun: {
@@ -221,7 +221,7 @@ export default {
     loadNotice: {
       frame: 'Yon pati nan {subject} pa t chaje ({list}), kidonk sa w wè a ka pa konplè.',
       subject: { home: 'Akèy', activity: 'Aktivite', friends: "Zanmi", plans: "Plan", community: "kominote sa a", gathering: "rasanbleman sa a", invite: "lis sa a" },
-      part: { people: 'moun toupre', gatherings: 'rasanbleman toupre', interests: 'enterè ou', interested: 'rasanbleman ki enterese w', groupPlans: 'plan an gwoup ou yo', offers: 'avantaj toupre', crossedPaths: 'moun ou te kwaze', businessUpdates: 'nouvèl biznis ou swiv yo', businessActivity: 'nouvèl sou demann bay biznis', friends: "zanmi ou yo", friendRequests: "demann zanmi", suggestedFriends: "moun ou ka konnen", joinRequests: "demann pou vini", invitations: "envitasyon", communityGatherings: "rasanbleman kominote sa a", communityMembers: "manm yo", communityOffers: "avantaj kominote a" },
+      part: { people: 'moun toupre', gatherings: 'rasanbleman toupre', interests: 'enterè ou', interested: 'rasanbleman ki enterese w', groupPlans: 'plan an gwoup ou yo', offers: 'avantaj toupre', crossedPaths: 'moun ou te kwaze', businessUpdates: 'nouvèl biznis ou swiv yo', businessActivity: 'nouvèl sou demann bay biznis', friends: "zanmi ou yo", friendRequests: "demann zanmi", suggestedFriends: "moun ou ka konnen", joinRequests: "demann pou vini", invitations: "envitasyon", communityGatherings: "rasanbleman kominote sa a", communityMembers: "manm yo", communityOffers: "avantaj kominote a", businessOpportunities: "demann kliyan yo", businessMessages: "mesaj ou yo", businessOffers: "òf ou yo", partnershipRequests: "demann patenarya yo" },
       single: "Nou pa t ka chaje {part}.",
     },
     firstRun: {
@@ -260,7 +260,7 @@ export default {
     loadNotice: {
       frame: '{subject}的部分内容未能加载（{list}），显示的内容可能不完整。',
       subject: { home: '首页', activity: '动态', friends: "好友", plans: "计划", community: "这个社群", gathering: "这个聚会", invite: "这个列表" },
-      part: { people: '附近的人', gatherings: '附近的聚会', interests: '你的兴趣', interested: '你感兴趣的聚会', groupPlans: '你的团体计划', offers: '附近的优惠', crossedPaths: '与你擦肩而过的人', businessUpdates: '你关注的商家的动态', businessActivity: '商家请求的进展', friends: "你的好友", friendRequests: "好友请求", suggestedFriends: "你可能认识的人", joinRequests: "加入申请", invitations: "邀请", communityGatherings: "这个社群的聚会", communityMembers: "成员", communityOffers: "社群福利" },
+      part: { people: '附近的人', gatherings: '附近的聚会', interests: '你的兴趣', interested: '你感兴趣的聚会', groupPlans: '你的团体计划', offers: '附近的优惠', crossedPaths: '与你擦肩而过的人', businessUpdates: '你关注的商家的动态', businessActivity: '商家请求的进展', friends: "你的好友", friendRequests: "好友请求", suggestedFriends: "你可能认识的人", joinRequests: "加入申请", invitations: "邀请", communityGatherings: "这个社群的聚会", communityMembers: "成员", communityOffers: "社群福利", businessOpportunities: "顾客请求", businessMessages: "你的消息", businessOffers: "你的优惠", partnershipRequests: "合作请求" },
       single: "无法加载{part}。",
     },
     firstRun: {
@@ -299,7 +299,7 @@ export default {
     loadNotice: {
       frame: 'Một phần của {subject} không tải được ({list}), nên nội dung có thể chưa đầy đủ.',
       subject: { home: 'Trang chủ', activity: 'Hoạt động', friends: "Bạn bè", plans: "Kế hoạch", community: "cộng đồng này", gathering: "buổi gặp mặt này", invite: "danh sách này" },
-      part: { people: 'người gần đây', gatherings: 'buổi gặp mặt gần đây', interests: 'sở thích của bạn', interested: 'buổi gặp mặt bạn quan tâm', groupPlans: 'kế hoạch nhóm của bạn', offers: 'ưu đãi gần đây', crossedPaths: 'người đã đi ngang qua bạn', businessUpdates: 'tin từ cơ sở bạn theo dõi', businessActivity: 'cập nhật yêu cầu gửi cơ sở', friends: "bạn bè của bạn", friendRequests: "lời mời kết bạn", suggestedFriends: "những người bạn có thể biết", joinRequests: "yêu cầu tham gia", invitations: "lời mời", communityGatherings: "các buổi gặp mặt của cộng đồng này", communityMembers: "thành viên", communityOffers: "ưu đãi của cộng đồng" },
+      part: { people: 'người gần đây', gatherings: 'buổi gặp mặt gần đây', interests: 'sở thích của bạn', interested: 'buổi gặp mặt bạn quan tâm', groupPlans: 'kế hoạch nhóm của bạn', offers: 'ưu đãi gần đây', crossedPaths: 'người đã đi ngang qua bạn', businessUpdates: 'tin từ cơ sở bạn theo dõi', businessActivity: 'cập nhật yêu cầu gửi cơ sở', friends: "bạn bè của bạn", friendRequests: "lời mời kết bạn", suggestedFriends: "những người bạn có thể biết", joinRequests: "yêu cầu tham gia", invitations: "lời mời", communityGatherings: "các buổi gặp mặt của cộng đồng này", communityMembers: "thành viên", communityOffers: "ưu đãi của cộng đồng", businessOpportunities: "yêu cầu của khách hàng", businessMessages: "tin nhắn của bạn", businessOffers: "ưu đãi của bạn", partnershipRequests: "yêu cầu hợp tác" },
       single: "Không tải được {part}.",
     },
     firstRun: {
@@ -338,7 +338,7 @@ export default {
     loadNotice: {
       frame: 'Hindi na-load ang bahagi ng {subject} ({list}), kaya baka kulang ang ipinapakita.',
       subject: { home: 'Home', activity: 'Aktibidad', friends: "Mga Kaibigan", plans: "Mga Plano", community: "komunidad na ito", gathering: "pagtitipong ito", invite: "listahang ito" },
-      part: { people: 'mga tao sa malapit', gatherings: 'mga pagtitipon sa malapit', interests: 'mga interes mo', interested: 'mga pagtitipong interesado ka', groupPlans: 'mga plano ng grupo mo', offers: 'mga perk sa malapit', crossedPaths: 'mga taong nakasalubong mo', businessUpdates: 'balita mula sa mga negosyong sinusundan mo', businessActivity: 'update sa mga kahilingan sa negosyo', friends: "mga kaibigan mo", friendRequests: "mga friend request", suggestedFriends: "mga taong baka kilala mo", joinRequests: "mga hiling na sumali", invitations: "mga imbitasyon", communityGatherings: "mga pagtitipon ng komunidad na ito", communityMembers: "mga miyembro", communityOffers: "mga perk ng komunidad" },
+      part: { people: 'mga tao sa malapit', gatherings: 'mga pagtitipon sa malapit', interests: 'mga interes mo', interested: 'mga pagtitipong interesado ka', groupPlans: 'mga plano ng grupo mo', offers: 'mga perk sa malapit', crossedPaths: 'mga taong nakasalubong mo', businessUpdates: 'balita mula sa mga negosyong sinusundan mo', businessActivity: 'update sa mga kahilingan sa negosyo', friends: "mga kaibigan mo", friendRequests: "mga friend request", suggestedFriends: "mga taong baka kilala mo", joinRequests: "mga hiling na sumali", invitations: "mga imbitasyon", communityGatherings: "mga pagtitipon ng komunidad na ito", communityMembers: "mga miyembro", communityOffers: "mga perk ng komunidad", businessOpportunities: "mga request ng customer", businessMessages: "mga mensahe mo", businessOffers: "mga alok mo", partnershipRequests: "mga partnership request" },
       single: "Hindi ma-load ang {part}.",
     },
     firstRun: {
@@ -377,7 +377,7 @@ export default {
     loadNotice: {
       frame: 'Часть раздела «{subject}» не загрузилась ({list}), поэтому показано не всё.',
       subject: { home: 'Главная', activity: 'Активность', friends: "Друзья", plans: "Планы", community: "Сообщество", gathering: "Встреча", invite: "Список" },
-      part: { people: 'люди рядом', gatherings: 'встречи рядом', interests: 'ваши интересы', interested: 'интересные вам встречи', groupPlans: 'ваши групповые планы', offers: 'бонусы рядом', crossedPaths: 'люди, с которыми вы пересеклись', businessUpdates: 'новости заведений, на которые вы подписаны', businessActivity: 'новости по запросам к заведениям', friends: "ваши друзья", friendRequests: "заявки в друзья", suggestedFriends: "люди, которых вы можете знать", joinRequests: "заявки на участие", invitations: "приглашения", communityGatherings: "встречи этого сообщества", communityMembers: "участники", communityOffers: "бонусы сообщества" },
+      part: { people: 'люди рядом', gatherings: 'встречи рядом', interests: 'ваши интересы', interested: 'интересные вам встречи', groupPlans: 'ваши групповые планы', offers: 'бонусы рядом', crossedPaths: 'люди, с которыми вы пересеклись', businessUpdates: 'новости заведений, на которые вы подписаны', businessActivity: 'новости по запросам к заведениям', friends: "ваши друзья", friendRequests: "заявки в друзья", suggestedFriends: "люди, которых вы можете знать", joinRequests: "заявки на участие", invitations: "приглашения", communityGatherings: "встречи этого сообщества", communityMembers: "участники", communityOffers: "бонусы сообщества", businessOpportunities: "запросы клиентов", businessMessages: "ваши сообщения", businessOffers: "ваши предложения", partnershipRequests: "запросы на партнёрство" },
       single: "Не удалось загрузить: {part}.",
     },
     firstRun: {
@@ -416,7 +416,7 @@ export default {
     loadNotice: {
       frame: '{subject}의 일부({list})를 불러오지 못해 표시된 내용이 완전하지 않을 수 있어요.',
       subject: { home: '홈', activity: '활동', friends: "친구", plans: "계획", community: "이 커뮤니티", gathering: "이 모임", invite: "이 목록" },
-      part: { people: '근처 사람', gatherings: '근처 모임', interests: '내 관심사', interested: '관심 있는 모임', groupPlans: '내 그룹 계획', offers: '근처 혜택', crossedPaths: '마주친 사람', businessUpdates: '팔로우한 업체 소식', businessActivity: '업체 요청 진행 상황', friends: "내 친구", friendRequests: "친구 요청", suggestedFriends: "알 수도 있는 사람", joinRequests: "참가 요청", invitations: "초대", communityGatherings: "이 커뮤니티의 모임", communityMembers: "멤버", communityOffers: "커뮤니티 혜택" },
+      part: { people: '근처 사람', gatherings: '근처 모임', interests: '내 관심사', interested: '관심 있는 모임', groupPlans: '내 그룹 계획', offers: '근처 혜택', crossedPaths: '마주친 사람', businessUpdates: '팔로우한 업체 소식', businessActivity: '업체 요청 진행 상황', friends: "내 친구", friendRequests: "친구 요청", suggestedFriends: "알 수도 있는 사람", joinRequests: "참가 요청", invitations: "초대", communityGatherings: "이 커뮤니티의 모임", communityMembers: "멤버", communityOffers: "커뮤니티 혜택", businessOpportunities: "고객 요청", businessMessages: "내 메시지", businessOffers: "내 혜택", partnershipRequests: "제휴 요청" },
       single: "{part}을(를) 불러오지 못했어요.",
     },
     firstRun: {

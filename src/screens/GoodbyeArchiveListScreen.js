@@ -43,7 +43,7 @@ export default function GoodbyeArchiveListScreen({ navigation, route }) {
 
   const load = useCallback(async () => {
     try {
-      const data = await getMyGoodbyeEntries();
+      const data = await getMyGoodbyeEntries({ strict: true });
       setEntries(data);
       setLoadError(false);
     } catch (e) {

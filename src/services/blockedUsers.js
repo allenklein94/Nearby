@@ -1,6 +1,7 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 
-export async function getMyBlockedUsers() {
+export async function getMyBlockedUsers(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
 
@@ -10,10 +11,7 @@ export async function getMyBlockedUsers() {
     .eq('blocker_id', userId)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getMyBlockedUsers error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyBlockedUsers', opts);
   return data ?? [];
 }
 

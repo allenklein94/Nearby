@@ -37,7 +37,7 @@ export default function MyCommunitiesSection({ navigation }) {
 
   const load = useCallback(async () => {
     try {
-      const mine = await getMyCommunities();
+      const mine = await getMyCommunities({ strict: true });
       setMyCommunities(mine);
       const counts = await Promise.all(mine.map(async (c) => [c.id, await getCommunityMemberCount(c.id)]));
       setMemberCounts(Object.fromEntries(counts));

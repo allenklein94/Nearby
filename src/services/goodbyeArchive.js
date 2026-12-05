@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 
 export async function submitGoodbyeEntry(aboutDisplayName, entry) {
@@ -18,7 +19,7 @@ export async function submitGoodbyeEntry(aboutDisplayName, entry) {
   if (error) throw error;
 }
 
-export async function getMyGoodbyeEntries() {
+export async function getMyGoodbyeEntries(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
 
@@ -28,10 +29,7 @@ export async function getMyGoodbyeEntries() {
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getMyGoodbyeEntries error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyGoodbyeEntries', opts);
   return data ?? [];
 }
 

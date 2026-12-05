@@ -113,7 +113,7 @@ export default function CommunityDetailScreen({ route, navigation }) {
       const [{ data, error: communityError }, { data: sessionData }, mine, count, upcoming, memberList, [communityOffers, myRedemptions]] = await Promise.all([
         supabase.from('communities').select('*').eq('id', communityId).single(),
         supabase.auth.getSession(),
-        getMyCommunities(),
+        getMyCommunities({ strict: true }),
         getCommunityMemberCount(communityId),
         getCommunityGatherings(communityId, { strict: true }).then((list) => ({ ok: true, list }), () => ({ ok: false })),
         getCommunityMembers(communityId),

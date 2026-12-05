@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 
 export async function addMemoryItem(matchId, category, memoryText) {
@@ -49,16 +50,13 @@ export async function getMyMatchesWithMemoryCounts() {
   return withOther.map((m) => ({ ...m, memoryCount: countMap[m.matchId] ?? 0 }));
 }
 
-export async function getMemoryItems(matchId) {
+export async function getMemoryItems(matchId, opts = {}) {
   const { data, error } = await supabase
     .from('memory_vault_items')
     .select('*, profiles(display_name)')
     .eq('match_id', matchId)
     .order('created_at', { ascending: true });
 
-  if (error) {
-    console.error('getMemoryItems error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMemoryItems', opts);
   return data ?? [];
 }

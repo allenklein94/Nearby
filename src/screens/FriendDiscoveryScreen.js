@@ -163,9 +163,9 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
 
       if (isOn) {
         const results = discoveryMode === 'crossedPaths'
-          ? await getFriendCrossedPaths()
+          ? await getFriendCrossedPaths({ strict: true })
           // Item 137: opened from "meet someone new tonight" -> really-nearby candidates lead (ordering only).
-          : (tonight ? orderForTonight(await getFriendDiscoveryCandidates(20), { subMode: 'friends' }) : await getFriendDiscoveryCandidates(20));
+          : (tonight ? orderForTonight(await getFriendDiscoveryCandidates(20, { strict: true }), { subMode: 'friends' }) : await getFriendDiscoveryCandidates(20, { strict: true }));
         setCandidates(results);
         setDecidedIds(new Set());
 

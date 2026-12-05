@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 
 // A gathering host or community leader proposing a real business be
@@ -80,7 +81,7 @@ export async function respondToBusinessPartnershipRequest(requestId, approve) {
 // Titles aren't denormalized onto business_partnership_requests, so this
 // resolves them in two batched follow-up queries, same shape as
 // getMyReceivedInvites() in services/invites.js.
-export async function getPendingPartnershipRequestsForPartner(partnerId) {
+export async function getPendingPartnershipRequestsForPartner(partnerId, opts = {}) {
   const { data, error } = await supabase
     .from('business_partnership_requests')
     .select('id, target_type, target_id, message, created_at, requester:profiles!business_partnership_requests_requester_id_fkey(id, display_name, photo_url)')
@@ -88,10 +89,7 @@ export async function getPendingPartnershipRequestsForPartner(partnerId) {
     .eq('status', 'pending')
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getPendingPartnershipRequestsForPartner error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getPendingPartnershipRequestsForPartner', opts);
 
   const requests = data ?? [];
   const gatheringIds = requests.filter((r) => r.target_type === 'gathering').map((r) => r.target_id);

@@ -146,3 +146,51 @@ describe('the five screens: a failed read is named with Try again, never shown a
     expect(g).toMatch(/if \(opts\.strict && \(blockErrA \|\| blockErrB\)\)/);
   });
 });
+
+// Audit 2026-12-05: screens that already had a "couldn't load" state their read made unreachable (the read swallowed its
+// error, so the empty state showed instead), plus Business Mode's lists. Each now reads strictly.
+describe('audit: the same defect elsewhere', () => {
+  const strictCalls = [
+    ['screens/ChemistryDiaryListScreen.js', /getMyChemistryEntries\(\{ strict: true \}\)/],
+    ['screens/GoodbyeArchiveListScreen.js', /getMyGoodbyeEntries\(\{ strict: true \}\)/],
+    ['screens/LegacyLibraryScreen.js', /getLegacyEntries\(30, \{ strict: true \}\)/],
+    ['screens/OccasionsScreen.js', /getMyOccasions\(\{ strict: true \}\),\s*getMyOccasionGroupPlans\(\{ strict: true \}\)/],
+    ['components/BlockedUsersSection.js', /getMyBlockedUsers\(\{ strict: true \}\)/],
+    ['components/EmergencyContactsSection.js', /getMyEmergencyContacts\(\{ strict: true \}\)/],
+    ['components/MyCommunitiesSection.js', /getMyCommunities\(\{ strict: true \}\)/],
+    ['screens/CommunityDetailScreen.js', /getMyCommunities\(\{ strict: true \}\)/],
+    ['screens/FriendDiscoveryScreen.js', /getFriendCrossedPaths\(\{ strict: true \}\)/],
+    ['screens/FriendDiscoveryScreen.js', /getFriendDiscoveryCandidates\(20, \{ strict: true \}\)/],
+    ['screens/MemoryVaultScreen.js', /getMemoryItems\(matchId, \{ strict: true \}\)/],
+    ['screens/SharedPlaylistScreen.js', /getPlaylistItems\(matchId, \{ strict: true \}\)/],
+    ['screens/BusinessDashboardScreen.js', /getMyBusinessOffers\(partnerId, \{ strict: true \}\)/],
+    ['screens/BusinessDashboardScreen.js', /getBusinessConversations\(partnerId, \{ strict: true \}\)/],
+    ['screens/BusinessDashboardScreen.js', /getPendingPartnershipRequestsForPartner\(partnerId, \{ strict: true \}\)/],
+  ];
+  test.each(strictCalls)('%s reads strictly (%s)', (file, re) => {
+    expect(src(file)).toMatch(re);
+  });
+
+  test('Business Mode: no "No opportunities / messages / offers" while that list failed to load', () => {
+    const s = src('screens/BusinessDashboardScreen.js');
+    expect(s).toMatch(/scoredOpportunities\.length === 0 \? \(opportunitiesLoaded === false \? null/);
+    expect(s).toMatch(/bizLoadFailures\.includes\('businessMessages'\) && conversations\.length === 0 \? \(\s*<LoadNotice/);
+    expect(s).toMatch(/offers\.length === 0 \? \(bizLoadFailures\.includes\('businessOffers'\) \? null/);
+    expect(s).toMatch(/bizLoadFailures\.includes\('partnershipRequests'\) && \(\s*<LoadNotice/);
+  });
+
+  test('Memory vault + shared playlist: first failed load = Try Again, never the empty list', () => {
+    expect(src('screens/MemoryVaultScreen.js')).toMatch(/if \(loadFailed && !everLoaded\) \{/);
+    expect(src('screens/SharedPlaylistScreen.js')).toMatch(/ListEmptyComponent=\{loadFailed \? \(everLoaded \? null : <LoadErrorState/);
+  });
+
+  test('every notice part used by a screen has wording in all 11 languages', () => {
+    const { ui } = (() => { try { return { ui: require('../i18n/ui/homeParts.js') }; } catch (e) { return { ui: null }; } })();
+    const text = src('i18n/ui/homeParts.js');
+    for (const part of ['friends', 'friendRequests', 'joinRequests', 'invitations', 'communityGatherings', 'businessOpportunities', 'businessMessages', 'businessOffers', 'partnershipRequests']) {
+      expect((text.match(new RegExp(`[ ,{]${part}: "`, 'g')) || []).length).toBeGreaterThanOrEqual(11);
+    }
+    expect((text.match(/single: "/g) || []).length).toBe(11);
+    expect(ui).not.toBeNull();
+  });
+});

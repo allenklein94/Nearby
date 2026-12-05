@@ -3,6 +3,8 @@ import { presentRecoverableError } from '../utils/recoverableError';
 import EmptyCopy from '../components/EmptyCopy';
 import { View, Text, FlatList, TextInput, TouchableOpacity, Image, StyleSheet, SafeAreaView, Alert, Linking, ActivityIndicator } from 'react-native';
 import FadeInState from '../components/FadeInState';
+import LoadErrorState from '../components/LoadErrorState';
+import LoadNotice from '../components/LoadNotice';
 import { addPlaylistItem, getPlaylistItems } from '../services/sharedPlaylist';
 import { searchSpotifyTracks } from '../services/spotifyAuth';
 import { supabase } from '../services/supabase';
@@ -19,6 +21,10 @@ export default function SharedPlaylistScreen({ route }) {
   const posthog = usePostHog();
   const styles = getStyles(colors, shadow);
   const [items, setItems] = useState([]);
+  // utils/loadParts.js: a failed read is never "no songs yet". First load = the Try Again state; a later failed reload
+  // keeps the list + one notice.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [everLoaded, setEverLoaded] = useState(false);
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -46,8 +52,14 @@ export default function SharedPlaylistScreen({ route }) {
   }, []);
 
   async function load() {
-    const data = await getPlaylistItems(matchId);
-    setItems(data);
+    try {
+      const data = await getPlaylistItems(matchId, { strict: true });
+      setItems(data);
+      setLoadFailed(false);
+      setEverLoaded(true);
+    } catch (e) {
+      setLoadFailed(true);
+    }
   }
 
   async function handleSearch(text) {
@@ -157,12 +169,13 @@ export default function SharedPlaylistScreen({ route }) {
           data={items}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ padding: spacing.lg }}
-          ListEmptyComponent={
+          ListHeaderComponent={loadFailed && everLoaded ? <LoadNotice text={t('ui.shared.loadError.title')} onRetry={load} /> : null}
+          ListEmptyComponent={loadFailed ? (everLoaded ? null : <LoadErrorState onRetry={load} />) : (
             <FadeInState style={styles.emptyState}>
               <Text style={styles.emptyEmoji}>🎧</Text>
               <EmptyCopy id="playlist" />
             </FadeInState>
-          }
+          )}
           renderItem={({ item }) => (
             <View style={styles.card}>
               {item.album_art ? (

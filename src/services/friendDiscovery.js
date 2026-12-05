@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 /**
  * FRIEND DISCOVERY
  *
@@ -61,7 +62,7 @@ export async function setOpenToFriendDiscovery(enabled) {
 // this pool comes from real proximity/gathering signals, not the
 // wide_area grid, so a distance_bucket would have to be invented; every
 // candidate here always carries a real crossedPathsReason instead.
-export async function getFriendCrossedPaths() {
+export async function getFriendCrossedPaths(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return [];
@@ -79,10 +80,7 @@ export async function getFriendCrossedPaths() {
     .from('sightings')
     .select('id, user_a, user_b, last_seen_at')
     .or(`user_a.eq.${myId},user_b.eq.${myId}`);
-  if (error) {
-    console.error('getFriendCrossedPaths sightings error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getFriendCrossedPaths sightings', opts);
 
   const { data: gatheringPartners, error: gatheringError } = await supabase.rpc('get_shared_gathering_partners');
   if (gatheringError) {
@@ -178,12 +176,9 @@ export async function getFriendCrossedPaths() {
     .filter(Boolean);
 }
 
-export async function getFriendDiscoveryCandidates(limit = 20) {
+export async function getFriendDiscoveryCandidates(limit = 20, opts = {}) {
   const { data, error } = await supabase.rpc('get_friend_discovery_candidates', { limit_param: limit });
-  if (error) {
-    console.error('getFriendDiscoveryCandidates error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getFriendDiscoveryCandidates', opts);
   return data ?? [];
 }
 

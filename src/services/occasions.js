@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 // Sep 14 2026 (CLAUDE.md, "global onboarding -> product wiring" master
 // plan, Phase H) -- a general consumer Occasions object, additive to the
 // already-real, already-live birthday nudge (services/friends.js's
@@ -6,15 +7,12 @@
 // graduation, milestone, life_event, other.
 import { supabase } from './supabase';
 
-export async function getMyOccasions() {
+export async function getMyOccasions(opts = {}) {
   const { data, error } = await supabase
     .from('occasions')
     .select('*')
     .order('occasion_date', { ascending: true });
-  if (error) {
-    console.error('getMyOccasions error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyOccasions', opts);
   const occasions = data ?? [];
   // State-machine audit gap 4: "Planned" must follow the Plan's live status, not merely that a plan was ever made.
   const planIds = occasions.map((o) => o.resulting_plan_id).filter(Boolean);

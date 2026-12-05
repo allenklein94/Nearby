@@ -294,8 +294,8 @@ export default function OccasionsScreen({ navigation, route }) {
   const load = useCallback(async () => {
     try {
       const [occasionsData, groupPlansData, friendsData] = await Promise.all([
-        getMyOccasions(),
-        getMyOccasionGroupPlans(),
+        getMyOccasions({ strict: true }),
+        getMyOccasionGroupPlans({ strict: true }),
         getMyFriends(),
       ]);
       setOccasions(occasionsData);

@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 import { spotifyMediaUrl } from '../utils/favoriteTracks';
 
@@ -20,16 +21,13 @@ export async function addPlaylistItem(matchId, track) {
   if (error) throw error;
 }
 
-export async function getPlaylistItems(matchId) {
+export async function getPlaylistItems(matchId, opts = {}) {
   const { data, error } = await supabase
     .from('shared_playlist_items')
     .select('*, profiles(display_name)')
     .eq('match_id', matchId)
     .order('created_at', { ascending: true });
 
-  if (error) {
-    console.error('getPlaylistItems error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getPlaylistItems', opts);
   return data ?? [];
 }

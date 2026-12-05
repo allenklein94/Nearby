@@ -83,7 +83,7 @@ export async function createCommunity({ name, description, interestTag, isPublic
   return data;
 }
 
-export async function getMyCommunities() {
+export async function getMyCommunities(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return [];
@@ -93,10 +93,7 @@ export async function getMyCommunities() {
     .select('community_id, role, communities(id, name, description, interest_tag, is_public, status, cover_photo_url, creator_id, hosting_partner_id, area_city, area_region, area_label, area_lat, area_lng)')
     .eq('user_id', myId);
 
-  if (error) {
-    console.error('getMyCommunities error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyCommunities', opts);
   return (data ?? []).filter((row) => row.communities).map((row) => ({ ...row.communities, myRole: row.role }));
 }
 

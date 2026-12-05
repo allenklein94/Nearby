@@ -27,7 +27,7 @@ export default function BlockedUsersSection() {
 
   const load = useCallback(async () => {
     try {
-      const data = await getMyBlockedUsers();
+      const data = await getMyBlockedUsers({ strict: true });
       setBlockedUsers(data);
 
       const urlEntries = await Promise.all(

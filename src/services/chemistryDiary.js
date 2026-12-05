@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 
 export async function submitChemistryEntry(aboutDisplayName, signals, noteText) {
@@ -20,7 +21,7 @@ export async function submitChemistryEntry(aboutDisplayName, signals, noteText) 
   if (error) throw error;
 }
 
-export async function getMyChemistryEntries() {
+export async function getMyChemistryEntries(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
 
@@ -30,10 +31,7 @@ export async function getMyChemistryEntries() {
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getMyChemistryEntries error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyChemistryEntries', opts);
   return data ?? [];
 }
 

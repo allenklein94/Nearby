@@ -28,7 +28,7 @@ export default function EmergencyContactsSection() {
 
   const load = useCallback(async () => {
     try {
-      const data = await getMyEmergencyContacts();
+      const data = await getMyEmergencyContacts({ strict: true });
       setContacts(data);
       setLoadError(false);
     } catch (e) {
