@@ -59,7 +59,7 @@ production and no token left Supabase. Scripts + JSON + screenshots: `/workspace
 
 The one failure (WebKit light, first run): four dashboard reads logged "Load failed" = WebKit's message for a request cancelled
 in flight; same checks clean in WebKit dark and in the full WebKit rerun. Recorded as a flake, not a defect.
-Jest 661/661 suites, 8,996 tests (6ec44f18e). Earlier in the run (afbe21297): iOS + web exports clean.
+Jest 661/661 suites, 8,996 tests (6ec44f18e). Web export of 6ec44f18e clean; iOS export NOT run on this branch.
 
 ## 5. My screenshot review (inconsistencies found; none changed without your call)
 1. **"Completed 0" beside three "Redeemed" cards** (Opportunities strip): not a data error. Completed counts only THIS month's
