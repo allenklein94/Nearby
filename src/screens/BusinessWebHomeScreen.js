@@ -117,6 +117,6 @@ const getStyles = (colors) => StyleSheet.create({
   body: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   links: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
   button: { backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  buttonText: { color: '#fff', fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontWeight: '700' },
   signOut: { marginTop: spacing.xl },
 });

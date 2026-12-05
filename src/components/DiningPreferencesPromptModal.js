@@ -82,11 +82,11 @@ function getStyles(colors) {
     subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.md },
     chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     chip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-    chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+    chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
     chipText: { ...typography.caption, color: colors.textPrimary },
     chipTextSelected: { color: colors.primaryText, fontWeight: '700' },
     saveButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md },
-    saveButtonText: { ...typography.bodyBold, color: '#fff' },
+    saveButtonText: { ...typography.bodyBold, color: colors.onPrimary },
     cancelButton: { paddingVertical: spacing.md, alignItems: 'center' },
     cancelButtonText: { ...typography.caption, color: colors.textTertiary },
   });

@@ -289,7 +289,7 @@ function CreativeThumb({ creative, selected, colors, onPress }) {
   return (
     <TouchableOpacity
       onPress={onPress}
-      style={{ marginRight: spacing.sm, borderRadius: radius.md, borderWidth: 2, borderColor: selected ? colors.primary : colors.border, overflow: 'hidden', width: 72, height: 72, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
+      style={{ marginRight: spacing.sm, borderRadius: radius.md, borderWidth: 2, borderColor: selected ? colors.primaryBorder : colors.border, overflow: 'hidden', width: 72, height: 72, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={creative.media_type === 'video' ? t('ui.bizDash1.savedVideoCreativeA11y') : t('ui.bizDash1.savedPhotoCreativeA11y')}
@@ -3903,7 +3903,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
       </View>
       {selectedPartner && (
         <TouchableOpacity
-          style={[styles.addressBanner, WEB_BANNER, businessLocationNotice(selectedPartner) && { borderColor: colors.primary }]}
+          style={[styles.addressBanner, WEB_BANNER, businessLocationNotice(selectedPartner) && { borderColor: colors.primaryBorder }]}
           onPress={() => {
             // An address with no pin yet goes straight to the map; otherwise the address sheet (storefront or service area).
             if (selectedPartner.address && businessLocationNotice(selectedPartner)) { openBusinessPin(selectedPartner.address); return; }
@@ -4092,7 +4092,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                                 {tiles.map((tile) => (
                                   <TouchableOpacity
                                     key={tile.key}
-                                    style={[styles.homeTile, tile.highlight && { borderColor: colors.primary }]}
+                                    style={[styles.homeTile, tile.highlight && { borderColor: colors.primaryBorder }]}
                                     onPress={() => openHomeTile(tile.target)}
                                     accessibilityLabel={[tile.title, tile.line, tile.valueLine, tile.valueNote].filter(Boolean).join(', ')}
                                     accessibilityRole="button"
@@ -4137,7 +4137,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                               {todayBookings.map((item) => (
                                 <TouchableOpacity
                                   key={item.key}
-                                  style={[styles.chip, item.key === 'new' && item.count > 0 && { borderColor: colors.primary }]}
+                                  style={[styles.chip, item.key === 'new' && item.count > 0 && { borderColor: colors.primaryBorder }]}
                                   onPress={() => setSection(item.section)}
                                   accessibilityLabel={item.text}
                                   accessibilityRole="button"
@@ -4263,7 +4263,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                       hidden on web, native behavior untouched. */}
                   {(
                     <TouchableOpacity
-                      style={[styles.postUpdateButton, { marginTop: spacing.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary }, (postingMoment) && disabledButtonStyle(colors)]}
+                      style={[styles.postUpdateButton, { marginTop: spacing.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primaryBorder }, (postingMoment) && disabledButtonStyle(colors)]}
                       onPress={handlePostMoment}
                       disabled={postingMoment}
                       accessibilityLabel={t('ui.bizDash1.postARealTimePhotoA11y')}
@@ -4390,7 +4390,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                               accessibilityRole="button"
                             >
                               {confirmingVisitId === o.id ? (
-                                <ActivityIndicator color="#fff" size="small" />
+                                <ActivityIndicator color={colors.onPrimary} size="small" />
                               ) : (
                                 <Text style={styles.smallActionButtonText}>{t('ui.bizDash2.confirmVisit')}</Text>
                               )}
@@ -4526,7 +4526,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                             accessibilityLabel={t('ui.bizDash1.approvePartnershipRequestFromA11y', { requesterName: r.requesterName ?? 'requester' })}
                             accessibilityRole="button"
                           >
-                            {respondingToRequestId === r.id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.smallActionButtonText}>{t('ui.bizDash1.approve')}</Text>}
+                            {respondingToRequestId === r.id ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.smallActionButtonText}>{t('ui.bizDash1.approve')}</Text>}
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={[styles.smallActionButton, { backgroundColor: colors.surfaceElevated }]}
@@ -4837,7 +4837,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     : fv.kind === 'respondable' ? (fv.expiresAt ? t('ui.bizDash2.focus.respondBy', { when: deadlineLabel(fv.expiresAt, language) }) : t('ui.bizDash2.focus.respondOpen'))
                     : t(`ui.bizDash2.focus.${fv.key}`);
                   return (
-                    <View ref={focusPanelRef} collapsable={false} style={[styles.gatheringRow, { borderColor: colors.primary, borderWidth: 1 }]} accessibilityLiveRegion="polite">
+                    <View ref={focusPanelRef} collapsable={false} style={[styles.gatheringRow, { borderColor: colors.primaryBorder, borderWidth: 1 }]} accessibilityLiveRegion="polite">
                       <Text style={styles.notesLabel}>{t('ui.bizDash2.focus.title')}</Text>
                       <Text style={[styles.breakdownText, { fontWeight: '700', color: fv.kind === 'respondable' ? colors.textPrimary : colors.textSecondary }]}>{line}</Text>
                     </View>
@@ -4933,7 +4933,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     const contextLine = [surpriseTag, planTimeLabel ? `🕐 ${planTimeLabel}` : null].filter(Boolean).join(' · ');
                     const oppAction = opportunityPrimaryAction(o, { inFlight: offerInFlight.has(o.request_id) });
                     return (
-                    <OpportunityArrival key={o.id} id={o.id} play={arrivals.has(o.id)} slot={arrivals.get(o.id) ?? 0} consume={consumeArrival} style={[styles.gatheringRow, o.request_id === focusRequestId && { borderColor: colors.primary, borderWidth: 2 }]}>
+                    <OpportunityArrival key={o.id} id={o.id} play={arrivals.has(o.id)} slot={arrivals.get(o.id) ?? 0} consume={consumeArrival} style={[styles.gatheringRow, o.request_id === focusRequestId && { borderColor: colors.primaryBorder, borderWidth: 2 }]}>
                       {offerProgress(o) && (
                         <OfferProgressGlow key={progressKey(o)} play={progressAnimKeys.has(progressKey(o))} color={colors.success} radius={radius.lg} />
                       )}
@@ -5354,7 +5354,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                                 accessibilityLabel={t('ui.bizDash2.sendWelcomeBackToA11y', { requesterDisplayName: c.requester_display_name })}
                                 accessibilityRole="button"
                               >
-                                {sendingOutreachOccasionId === c.occasion_id ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.smallActionButtonText}>{t('ui.bizDash2.send')}</Text>}
+                                {sendingOutreachOccasionId === c.occasion_id ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.smallActionButtonText}>{t('ui.bizDash2.send')}</Text>}
                               </TouchableOpacity>
                               <TouchableOpacity
                                 style={[styles.smallActionButton, { backgroundColor: colors.surfaceElevated }]}
@@ -5720,7 +5720,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     accessibilityRole="button"
                   >
                     {confirmingCode ? (
-                      <ActivityIndicator size="small" color="#fff" />
+                      <ActivityIndicator size="small" color={colors.onPrimary} />
                     ) : (
                       <Text style={styles.createOfferButtonText}>{t('ui.bizDash2.confirm')}</Text>
                     )}
@@ -5960,7 +5960,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                     accessibilityLabel={t('ui.bizDash2.saveWhatYouCanAccommodateA11y')}
                     accessibilityRole="button"
                   >
-                    {savingAccommodations ? <ActivityIndicator color="#fff" /> : <Text style={styles.postUpdateButtonText}>{t('ui.bizDash2.save')}</Text>}
+                    {savingAccommodations ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.postUpdateButtonText}>{t('ui.bizDash2.save')}</Text>}
                   </TouchableOpacity>
                   <SettingConflictNotice messages={conflictMessages(settingConflicts.entries, 'accommodations')} />
                 </View>
@@ -6353,7 +6353,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   accessibilityRole="button"
                 >
                   {savingPriorityAttributes ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator color={colors.onPrimary} />
                   ) : (
                     <Text style={styles.postUpdateButtonText}>{t('ui.bizDash2.save')}</Text>
                   )}
@@ -6449,7 +6449,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                       accessibilityLabel={t('ui.bizDash2.saveTemporaryBoostA11y')}
                       accessibilityRole="button"
                     >
-                      {savingBoost ? <ActivityIndicator color="#fff" /> : <Text style={styles.postUpdateButtonText}>{t('ui.bizDash2.boostThisCategory')}</Text>}
+                      {savingBoost ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.postUpdateButtonText}>{t('ui.bizDash2.boostThisCategory')}</Text>}
                     </TouchableOpacity>
                   </>
                 )}
@@ -6687,7 +6687,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                         accessibilityRole="button"
                       >
                         {connectingStripe ? (
-                          <ActivityIndicator size="small" color="#fff" />
+                          <ActivityIndicator size="small" color={colors.onPrimary} />
                         ) : (
                           <Text style={styles.createOfferButtonText}>
                             {stripeStatus?.hasAccount ? t('ui.bizDash3.continueSetup') : t('ui.bizDash3.connectStripe')}
@@ -6741,7 +6741,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                           accessibilityRole="button"
                         >
                           {savingReservationProvider ? (
-                            <ActivityIndicator size="small" color="#fff" />
+                            <ActivityIndicator size="small" color={colors.onPrimary} />
                           ) : (
                             <Text style={styles.createOfferButtonText}>{t('ui.bizDash3.save')}</Text>
                           )}
@@ -8002,7 +8002,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 accessibilityLabel={t('ui.bizDash3.sendStandardAvailabilityA11y')}
                 accessibilityRole="button"
               >
-                {respondingOpportunityId === acceptSheetRequestId ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.smallActionButtonText}>{t('ui.bizDash3.send')}</Text>}
+                {respondingOpportunityId === acceptSheetRequestId ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.smallActionButtonText}>{t('ui.bizDash3.send')}</Text>}
               </TouchableOpacity>
             </View>
             <View style={[styles.offerCard, { marginTop: spacing.sm }]}>
@@ -8584,7 +8584,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 accessibilityLabel={savingPackage ? t('ui.bizDash3.savingA11y') : t('ui.bizDash3.savePackageA11y')}
                 accessibilityRole="button"
               >
-                {savingPackage ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>{editingPackageId ? t('ui.bizDash3.saveChanges') : t('ui.bizDash3.addPackage')}</Text>}
+                {savingPackage ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.submitButtonText}>{editingPackageId ? t('ui.bizDash3.saveChanges') : t('ui.bizDash3.addPackage')}</Text>}
               </TouchableOpacity>
               <SettingConflictNotice messages={conflictMessages(settingConflicts.entries, 'package')} />
               <TouchableOpacity onPress={() => setPackageModalVisible(false)} style={{ marginTop: spacing.md, marginBottom: spacing.lg }} accessibilityLabel={t('ui.bizDash3.cancelA11y')} accessibilityRole="button">
@@ -8809,7 +8809,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   sectionTabLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', marginTop: 2 },
   sectionTabLabelActive: { color: colors.primaryText },
   welcomeCard: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.lg,
   },
   // P2 remediation item 11 -- neutral (colors.surface/border), matching
@@ -8844,7 +8844,8 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   sectionHeader: { ...typography.caption, color: colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   statCard: {
-    width: '31%', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
+    // A short last row stretches to the card's edge (staging screenshot finding 6: 3 + 2 stopped short).
+    flexGrow: 1, flexBasis: '30%', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, alignItems: 'center', ...shadow.card,
   },
   statNumber: { ...typography.title, color: colors.textPrimary },
@@ -8872,10 +8873,10 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center', marginTop: spacing.xl,
   },
-  postUpdateButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  postUpdateButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   viewProfileLink: { color: colors.primaryText, fontWeight: '600', fontSize: 14, textAlign: 'center', marginTop: spacing.md },
   createOfferButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, alignSelf: 'flex-start', marginBottom: spacing.md },
-  createOfferButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  createOfferButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   offerCard: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm,
@@ -8885,7 +8886,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // app's own Home intent box and Best Pick card already established for
   // "this matters, pay attention" -- not a new color language.
   lockedFeatureCard: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.sm,
   },
   lockedFeatureTitle: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14 },
@@ -8917,7 +8918,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   notesLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', marginTop: spacing.md, textTransform: 'uppercase' },
   notesInput: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.sm, fontSize: 13, borderWidth: 1, borderColor: colors.border, marginTop: spacing.xs, minHeight: 40 },
   smallActionButton: { paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', minWidth: 80 },
-  smallActionButtonText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  smallActionButtonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
   growthCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginTop: spacing.md,
@@ -8925,12 +8926,12 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   growthLine: { color: colors.textPrimary, fontSize: 13, marginBottom: 2 },
   backLink: { color: colors.primaryText, fontWeight: '700', marginBottom: spacing.md },
   messageBubble: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.sm, marginBottom: spacing.sm, alignSelf: 'flex-start', maxWidth: '80%', borderWidth: 1, borderColor: colors.border },
-  messageBubbleFromBusiness: { backgroundColor: colors.primary, alignSelf: 'flex-end', borderColor: colors.primary },
+  messageBubbleFromBusiness: { backgroundColor: colors.primary, alignSelf: 'flex-end', borderColor: colors.primaryBorder },
   messageText: { color: colors.textPrimary, fontSize: 14 },
-  messageTextFromBusiness: { color: '#fff', fontSize: 14 },
+  messageTextFromBusiness: { color: colors.onPrimary, fontSize: 14 },
   replyRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   sendReplyButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, justifyContent: 'center' },
-  sendReplyButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  sendReplyButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   gatheringRow: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.sm,
@@ -8950,12 +8951,12 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   sheetTitle: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.md },
   input: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.md, fontSize: 15, borderWidth: 1, borderColor: colors.border },
   submitButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.lg },
-  submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  submitButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   toggleRowLabel: { ...typography.body, color: colors.textPrimary, flex: 1, marginRight: spacing.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.sm },
   chip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textPrimary, fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
 });

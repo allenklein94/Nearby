@@ -191,5 +191,5 @@ const getStyles = (colors) => StyleSheet.create({
     padding: spacing.sm, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.sm,
   },
   addButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xs },
-  addButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  addButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

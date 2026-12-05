@@ -164,7 +164,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   title: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.lg, textAlign: 'center' },
   satisfactionRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs },
   satisfactionOption: { flex: 1, alignItems: 'center', borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.md },
-  satisfactionOptionSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  satisfactionOptionSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   satisfactionEmoji: { fontSize: 26, marginBottom: 4 },
   satisfactionLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '600', textAlign: 'center' },
   subtitle: { ...typography.bodyBold, color: colors.textPrimary, marginTop: spacing.lg, marginBottom: spacing.sm },
@@ -173,7 +173,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
   },
-  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },
   chipTextSelected: { color: colors.primaryText },
   input: {
@@ -182,6 +182,6 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   submitButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
   submitButtonDisabled: { opacity: 0.5 },
-  submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  submitButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   skipText: { color: colors.textTertiary, textAlign: 'center', fontSize: 14 },
 });

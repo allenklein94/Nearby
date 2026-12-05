@@ -109,7 +109,7 @@ function getStyles(colors) {
       borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated ?? colors.surface,
       paddingVertical: spacing.sm, paddingHorizontal: spacing.md,
     },
-    chipActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+    chipActive: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
     chipText: { color: colors.textSecondary, fontWeight: '600', fontSize: 13 },
     chipTextActive: { color: colors.primaryText },
     submitButton: {
@@ -117,6 +117,6 @@ function getStyles(colors) {
       backgroundColor: colors.primary, alignItems: 'center',
     },
     submitButtonDisabled: { opacity: 0.5 },
-    submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+    submitButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   });
 }

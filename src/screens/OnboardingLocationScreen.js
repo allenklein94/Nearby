@@ -61,7 +61,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   title: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
   subtitle: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
   primary: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.lg, alignItems: 'center' },
-  primaryText: { ...typography.body, color: '#fff', fontWeight: '700' },
+  primaryText: { ...typography.body, color: colors.onPrimary, fontWeight: '700' },
   skip: { padding: spacing.md, alignItems: 'center' },
   skipText: { ...typography.body, color: colors.textSecondary },
 });

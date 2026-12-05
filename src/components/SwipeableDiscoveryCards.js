@@ -297,14 +297,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   skipButtonText: { color: colors.textTertiary, fontSize: 20, fontWeight: '700' },
   waveButton: {
     width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface,
-    borderWidth: 1, borderColor: colors.primary, justifyContent: 'center', alignItems: 'center', ...shadow.card,
+    borderWidth: 1, borderColor: colors.primaryBorder, justifyContent: 'center', alignItems: 'center', ...shadow.card,
   },
   waveButtonText: { fontSize: 18 },
   noticeButton: {
     width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primary,
     justifyContent: 'center', alignItems: 'center', ...shadow.button,
   },
-  noticeButtonText: { color: '#fff', fontSize: 28 },
+  noticeButtonText: { color: colors.onPrimary, fontSize: 28 },
   emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
   emptyEmoji: { fontSize: 40, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center' },

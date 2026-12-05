@@ -55,7 +55,7 @@ const getStyles = (colors) => StyleSheet.create({
     borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface,
     paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginBottom: spacing.xs,
   },
-  rowOn: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  rowOn: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   rowOff: { opacity: 0.5 },
   rowText: { ...typography.body, color: colors.textPrimary, fontWeight: '600' },
   rowTextOn: { color: colors.textPrimary },

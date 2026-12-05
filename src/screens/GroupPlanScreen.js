@@ -446,7 +446,7 @@ export default function GroupPlanScreen({ navigation, route }) {
         {canDo('group_plan', proposal.status, 'respond') && canDo('group_participant', myParticipant?.status, 'join') && (
           <View style={styles.actionRow}>
             <TouchableOpacity style={[styles.primaryButton, (acting) && disabledButtonStyle(colors)]} onPress={handleAccept} disabled={acting} accessibilityLabel={t('ui.groupPlan.joinThisGroupPlanA11y')} accessibilityRole="button">
-              {acting ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.primaryButtonText}>{t('ui.groupPlan.joinSharedRequest')}</Text>}
+              {acting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.primaryButtonText}>{t('ui.groupPlan.joinSharedRequest')}</Text>}
             </TouchableOpacity>
             <TouchableOpacity onPress={handleDecline} disabled={acting} accessibilityLabel={t('ui.groupPlan.declineThisGroupPlanA11y')} accessibilityRole="button">
               <Text style={styles.declineLink}>{t('ui.groupPlan.cantMakeIt')}</Text>
@@ -480,7 +480,7 @@ export default function GroupPlanScreen({ navigation, route }) {
               accessibilityLabel={t('ui.groupPlan.confirmGroupPlanAndSendA11y')}
               accessibilityRole="button"
             >
-              {acting ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.primaryButtonText}>{t('ui.groupPlan.confirmAskNearbyBusinesses')}</Text>}
+              {acting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.primaryButtonText}>{t('ui.groupPlan.confirmAskNearbyBusinesses')}</Text>}
             </TouchableOpacity>
             <TouchableOpacity onPress={handleCancel} disabled={acting} accessibilityLabel={t('ui.groupPlan.cancelThisGroupPlanA11y')} accessibilityRole="button">
               <Text style={styles.declineLink}>{t('ui.groupPlan.cancelGroupPlan')}</Text>
@@ -608,7 +608,7 @@ export default function GroupPlanScreen({ navigation, route }) {
                   accessibilityLabel={t('ui.groupPlan.submitSocialOfferA11y')}
                   accessibilityRole="button"
                 >
-                  {acting ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.acceptButtonText}>{t('ui.groupPlan.offerToHelp')}</Text>}
+                  {acting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.acceptButtonText}>{t('ui.groupPlan.offerToHelp')}</Text>}
                 </TouchableOpacity>
               </View>
             )}
@@ -649,7 +649,7 @@ const getStyles = (colors) => StyleSheet.create({
   excludedTag: { ...typography.caption, color: colors.textSecondary, fontWeight: '700' },
   actionRow: { marginTop: spacing.lg },
   primaryButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center' },
-  primaryButtonText: { color: '#fff', fontWeight: '700' },
+  primaryButtonText: { color: colors.onPrimary, fontWeight: '700' },
   declineLink: { color: colors.textTertiary, fontSize: 14, textAlign: 'center', marginTop: spacing.md },
   organizerSection: { marginTop: spacing.lg },
   helperText: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
@@ -659,7 +659,7 @@ const getStyles = (colors) => StyleSheet.create({
     flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
     paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, color: colors.textPrimary, marginRight: spacing.sm,
   },
-  budgetSaveButton: { borderWidth: 1, borderColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  budgetSaveButton: { borderWidth: 1, borderColor: colors.primaryBorder, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   budgetSaveButtonText: { color: colors.primaryText, fontWeight: '700' },
   offerCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
@@ -672,7 +672,7 @@ const getStyles = (colors) => StyleSheet.create({
   confirmCountLine: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.xs },
   acceptButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center', marginTop: spacing.xs },
   acceptButtonDisabled: { opacity: 0.5 },
-  acceptButtonText: { color: '#fff', fontWeight: '700' },
+  acceptButtonText: { color: colors.onPrimary, fontWeight: '700' },
   socialOfferActionRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
   socialOfferDeclineButton: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.full, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center' },
   declineButtonText: { color: colors.textSecondary, fontWeight: '700' },

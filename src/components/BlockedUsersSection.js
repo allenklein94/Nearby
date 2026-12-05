@@ -141,5 +141,5 @@ const getStyles = (colors) => StyleSheet.create({
   avatarPlaceholder: {},
   name: { ...typography.bodyBold, color: colors.textPrimary, flex: 1 },
   unblockButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  unblockButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  unblockButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
 });

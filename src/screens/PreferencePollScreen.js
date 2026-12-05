@@ -118,7 +118,7 @@ export default function PreferencePollScreen() {
                 accessibilityRole="button"
               >
                 {answeringId === poll.id ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={colors.onPrimary} />
                 ) : (
                   <Text style={styles.submitButtonText}>{t('ui.smallParts.sendAnswer')}</Text>
                 )}
@@ -148,13 +148,13 @@ const getStyles = (colors) => StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.background,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   submitButton: {
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm,
     alignItems: 'center',
   },
   submitButtonDisabled: { opacity: 0.4 },
-  submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  submitButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

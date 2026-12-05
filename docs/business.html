@@ -14,7 +14,9 @@
     --surface: #FFFFFF;
     --surface-elevated: #FFEEE2;
     --brand: #FF6B5B; /* identity only (F4, 2026-12-04) */
-    --primary: #DC2E2E; /* fills + borders: white text >= 4.5:1 */
+    --primary: #FF6B5B; /* button fills: dark text (--on-primary) >= 4.5:1 */
+    --on-primary: #140C0B;
+    --primary-border: #E5533F; /* outlines + selected lines >= 3:1 */
     --primary-text: #C22424; /* coral text >= 4.5:1 */
     --primary-muted: rgba(255, 107, 91, 0.12);
     --text-primary: #2D2420;
@@ -39,7 +41,8 @@
       --surface: #1e1e30;
       --surface-elevated: #262640;
       --brand: #ff4d6d;
-      --primary: #DE2150;
+      --primary: #ff4d6d;
+      --primary-border: #ff4d6d;
       --primary-text: #FC7383;
       --primary-muted: rgba(255, 77, 109, 0.15);
       --text-primary: #ffffff;
@@ -93,7 +96,7 @@
   .cta-button {
     display: inline-block;
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
     font-weight: 700;
     font-size: 17px;
     border: none;
@@ -106,7 +109,7 @@
   .cta-button.secondary {
     background: transparent;
     color: var(--primary-text);
-    border: 1.5px solid var(--primary);
+    border: 1.5px solid var(--primary-border);
     box-shadow: none;
     padding: 14.5px 34.5px;
   }
@@ -152,7 +155,7 @@
   }
   .apply-category-chip.selected {
     background: var(--primary-muted);
-    border-color: var(--primary);
+    border-color: var(--primary-border);
     color: var(--primary-text);
   }
   .apply-checkbox-row { display: flex; align-items: flex-start; gap: var(--space-sm); margin: var(--space-lg) 0; }
@@ -176,7 +179,7 @@
     margin: 0 auto;
     padding: var(--space-xl);
     background: var(--surface-elevated);
-    border: 1.5px solid var(--primary);
+    border: 1.5px solid var(--primary-border);
     border-radius: var(--radius-lg);
   }
   .apply-success h3 { font-size: 20px; color: var(--text-primary); margin: 0 0 var(--space-sm); }
@@ -350,7 +353,7 @@
   }
   .picker-chip.selected {
     background: var(--primary-muted);
-    border-color: var(--primary);
+    border-color: var(--primary-border);
     color: var(--primary-text);
   }
 
@@ -387,8 +390,8 @@
     flex: 1; text-align: center; border-radius: var(--radius-full);
     padding: 10px; font-size: 13px; font-weight: 700;
   }
-  .mock-follow { background: var(--primary); color: #fff; }
-  .mock-message { border: 1px solid var(--primary); color: var(--primary-text); }
+  .mock-follow { background: var(--primary); color: var(--on-primary); }
+  .mock-message { border: 1px solid var(--primary-border); color: var(--primary-text); }
   .mock-section { margin-bottom: var(--space-lg); }
   .mock-section-header {
     font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
@@ -404,7 +407,7 @@
   .mock-offer-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
   .mock-scarcity { font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-top: var(--space-xs); }
   .mock-redeem {
-    margin-top: var(--space-sm); background: var(--primary); color: #fff; text-align: center;
+    margin-top: var(--space-sm); background: var(--primary); color: var(--on-primary); text-align: center;
     border-radius: var(--radius-full); padding: 8px; font-size: 12px; font-weight: 700;
   }
   .mock-gathering-row {
@@ -466,7 +469,7 @@
   /* Pricing */
   .pricing-card {
     max-width: 480px; margin: 0 auto;
-    background: var(--surface); border: 1.5px solid var(--primary); border-radius: var(--radius-lg);
+    background: var(--surface); border: 1.5px solid var(--primary-border); border-radius: var(--radius-lg);
     padding: var(--space-xl); text-align: center;
   }
   .pricing-card .price { font-size: 40px; font-weight: 800; color: var(--text-primary); margin: var(--space-sm) 0; }

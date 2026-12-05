@@ -74,7 +74,7 @@ export default function BusinessAIAssistantScreen({ route }) {
             accessibilityLabel="Ask the business assistant a question"
           />
           <TouchableOpacity style={[styles.askButton, (loading) && disabledButtonStyle(colors)]} onPress={() => handleAsk()} disabled={loading} accessibilityLabel="Ask" accessibilityRole="button">
-            {loading ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.askButtonText}>Ask</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.askButtonText}>Ask</Text>}
           </TouchableOpacity>
         </View>
       </KeyboardSafeView>
@@ -103,5 +103,5 @@ const getStyles = (colors) => StyleSheet.create({
     borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: 12, fontSize: 14,
   },
   askButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.lg, justifyContent: 'center' },
-  askButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  askButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

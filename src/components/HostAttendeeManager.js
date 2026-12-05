@@ -236,7 +236,7 @@ const getStyles = (colors) => StyleSheet.create({
   reviewLink: { color: colors.primaryText, fontSize: 14, fontWeight: '700' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   approve: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  approveText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  approveText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   decline: { color: colors.danger, fontSize: 12, fontWeight: '600' },
   status: { color: colors.success, fontSize: 12, fontWeight: '700' },
   more: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },

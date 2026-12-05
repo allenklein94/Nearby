@@ -46,5 +46,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   headerTitle: { ...typography.title, color: colors.textPrimary },
   headerSubtitle: { ...typography.caption, color: colors.textTertiary, marginTop: spacing.xs, marginBottom: spacing.lg, lineHeight: 18 },
   shareButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, paddingHorizontal: spacing.xl, ...shadow.button },
-  shareButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  shareButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
 });

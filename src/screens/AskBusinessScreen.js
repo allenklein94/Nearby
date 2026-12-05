@@ -1195,7 +1195,7 @@ export default function AskBusinessScreen({ navigation, route }) {
             accessibilityLabel={askSubmitLabel({ targetPartner, matchId, communityId })}
             accessibilityRole="button"
           >
-            {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>{askSubmitLabel({ targetPartner, matchId, communityId })}</Text>}
+            {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.submitButtonText}>{askSubmitLabel({ targetPartner, matchId, communityId })}</Text>}
           </TouchableOpacity>
           </>)}
           </View>
@@ -1210,7 +1210,7 @@ const getStyles = (colors) => StyleSheet.create({
   heading: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.xs },
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.lg },
   matchedAvailabilityBanner: {
-    backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primaryBorder,
     padding: spacing.md, marginBottom: spacing.lg,
   },
   matchedAvailabilityTitle: { ...typography.body, fontWeight: '700', color: colors.textPrimary, marginBottom: 2 },
@@ -1242,12 +1242,12 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginRight: spacing.sm, marginBottom: spacing.sm,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   inlineLinkText: { color: colors.primaryText, fontWeight: '600', fontSize: 13, marginTop: spacing.xs },
   findNearbyButton: {
-    borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary,
+    borderRadius: radius.full, borderWidth: 1, borderColor: colors.primaryBorder,
     paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.primaryMuted,
     marginBottom: spacing.sm,
   },
@@ -1258,7 +1258,7 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.sm,
   },
-  nearbyResultCardSelected: { borderColor: colors.primary, borderWidth: 1.5, backgroundColor: colors.primaryMuted },
+  nearbyResultCardSelected: { borderColor: colors.primaryBorder, borderWidth: 1.5, backgroundColor: colors.primaryMuted },
   nearbyResultTitle: { ...typography.body, color: colors.textPrimary, fontWeight: '700' },
   nearbyResultSubtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   nearbyResultMeta: { ...typography.small, color: colors.textTertiary, marginTop: 2 },
@@ -1268,5 +1268,5 @@ const getStyles = (colors) => StyleSheet.create({
     alignItems: 'center', marginTop: spacing.xl,
   },
   submitButtonDisabled: { opacity: 0.5 },
-  submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  submitButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

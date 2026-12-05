@@ -106,5 +106,5 @@ const getStyles = (colors) => StyleSheet.create({
   optionText: { ...typography.bodyBold, color: colors.textPrimary },
   subtle: { color: colors.textSecondary, fontSize: 13 },
   confirmButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
-  confirmButtonText: { color: '#fff', fontWeight: '700' },
+  confirmButtonText: { color: colors.onPrimary, fontWeight: '700' },
 });

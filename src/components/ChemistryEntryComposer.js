@@ -127,20 +127,20 @@ export default function ChemistryEntryComposer({ initialName = '', onSaved, onCa
 }
 
 const getStyles = (colors, shadow) => StyleSheet.create({
-  card: { backgroundColor: colors.background, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.primary },
+  card: { backgroundColor: colors.background, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.primaryBorder },
   title: { ...typography.headline, color: colors.textPrimary },
   subtitle: { ...typography.caption, color: colors.textTertiary, marginTop: spacing.sm, marginBottom: spacing.md, lineHeight: 18 },
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs, marginTop: spacing.md },
   nameInput: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.md, fontSize: 15, borderWidth: 1, borderColor: colors.border },
   signalRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.border },
-  signalRowActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  signalRowActive: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   signalIcon: { fontSize: 20, marginRight: spacing.sm },
   signalLabel: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14, flex: 1 },
   checkbox: { width: 22, height: 22, borderRadius: 8, borderWidth: 2, borderColor: colors.textTertiary, justifyContent: 'center', alignItems: 'center' },
-  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkmark: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
+  checkmark: { color: colors.onPrimary, fontSize: 14, fontWeight: '700' },
   input: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.md, fontSize: 15, borderWidth: 1, borderColor: colors.border, minHeight: 70, textAlignVertical: 'top' },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.lg, ...shadow.button },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   cancelText: { color: colors.textTertiary, textAlign: 'center', fontSize: 13 },
 });

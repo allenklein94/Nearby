@@ -145,7 +145,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   container: { marginTop: spacing.sm, marginBottom: spacing.md },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
   createButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  createButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  createButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   sectionHeader: {
     ...typography.caption, color: colors.textTertiary, textTransform: 'uppercase',
     letterSpacing: 0.5, marginBottom: spacing.sm, marginTop: spacing.sm,

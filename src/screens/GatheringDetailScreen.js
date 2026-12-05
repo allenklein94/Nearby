@@ -1545,7 +1545,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   heroFallbackIcon: { fontSize: 72 },
   content: { padding: spacing.lg },
   notificationReasonBanner: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.lg,
   },
   notificationReasonText: { color: colors.textPrimary, fontSize: 13, fontWeight: '600', lineHeight: 18 },
@@ -1553,7 +1553,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   notificationReasonInviteButton: {
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.md,
   },
-  notificationReasonInviteButtonText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  notificationReasonInviteButtonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
   notificationReasonDismiss: { marginLeft: 'auto', padding: spacing.xs },
   notificationReasonDismissText: { color: colors.textTertiary, fontSize: 15, fontWeight: '600' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -1616,14 +1616,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   perkSubLink: { color: colors.primaryText, fontWeight: '600' },
   perkDesc: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.xs },
   businessOfferCard: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md,
   },
   businessOfferKicker: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginBottom: 2 },
   businessOfferTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   businessOfferSub: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   businessReadyBanner: {
-    marginTop: spacing.xs, backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primary,
+    marginTop: spacing.xs, backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primaryMutedBorder,
     padding: spacing.md,
   },
   businessReadyText: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', marginBottom: 2 },
@@ -1638,7 +1638,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   businessHelpChooserOptionTitle: { color: colors.textPrimary, fontSize: 14, fontWeight: '700' },
   businessHelpChooserOptionSub: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   communityCard: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md,
   },
   communityKicker: { color: colors.primaryText, fontSize: 12, fontWeight: '700', marginBottom: 2 },
@@ -1669,5 +1669,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   pendingText: { color: colors.textSecondary, fontSize: 14, textAlign: 'center' },
   joinButton: { marginTop: spacing.xl, borderRadius: radius.full, paddingVertical: spacing.md, alignItems: 'center' },
   // White on the coral primary, the same as Create's Next (owner UX audit, 2026-11-21).
-  joinButtonText: { color: '#fff', fontWeight: '800', fontSize: 16, letterSpacing: 0.5 },
+  joinButtonText: { color: colors.onPrimary, fontWeight: '800', fontSize: 16, letterSpacing: 0.5 },
 });

@@ -780,7 +780,7 @@ export default function SettingsScreen({ navigation, route }) {
           {soundCuesSupported(Platform.OS) ? (
             <>
               <View style={styles.divider} />
-              <ToggleRow style={styles.settingRow} value={soundCuesOn} onValueChange={(v) => { setSoundCuesEnabled(v).catch(() => {}); }} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.settings.soundCuesA11y')}>
+              <ToggleRow style={styles.settingRow} value={soundCuesOn} onValueChange={(v) => { setSoundCuesEnabled(v).catch(() => {}); }} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.settings.soundCuesA11y')}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.settingLabel}>{t('ui.settings.soundCues')}</Text>
                   <Text style={styles.helperText}>{t('ui.settings.soundCuesHelp')}</Text>
@@ -966,7 +966,7 @@ export default function SettingsScreen({ navigation, route }) {
                 const label = t(keys.label);
                 return (
                   <View key={g}>
-                    <ToggleRow style={styles.settingRow} value={on} onValueChange={(v) => toggleNotificationGroup(g, v)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.notificationPrefs.toggleA11y', { label })}>
+                    <ToggleRow style={styles.settingRow} value={on} onValueChange={(v) => toggleNotificationGroup(g, v)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.notificationPrefs.toggleA11y', { label })}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.helperText}><Text style={{ fontWeight: '600' }}>{label}</Text>{'\n'}{t(keys.hint)}</Text>
                       </View>
@@ -1066,7 +1066,7 @@ export default function SettingsScreen({ navigation, route }) {
 
         <Text style={styles.sectionLabel} accessibilityRole="header" onLayout={(e) => { privacyYRef.current = e.nativeEvent.layout.y; }}>{t('ui.settings.privacy')}</Text>
         <View style={styles.card}>
-          <ToggleRow style={styles.settingRow} value={friendNearbyOn} onValueChange={toggleFriendNearby} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.friendNearby.settingTitle')}>
+          <ToggleRow style={styles.settingRow} value={friendNearbyOn} onValueChange={toggleFriendNearby} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.friendNearby.settingTitle')}>
             <View style={{ flex: 1 }}>
               <Text style={styles.settingLabel}>{t('ui.friendNearby.settingTitle')}</Text>
               <Text style={styles.helperText}>{t('ui.friendNearby.settingHelper')}</Text>
@@ -1076,7 +1076,7 @@ export default function SettingsScreen({ navigation, route }) {
           {crossedPathsOn !== null && (
             <>
               <View style={styles.divider} />
-              <ToggleRow style={styles.settingRow} value={crossedPathsOn} onValueChange={toggleCrossedPaths} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.crossedPaths.settingTitle')}>
+              <ToggleRow style={styles.settingRow} value={crossedPathsOn} onValueChange={toggleCrossedPaths} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.crossedPaths.settingTitle')}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.settingLabel}>{t('ui.crossedPaths.settingTitle')}</Text>
                   <Text style={styles.helperText}>{t('ui.crossedPaths.settingHelper')}</Text>
@@ -1183,7 +1183,7 @@ export default function SettingsScreen({ navigation, route }) {
             </View>
           </View>
           <View style={styles.divider} />
-          <ToggleRow style={styles.settingRow} value={shareInterestInDemand} onValueChange={(v) => toggleNotifPref('share_interest_in_demand', v, setShareInterestInDemand)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.settings.includeMyInterestedActivityInA11y')}>
+          <ToggleRow style={styles.settingRow} value={shareInterestInDemand} onValueChange={(v) => toggleNotifPref('share_interest_in_demand', v, setShareInterestInDemand)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.settings.includeMyInterestedActivityInA11y')}>
             <View style={{ flex: 1 }}>
               <Text style={styles.settingLabel}>{t('ui.settings.includeMyInterestedInAnonymous')}</Text>
               <Text style={styles.helperText}>{t('ui.settings.whenYouTapInterestedOn')}</Text>
@@ -1208,19 +1208,19 @@ export default function SettingsScreen({ navigation, route }) {
             <Switch
               value={showSponsoredPlaces}
               onValueChange={(v) => toggleNotifPref('show_sponsored_places', v, setShowSponsoredPlaces)}
-              trackColor={{ true: colors.primary, false: colors.border }}
+              trackColor={{ true: colors.primaryBorder, false: colors.border }}
               accessibilityLabel={t('ui.settings.showSponsoredPlacesA11y')}
             />
           </View>
           <View style={styles.divider} />
-          <ToggleRow style={styles.settingRow} value={readReceiptsEnabled} onValueChange={(v) => toggleNotifPref('read_receipts_enabled', v, setReadReceiptsEnabled)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.settings.readReceiptsA11y')}>
+          <ToggleRow style={styles.settingRow} value={readReceiptsEnabled} onValueChange={(v) => toggleNotifPref('read_receipts_enabled', v, setReadReceiptsEnabled)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.settings.readReceiptsA11y')}>
             <View style={{ flex: 1 }}>
               <Text style={styles.settingLabel}>{t('ui.settings.readReceipts')}</Text>
               <Text style={styles.helperText}>{t('ui.settings.letMatchesSeeWhenYouve')}</Text>
             </View>
           </ToggleRow>
           <View style={styles.divider} />
-          <ToggleRow style={styles.settingRow} value={womenMessageFirst} onValueChange={(v) => toggleNotifPref('women_message_first', v, setWomenMessageFirst)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.settings.iMessageFirstA11y')}>
+          <ToggleRow style={styles.settingRow} value={womenMessageFirst} onValueChange={(v) => toggleNotifPref('women_message_first', v, setWomenMessageFirst)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.settings.iMessageFirstA11y')}>
             <View style={{ flex: 1 }}>
               <Text style={styles.settingLabel}>{t('ui.settings.iMessageFirst')}</Text>
               <Text style={styles.helperText}>{t('ui.settings.whenYouMatchWithSomeone')}</Text>
@@ -1499,7 +1499,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   permissionBanner: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceElevated,
     borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.lg,
-    borderWidth: 1, borderColor: colors.primary,
+    borderWidth: 1, borderColor: colors.primaryBorder,
   },
   permissionBannerIcon: { fontSize: 22, marginRight: spacing.sm },
   permissionBannerTitle: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14, marginBottom: 2 },
@@ -1524,13 +1524,13 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   helperText: { ...typography.small, color: colors.textTertiary, marginTop: spacing.sm, lineHeight: 16 },
   linkText: { ...typography.body, color: colors.primaryText, fontWeight: '600' },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.lg, ...shadow.button },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   cancelText: { color: colors.textTertiary, textAlign: 'center', fontSize: 13 },
   rowButton: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   relSectionSubtitle: { color: colors.textTertiary, fontSize: 12, marginBottom: spacing.sm, lineHeight: 16 },

@@ -43,7 +43,7 @@ export default function BusinessHostBadge({ hostingPartnerId, navigation }) {
 const getStyles = (colors) => StyleSheet.create({
   badge: {
     alignSelf: 'flex-start', backgroundColor: colors.primaryMuted, borderRadius: radius.full,
-    paddingHorizontal: spacing.sm, paddingVertical: 2, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.primary,
+    paddingHorizontal: spacing.sm, paddingVertical: 2, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.primaryBorder,
   },
   text: { color: colors.primaryText, fontSize: 12, fontWeight: '700' },
 });

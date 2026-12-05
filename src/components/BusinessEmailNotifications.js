@@ -70,7 +70,7 @@ export default function BusinessEmailNotifications() {
           <TextInput style={styles.input} value={code} onChangeText={setCode} placeholder={t('ui.bizComp.n6DigitCode')} placeholderTextColor={colors.textSecondary}
             keyboardType="number-pad" maxLength={6} accessibilityLabel={t('ui.bizComp.verificationCodeA11y')} />
           <TouchableOpacity style={[styles.button, (busy || code.length !== 6) && disabledButtonStyle(colors)]} onPress={confirm} disabled={busy || code.length !== 6} accessibilityRole="button">
-            {busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.buttonText}>{t('ui.bizComp.confirm')}</Text>}
+            {busy ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.buttonText}>{t('ui.bizComp.confirm')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity onPress={() => { setCodeSent(false); setCode(''); setMessage(null); }} accessibilityRole="button">
             <Text style={styles.link}>{t('ui.bizComp.useADifferentAddress')}</Text>
@@ -81,7 +81,7 @@ export default function BusinessEmailNotifications() {
           <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder={t('ui.bizComp.youYourbusinessCom')} placeholderTextColor={colors.textSecondary}
             keyboardType="email-address" autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('ui.bizComp.emailAddressA11y')} />
           <TouchableOpacity style={[styles.button, (busy || !email.includes('@')) && disabledButtonStyle(colors)]} onPress={sendCode} disabled={busy || !email.includes('@')} accessibilityRole="button">
-            {busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.buttonText}>{t('ui.bizComp.sendACode')}</Text>}
+            {busy ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.buttonText}>{t('ui.bizComp.sendACode')}</Text>}
           </TouchableOpacity>
         </>
       )}
@@ -98,7 +98,7 @@ const getStyles = (colors) => StyleSheet.create({
   email: { color: colors.textPrimary, flex: 1, marginRight: spacing.sm },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, color: colors.textPrimary, marginBottom: spacing.sm },
   button: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.sm, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontWeight: '700' },
   disabled: { opacity: 0.5 },
   link: { color: colors.textSecondary, marginTop: spacing.sm, textDecorationLine: 'underline' },
   message: { color: colors.textSecondary, marginTop: spacing.sm },

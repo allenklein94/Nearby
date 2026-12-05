@@ -258,9 +258,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { ...typography.small, color: colors.textPrimary, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   ageRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   ageInput: {
     flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
@@ -277,5 +277,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   fineTuneText: { ...typography.small, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.lg },
   skipText: { ...typography.body, color: colors.textSecondary, fontWeight: '600' },
   saveButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, paddingHorizontal: spacing.xl },
-  saveButtonText: { color: '#fff', ...typography.body, fontWeight: '700' },
+  saveButtonText: { color: colors.onPrimary, ...typography.body, fontWeight: '700' },
 });

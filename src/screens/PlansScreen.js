@@ -434,9 +434,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   subtitle: { color: colors.textTertiary, fontSize: 13, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   tabRow: { flexDirection: 'row', paddingHorizontal: spacing.lg, marginTop: spacing.md, gap: spacing.xs },
   tab: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tabActive: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   tabText: { color: colors.textSecondary, fontWeight: '600', fontSize: 12 },
-  tabTextActive: { color: '#fff' },
+  tabTextActive: { color: colors.onPrimary },
   sectionHeader: { ...typography.caption, color: colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: spacing.md, marginBottom: spacing.sm },
   // PlanCard (Phase 2 of the "Build everything" plan) renders its own
   // icon/title/subtitle/badge internally -- this screen only supplies the

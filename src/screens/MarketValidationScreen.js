@@ -300,7 +300,7 @@ function getStyles(colors, shadow) {
     subtitle: { ...typography.small, color: colors.textSecondary, marginBottom: spacing.lg, lineHeight: 18 },
     northStarCard: {
       backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5,
-      borderColor: colors.primary, padding: spacing.md, marginBottom: spacing.lg,
+      borderColor: colors.primaryBorder, padding: spacing.md, marginBottom: spacing.lg,
     },
     northStarLabel: { ...typography.caption, color: colors.primaryText, textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: '700', marginBottom: spacing.xs },
     northStarValue: { ...typography.title, color: colors.primaryText, fontWeight: '800', marginBottom: spacing.xs },

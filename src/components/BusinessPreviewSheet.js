@@ -152,7 +152,7 @@ const getStyles = (colors) => StyleSheet.create({
   line: { color: colors.textSecondary, fontSize: 14, marginBottom: spacing.xs },
   verified: { marginBottom: spacing.xs },
   primary: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.md },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  primaryText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   secondary: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.sm },
   secondaryText: { color: colors.textPrimary, fontWeight: '600', fontSize: 15 },
   report: { alignSelf: 'center', paddingVertical: spacing.sm, marginTop: spacing.xs },

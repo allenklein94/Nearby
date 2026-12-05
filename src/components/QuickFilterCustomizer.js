@@ -220,7 +220,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
   },
-  valueChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  valueChipActive: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   valueChipText: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  valueChipTextActive: { color: '#fff' },
+  valueChipTextActive: { color: colors.onPrimary },
 });

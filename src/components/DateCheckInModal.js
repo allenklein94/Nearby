@@ -209,10 +209,10 @@ const getStyles = (colors) => StyleSheet.create({
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs },
   input: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.lg },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   locationButton: {
     ...PRIMARY_BUTTON,
-    borderWidth: 1, borderColor: colors.primary, alignItems: 'center', marginTop: spacing.md,
+    borderWidth: 1, borderColor: colors.primaryBorder, alignItems: 'center', marginTop: spacing.md,
   },
   locationButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   locationHint: { ...typography.small, color: colors.textTertiary, textAlign: 'center', marginTop: spacing.xs },

@@ -838,7 +838,7 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
 
         <Text style={styles.sectionLabel} accessibilityRole="header">{t('ui.profile.yourConnections')}</Text>
         <View style={styles.quickStatsRow}>
-          <TouchableOpacity style={[styles.quickStat, showCommunities && { borderColor: colors.primary }]} onPress={() => { if (!showCommunities && progressOpenRef.current) setProgressExpanded(false); setShowCommunities((v) => !v); }} accessibilityLabel={countLabel(quickStats.communities, 'community', 'communities')} accessibilityRole="button" accessibilityState={{ expanded: showCommunities }}>
+          <TouchableOpacity style={[styles.quickStat, showCommunities && { borderColor: colors.primaryBorder }]} onPress={() => { if (!showCommunities && progressOpenRef.current) setProgressExpanded(false); setShowCommunities((v) => !v); }} accessibilityLabel={countLabel(quickStats.communities, 'community', 'communities')} accessibilityRole="button" accessibilityState={{ expanded: showCommunities }}>
             <Text style={styles.quickStatNumber}>{quickStats.communities}</Text>
             <Text style={styles.quickStatLabel}>{t('ui.profile.communities')}</Text>
           </TouchableOpacity>
@@ -1280,7 +1280,7 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
           </View>
           <Text style={styles.helperText}>{t('ui.profile.selectAllThatApplyMatching')}</Text>
 
-          <ToggleRow style={[styles.settingRow, { marginTop: spacing.md }]} value={genderHidden} onValueChange={(v) => toggleHiddenPref('gender_hidden', v, setGenderHidden)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.profile.hideMyGenderA11y')}>
+          <ToggleRow style={[styles.settingRow, { marginTop: spacing.md }]} value={genderHidden} onValueChange={(v) => toggleHiddenPref('gender_hidden', v, setGenderHidden)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.hideMyGenderA11y')}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>{t('ui.profile.hideMyGender')}</Text>
               <Text style={styles.helperText}>{t('ui.profile.yourGenderWontBeShown')}</Text>
@@ -1303,7 +1303,7 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
               </TouchableOpacity>
             ))}
           </View>
-          <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={ethnicityHidden} onValueChange={(v) => toggleHiddenPref('ethnicity_hidden', v, setEthnicityHidden)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.profile.hideMyEthnicityA11y')}>
+          <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={ethnicityHidden} onValueChange={(v) => toggleHiddenPref('ethnicity_hidden', v, setEthnicityHidden)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.hideMyEthnicityA11y')}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>{t('ui.profile.hideMyEthnicity')}</Text>
               <Text style={styles.helperText}>{t('ui.profile.yourEthnicityWontBeShown')}</Text>
@@ -1357,7 +1357,7 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
             accessibilityLabel={t('ui.profile.sexualOrientationA11y')}
           />
           {orientationVisible !== null && (
-            <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={orientationVisible} onValueChange={(v) => toggleHiddenPref('sexual_orientation_visible', v, setOrientationVisible)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.profile.showMyOrientation')}>
+            <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={orientationVisible} onValueChange={(v) => toggleHiddenPref('sexual_orientation_visible', v, setOrientationVisible)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.showMyOrientation')}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>{t('ui.profile.showMyOrientation')}</Text>
                 <Text style={styles.helperText}>{t('ui.profile.orientationPrivateHint')}</Text>
@@ -1365,7 +1365,7 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
             </ToggleRow>
           )}
           {birthdaySharing !== null && (
-            <ToggleRow style={[styles.settingRow, { marginTop: spacing.md }]} value={birthdaySharing} onValueChange={(v) => toggleHiddenPref('share_birthday_with_connections', v, setBirthdaySharing)} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.profile.shareMyBirthday')}>
+            <ToggleRow style={[styles.settingRow, { marginTop: spacing.md }]} value={birthdaySharing} onValueChange={(v) => toggleHiddenPref('share_birthday_with_connections', v, setBirthdaySharing)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.shareMyBirthday')}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>{t('ui.profile.shareMyBirthday')}</Text>
                 <Text style={styles.helperText}>{t('ui.profile.birthdaySharingHint')}</Text>
@@ -1631,7 +1631,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm,
     alignItems: 'center', marginTop: spacing.sm,
   },
-  completenessCtaText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  completenessCtaText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   timelineLink: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
@@ -1682,7 +1682,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center', marginBottom: spacing.lg,
   },
-  businessModeButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  businessModeButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   photoWrap: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -1708,7 +1708,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  photoEditBadgeText: { color: '#fff', fontSize: 12 },
+  photoEditBadgeText: { color: colors.onPrimary, fontSize: 12 },
   verifiedRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm, marginBottom: spacing.lg },
   verifiedDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.textTertiary, marginRight: 6 },
   verifiedDotActive: { backgroundColor: colors.success },
@@ -1758,7 +1758,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
   // Read-only "My Interests" summary chip -- same treatment
   // ViewProfileScreen already uses to display a real other person's
@@ -1768,9 +1768,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full,
   },
   interestSummaryChipText: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button, marginTop: spacing.sm },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   promptCard: {
     flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.surfaceElevated,
     borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.sm,
@@ -1780,7 +1780,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   promptRemove: { padding: spacing.xs },
   promptRemoveText: { color: colors.textTertiary, fontSize: 16 },
   addPromptButton: {
-    borderWidth: 1.5, borderColor: colors.primary, borderStyle: 'dashed',
+    borderWidth: 1.5, borderColor: colors.primaryBorder, borderStyle: 'dashed',
     borderRadius: radius.md, padding: spacing.md, alignItems: 'center', marginBottom: spacing.sm,
   },
   addPromptText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },

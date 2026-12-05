@@ -495,7 +495,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   actionsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   approveButton: { flex: 1, backgroundColor: colors.success, borderRadius: radius.full, paddingVertical: 12, alignItems: 'center' },
   approveButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  requestInfoButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.surfaceElevated, alignItems: 'center', borderWidth: 1, borderColor: colors.primary },
+  requestInfoButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.surfaceElevated, alignItems: 'center', borderWidth: 1, borderColor: colors.primaryBorder },
   requestInfoButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   denyButton: { flex: 1, backgroundColor: colors.surfaceElevated, borderRadius: radius.full, paddingVertical: 12, alignItems: 'center' },
   denyButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },

@@ -443,7 +443,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   growthActionSecondary: { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border },
   // Primary action = coral with white text, like every primary CTA (owner UX audit, 2026-11-21); the secondary
   // ("Share Link") variant overrides via growthActionTextSecondary.
-  growthActionText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  growthActionText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   growthActionTextSecondary: { color: colors.textPrimary },
   growthSkip: { color: colors.textTertiary, fontSize: 13, fontWeight: '600' },
   section: { marginTop: spacing.lg, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
@@ -451,7 +451,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   meetRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   meetRowWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   noticeButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  noticeButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  noticeButtonText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   noticeSentText: { color: colors.success, fontSize: 12, fontWeight: '700' },
   showAllText: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
   meetAvatar: { width: 44, height: 44, borderRadius: 22 },
@@ -467,7 +467,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   bigButton: { borderRadius: radius.full, paddingVertical: spacing.md, alignItems: 'center' },
   // Base = coral primary with white text (owner UX audit, 2026-11-21); the "✓ ON YOUR WAY" state overrides to
   // colors.textSecondary at its render site.
-  bigButtonText: { color: '#fff', fontWeight: '800', fontSize: 15, letterSpacing: 0.5 },
+  bigButtonText: { color: colors.onPrimary, fontWeight: '800', fontSize: 15, letterSpacing: 0.5 },
   checkInLink: { marginTop: spacing.md, alignItems: 'center' },
   checkInLinkText: { color: colors.textTertiary, fontSize: 13, fontWeight: '600' },
   uberLink: { marginTop: spacing.sm, alignItems: 'center' },

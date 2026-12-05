@@ -194,7 +194,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center', marginBottom: spacing.lg, ...shadow.button,
   },
-  addButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  addButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   emptyState: { alignItems: 'center', paddingTop: spacing.xxl },
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { color: colors.textTertiary, textAlign: 'center', lineHeight: 20 },

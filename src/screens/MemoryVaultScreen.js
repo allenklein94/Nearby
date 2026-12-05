@@ -165,5 +165,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   addRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   input: { flex: 1, backgroundColor: colors.surfaceElevated, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.sm, borderWidth: 1, borderColor: colors.border },
   addButton: { backgroundColor: colors.primary, borderRadius: radius.md, width: 40, justifyContent: 'center', alignItems: 'center' },
-  addButtonText: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  addButtonText: { color: colors.onPrimary, fontSize: 20, fontWeight: '700' },
 });

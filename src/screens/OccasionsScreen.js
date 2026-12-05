@@ -802,7 +802,7 @@ export default function OccasionsScreen({ navigation, route }) {
                       accessibilityLabel={t('ui.occasions.surpriseModeKeepThisHiddenA11y', { whoForName: whoForName })}
                     >
                       <View style={[styles.checkbox, surpriseMode && styles.checkboxChecked]}>
-                        {surpriseMode && <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>✓</Text>}
+                        {surpriseMode && <Text style={{ color: colors.onPrimary, fontSize: 12, fontWeight: '700' }}>✓</Text>}
                       </View>
                       <Text style={{ color: colors.textPrimary, flex: 1 }}>{t('ui.occasions.surpriseModeKeepThisHidden', { whoForName: whoForName })}</Text>
                     </TouchableOpacity>
@@ -818,7 +818,7 @@ export default function OccasionsScreen({ navigation, route }) {
                         accessibilityLabel={t('ui.occasions.alsoShareThisWithA11y', { whoForName: whoForName })}
                       >
                         <View style={[styles.checkbox, shareWithFriend && styles.checkboxChecked]}>
-                          {shareWithFriend && <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>✓</Text>}
+                          {shareWithFriend && <Text style={{ color: colors.onPrimary, fontSize: 12, fontWeight: '700' }}>✓</Text>}
                         </View>
                         <Text style={{ color: colors.textPrimary, flex: 1 }}>{t('ui.occasions.alsoShareThisWithTheyll', { whoForName: whoForName })}</Text>
                       </TouchableOpacity>
@@ -900,7 +900,7 @@ export default function OccasionsScreen({ navigation, route }) {
               accessibilityLabel={t('ui.occasions.repeatsEveryYearA11y')}
             >
               <View style={[styles.checkbox, recursAnnually && styles.checkboxChecked]}>
-                {recursAnnually && <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>✓</Text>}
+                {recursAnnually && <Text style={{ color: colors.onPrimary, fontSize: 12, fontWeight: '700' }}>✓</Text>}
               </View>
               <Text style={{ color: colors.textPrimary }}>{t('ui.occasions.repeatsEveryYear2')}</Text>
             </TouchableOpacity>
@@ -937,7 +937,7 @@ export default function OccasionsScreen({ navigation, route }) {
                       accessibilityLabel={cal.title}
                     >
                       <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-                        {checked && <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>✓</Text>}
+                        {checked && <Text style={{ color: colors.onPrimary, fontSize: 12, fontWeight: '700' }}>✓</Text>}
                       </View>
                       <Text style={{ color: colors.textPrimary, flex: 1 }}>{cal.title}{cal.source ? ` (${cal.source})` : ''}</Text>
                     </TouchableOpacity>
@@ -994,7 +994,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated,
   },
-  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13 },
   chipTextSelected: { color: colors.primaryText, fontWeight: '700' },
   input: {
@@ -1007,9 +1007,9 @@ const getStyles = (colors) => StyleSheet.create({
     width: 20, height: 20, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
+  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   addButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xs },
-  addButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  addButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   calendarSectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },
   calendarManageLink: { color: colors.primaryText, fontWeight: '600', fontSize: 13 },
   calendarActionPrimary: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },

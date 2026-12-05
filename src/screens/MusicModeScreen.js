@@ -164,7 +164,7 @@ export default function MusicModeScreen({ navigation }) {
             accessibilityLabel={t('ui.musicMode.saveSelectedTracksToYourA11y')}
             accessibilityRole="button"
           >
-            {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveButtonText}>{t('ui.musicMode.saveToProfile')}</Text>}
+            {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.saveButtonText}>{t('ui.musicMode.saveToProfile')}</Text>}
           </TouchableOpacity>
         </>
       )}
@@ -187,12 +187,12 @@ const getStyles = (colors) => StyleSheet.create({
     borderRadius: radius.md, padding: spacing.sm, marginBottom: spacing.sm,
     borderWidth: 1, borderColor: colors.border,
   },
-  trackRowSelected: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  trackRowSelected: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   albumArt: { width: 48, height: 48, borderRadius: radius.sm, marginRight: spacing.sm, backgroundColor: colors.surfaceElevated },
   albumArtPlaceholder: {},
   trackName: { color: colors.textPrimary, fontWeight: '700', fontSize: 14 },
   trackArtist: { color: colors.textTertiary, fontSize: 12 },
   checkmark: { color: colors.primaryText, fontSize: 18, fontWeight: '700', width: 24, textAlign: 'center' },
   saveButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', margin: spacing.lg },
-  saveButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  saveButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

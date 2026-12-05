@@ -108,7 +108,7 @@ const getStyles = (colors) => StyleSheet.create({
   message: { ...typography.caption, color: colors.textPrimary, marginBottom: spacing.sm },
   link: { ...typography.caption, color: colors.primaryText, marginTop: spacing.sm },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.xs },
-  chipOn: { borderColor: colors.primary },
+  chipOn: { borderColor: colors.primaryBorder },
   chipText: { ...typography.caption, color: colors.textPrimary },
   chipTextOn: { color: colors.primaryText, fontWeight: '600' },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, color: colors.textPrimary, marginTop: spacing.xs },

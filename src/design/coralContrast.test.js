@@ -34,13 +34,30 @@ describe.each(Object.entries(MODES))('%s mode coral', (_n, app) => {
     test(`${where}: coral text and icons >= 4.5:1 on every surface and on the coral tint`, () => {
       for (const bg of [...surfaces(c), ...tinted(c)]) expect(ratio(c.primaryText, bg)).toBeGreaterThanOrEqual(4.5);
     });
-    test(`${where}: white text on a coral button >= 4.5:1; the button >= 3:1 against the page`, () => {
-      expect(ratio('#FFFFFF', c.primary)).toBeGreaterThanOrEqual(4.5);
-      for (const bg of surfaces(c)) expect(ratio(c.primary, bg)).toBeGreaterThanOrEqual(3);
+    test(`${where}: text on a coral button (onPrimary) >= 4.5:1, at rest and pressed (activeOpacity 0.85, default 0.2 excluded: a 100 ms flash)`, () => {
+      expect(ratio(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
+      // TouchableOpacity fades the whole button (fill + label) over the page: both colours blend toward the surface.
+      for (const bg of surfaces(c)) {
+        const fill = over(`rgba(${parse(c.primary).rgb.map((v) => Math.round(v * 255)).join(',')},0.85)`, bg);
+        const label = over(`rgba(${parse(c.onPrimary).rgb.map((v) => Math.round(v * 255)).join(',')},0.85)`, bg); // each pixel blends with the page
+        expect(ratio(label, fill)).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+    test(`${where}: coral state lines (primaryBorder: selected outlines, switch tracks, focus rings) >= 3:1 on every surface`, () => {
+      for (const bg of surfaces(c)) expect(ratio(c.primaryBorder, bg)).toBeGreaterThanOrEqual(3);
+    });
+    test(`${where}: a selected chip (coral fill + dark label) reads >= 4.5:1; an unselected chip's coral text >= 4.5:1 on the tint`, () => {
+      expect(ratio(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
+      for (const bg of tinted(c)) expect(ratio(c.primaryText, bg)).toBeGreaterThanOrEqual(4.5);
     });
   }
-  test('the brand coral itself is unchanged (identity), used only as decoration', () => {
+  test('the brand coral itself is unchanged (identity), and buttons keep it (owner Option B, 2026-12-05)', () => {
     expect(app.brand).toBe(_n === 'light' ? '#FF6B5B' : '#ff4d6d');
+    expect(app.primary).toBe(app.brand);
+  });
+  test('the action coral never looks like an error: danger stays a distinct, deeper red', () => {
+    expect(app.danger).not.toBe(app.primary);
+    expect(lum(app.danger)).toBeLessThan(lum(app.primary));
   });
   test('coral on an inverted banner (textPrimary background) >= 4.5:1', () => {
     expect(ratio(app.primaryOnInverse, app.textPrimary)).toBeGreaterThanOrEqual(4.5);
@@ -83,8 +100,24 @@ test('the brand coral is never under text (no backgroundColor: colors.brand)', (
   expect(hits).toEqual([]);
 });
 
-test('every mode defines the three coral roles', () => {
-  for (const c of Object.values(MODES)) for (const k of ['brand', 'primary', 'primaryText', 'primaryMuted']) expect(c[k]).toBeTruthy();
+test('every mode defines the coral roles', () => {
+  for (const c of Object.values(MODES)) for (const k of ['brand', 'primary', 'onPrimary', 'primaryBorder', 'primaryText', 'primaryMuted']) expect(c[k]).toBeTruthy();
+});
+
+// Option B: text and icons ON a coral fill are dark (colors.onPrimary), never white (white on #FF6B5B is 2.8:1).
+test('no white text or icon sits on a coral fill', () => {
+  const { scan } = require('./onPrimaryScan');
+  const deps = { parser: require('@babel/parser'), traverse: require('@babel/traverse').default };
+  expect(scan(SRC, deps)).toEqual([]);
+});
+test('coral state lines (border / outline / switch track) read primaryBorder, never the fill coral', () => {
+  const offenders = [];
+  const LINE = /(?<![A-Za-z])(?:border(?:Top|Bottom|Left|Right)?Color|outlineColor)\s*:\s*([^,}\n]*)|trackColor=\{\{([^}]*)\}/g;
+  for (const f of files(SRC)) {
+    const s = fs.readFileSync(f, 'utf8');
+    for (const m of s.matchAll(LINE)) if (/\bcolors\.primary\b(?!Muted|Text|Border|OnInverse)/.test(m[1] || m[2] || '')) offenders.push(`${path.relative(SRC, f)}: ${m[0].trim()}`);
+  }
+  expect(offenders).toEqual([]);
 });
 
 test('the static website pages use the same three coral roles (text never var(--primary))', () => {
@@ -92,7 +125,8 @@ test('the static website pages use the same three coral roles (text never var(--
   for (const f of ['business.html', 'invite.html', 'occasion-invite.html', 'shared-night.html']) {
     const s = fs.readFileSync(path.join(docs, f), 'utf8');
     expect([f, /(?<![a-z-])color:\s*var\(--primary\)/.test(s)]).toEqual([f, false]);
-    expect(s).toMatch(/--primary: #DC2E2E;[\s\S]*--primary-text: #C22424;/);
-    expect(s).toMatch(/--primary: #DE2150;[\s\S]*--primary-text: #FC7383;/);
+    expect(s).toMatch(/--primary: #FF6B5B;[\s\S]*--on-primary: #140C0B;[\s\S]*--primary-border: #E5533F;[\s\S]*--primary-text: #C22424;/);
+    expect(s).toMatch(/--primary: #ff4d6d;[\s\S]*--primary-border: #ff4d6d;[\s\S]*--primary-text: #FC7383;/);
+    expect([f, /background: var\(--primary\);\s*color: #fff/.test(s)]).toEqual([f, false]);
   }
 });

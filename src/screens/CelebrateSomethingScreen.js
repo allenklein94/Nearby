@@ -2263,9 +2263,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   chipDisabled: { opacity: 0.5 },
   // Item 100: the "Ask a quick question" expand-in-place panel, same
   // Progressive Depth shape as GroupOccasionPlanScreen's own "+ Invite More
@@ -2281,7 +2281,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm,
   },
-  askBusinessButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  askBusinessButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   createOwnLinkText: { color: colors.primaryText, fontWeight: '600', fontSize: 14, textAlign: 'center' },
   dateDisplay: {
     marginTop: spacing.md, backgroundColor: colors.surfaceElevated, borderRadius: radius.md,
@@ -2293,15 +2293,15 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     width: 20, height: 20, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkboxMark: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
+  checkboxMark: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   calendarToggleText: { color: colors.textPrimary, fontSize: 14, flex: 1 },
   optionCard: {
     flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.xs,
   },
-  optionCardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  optionCardSelected: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   optionTitle: { color: colors.textPrimary, fontWeight: '700', fontSize: 14 },
   optionSubtitle: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   optionHint: { color: colors.textTertiary, fontSize: 12, marginTop: 2 },
@@ -2326,7 +2326,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   backButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 15 },
   nextButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button },
   nextButtonDisabled: { opacity: 0.5 },
-  nextButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  nextButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   skipRow: { alignItems: 'center', paddingVertical: spacing.md },
   skipRowText: { color: colors.textTertiary, fontSize: 13, fontWeight: '600' },
 });

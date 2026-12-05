@@ -165,7 +165,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   captureButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   preview: { width: '100%', height: 200, borderRadius: radius.lg, backgroundColor: colors.surfaceElevated },
   submitButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
-  submitButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  submitButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   statusState: { alignItems: 'center', padding: spacing.xl, paddingTop: spacing.xxl },
   statusEmoji: { fontSize: 48, marginBottom: spacing.md },
   statusTitle: { ...typography.title, color: colors.textPrimary, marginBottom: spacing.sm },

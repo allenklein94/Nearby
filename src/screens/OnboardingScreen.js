@@ -56,7 +56,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   subtext: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.sm },
   primaryButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button },
-  primaryButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  primaryButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
   secondaryButton: { paddingVertical: spacing.md, alignItems: 'center' },
   secondaryButtonText: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
 });

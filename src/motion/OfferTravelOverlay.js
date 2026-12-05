@@ -87,7 +87,7 @@ export default function OfferTravelOverlay() {
           position: 'absolute',
           left: lerp(from.x, to.x), top: lerp(from.y, to.y), width: lerp(from.width, to.width), height: lerp(from.height, to.height),
           // Item 25: an outline only (no fill), so the card's text under it is readable from the first frame.
-          borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: 'transparent',
+          borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primaryBorder, backgroundColor: 'transparent',
           opacity: frameOpacity,
         }}
       />
@@ -112,7 +112,7 @@ export default function OfferTravelOverlay() {
         <Animated.View
           style={{
             position: 'absolute', left: ringAt.x, top: ringAt.y, width: T.ringSize, height: T.ringSize, borderRadius: T.ringSize / 2,
-            borderWidth: 2, borderColor: colors.primary,
+            borderWidth: 2, borderColor: colors.primaryBorder,
             opacity: ring.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, T.ringPeakOpacity, 0] }),
             transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [T.ringFromScale, T.ringToScale] }) }],
           }}

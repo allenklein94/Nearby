@@ -590,7 +590,7 @@ export default function BusinessAIAutomationPanel({ partnerId, partnerName }) {
                   />
                 </View>
 
-                <ToggleRow style={styles.toggleRow} value={enabledInput} onValueChange={setEnabledInput} trackColor={{ true: colors.primary }} accessibilityLabel="Enabled">
+                <ToggleRow style={styles.toggleRow} value={enabledInput} onValueChange={setEnabledInput} trackColor={{ true: colors.primaryBorder }} accessibilityLabel="Enabled">
                   <Text style={styles.fieldLabel}>Enabled</Text>
                 </ToggleRow>
 
@@ -599,7 +599,7 @@ export default function BusinessAIAutomationPanel({ partnerId, partnerName }) {
                     <Text style={styles.cancelButtonText}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button" style={[styles.saveButton, (savingPolicy) && disabledButtonStyle(colors)]} onPress={handleSavePolicy} disabled={savingPolicy}>
-                    {savingPolicy ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.saveButtonText}>Save Policy</Text>}
+                    {savingPolicy ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.saveButtonText}>Save Policy</Text>}
                   </TouchableOpacity>
                 </View>
               </ScrollView>
@@ -619,14 +619,14 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.md,
   },
-  levelCardSelected: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  levelCardSelected: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   levelCardLocked: { opacity: 0.65 },
   levelCardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   radioOuter: {
     width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  radioOuterSelected: { borderColor: colors.primary },
+  radioOuterSelected: { borderColor: colors.primaryBorder },
   radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
   levelTitle: { ...typography.bodyBold, color: colors.textPrimary, flex: 1 },
   lockBadge: { fontSize: 14 },
@@ -677,15 +677,15 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textPrimary, fontWeight: '600', fontSize: 13 },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   experienceOption: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.sm,
   },
-  experienceOptionSelected: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  experienceOptionSelected: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   experienceOptionText: { color: colors.textPrimary, fontSize: 14 },
   experienceCheckmark: { color: colors.primaryText, fontWeight: '800' },
   toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },
@@ -697,5 +697,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   cancelButtonText: { color: colors.textSecondary, fontWeight: '700' },
   saveButton: { ...PRIMARY_BUTTON, flex: 1, alignItems: 'center', backgroundColor: colors.primary },
-  saveButtonText: { color: '#fff', fontWeight: '700' },
+  saveButtonText: { color: colors.onPrimary, fontWeight: '700' },
 });

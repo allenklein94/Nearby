@@ -303,7 +303,7 @@ export default function CreateHubScreen({ navigation, route }) {
                   accessibilityLabel={t('ui.createHub.submitA11y')}
                   accessibilityRole="button"
                 >
-                  {thinking ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.assistantButtonText}>→</Text>}
+                  {thinking ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.assistantButtonText}>→</Text>}
                 </TouchableOpacity>
               </View>
               {thinking && <Text style={styles.somethingElseSubtext}>{t('ui.createHub.buildingYourOptions')}</Text>}
@@ -497,7 +497,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.md, width: 48, height: 48,
     alignItems: 'center', justifyContent: 'center',
   },
-  assistantButtonText: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  assistantButtonText: { color: colors.onPrimary, fontSize: 20, fontWeight: '700' },
   secondaryRowHeader: { ...typography.caption, color: colors.textTertiary, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.xs },
   // Item 64's "Who is this for?" selector -- same chip treatment
   // CelebrateSomethingScreen's own who_for step already established, so
@@ -509,7 +509,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated,
   },
-  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13 },
   chipTextSelected: { color: colors.primaryText, fontWeight: '700' },
   whoForDetailBox: { marginBottom: spacing.md },

@@ -170,5 +170,5 @@ const getStyles = (colors) => StyleSheet.create({
   rejectButton: { ...PRIMARY_BUTTON, flex: 1, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   rejectButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 14 },
   approveButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.primary, alignItems: 'center' },
-  approveButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  approveButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

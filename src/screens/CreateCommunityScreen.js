@@ -243,9 +243,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flex: 1, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center',
   },
-  visToggleActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  visToggleActive: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   visToggleText: { color: colors.textPrimary, fontWeight: '700', fontSize: 14 },
   visToggleTextActive: { color: colors.primaryText },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

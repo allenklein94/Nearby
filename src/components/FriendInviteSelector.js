@@ -110,6 +110,6 @@ const getStyles = (colors) => StyleSheet.create({
     width: 24, height: 24, borderRadius: radius.sm, borderWidth: 1.5, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
-  checkboxSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkboxMark: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  checkboxSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
+  checkboxMark: { color: colors.onPrimary, fontWeight: '800', fontSize: 14 },
 });

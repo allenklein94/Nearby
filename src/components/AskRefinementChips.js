@@ -42,7 +42,7 @@ export default function AskRefinementChips({ classifyResult, onRefine, refining 
           return (
             <TouchableOpacity
               key={chip.key}
-              style={[styles.chip, { borderColor: colors.border }, chip.selected && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+              style={[styles.chip, { borderColor: colors.border }, chip.selected && { backgroundColor: colors.primary, borderColor: colors.primaryBorder }]}
               onPress={() => onRefine(chip.key)}
               disabled={refining}
               accessibilityRole="button"

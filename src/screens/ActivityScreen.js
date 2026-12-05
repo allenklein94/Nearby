@@ -456,7 +456,9 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
                 <Text style={styles.rowTitle}>{item.initiatorName}</Text>
                 <Text style={styles.rowSubtitle}>{t('ui.activity.groupPlanLine', { category: names.tag(item.category) })}</Text>
               </View>
-              <Text style={styles.textButtonLabel}>{t('ui.activity.viewRespond')}</Text>
+              <View style={styles.textButton}>
+                <Text style={styles.textButtonLabel}>{t('ui.activity.viewRespond')}</Text>
+              </View>
             </TouchableOpacity>
           ) : item.kind === 'friend' ? (
             <View key={`friend-${item.friendshipId}`} style={styles.row}>
@@ -809,9 +811,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.lg, padding: spacing.md, marginHorizontal: spacing.lg, marginBottom: spacing.lg, ...shadow.button,
   },
   upsellIcon: { fontSize: 24, marginRight: spacing.md },
-  upsellTitle: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  upsellTitle: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   upsellText: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 1 },
-  upsellArrow: { color: '#fff', fontSize: 20, fontWeight: '700' },
+  upsellArrow: { color: colors.onPrimary, fontSize: 20, fontWeight: '700' },
   emptyState: { alignItems: 'center', paddingTop: spacing.xxl, width: '100%', paddingHorizontal: spacing.xl },
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center', lineHeight: 20 },
@@ -826,7 +828,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border,
   },
-  waveRow: { borderLeftWidth: 3, borderLeftColor: colors.primary, paddingLeft: spacing.sm - 3 },
+  waveRow: { borderLeftWidth: 3, borderLeftColor: colors.primaryBorder, paddingLeft: spacing.sm - 3 },
   rowAvatar: { width: 48, height: 48, borderRadius: 24, marginRight: spacing.sm, backgroundColor: colors.surfaceElevated },
   avatarPlaceholder: {},
   lockIconSmall: { position: 'absolute', left: 16, top: 16, fontSize: 18 },
@@ -847,7 +849,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     letterSpacing: 0.5, marginBottom: spacing.sm,
   },
   textButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  textButtonLabel: { color: '#fff', fontWeight: '700', fontSize: 12 },
+  textButtonLabel: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   declineTextButton: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, marginRight: spacing.xs },
   declineTextButtonLabel: { color: colors.textSecondary, fontWeight: '700', fontSize: 12 },
 });

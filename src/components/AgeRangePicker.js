@@ -31,9 +31,9 @@ export default function AgeRangePicker({ min, max, onChange, label: labelProp })
       accessibilityRole="button"
       accessibilityLabel={selected ? t('ui.ageRange.selectedA11y', { label: text }) : text}
       accessibilityState={{ selected }}
-      style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+      style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }, selected && { backgroundColor: colors.primary, borderColor: colors.primaryBorder }]}
     >
-      <Text style={{ color: selected ? '#fff' : colors.textPrimary, fontSize: 14 }}>{text}</Text>
+      <Text style={{ color: selected ? colors.onPrimary : colors.textPrimary, fontSize: 14 }}>{text}</Text>
     </TouchableOpacity>
   );
   const summary = ageRangeLabel(min, max);

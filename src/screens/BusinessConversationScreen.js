@@ -208,7 +208,7 @@ const getStyles = (colors) => StyleSheet.create({
   emptyText: { color: colors.textTertiary, textAlign: 'center', paddingHorizontal: spacing.xl },
   bubble: {
     backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.sm, marginBottom: spacing.sm,
-    alignSelf: 'flex-end', maxWidth: '80%', borderWidth: 1, borderColor: colors.primary,
+    alignSelf: 'flex-end', maxWidth: '80%', borderWidth: 1, borderColor: colors.primaryBorder,
   },
   bubbleFromBusiness: { backgroundColor: colors.surface, alignSelf: 'flex-start', borderColor: colors.border },
   bubbleText: { color: '#fff', fontSize: 14 },
@@ -218,5 +218,5 @@ const getStyles = (colors) => StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', padding: spacing.md, gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   input: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.textPrimary, maxHeight: 100, borderWidth: 1, borderColor: colors.border },
   sendButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  sendButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  sendButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

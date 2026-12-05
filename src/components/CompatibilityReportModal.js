@@ -235,11 +235,11 @@ const getStyles = (colors) => StyleSheet.create({
     flex: 1, paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, alignItems: 'center',
   },
-  toggleButtonActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  toggleButtonActive: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   toggleButtonText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  toggleButtonTextActive: { color: '#fff' },
+  toggleButtonTextActive: { color: colors.onPrimary },
   introButton: {
-    borderWidth: 1, borderColor: colors.primary, borderRadius: radius.full,
+    borderWidth: 1, borderColor: colors.primaryBorder, borderRadius: radius.full,
     paddingVertical: spacing.sm, alignItems: 'center', marginBottom: spacing.md,
   },
   introButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
@@ -273,5 +273,5 @@ const getStyles = (colors) => StyleSheet.create({
   frictionLabel: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14, marginBottom: spacing.xs },
   frictionDetail: { marginTop: 2 },
   closeButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.lg },
-  closeButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  closeButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
 });

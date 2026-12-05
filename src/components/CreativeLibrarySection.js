@@ -170,6 +170,6 @@ const getStyles = (colors) => StyleSheet.create({
   detail: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   link: { color: colors.primaryText, fontWeight: '600' },
   remove: { color: colors.danger, fontWeight: '600' },
-  addButton: { marginTop: spacing.md, alignSelf: 'flex-start', paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary },
+  addButton: { marginTop: spacing.md, alignSelf: 'flex-start', paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primaryBorder },
   addText: { color: colors.primaryText, fontWeight: '600' },
 });

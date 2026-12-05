@@ -99,11 +99,11 @@ function VoiceBubble({ audioPath, isMe, colors }) {
       accessibilityRole="button"
     >
       {loading ? (
-        <ActivityIndicator size="small" color={isMe ? '#fff' : colors.primaryText} />
+        <ActivityIndicator size="small" color={isMe ? colors.onPrimary : colors.primaryText} />
       ) : (
         <Text style={{ fontSize: 18 }}>{playing ? '⏸' : '▶️'}</Text>
       )}
-      <Text style={[voiceStyles.label, { color: isMe ? '#fff' : colors.textPrimary }]}>{t('ui.chat.voiceMessage')}</Text>
+      <Text style={[voiceStyles.label, { color: isMe ? colors.onPrimary : colors.textPrimary }]}>{t('ui.chat.voiceMessage')}</Text>
     </TouchableOpacity>
   );
 }
@@ -1540,7 +1540,7 @@ const getStyles = (colors) => StyleSheet.create({
   emptyEmoji: { fontSize: 36, marginBottom: spacing.md },
   emptyText: { ...typography.body, color: colors.textTertiary, textAlign: 'center', paddingHorizontal: spacing.xl },
   firstMessageHint: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm, fontWeight: '600' },
-  icebreakerEmptyButton: { marginTop: spacing.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary },
+  icebreakerEmptyButton: { marginTop: spacing.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primaryBorder },
   icebreakerEmptyText: { color: colors.primaryText, fontWeight: '600', fontSize: 13 },
   bubbleRow: { marginBottom: spacing.md, maxWidth: '78%' },
   rowLeft: { alignSelf: 'flex-start' },
@@ -1588,7 +1588,7 @@ const getStyles = (colors) => StyleSheet.create({
   icebreakerButton: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.sm,
     paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, marginRight: spacing.sm,
-    borderWidth: 1, borderColor: colors.primary, minWidth: 36, alignItems: 'center',
+    borderWidth: 1, borderColor: colors.primaryBorder, minWidth: 36, alignItems: 'center',
   },
   icebreakerButtonText: { fontSize: 14 },
   gifButton: {
@@ -1627,7 +1627,7 @@ const getStyles = (colors) => StyleSheet.create({
   recordingTime: { color: colors.textPrimary, fontWeight: '700', marginRight: spacing.md },
   recordingHint: { color: colors.textTertiary, flex: 1, fontSize: 13 },
   stopButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  stopButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  stopButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   cancelRecordingButton: {
     backgroundColor: colors.surfaceElevated, borderRadius: radius.full,
     width: 32, height: 32, alignItems: 'center', justifyContent: 'center', marginRight: spacing.sm,

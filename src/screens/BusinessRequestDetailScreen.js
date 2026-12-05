@@ -2019,7 +2019,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
                   accessibilityLabel={t('ui.requestDetail.confirmAddCoOrganizerA11y')}
                   accessibilityRole="button"
                 >
-                  {organizerActionBusy ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.groupPlanButtonText}>{t('ui.requestDetail.addCoOrganizer2')}</Text>}
+                  {organizerActionBusy ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.groupPlanButtonText}>{t('ui.requestDetail.addCoOrganizer2')}</Text>}
                 </TouchableOpacity>
               </>
             )}
@@ -2167,7 +2167,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
                     accessibilityLabel={timelineForm.mode === 'add' ? t('ui.requestDetail.addToPlanA11y') : t('ui.requestDetail.saveA11y')}
                     accessibilityRole="button"
                   >
-                    {addonActionKey ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.timelineFormSubmitButtonText}>{timelineForm.mode === 'add' ? t('ui.requestDetail.add2') : t('ui.requestDetail.save')}</Text>}
+                    {addonActionKey ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.timelineFormSubmitButtonText}>{timelineForm.mode === 'add' ? t('ui.requestDetail.add2') : t('ui.requestDetail.save')}</Text>}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -2202,7 +2202,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
               accessibilityLabel={t('ui.requestDetail.makeThisAGroupPlanA11y')}
               accessibilityRole="button"
             >
-              {proposingGroupPlan ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.groupPlanButtonText}>{t('ui.requestDetail.makeItAGroupPlan')}</Text>}
+              {proposingGroupPlan ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.groupPlanButtonText}>{t('ui.requestDetail.makeItAGroupPlan')}</Text>}
             </TouchableOpacity>
           </View>
         )}
@@ -2254,7 +2254,7 @@ export default function BusinessRequestDetailScreen({ navigation, route }) {
               accessibilityLabel={t('ui.requestDetail.sendInviteA11y')}
               accessibilityRole="button"
             >
-              {invitingSomeone ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.groupPlanButtonText}>{t('ui.requestDetail.sendInvite')}</Text>}
+              {invitingSomeone ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.groupPlanButtonText}>{t('ui.requestDetail.sendInvite')}</Text>}
             </TouchableOpacity>
           </View>
         )}
@@ -2313,7 +2313,7 @@ const getStyles = (colors) => StyleSheet.create({
   bannerText: { ...typography.body, color: colors.textSecondary },
   notificationReasonBanner: {
     flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.primaryMuted,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary, padding: spacing.md, marginBottom: spacing.lg,
+    borderRadius: radius.md, borderWidth: 1, borderColor: colors.primaryBorder, padding: spacing.md, marginBottom: spacing.lg,
   },
   notificationReasonText: { flex: 1, color: colors.textPrimary, fontSize: 13, fontWeight: '600', lineHeight: 18 },
   notificationReasonDismiss: { paddingLeft: spacing.sm },
@@ -2377,7 +2377,7 @@ const getStyles = (colors) => StyleSheet.create({
   // The reply card's frame, header lines and button: one shared look with the owner's preview (components/offerCardStyles.js).
   ...offerCardStyleSpec(colors),
   // the offer this screen was opened on (destination contract): selected state, so coral per the colour rule
-  offerCardFocused: { borderColor: colors.primary, borderWidth: 2 },
+  offerCardFocused: { borderColor: colors.primaryBorder, borderWidth: 2 },
   offerMoreButton: { marginLeft: 'auto', paddingLeft: spacing.sm },
   offerMoreText: { ...typography.body, color: colors.textTertiary, fontWeight: '700' },
   offerTypeLabel: { ...typography.caption, color: colors.info, fontWeight: '700', marginBottom: spacing.xs },
@@ -2389,13 +2389,13 @@ const getStyles = (colors) => StyleSheet.create({
   redeemCalloutText: { ...typography.body, color: colors.textPrimary },
   offerPrice: { ...typography.body, color: colors.textPrimary, fontWeight: '700', marginBottom: spacing.sm },
   offerViewedIndicator: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.sm },
-  completeButton: { borderWidth: 1, borderColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center', marginTop: spacing.xs },
+  completeButton: { borderWidth: 1, borderColor: colors.primaryBorder, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center', marginTop: spacing.xs },
   completeButtonText: { color: colors.primaryText, fontWeight: '700' },
   cancelReservationButton: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center', marginTop: spacing.xs },
   cancelReservationButtonText: { color: colors.danger, fontWeight: '700' },
   cancelLink: { color: colors.textTertiary, fontSize: 14, textAlign: 'center', marginTop: spacing.lg },
   groupPlanBanner: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.lg,
   },
   // Item 97 ("Invite without revealing the surprise"): a persistent, real
@@ -2405,7 +2405,7 @@ const getStyles = (colors) => StyleSheet.create({
   // person can never become one in the first place when surprise_mode is
   // on (Item 96), and this screen is never reachable by the business side.
   occasionContextBanner: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.lg,
   },
   occasionContextText: { ...typography.body, color: colors.textPrimary, fontWeight: '600' },
@@ -2427,12 +2427,12 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
     padding: spacing.sm, marginBottom: spacing.xs,
   },
-  candidateRowSelected: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  candidateRowSelected: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   candidateName: { ...typography.body, color: colors.textPrimary, fontWeight: '600' },
   candidateText: { ...typography.caption, color: colors.textSecondary, marginTop: 1 },
   groupPlanButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center', marginTop: spacing.sm },
   groupPlanButtonDisabled: { opacity: 0.5 },
-  groupPlanButtonText: { color: '#fff', fontWeight: '700' },
+  groupPlanButtonText: { color: colors.onPrimary, fontWeight: '700' },
   addonRowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Item 88 ("Let multiple people organize the same occasion," CLAUDE.md):
   // one line per co-organizer, name + a host-only Remove link -- same
@@ -2460,7 +2460,7 @@ const getStyles = (colors) => StyleSheet.create({
   },
   chipText: { ...typography.caption, color: colors.textPrimary, fontWeight: '600' },
   timelineFormCard: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginTop: spacing.sm,
   },
   timelineFormInput: {
@@ -2473,5 +2473,5 @@ const getStyles = (colors) => StyleSheet.create({
   timelineFormSubmitButton: {
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.lg,
   },
-  timelineFormSubmitButtonText: { color: '#fff', fontWeight: '700' },
+  timelineFormSubmitButtonText: { color: colors.onPrimary, fontWeight: '700' },
 });

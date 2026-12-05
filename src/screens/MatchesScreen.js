@@ -518,7 +518,7 @@ const getStyles = (colors) => StyleSheet.create({
   offersBanner: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, padding: spacing.md,
-    marginHorizontal: spacing.lg, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.primary,
+    marginHorizontal: spacing.lg, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.primaryBorder,
   },
   offersBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   offersBannerArrow: { color: colors.primaryText, fontSize: 18, fontWeight: '700' },

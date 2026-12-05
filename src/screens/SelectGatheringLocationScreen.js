@@ -120,7 +120,7 @@ export default function SelectGatheringLocationScreen({ navigation, route }) {
           accessibilityLabel={t('ui.selectLocation.searchForALocationA11y')}
         />
         <TouchableOpacity style={[styles.searchButton, (searching) && disabledButtonStyle(colors)]} onPress={() => handleSearch()} disabled={searching} accessibilityLabel={t('ui.selectLocation.searchA11y')} accessibilityRole="button">
-          {searching ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.searchButtonText}>{t('ui.selectLocation.go')}</Text>}
+          {searching ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.searchButtonText}>{t('ui.selectLocation.go')}</Text>}
         </TouchableOpacity>
       </View>
 
@@ -167,14 +167,14 @@ const getStyles = (colors) => StyleSheet.create({
     borderWidth: 1, borderColor: colors.border,
   },
   searchButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing.lg, justifyContent: 'center' },
-  searchButtonText: { color: '#fff', fontWeight: '700' },
+  searchButtonText: { color: colors.onPrimary, fontWeight: '700' },
   bottomBar: { padding: spacing.md, gap: spacing.sm },
   placeHint: { ...typography.caption, color: colors.textSecondary, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
   currentLocationButton: {
     ...PRIMARY_BUTTON,
-    borderWidth: 1, borderColor: colors.primary, alignItems: 'center',
+    borderWidth: 1, borderColor: colors.primaryBorder, alignItems: 'center',
   },
   currentLocationText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
   confirmButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center' },
-  confirmButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  confirmButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

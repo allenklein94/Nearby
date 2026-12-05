@@ -511,7 +511,7 @@ const getStyles = (colors) =>
       borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
       backgroundColor: colors.surface,
     },
-    chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
     // Interests here are read-only (edited on Profile, not duplicated) --
     // a plain View, not a TouchableOpacity, so it never implies a tap does
     // anything.
@@ -521,7 +521,7 @@ const getStyles = (colors) =>
       backgroundColor: colors.surfaceElevated,
     },
     chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-    chipTextSelected: { color: '#fff' },
+    chipTextSelected: { color: colors.onPrimary },
     ageRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     ageInput: { flex: 1, textAlign: 'center' },
     ageDash: { color: colors.textTertiary },
@@ -534,9 +534,9 @@ const getStyles = (colors) =>
     helperText: { ...typography.small, color: colors.textTertiary, marginTop: spacing.sm, lineHeight: 16 },
     linkText: { ...typography.body, color: colors.primaryText, fontWeight: '600' },
     button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.lg, ...shadow.button },
-    buttonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+    buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
     strengthsButton: {
-      backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primary,
+      backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primaryMutedBorder,
       paddingVertical: spacing.md, alignItems: 'center', marginBottom: spacing.lg,
     },
     strengthsButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },

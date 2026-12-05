@@ -206,13 +206,13 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   featureText: { ...typography.bodyBold, color: colors.textPrimary, flex: 1 },
   alreadyPremiumCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl,
-    alignItems: 'center', borderWidth: 1.5, borderColor: colors.primary,
+    alignItems: 'center', borderWidth: 1.5, borderColor: colors.primaryBorder,
   },
   alreadyPremiumEmoji: { fontSize: 40, marginBottom: spacing.sm },
   alreadyPremiumTitle: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.xs },
   alreadyPremiumText: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.lg },
   manageButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, paddingHorizontal: spacing.xl, ...shadow.button },
-  manageButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  manageButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   manageHelperText: { ...typography.small, color: colors.textTertiary, textAlign: 'center', marginTop: spacing.md, lineHeight: 16 },
   planButton: {
     backgroundColor: colors.surface,
@@ -225,11 +225,11 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   planButtonFeatured: {
     backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    borderColor: colors.primaryBorder,
     ...shadow.button,
   },
   planButtonText: { color: colors.textPrimary, fontWeight: '700', fontSize: 16 },
-  planButtonTextFeatured: { color: '#fff' },
+  planButtonTextFeatured: { color: colors.onPrimary },
   saveBadge: {
     position: 'absolute',
     top: -10,

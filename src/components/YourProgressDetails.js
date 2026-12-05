@@ -265,5 +265,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.lg, paddingVertical: spacing.md,
     alignItems: 'center', marginTop: spacing.md,
   },
-  ctaButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  ctaButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

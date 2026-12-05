@@ -278,10 +278,10 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center', marginBottom: spacing.lg,
   },
-  addButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  addButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   insightsCard: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, padding: spacing.md,
-    marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.primary,
+    marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.primaryBorder,
   },
   insightsHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   insightsTitle: { ...typography.bodyBold, color: colors.primaryText, fontSize: 15 },

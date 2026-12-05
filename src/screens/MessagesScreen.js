@@ -192,7 +192,7 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5,
     borderColor: colors.border, paddingVertical: spacing.sm + 2, gap: 6,
   },
-  modeToggleButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  modeToggleButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   modeToggleIcon: { fontSize: 16 },
   modeToggleText: { color: colors.textSecondary, fontWeight: '700', fontSize: 14 },
   modeToggleTextActive: { color: colors.primaryText },

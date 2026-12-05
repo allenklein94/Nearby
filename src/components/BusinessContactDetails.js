@@ -144,5 +144,5 @@ const makeStyles = (colors) => StyleSheet.create({
   problem: { color: colors.danger, marginTop: spacing.xs, fontWeight: '600' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   primary: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.md },
-  primaryText: { color: '#fff', fontWeight: '700' },
+  primaryText: { color: colors.onPrimary, fontWeight: '700' },
 });

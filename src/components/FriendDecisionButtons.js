@@ -52,5 +52,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   compact: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   passText: { color: colors.textSecondary, fontWeight: '700', fontSize: 14 },
-  connectText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  connectText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

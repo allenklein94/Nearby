@@ -71,5 +71,5 @@ const getStyles = (colors) =>
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
     },
-    buttonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+    buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   });

@@ -4,7 +4,7 @@ import DraftBanner from '../components/DraftBanner';
 import FromWhatYouSaidCard from '../components/FromWhatYouSaidCard';
 import { fromWhatYouSaidRows, fromWhatYouSaidOnStep, fromWhatYouSaidGuidance, fromWhatYouSaidSettles } from '../utils/fromWhatYouSaid';
 import { presentRecoverableError } from '../utils/recoverableError';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform, ScrollView, Keyboard, TouchableWithoutFeedback, ActivityIndicator, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform, ScrollView, Keyboard, TouchableWithoutFeedback, ActivityIndicator } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Haptics from 'expo-haptics';
 import { createGathering, isFirstGatheringHosted } from '../services/gatherings';
@@ -29,7 +29,6 @@ import { UGC_KINDS } from '../utils/ugcText';
 import { getOfferById, getBusinessProfile } from '../services/brandOffers';
 import { businessPlanPrefill } from '../utils/businessPlanPrefill';
 import { categoryStyleFor, CATEGORY_BUTTON_TEXT_COLOR } from '../constants/gatheringCategoryStyles';
-import { curatedCoverPhotoFor } from '../constants/gatheringCoverPhotos';
 import { CATEGORY_GROUPS, groupForTag } from '../constants/gatheringCategories';
 import FriendInviteSelector, { selectedFriendIdList, selectionFromSuggested } from '../components/FriendInviteSelector';
 import { sendGatheringInvites } from '../services/invites';
@@ -872,7 +871,6 @@ export default function CreateGatheringScreen({ navigation, route }) {
                   {group.tags.map((option) => {
                     const style = categoryStyleFor(option);
                     const isSelected = interestTag === option;
-                    const photoUrl = curatedCoverPhotoFor(option);
                     return (
                       <TouchableOpacity
                         key={option}
@@ -891,13 +889,8 @@ export default function CreateGatheringScreen({ navigation, route }) {
                         accessibilityRole="button"
                         accessibilityState={{ selected: isSelected }}
                       >
-                        {/* Real curated category photo (same map used for
-                            gathering cover-photo fallbacks) as a small
-                            swatch in place of the emoji, when one's been
-                            sourced for this category -- a pill chip has no
-                            room for a full photo background, but it should
-                            still show a real picture, not just a tint. */}
-                        {photoUrl ? <Image source={{ uri: photoUrl }} style={styles.chipPhoto} /> : null}
+                        {/* One treatment for every activity chip (owner, 2026-12-05): its category tint + its name. No photo
+                            swatch on some and a repeated group emoji on the rest (staging screenshot finding 3). */}
                         {/* Aug 30 2026 -- a scoped override, not a change
                             to the shared chipTextSelected style: that
                             style is also used by 4 other chip pickers on
@@ -908,7 +901,7 @@ export default function CreateGatheringScreen({ navigation, route }) {
                             2.03-3.19:1 white-on-color contrast -- below
                             the WCAG floor). See gatheringCategoryStyles.js's
                             own CATEGORY_BUTTON_TEXT_COLOR comment. */}
-                        <Text style={[styles.chipText, isSelected && styles.chipTextSelected, isSelected && { color: CATEGORY_BUTTON_TEXT_COLOR }]}>{photoUrl ? '' : `${style.icon} `}{names.tag(option)}</Text>
+                        <Text style={[styles.chipText, isSelected && styles.chipTextSelected, isSelected && { color: CATEGORY_BUTTON_TEXT_COLOR }]}>{names.tag(option)}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -1780,10 +1773,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipPhoto: { width: 18, height: 18, borderRadius: 9 },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  chipTextSelected: { color: '#fff' },
+  chipTextSelected: { color: colors.onPrimary },
   helperText: { color: colors.textTertiary, fontSize: 12, marginTop: spacing.xs },
   fieldError: { color: colors.danger, fontSize: 13, marginTop: spacing.xs, marginBottom: spacing.xs },
   publishCheck: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md },
@@ -1795,12 +1787,12 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   backButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 15 },
   nextButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button },
-  nextButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  nextButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   publicToggle: {
     flex: 1, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1,
     borderColor: colors.border, backgroundColor: colors.surface,
   },
-  publicToggleActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  publicToggleActive: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   publicToggleText: { color: colors.textPrimary, fontWeight: '700', fontSize: 14, marginBottom: 2 },
   publicToggleTextActive: { color: colors.primaryText },
   publicToggleHint: { color: colors.textTertiary, fontSize: 12 },
@@ -1814,7 +1806,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm,
   },
-  optionCardActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  optionCardActive: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   optionCardIcon: { fontSize: 24, marginRight: spacing.md },
   optionCardTitle: { color: colors.textPrimary, fontWeight: '700', fontSize: 15 },
   optionCardTitleActive: { color: colors.primaryText },
@@ -1829,7 +1821,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     width: '48%', flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.border, padding: spacing.md,
   },
-  presetButtonActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  presetButtonActive: { borderColor: colors.primaryBorder, backgroundColor: colors.primaryMuted },
   presetIcon: { fontSize: 18, marginRight: spacing.xs },
   presetLabel: { color: colors.textPrimary, fontWeight: '700', fontSize: 14 },
   presetLabelActive: { color: colors.primaryText },

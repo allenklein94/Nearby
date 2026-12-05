@@ -1976,7 +1976,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
           return (
             <TouchableOpacity
               key={group.key}
-              style={[styles.categoryChip, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+              style={[styles.categoryChip, selected && { backgroundColor: colors.primary, borderColor: colors.primaryBorder }]}
               onPress={() => onPress(group)}
               disabled={disabled}
               activeOpacity={0.85}
@@ -1985,7 +1985,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
               accessibilityState={{ selected, disabled }}
             >
               <Text style={styles.categoryChipIcon}>{group.icon}</Text>
-              <Text style={[styles.categoryChipText, selected && { color: '#fff' }]}>{selected ? `${label} ✕` : label}</Text>
+              <Text style={[styles.categoryChipText, selected && { color: colors.onPrimary }]}>{selected ? `${label} ✕` : label}</Text>
             </TouchableOpacity>
           );
         })}
@@ -3899,7 +3899,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   scrollContent: { padding: spacing.lg, paddingTop: spacing.md },
   // The selected perk: its compact card plus the redemption panel, outlined as one object (Perk Selection State).
-  selectedPerk: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primary, marginBottom: spacing.md, ...shadow.card },
+  selectedPerk: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primaryBorder, marginBottom: spacing.md, ...shadow.card },
   selectedPerkCardTop: { borderBottomWidth: 0, paddingHorizontal: spacing.md },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   title: { ...typography.display, color: colors.textPrimary, marginBottom: 2 },
@@ -3917,7 +3917,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     paddingVertical: spacing.xs, gap: 6, borderBottomWidth: 2, borderBottomColor: 'transparent',
   },
-  modeToggleButtonActive: { borderBottomColor: colors.primary },
+  modeToggleButtonActive: { borderBottomColor: colors.primaryBorder },
   modeToggleIcon: { fontSize: 15 },
   modeToggleText: { color: colors.textTertiary, fontWeight: '600', fontSize: 14 },
   modeToggleTextActive: { color: colors.primaryText, fontWeight: '700' },
@@ -3932,7 +3932,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1,
     borderColor: colors.border, paddingVertical: spacing.xs, paddingHorizontal: spacing.md,
   },
-  peopleSubToggleButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  peopleSubToggleButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   peopleSubToggleIcon: { fontSize: 13 },
   peopleSubToggleText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },
   peopleSubToggleTextActive: { color: colors.primaryText },
@@ -3971,7 +3971,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
   },
-  filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   filterChipIcon: { fontSize: 13, marginRight: 4 },
   filterChipText: { color: colors.textSecondary, fontWeight: '700', fontSize: 12 },
   filterChipTextActive: { color: colors.primaryText },
@@ -4002,7 +4002,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   categoryChipText: { color: colors.textPrimary, fontWeight: '700', fontSize: 12 },
   weatherBanner: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.primary, padding: spacing.md, marginBottom: spacing.md,
+    borderColor: colors.primaryBorder, padding: spacing.md, marginBottom: spacing.md,
   },
   weatherBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   // Decision 5 (CLAUDE.md, Aug 27 2026): reuses the exact weatherBanner
@@ -4011,7 +4011,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // new color introduced for one card.
   createItCard: {
     backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5,
-    borderColor: colors.primary, padding: spacing.md, marginTop: spacing.lg, alignItems: 'center',
+    borderColor: colors.primaryBorder, padding: spacing.md, marginTop: spacing.lg, alignItems: 'center',
   },
   createItTitle: { ...typography.headline, color: colors.textPrimary, textAlign: 'center' },
   createItSubtitle: { color: colors.textSecondary, fontSize: 13, marginTop: 4, textAlign: 'center' },
@@ -4019,7 +4019,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.lg, marginTop: spacing.md, minWidth: 120, alignItems: 'center',
   },
-  createItButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 }, // F4: white on the coral fill in both modes
+  createItButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 }, // F4: white on the coral fill in both modes
   card: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
     borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
@@ -4067,7 +4067,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.full,
     paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2,
   },
-  heroCtaText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
+  heroCtaText: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   heroStatePill: {
     backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: radius.full,
     paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2,

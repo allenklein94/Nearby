@@ -194,7 +194,7 @@ const getStyles = (colors) => StyleSheet.create({
   secondaryText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
   actionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   redeemButton: { ...PRIMARY_BUTTON, flex: 1, backgroundColor: colors.primary, alignItems: 'center' },
-  redeemButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  redeemButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   redeemedBadge: { flex: 1, alignSelf: 'flex-start', backgroundColor: colors.primaryMuted, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, alignItems: 'center' },
   redeemedBadgeText: { color: colors.textSecondary, fontWeight: '700', fontSize: 13 },
   lockedButton: { backgroundColor: colors.surfaceElevated },

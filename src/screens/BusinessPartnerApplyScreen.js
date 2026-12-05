@@ -586,7 +586,7 @@ export default function BusinessPartnerApplyScreen({ navigation, route }) {
                 accessibilityRole="button"
                 accessibilityLabel="Search"
               >
-                {searching ? <ActivityIndicator color="#fff" /> : <Text style={styles.searchButtonText}>Search</Text>}
+                {searching ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.searchButtonText}>Search</Text>}
               </TouchableOpacity>
             </View>
 
@@ -1073,7 +1073,7 @@ export default function BusinessPartnerApplyScreen({ navigation, route }) {
               accessibilityRole="button"
               accessibilityLabel="Resend application"
             >
-              {resubmitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Resend Application</Text>}
+              {resubmitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.buttonText}>Resend Application</Text>}
             </TouchableOpacity>
           ) : (
             <>
@@ -1127,21 +1127,21 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   label: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs, marginTop: spacing.md },
   input: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.md, fontSize: 15, borderWidth: 1, borderColor: colors.border },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.xl, ...shadow.button },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  buttonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   reviewNote: { ...typography.caption, color: colors.textTertiary, textAlign: 'center', marginTop: spacing.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, marginRight: spacing.xs, marginBottom: spacing.xs },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { ...typography.caption, color: colors.textSecondary, fontWeight: '600' },
-  chipTextActive: { color: '#fff' },
+  chipTextActive: { color: colors.onPrimary },
   checkboxRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.xs },
   checkbox: { width: 22, height: 22, borderRadius: radius.sm, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginRight: spacing.sm },
-  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkboxMark: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
+  checkboxMark: { color: colors.onPrimary, fontSize: 14, fontWeight: '700' },
   checkboxLabel: { ...typography.body, color: colors.textPrimary, flex: 1 },
   searchRow: { flexDirection: 'row', gap: spacing.xs, alignItems: 'stretch' },
   searchButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center' },
-  searchButtonText: { color: '#fff', fontWeight: '700' },
+  searchButtonText: { color: colors.onPrimary, fontWeight: '700' },
   resultRow: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border, marginTop: spacing.sm },
   resultName: { ...typography.body, color: colors.textPrimary, fontWeight: '700' },
   resultAddress: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
@@ -1151,9 +1151,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   manualLink: { marginTop: spacing.lg, alignItems: 'center' },
   manualLinkText: { ...typography.body, color: colors.primaryText, fontWeight: '600' },
   backLink: { ...typography.body, color: colors.primaryText, fontWeight: '600', marginBottom: spacing.md },
-  confirmBanner: { backgroundColor: colors.primaryMuted, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, borderWidth: 1.5, borderColor: colors.primary },
+  confirmBanner: { backgroundColor: colors.primaryMuted, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, borderWidth: 1.5, borderColor: colors.primaryMutedBorder },
   confirmTitle: { ...typography.headline, color: colors.textPrimary },
   confirmSubtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
-  aiButton: { ...PRIMARY_BUTTON, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.primary, alignItems: 'center', marginTop: spacing.sm },
+  aiButton: { ...PRIMARY_BUTTON, backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.primaryBorder, alignItems: 'center', marginTop: spacing.sm },
   aiButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
 });

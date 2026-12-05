@@ -270,7 +270,7 @@ const getStyles = (colors) => StyleSheet.create({
   avatarPlaceholder: {},
   senderName: { fontSize: 12, color: colors.textTertiary, marginBottom: 2, marginLeft: spacing.xs },
   bubble: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.sm, borderWidth: 1, borderColor: colors.border },
-  bubbleMe: { backgroundColor: colors.primary, borderColor: colors.primary },
+  bubbleMe: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   bubbleText: { color: colors.textPrimary, fontSize: 14 },
   bubbleTextMe: { color: '#fff' },
   sendErrorBanner: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
@@ -278,5 +278,5 @@ const getStyles = (colors) => StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', padding: spacing.md, gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   input: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.textPrimary, maxHeight: 100, borderWidth: 1, borderColor: colors.border },
   sendButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  sendButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  sendButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
 });

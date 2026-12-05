@@ -183,7 +183,7 @@ export default function TellNearbyBusinessCard({ partner, onApplied, onOpenProfi
           accessibilityRole="button"
           accessibilityLabel={t('ui.bizComp.letNearbyUnderstandMyBusinessA11y')}
         >
-          {busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.primaryText}>{t('ui.bizComp.letNearbyUnderstand')}</Text>}
+          {busy ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.primaryText}>{t('ui.bizComp.letNearbyUnderstand')}</Text>}
         </TouchableOpacity>
       ) : plan.understood ? (
         <View style={styles.result}>
@@ -213,7 +213,7 @@ export default function TellNearbyBusinessCard({ partner, onApplied, onOpenProfi
           <View style={styles.row}>
             {plan.hasChanges ? (
               <TouchableOpacity style={[styles.primary, { flex: 1 }, (busy) && disabledButtonStyle(colors)]} onPress={confirm} disabled={busy} accessibilityRole="button" accessibilityLabel={t('ui.bizComp.yesContinueA11y')}>
-                {busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.primaryText}>{t('ui.bizComp.yesContinue')}</Text>}
+                {busy ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.primaryText}>{t('ui.bizComp.yesContinue')}</Text>}
               </TouchableOpacity>
             ) : null}
             <TouchableOpacity
@@ -250,14 +250,14 @@ const getStyles = (colors) => StyleSheet.create({
   helper: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.xs, marginBottom: spacing.sm },
   input: { minHeight: 72, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, color: colors.textPrimary, textAlignVertical: 'top' },
   primary: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
-  primaryText: { color: '#fff', fontWeight: '600', fontSize: 14 },
+  primaryText: { color: colors.onPrimary, fontWeight: '600', fontSize: 14 },
   secondary: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, alignItems: 'center', marginTop: spacing.sm, marginLeft: spacing.sm },
   secondaryText: { color: colors.textPrimary, fontSize: 14, fontWeight: '600' },
   result: { marginTop: spacing.sm },
   resultTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '600', marginBottom: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.sm, paddingVertical: 4, marginRight: spacing.xs, marginBottom: spacing.xs },
-  chipNew: { borderColor: colors.primary },
+  chipNew: { borderColor: colors.primaryBorder },
   chipOff: { opacity: 0.45 },
   chipTextOff: { textDecorationLine: 'line-through' },
   link: { color: colors.primaryText, fontSize: 13, fontWeight: '600', marginTop: spacing.sm },

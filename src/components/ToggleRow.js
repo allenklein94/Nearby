@@ -26,7 +26,7 @@ export default function ToggleRow({ value, onValueChange, disabled = false, styl
         <Switch
           value={on}
           disabled={disabled}
-          trackColor={trackColor ?? { true: colors.primary, false: colors.border }}
+          trackColor={trackColor ?? { true: colors.primaryBorder, false: colors.border }}
           thumbColor={thumbColor}
         />
       </View>

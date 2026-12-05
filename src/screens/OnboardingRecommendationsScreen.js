@@ -146,5 +146,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   missionLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
   missionText: { color: colors.textPrimary, fontSize: 16, fontWeight: '700', textAlign: 'center' },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
 });

@@ -280,7 +280,7 @@ const getDatingStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.full,
     paddingHorizontal: spacing.xl, paddingVertical: spacing.md, ...shadow.button,
   },
-  messageButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  messageButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   planButton: {
     borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', borderRadius: radius.full,
     paddingHorizontal: spacing.xl, paddingVertical: spacing.md, marginTop: spacing.sm,
@@ -305,7 +305,7 @@ const getFriendStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl, width: '100%', alignItems: 'center', marginBottom: spacing.sm, ...shadow.button,
   },
-  primaryButtonText: { color: '#fff', ...typography.body, fontWeight: '700' },
+  primaryButtonText: { color: colors.onPrimary, ...typography.body, fontWeight: '700' },
   secondaryButton: { paddingVertical: spacing.sm },
   secondaryButtonText: { color: colors.textTertiary, ...typography.body },
 });

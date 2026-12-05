@@ -339,7 +339,7 @@ export default function FriendDiscoveryScreen({ navigation, embedded = false, to
         {enabled && (
           <View style={styles.headerToggle}>
             <Text style={styles.headerToggleLabel}>{tr('ui.friends.on')}</Text>
-            <Switch value={enabled} onValueChange={handleDisable} trackColor={{ true: colors.primary }} accessibilityLabel={`${tr('ui.friends.friends')}: ${tr('ui.friends.on')}`} />
+            <Switch value={enabled} onValueChange={handleDisable} trackColor={{ true: colors.primaryBorder }} accessibilityLabel={`${tr('ui.friends.friends')}: ${tr('ui.friends.on')}`} />
           </View>
         )}
         </View>
@@ -640,7 +640,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flex: 1, alignItems: 'center', borderRadius: radius.full, paddingVertical: spacing.sm,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
   },
-  modeSwitchButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  modeSwitchButtonActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   modeSwitchText: { ...typography.small, color: colors.textSecondary, fontWeight: '600' },
   modeSwitchTextActive: { color: colors.primaryText },
   // Taxonomy Post-Implementation Audit remediation (CLAUDE.md, Aug 28
@@ -667,7 +667,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   accordionSubLabel: { ...typography.small, color: colors.textTertiary, fontWeight: '600', marginBottom: spacing.xs },
   filterChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.xs },
   filterChip: { borderRadius: radius.full, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  filterChipActive: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   filterChipText: { ...typography.small, color: colors.textSecondary },
   filterChipTextActive: { color: colors.primaryText, fontWeight: '600' },
   customizeLink: { color: colors.primaryText, fontSize: 12, fontWeight: '700' },
@@ -680,5 +680,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.xl, ...shadow.button,
   },
-  enableButtonText: { color: '#fff', ...typography.body, fontWeight: '700' },
+  enableButtonText: { color: colors.onPrimary, ...typography.body, fontWeight: '700' },
 });

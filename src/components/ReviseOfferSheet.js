@@ -163,6 +163,6 @@ const getStyles = (colors) => StyleSheet.create({
   previewPartnerRow: { flexDirection: 'row', alignItems: 'center' },
   previewName: { ...typography.bodyBold, color: colors.textPrimary, fontSize: 14, flexShrink: 1, marginTop: spacing.xs },
   submit: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: 12, alignItems: 'center', marginTop: spacing.lg },
-  submitText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  submitText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   close: { color: colors.primaryText, fontWeight: '600', textAlign: 'center' },
 });

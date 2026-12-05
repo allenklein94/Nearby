@@ -678,11 +678,11 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // Item 37: Follow is a passive subscribe action, not the primary CTA --
   // outlined in both states, never filled coral. "Plan Here" (below) is
   // the real primary action on this screen.
-  followButton: { ...PRIMARY_BUTTON, flex: 1, borderWidth: 1, borderColor: colors.primary, alignItems: 'center' },
+  followButton: { ...PRIMARY_BUTTON, flex: 1, borderWidth: 1, borderColor: colors.primaryBorder, alignItems: 'center' },
   followingButton: { backgroundColor: colors.surface, borderColor: colors.border },
   followButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   followingButtonText: { color: colors.textSecondary },
-  messageButton: { ...PRIMARY_BUTTON, flex: 1, borderWidth: 1, borderColor: colors.primary, alignItems: 'center' },
+  messageButton: { ...PRIMARY_BUTTON, flex: 1, borderWidth: 1, borderColor: colors.primaryBorder, alignItems: 'center' },
   messageButtonText: { color: colors.primaryText, fontWeight: '700', fontSize: 15 },
   // Item 37: the real primary, context-aware CTA for "looking at a
   // business" -- filled coral, same treatment followButton used to have.
@@ -690,7 +690,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     ...PRIMARY_BUTTON,
     alignItems: 'center', marginBottom: spacing.lg, backgroundColor: colors.primary, ...shadow.button,
   },
-  planHereButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  planHereButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   section: { marginBottom: spacing.lg },
   sectionHeader: { ...typography.caption, color: colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm },
   photo: { width: 140, height: 100, borderRadius: radius.md, marginRight: spacing.sm },
@@ -703,7 +703,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   experienceMeta: { color: colors.textTertiary, fontSize: 12, fontWeight: '600', marginTop: spacing.xs },
   scarcityText: { color: colors.textSecondary, fontSize: 12, fontWeight: '600', marginTop: spacing.xs },
   redeemButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.sm },
-  redeemButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  redeemButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   lockedButton: { backgroundColor: colors.surfaceElevated },
   lockedButtonText: { color: colors.textTertiary, fontWeight: '700', fontSize: 13 },
   perkCodeBox: { marginTop: spacing.sm, marginBottom: 0 },

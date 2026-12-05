@@ -328,9 +328,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
-  chipTextActive: { color: '#fff' },
+  chipTextActive: { color: colors.onPrimary },
   lockBadge: { ...typography.small, color: colors.textTertiary, fontWeight: '700' },
   upsellBox: {
     backgroundColor: colors.surfaceElevated, borderRadius: radius.lg, borderWidth: 1,
@@ -338,8 +338,8 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   },
   upsellText: { ...typography.small, color: colors.textSecondary, marginBottom: spacing.sm },
   upsellButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, alignItems: 'center' },
-  upsellButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  upsellButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   footer: { padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
   applyButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button },
-  applyButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  applyButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

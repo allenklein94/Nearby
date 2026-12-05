@@ -858,7 +858,7 @@ const getStyles = (colors) => StyleSheet.create({
   },
   interestChipText: { color: colors.primaryText, fontSize: 13, fontWeight: '700' },
   addFriendButton: {
-    alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.primary,
+    alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.primaryBorder,
     borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
     marginBottom: spacing.md,
   },
@@ -871,7 +871,7 @@ const getStyles = (colors) => StyleSheet.create({
     borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
     marginBottom: spacing.md,
   },
-  messageButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  messageButtonText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
   chemistryDiaryLink: { alignSelf: 'flex-start', marginBottom: spacing.md },
   chemistryDiaryLinkText: { color: colors.primaryText, fontSize: 13, fontWeight: '600' },
   mutualFriendsText: { color: colors.textSecondary, fontSize: 13, marginBottom: spacing.sm },

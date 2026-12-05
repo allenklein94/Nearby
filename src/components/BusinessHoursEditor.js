@@ -256,7 +256,7 @@ const makeStyles = (colors) => StyleSheet.create({
   dayLabel: { width: 88, color: colors.textPrimary, fontWeight: '700' },
   intervalRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs, marginLeft: 88 },
   chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.full ?? 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   chipTextSelected: { color: colors.primaryText },
   remove: { color: colors.textTertiary, fontSize: 16, paddingHorizontal: spacing.xs },
@@ -264,6 +264,6 @@ const makeStyles = (colors) => StyleSheet.create({
   problem: { color: colors.danger, marginTop: spacing.sm, fontWeight: '600' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   primary: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.md },
-  primaryText: { color: '#fff', fontWeight: '700' },
+  primaryText: { color: colors.onPrimary, fontWeight: '700' },
   danger: { color: colors.danger, fontWeight: '700' },
 });

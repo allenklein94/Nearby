@@ -26,7 +26,7 @@ export default function AppearancePicker({ style }) {
               accessibilityState={{ selected, checked: selected }}
               accessibilityLabel={t(`ui.settings.${LABEL[key]}`)}
             >
-              <Text style={[styles.label, { color: selected ? '#FFFFFF' : colors.textPrimary }]}>{t(`ui.settings.${LABEL[key]}`)}</Text>
+              <Text style={[styles.label, { color: selected ? colors.onPrimary : colors.textPrimary }]}>{t(`ui.settings.${LABEL[key]}`)}</Text>
             </TouchableOpacity>
           );
         })}

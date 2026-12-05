@@ -237,7 +237,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     textAlign: 'center',
   },
   button: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', ...shadow.button },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
   topBack: { position: 'absolute', top: spacing.lg, left: spacing.lg, paddingVertical: spacing.sm, minHeight: 44, justifyContent: 'center' },
   topBackText: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
   backText: { color: colors.textTertiary, fontSize: 13, textAlign: 'center' },

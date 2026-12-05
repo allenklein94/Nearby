@@ -153,7 +153,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.sm, borderRadius: radius.full,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceElevated,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textPrimary, fontWeight: '700', fontSize: 13 },
   chipTextSelected: { color: '#fff' },
 });

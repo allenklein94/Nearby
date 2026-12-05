@@ -179,7 +179,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, paddingHorizontal: spacing.xl,
     marginTop: spacing.lg, ...shadow.button,
   },
-  manageButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  manageButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   restoreText: { color: colors.textTertiary, textAlign: 'center', fontSize: 13 },
   sectionLabel: { ...typography.caption, color: colors.textTertiary, marginTop: spacing.lg, marginBottom: spacing.sm, textTransform: 'uppercase', letterSpacing: 0.5 },
   infoCard: {

@@ -44,7 +44,7 @@ export default function OnboardingNotificationsScreen({ navigation }) {
         <Text style={styles.subtitle}>{t('ui.onboarding.youCanFineTuneAll')}</Text>
         <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
           {NOTIFICATION_CATEGORIES.map((c) => (
-            <ToggleRow key={c.column} style={styles.row} value={choices[c.column]} onValueChange={(v) => setChoices((prev) => ({ ...prev, [c.column]: v }))} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={t('ui.onboarding.notifyMeAboutA11y', { label: t(`ui.onboarding.notify.${c.column}.label`) })}>
+            <ToggleRow key={c.column} style={styles.row} value={choices[c.column]} onValueChange={(v) => setChoices((prev) => ({ ...prev, [c.column]: v }))} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.onboarding.notifyMeAboutA11y', { label: t(`ui.onboarding.notify.${c.column}.label`) })}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>{c.icon} {t(`ui.onboarding.notify.${c.column}.label`)}</Text>
                 <Text style={styles.hint}>{t(`ui.onboarding.notify.${c.column}.hint`)}</Text>
@@ -71,5 +71,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   label: { color: colors.textPrimary, fontSize: 16, fontWeight: '600' },
   hint: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
   button: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.md, alignItems: 'center', marginTop: spacing.lg },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
 });

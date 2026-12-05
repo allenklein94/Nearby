@@ -352,7 +352,7 @@ export default function DateProposalScreen({ navigation, route }) {
                     accessibilityLabel={t('ui.dateProposal.acceptThisPlanA11y')}
                     accessibilityRole="button"
                   >
-                    {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptButtonText}>{t('ui.dateProposal.imIn')}</Text>}
+                    {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.acceptButtonText}>{t('ui.dateProposal.imIn')}</Text>}
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.respondButton, styles.declineButton]}
@@ -541,7 +541,7 @@ export default function DateProposalScreen({ navigation, route }) {
                 accessibilityLabel={t('ui.dateProposal.proposeThisPlanA11y')}
                 accessibilityRole="button"
               >
-                {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>{t('ui.dateProposal.proposePlan')}</Text>}
+                {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.primaryButtonText}>{t('ui.dateProposal.proposePlan')}</Text>}
               </TouchableOpacity>
             </>
           )}
@@ -562,7 +562,7 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  quickCategoryChipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primary },
+  quickCategoryChipSelected: { backgroundColor: colors.primaryMuted, borderColor: colors.primaryBorder },
   quickCategoryEmoji: { fontSize: 14 },
   quickCategoryLabel: { ...typography.small, color: colors.textSecondary },
   quickCategoryLabelSelected: { color: colors.primaryText, fontWeight: '600' },
@@ -572,7 +572,7 @@ const getStyles = (colors) => StyleSheet.create({
     padding: spacing.md, minHeight: 90, textAlignVertical: 'top',
   },
   findNearbyButton: {
-    borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary,
+    borderRadius: radius.full, borderWidth: 1, borderColor: colors.primaryBorder,
     paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.primaryMuted,
     marginBottom: spacing.sm,
   },
@@ -583,7 +583,7 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.sm,
   },
-  nearbyResultCardSelected: { borderColor: colors.primary, borderWidth: 1.5, backgroundColor: colors.primaryMuted },
+  nearbyResultCardSelected: { borderColor: colors.primaryBorder, borderWidth: 1.5, backgroundColor: colors.primaryMuted },
   nearbyResultTitle: { ...typography.body, color: colors.textPrimary, fontWeight: '700' },
   nearbyResultSubtitle: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   nearbyResultMeta: { ...typography.small, color: colors.textTertiary, marginTop: 2 },
@@ -594,7 +594,7 @@ const getStyles = (colors) => StyleSheet.create({
   priorPlanLabel: { ...typography.caption, color: colors.textTertiary, fontWeight: '700', marginBottom: spacing.xs },
   priorPlanText: { ...typography.body, color: colors.textSecondary, fontStyle: 'italic' },
   planCard: {
-    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primaryBorder,
     padding: spacing.md, marginBottom: spacing.lg,
   },
   planCardLabel: { ...typography.caption, color: colors.textTertiary, fontWeight: '700', marginBottom: spacing.xs },
@@ -603,13 +603,13 @@ const getStyles = (colors) => StyleSheet.create({
   respondRow: { flexDirection: 'row', marginTop: spacing.sm },
   respondButton: { flex: 1, borderRadius: radius.full, paddingVertical: spacing.md, alignItems: 'center' },
   acceptButton: { backgroundColor: colors.primary, marginRight: spacing.sm },
-  acceptButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  acceptButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
   declineButton: { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border },
   declineButtonText: { color: colors.textSecondary, fontWeight: '700', fontSize: 15 },
   withdrawButton: { alignSelf: 'flex-start' },
   withdrawButtonText: { ...typography.caption, color: colors.danger, fontWeight: '700' },
   acceptedCard: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.lg,
   },
   acceptedTitle: { ...typography.body, fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.xs },
@@ -619,5 +619,5 @@ const getStyles = (colors) => StyleSheet.create({
     alignItems: 'center', marginTop: spacing.md,
   },
   primaryButtonDisabled: { opacity: 0.5 },
-  primaryButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  primaryButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
 });

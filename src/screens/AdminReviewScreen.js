@@ -305,7 +305,7 @@ export default function AdminReviewScreen() {
       <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="What you looked at, what you decided" placeholderTextColor={colors.textTertiary} multiline maxLength={1000} />
       <View style={styles.row}>
         {caseActions(selected).includes('note') ? (
-          <TouchableOpacity style={styles.buttonQuiet} onPress={addNote} accessibilityRole="button"><Text style={styles.buttonText}>Add note</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.buttonQuiet} onPress={addNote} accessibilityRole="button"><Text style={styles.buttonQuietText}>Add note</Text></TouchableOpacity>
         ) : null}
         {caseActions(selected).includes('close') ? (
           <>
@@ -331,7 +331,7 @@ export default function AdminReviewScreen() {
         ))}
       </View>
       <TextInput style={styles.input} value={check.link} onChangeText={(v) => setCheck((x) => ({ ...x, link: v }))} placeholder="https:// link (optional)" placeholderTextColor={colors.textTertiary} autoCapitalize="none" maxLength={500} />
-      <TouchableOpacity style={styles.buttonQuiet} onPress={recordCheck} accessibilityRole="button"><Text style={styles.buttonText}>Record check</Text></TouchableOpacity>
+      <TouchableOpacity style={styles.buttonQuiet} onPress={recordCheck} accessibilityRole="button"><Text style={styles.buttonQuietText}>Record check</Text></TouchableOpacity>
     </View>
   ) : (
     <View style={wide ? styles.rightCol : null}><Text style={styles.meta}>Choose a case to review.</Text></View>
@@ -357,7 +357,7 @@ const getStyles = (colors) => StyleSheet.create({
   sectionTitle: { ...typography.bodyBold, color: colors.textPrimary, marginTop: spacing.md, marginBottom: spacing.sm },
   subTitle: { ...typography.bodyBold, color: colors.textSecondary, marginTop: spacing.lg, marginBottom: spacing.xs },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.border },
-  cardSelected: { borderColor: colors.primary },
+  cardSelected: { borderColor: colors.primaryBorder },
   title: { ...typography.bodyBold, color: colors.textPrimary },
   badge: { ...typography.caption, color: colors.textPrimary, marginTop: spacing.xs, fontWeight: '700' },
   meta: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
@@ -373,8 +373,9 @@ const getStyles = (colors) => StyleSheet.create({
   input: { ...typography.body, color: colors.textPrimary, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.xs, minHeight: 40 },
   button: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginTop: spacing.sm, alignSelf: 'flex-start' },
   buttonQuiet: { backgroundColor: colors.surfaceElevated, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginTop: spacing.sm, alignSelf: 'flex-start' },
-  buttonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
+  buttonQuietText: { color: colors.textPrimary, fontSize: 12, fontWeight: '700' },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  chipOn: { borderColor: colors.primary, backgroundColor: colors.surfaceElevated },
+  chipOn: { borderColor: colors.primaryBorder, backgroundColor: colors.surfaceElevated },
   chipText: { ...typography.caption, color: colors.textPrimary },
 });

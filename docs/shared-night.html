@@ -16,7 +16,9 @@
     --surface: #FFFFFF;
     --surface-elevated: #FFEEE2;
     --brand: #FF6B5B; /* identity only (F4, 2026-12-04) */
-    --primary: #DC2E2E; /* fills + borders: white text >= 4.5:1 */
+    --primary: #FF6B5B; /* button fills: dark text (--on-primary) >= 4.5:1 */
+    --on-primary: #140C0B;
+    --primary-border: #E5533F; /* outlines + selected lines >= 3:1 */
     --primary-text: #C22424; /* coral text >= 4.5:1 */
     --primary-muted: rgba(255, 107, 91, 0.12);
     --text-primary: #2D2420;
@@ -34,7 +36,8 @@
       --surface: #1e1e30;
       --surface-elevated: #262640;
       --brand: #ff4d6d;
-      --primary: #DE2150;
+      --primary: #ff4d6d;
+      --primary-border: #ff4d6d;
       --primary-text: #FC7383;
       --primary-muted: rgba(255, 77, 109, 0.15);
       --text-primary: #ffffff;
@@ -82,17 +85,17 @@
   .rsvp-row { display: flex; gap: 10px; margin-top: 22px; }
   .rsvp-button {
     flex: 1; font-weight: 700; font-size: 15px; border-radius: var(--radius-full);
-    padding: 13px 10px; cursor: pointer; border: 1.5px solid var(--primary);
+    padding: 13px 10px; cursor: pointer; border: 1.5px solid var(--primary-border);
   }
-  .rsvp-button.yes { background: var(--primary); color: #fff; border: none; }
+  .rsvp-button.yes { background: var(--primary); color: var(--on-primary); border: none; }
   .rsvp-button.no { background: transparent; color: var(--primary-text); }
   .cta-button {
-    display: block; width: 100%; background: var(--primary); color: #fff;
+    display: block; width: 100%; background: var(--primary); color: var(--on-primary);
     font-weight: 700; font-size: 16px; border: none; border-radius: var(--radius-full);
     padding: 15px; cursor: pointer; margin-top: 24px; text-decoration: none;
   }
   .cta-button.secondary {
-    background: transparent; color: var(--primary-text); border: 1.5px solid var(--primary);
+    background: transparent; color: var(--primary-text); border: 1.5px solid var(--primary-border);
     margin-top: 10px; padding: 13.5px;
   }
   .fine-print { margin-top: 14px; font-size: 12px; color: var(--text-tertiary); }

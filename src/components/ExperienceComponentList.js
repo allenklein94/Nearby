@@ -79,7 +79,7 @@ export default function ExperienceComponentList({ experience, renderItem, naviga
                     accessibilityLabel={isPicked ? t('ui.experienceList.removeFromYourNightA11y', { title: item.title }) : t('ui.experienceList.addToYourNightA11y', { title: item.title })}
                     style={{
                       alignSelf: 'flex-start', marginLeft: spacing.lg, marginBottom: spacing.sm, paddingVertical: 4, paddingHorizontal: spacing.md,
-                      borderRadius: radius.lg, borderWidth: 1, borderColor: isPicked ? colors.primary : colors.border,
+                      borderRadius: radius.lg, borderWidth: 1, borderColor: isPicked ? colors.primaryBorder : colors.border,
                     }}
                   >
                     <Text style={{ ...typography.caption, color: isPicked ? colors.primaryText : colors.textSecondary, fontWeight: '600' }}>
@@ -104,8 +104,8 @@ export default function ExperienceComponentList({ experience, renderItem, naviga
           style={{ backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.md, alignItems: 'center', marginBottom: spacing.md }}
         >
           {creating
-            ? <ActivityIndicator color="#fff" />
-            : <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{t('ui.experienceList.planThisNight', { count: stops.length })}</Text>}
+            ? <ActivityIndicator color={colors.onPrimary} />
+            : <Text style={{ color: colors.onPrimary, fontSize: 16, fontWeight: '700' }}>{t('ui.experienceList.planThisNight', { count: stops.length })}</Text>}
         </TouchableOpacity>
       )}
     </>

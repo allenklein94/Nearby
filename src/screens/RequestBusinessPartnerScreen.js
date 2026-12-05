@@ -173,7 +173,7 @@ export default function RequestBusinessPartnerScreen({ navigation, route }) {
                 accessibilityLabel={t('ui.requestPartner.optionalNoteToTheBusinessA11y')}
               />
               <TouchableOpacity style={[styles.submitButton, (submitting) && disabledButtonStyle(colors)]} onPress={submit} disabled={submitting} accessibilityRole="button">
-                {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>{t('ui.requestPartner.sendRequest')}</Text>}
+                {submitting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.submitButtonText}>{t('ui.requestPartner.sendRequest')}</Text>}
               </TouchableOpacity>
           </>
         )}
@@ -192,7 +192,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
   chipTextActive: { color: '#fff' },
   input: {
@@ -221,7 +221,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md,
     alignItems: 'center', marginTop: spacing.md,
   },
-  submitButtonText: { ...typography.headline, color: '#fff' },
+  submitButtonText: { ...typography.headline, color: colors.onPrimary },
   emptyState: { alignItems: 'center', paddingTop: spacing.xl },
   emptyText: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.lg },
   emptyLink: { paddingVertical: spacing.sm },

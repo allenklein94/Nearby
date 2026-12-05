@@ -1798,7 +1798,7 @@ export default function HomeScreen({ navigation }) {
               accessibilityLabel={t('ui.home.findIt')}
               accessibilityRole="button"
             >
-              {intentThinking ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.intentButtonText}>{t('ui.home.findIt')}</Text>}
+              {intentThinking ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.intentButtonText}>{t('ui.home.findIt')}</Text>}
             </TouchableOpacity>
           </View>
 
@@ -3013,7 +3013,7 @@ const getStyles = (colors) => StyleSheet.create({
   // padding and a full spacing.xl gap below it, so it reads as lifted and
   // deliberately breathing-room'd rather than louder-colored.
   intentSection: {
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primaryMutedBorder,
     padding: spacing.lg, marginBottom: spacing.xl,
   },
   // typography.title matches the greeting directly above it -- an
@@ -3034,7 +3034,7 @@ const getStyles = (colors) => StyleSheet.create({
     backgroundColor: colors.primary, paddingHorizontal: spacing.lg, minWidth: 68, alignItems: 'center', justifyContent: 'center',
   },
   intentButtonDisabled: { opacity: 0.5 },
-  intentButtonText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  intentButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   intentResults: { marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   intentLoadingText: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
   intentUnclearNote: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm, lineHeight: 18 },
@@ -3071,7 +3071,7 @@ const getStyles = (colors) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     backgroundColor: colors.primary, borderRadius: radius.full, paddingVertical: spacing.sm, marginTop: spacing.sm,
   },
-  primaryCreateButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  primaryCreateButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   plansCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
     padding: spacing.md, marginBottom: spacing.sm,
@@ -3118,14 +3118,14 @@ const getStyles = (colors) => StyleSheet.create({
   continueCommunityDetail: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
   perksBanner: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.md,
   },
   perksBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
   perksBannerArrow: { color: colors.primaryText, fontSize: 18, fontWeight: '700' },
   pendingInvitesBanner: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary,
+    backgroundColor: colors.primaryMuted, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primaryMutedBorder,
     padding: spacing.md, marginBottom: spacing.md,
   },
   pendingInvitesBannerText: { color: colors.primaryText, fontWeight: '700', fontSize: 13 },
@@ -3240,7 +3240,7 @@ const getStyles = (colors) => StyleSheet.create({
   ctaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cardActionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xs },
   rowCta: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2, alignSelf: 'flex-start' },
-  rowCtaText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
+  rowCtaText: { color: colors.onPrimary, fontWeight: '700', fontSize: 12 },
   rowCtaGhost: { borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2 },
   rowCtaGhostText: { color: colors.textPrimary, fontWeight: '600', fontSize: 12 },
   recapCard: {

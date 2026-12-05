@@ -305,5 +305,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   editIconOff: { opacity: 0.3 },
   line: { color: colors.textPrimary, paddingVertical: 3 },
   button: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.md, alignItems: 'center', marginTop: spacing.lg },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
 });

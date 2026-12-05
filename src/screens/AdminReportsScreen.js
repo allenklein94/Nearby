@@ -179,7 +179,7 @@ export default function AdminReportsScreen({ navigation }) {
                         accessibilityState={{ checked: on }}
                         accessibilityLabel={`${c.label}: ${c.covers}`}
                       >
-                        <Text style={styles.actionText}>{on ? '✓ ' : ''}{c.label}</Text>
+                        <Text style={[styles.actionText, on && styles.actionTextOnPrimary]}>{on ? '✓ ' : ''}{c.label}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -196,7 +196,7 @@ export default function AdminReportsScreen({ navigation }) {
                       accessibilityRole="radio"
                       accessibilityState={{ selected: restrictForm.days === d }}
                     >
-                      <Text style={styles.actionText}>{d === 1 ? '1 day' : `${d} days`}</Text>
+                      <Text style={[styles.actionText, restrictForm.days === d && styles.actionTextOnPrimary]}>{d === 1 ? '1 day' : `${d} days`}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -225,7 +225,7 @@ export default function AdminReportsScreen({ navigation }) {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !ready }}
               >
-                <Text style={styles.actionText}>{restrictForm.mode === 'restrict' ? `Pause for ${restrictForm.days === 1 ? '1 day' : `${restrictForm.days} days`}` : 'Lift Pause'}</Text>
+                <Text style={[styles.actionText, styles.actionTextOnPrimary]}>{restrictForm.mode === 'restrict' ? `Pause for ${restrictForm.days === 1 ? '1 day' : `${restrictForm.days} days`}` : 'Lift Pause'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -365,7 +365,7 @@ export default function AdminReportsScreen({ navigation }) {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !ready }}
               >
-                <Text style={styles.actionText}>{holdForm.mode === 'place' ? 'Place Hold' : 'Release Hold'}</Text>
+                <Text style={[styles.actionText, styles.actionTextOnPrimary]}>{holdForm.mode === 'place' ? 'Place Hold' : 'Release Hold'}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -499,7 +499,7 @@ export default function AdminReportsScreen({ navigation }) {
                 {cleanup.canRetry ? (
                   <View style={styles.actions}>
                     <TouchableOpacity style={[styles.actionButton, styles.resolveButton]} onPress={retryCleanup} accessibilityRole="button">
-                      <Text style={styles.actionText}>Retry</Text>
+                      <Text style={[styles.actionText, styles.actionTextOnPrimary]}>Retry</Text>
                     </TouchableOpacity>
                   </View>
                 ) : null}
@@ -531,7 +531,7 @@ export default function AdminReportsScreen({ navigation }) {
                 <Text style={styles.date}>Opened {new Date(c.opened_at).toLocaleString()}</Text>
                 <View style={styles.actions}>
                   <TouchableOpacity style={[styles.actionButton, styles.resolveButton]} onPress={() => closeCase(c)} accessibilityRole="button">
-                    <Text style={styles.actionText}>Close Review</Text>
+                    <Text style={[styles.actionText, styles.actionTextOnPrimary]}>Close Review</Text>
                   </TouchableOpacity>
                 </View>
                 {renderHoldControl('review_case', c.id, c.subject_user || null)}
@@ -595,7 +595,7 @@ export default function AdminReportsScreen({ navigation }) {
                 ) : null}
                 {!item.resolved && (
                   <TouchableOpacity accessibilityRole="button" style={[styles.actionButton, styles.resolveButton]} onPress={() => markResolved(item)}>
-                    <Text style={styles.actionText}>Mark Resolved</Text>
+                    <Text style={[styles.actionText, styles.actionTextOnPrimary]}>Mark Resolved</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -624,7 +624,7 @@ export default function AdminReportsScreen({ navigation }) {
                     accessibilityRole="button"
                     accessibilityState={{ disabled: !removalReasonReady(removing.reason) }}
                   >
-                    <Text style={styles.actionText}>Remove for Everyone</Text>
+                    <Text style={[styles.actionText, styles.actionTextOnPrimary]}>Remove for Everyone</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -669,5 +669,6 @@ const getStyles = (colors) => StyleSheet.create({
   holdLine: { ...typography.caption, color: colors.textPrimary, fontWeight: '700', marginTop: spacing.sm },
   referenceInput: { minHeight: 0 },
   reasonInput: { ...typography.caption, color: colors.textPrimary, marginTop: spacing.sm, padding: spacing.sm, minHeight: 64, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, textAlignVertical: 'top' },
-  actionText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  actionText: { color: colors.textPrimary, fontSize: 12, fontWeight: '700' },
+  actionTextOnPrimary: { color: colors.onPrimary },
 });

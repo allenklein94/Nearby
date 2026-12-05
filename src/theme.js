@@ -2,16 +2,23 @@ export const lightColors = {
   background: '#FFF8F3',
   surface: '#FFFFFF',
   surfaceElevated: '#FFEEE2',
-  // Coral, three roles (owner F4, 2026-12-04: WCAG AA everywhere, brand kept; guard src/design/coralContrast.test.js):
-  //   brand       = Nearby's identity coral, for decoration only (logo marks, gradients, glows): never text, never under text.
-  //   primary     = the coral of actions: button fills (white text on it >= 4.5:1), selected outlines, switch tracks, borders.
-  //   primaryText = coral as text or an icon (links, "→", selected tab labels, coral headings): >= 4.5:1 on every surface,
-  //                 including the coral tint primaryMuted.
+  // Coral roles (owner F4 2026-12-04, revised 2026-12-05 "Option B": keep the original coral on buttons, with dark text;
+  // WCAG AA everywhere; guard src/design/coralContrast.test.js):
+  //   brand         = Nearby's identity coral, for decoration only (logo marks, gradients, glows).
+  //   primary       = the coral FILL of actions (buttons, selected chips, my chat bubbles). Text and icons on it = onPrimary.
+  //   onPrimary     = text/icons on a coral fill: dark, >= 4.5:1 on primary (also pressed at activeOpacity 0.85).
+  //   primaryBorder = coral as a state line: selected outlines, switch tracks, focus rings: >= 3:1 on every surface.
+  //   primaryText   = coral as text or an icon on a page (links, "→", selected tab labels): >= 4.5:1 on every surface,
+  //                   including the coral tint primaryMuted.
+  // Errors and destructive actions keep danger (a deeper red), never the action coral.
   brand: '#FF6B5B',
-  primary: '#DC2E2E',
+  primary: '#FF6B5B',
+  onPrimary: '#140C0B',
+  primaryBorder: '#E5533F',
   primaryText: '#C22424',
   primaryOnInverse: '#FF6B5B', // coral text on an inverted (textPrimary) banner, e.g. the Undo bar: 5.4:1
   primaryMuted: 'rgba(255, 107, 91, 0.12)',
+  primaryMutedBorder: 'rgba(255, 107, 91, 0.35)', // decoration only: the edge of a coral-tinted card (never a state line)
   textPrimary: '#2D2420',
   textSecondary: '#6B5D54',
   textTertiary: '#A69B92',
@@ -50,10 +57,13 @@ export const darkColors = {
   surface: '#1e1e30',
   surfaceElevated: '#262640',
   brand: '#ff4d6d',
-  primary: '#DE2150',
+  primary: '#ff4d6d',
+  onPrimary: '#140C0B',
+  primaryBorder: '#ff4d6d',
   primaryText: '#FC7383',
   primaryOnInverse: '#C22424', // on the white inverted banner: 5.9:1
   primaryMuted: 'rgba(255, 77, 109, 0.15)',
+  primaryMutedBorder: 'rgba(255, 77, 109, 0.4)',
   textPrimary: '#ffffff',
   textSecondary: '#a8a8c0',
   textTertiary: '#6e6e8a',

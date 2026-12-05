@@ -302,7 +302,7 @@ export default function GatheringPublishedPanel({ topInset = 0, gathering, gathe
                         accessibilityRole="button"
                       >
                         {invitingId === f.id ? (
-                          <ActivityIndicator size="small" color="#fff" />
+                          <ActivityIndicator size="small" color={colors.onPrimary} />
                         ) : (
                           <Text style={styles.inviteButtonText}>{invitedIds[f.id] ? t('ui.gatheringConfirmation.sent') : t('ui.gatheringConfirmation.invite')}</Text>
                         )}
@@ -344,7 +344,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     alignItems: 'center', marginBottom: spacing.sm, ...shadow.button,
   },
   actionButtonSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, shadowOpacity: 0 },
-  actionButtonText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  actionButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   actionButtonTextSecondary: { color: colors.textPrimary },
   doneLink: { color: colors.textTertiary, textAlign: 'center', fontSize: 14 },
   inviteHeader: { ...typography.headline, color: colors.textPrimary, marginBottom: 2 },
@@ -366,5 +366,5 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   friendContext: { color: colors.textTertiary, fontSize: 12, marginTop: 1 },
   inviteButton: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 6, minWidth: 70, alignItems: 'center' },
   inviteButtonSent: { backgroundColor: colors.success },
-  inviteButtonText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  inviteButtonText: { color: colors.onPrimary, fontSize: 12, fontWeight: '700' },
 });
