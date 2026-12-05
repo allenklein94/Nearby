@@ -23,7 +23,7 @@ import CommunityChatScreen from '../screens/CommunityChatScreen';
 import ViewProfileScreen from '../screens/ViewProfileScreen';
 import AdminReviewScreen from '../screens/AdminReviewScreen';
 import BusinessSignOutButton from '../components/BusinessSignOutButton';
-import { webFrameStyle } from '../utils/webLayout';
+import { webFormFrameStyle, webFrameStyle } from '../utils/webLayout';
 import { webPageOptions } from '../components/WebPageHeader';
 import { createWebHistorySync, createWebOverlayHistory, OVERLAY_GLOBAL, rootStackIndex } from '../utils/webHistorySync';
 
@@ -72,6 +72,8 @@ export default function BusinessWebNavigator() {
     };
   }, [navRef]);
   const onNavState = (state) => historySync.current?.onIndex(rootStackIndex(state));
+  // A form screen: the same header, the form column capped at a readable width (utils/webLayout.js webFormFrameStyle).
+  const formPage = (title) => ({ ...webPageOptions(title), contentStyle: { ...webFormFrameStyle(true), backgroundColor: colors.background } });
 
   if (loading || (session && profileLoading)) return null;
 
@@ -94,13 +96,13 @@ export default function BusinessWebNavigator() {
             <Stack.Screen name="BusinessAIAssistant" component={BusinessAIAssistantScreen} options={webPageOptions('AI Assistant')} />
 
             {/* Hosting: the same gathering/community screens the app uses (no duplicated logic). */}
-            <Stack.Screen name="CreateGathering" component={CreateGatheringScreen} options={webPageOptions('Host a Gathering')} />
-            <Stack.Screen name="EditGathering" component={EditGatheringScreen} options={webPageOptions('Edit Gathering')} />
+            <Stack.Screen name="CreateGathering" component={CreateGatheringScreen} options={formPage('Host a Gathering')} />
+            <Stack.Screen name="EditGathering" component={EditGatheringScreen} options={formPage('Edit Gathering')} />
             <Stack.Screen name="SelectGatheringLocation" component={SelectGatheringLocationScreen} options={webPageOptions('Set Location')} />
             <Stack.Screen name="GatheringDetail" component={GatheringDetailScreen} options={webPageOptions('')} />
             <Stack.Screen name="GatheringChat" component={GatheringChatScreen} options={({ route }) => webPageOptions(route.params?.gatheringTitle ? `${route.params.gatheringTitle} Chat` : 'Gathering Chat')} />
-            <Stack.Screen name="CreateCommunity" component={CreateCommunityScreen} options={webPageOptions('Create Community')} />
-            <Stack.Screen name="EditCommunity" component={EditCommunityScreen} options={webPageOptions('Edit Community')} />
+            <Stack.Screen name="CreateCommunity" component={CreateCommunityScreen} options={formPage('Create Community')} />
+            <Stack.Screen name="EditCommunity" component={EditCommunityScreen} options={formPage('Edit Community')} />
             <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} options={webPageOptions('')} />
             <Stack.Screen name="CommunityChat" component={CommunityChatScreen} options={({ route }) => webPageOptions(route.params?.communityName ? `${route.params.communityName} Chat` : 'Community Chat')} />
             {/* Admin review (20270368 + 20270369): website only; every read/action is an admin-only server function. */}

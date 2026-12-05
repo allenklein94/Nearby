@@ -64,6 +64,13 @@ export function webTextAreaStyle(isWeb = IS_WEB) {
   return isWeb ? { maxWidth: WEB_TEXTAREA_MAX, width: '100%' } : null;
 }
 
+// A whole website FORM screen (Host a Gathering, Edit Gathering, Create / Edit Community): the form column is capped at the
+// same readable width as a paragraph box, centred, so no field on it stretches across the 1040 px page (staging run
+// 2026-12-05: titles + descriptions were 1004 px at 1440). The page header stays full width. Narrow windows: full width.
+export const WEB_FORM_MAX = WEB_TEXTAREA_MAX;
+export function webFormFrameStyle(isWeb = IS_WEB) {
+  return isWeb ? { width: '100%', maxWidth: WEB_FORM_MAX, alignSelf: 'center' } : null;
+}
 // Lists of independent, same-kind cards (postings, packages, rewards) on a wide window: two across. Never used for a list
 // whose cards expand in place or are scrolled to by id (Opportunities, Bookings), nor for the profile groups (one open at a
 // time: a grid would reflow the neighbours). Narrow windows and the phone keep one card per row.

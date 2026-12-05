@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 import {
   webFrameStyle, webSheetStyle, webControlStyle, webReadableColors, webSectionTabStyles, webCardGridStyles, webFieldStyle,
-  WEB_GRID_MIN, WEB_FIELD_MAX, WEB_TEXTAREA_MAX, webTextAreaStyle,
+  WEB_GRID_MIN, WEB_FIELD_MAX, WEB_TEXTAREA_MAX, webTextAreaStyle, WEB_FORM_MAX, webFormFrameStyle,
   WEB_FRAME_MAX, WEB_SHEET_MAX, WEB_CONTROL_MAX, WEB_TEXT_TERTIARY,
 } from './webLayout';
 import { lightColors, darkColors } from '../theme';
@@ -50,11 +50,13 @@ describe('W4 website screens', () => {
     expect(nav).not.toMatch(/headerShown: true,/);
     expect(nav).not.toMatch(/headerStyle:/);
     const screens = nav.match(/<Stack\.Screen name="[A-Za-z]+"/g).length;
-    const withHeader = (nav.match(/webPageOptions\(/g) || []).length;
+    // formPage(...) = webPageOptions + a capped form column (one definition, counted once per screen that uses it).
+    const withHeader = (nav.match(/options=\{(?:\(\{ route \}\) => )?(?:webPageOptions|formPage)\(/g) || []).length;
+    expect(nav).toMatch(/const formPage = \(title\) => \(\{ \.\.\.webPageOptions\(title\)/);
     expect(withHeader).toBe(screens - 3); // Login, CompleteProfile, BusinessWebHome draw their own top
   });
   test('the page colour fills the whole window (no grey bands beside the column)', () => {
-    expect(nav).toMatch(/<NavigationContainer theme=\{navTheme\}>/);
+    expect(nav).toMatch(/<NavigationContainer ref=\{navRef\} theme=\{navTheme\}/);
     expect(nav).toMatch(/background: colors\.background/);
   });
   test('Sign Out stays in the dashboard + admin headers (W5)', () => {
@@ -97,6 +99,14 @@ describe('W4 card grid + page fields (owner, 2026-11-29)', () => {
     expect(webTextAreaStyle(true)).toEqual({ maxWidth: WEB_TEXTAREA_MAX, width: '100%' });
     expect(webTextAreaStyle(false)).toBeNull();
     expect(require('fs').readFileSync(require('path').join(__dirname, '../components/TellNearbyBusinessCard.js'), 'utf8')).toMatch(/style=\{\[styles\.input, webTextAreaStyle\(\)\]\}/);
+    // Staging run 2026-12-05: the website's four form screens cap their whole column at the same width (one rule, in the navigator).
+    expect(WEB_FORM_MAX).toBe(WEB_TEXTAREA_MAX);
+    expect(webFormFrameStyle(true)).toEqual({ width: '100%', maxWidth: WEB_FORM_MAX, alignSelf: 'center' });
+    expect(webFormFrameStyle(false)).toBeNull();
+    const nav = require('fs').readFileSync(require('path').join(__dirname, '../navigation/BusinessWebNavigator.js'), 'utf8');
+    for (const name of ['CreateGathering', 'EditGathering', 'CreateCommunity', 'EditCommunity']) {
+      expect(nav).toMatch(new RegExp(`name="${name}"[^\\n]*options=\\{formPage\\(`));
+    }
   });
   test('dashboard: grid only on postings, packages and rewards; never Opportunities or Bookings', () => {
     const src = read('screens/BusinessDashboardScreen.js');

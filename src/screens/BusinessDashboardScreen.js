@@ -8837,7 +8837,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   briefSuggestion: { color: colors.textSecondary, fontSize: 13, fontStyle: 'italic' },
   welcomeCardHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   welcomeCardTitle: { ...typography.headline, color: colors.textPrimary },
-  welcomeCardClose: { color: colors.textTertiary, fontSize: 16, fontWeight: '700', paddingLeft: spacing.sm },
+  welcomeCardClose: { color: colors.textSecondary, fontSize: 16, fontWeight: '700', paddingLeft: spacing.sm },
   welcomeCardBody: { color: colors.textSecondary, fontSize: 14, marginTop: spacing.xs, marginBottom: spacing.md },
   welcomeCardStep: { paddingVertical: spacing.xs },
   welcomeCardStepText: { color: colors.primaryText, fontWeight: '700', fontSize: 14 },
