@@ -25,7 +25,7 @@ import AdminReviewScreen from '../screens/AdminReviewScreen';
 import BusinessSignOutButton from '../components/BusinessSignOutButton';
 import { webFrameStyle } from '../utils/webLayout';
 import { webPageOptions } from '../components/WebPageHeader';
-import { createWebHistorySync, rootStackIndex } from '../utils/webHistorySync';
+import { createWebHistorySync, createWebOverlayHistory, OVERLAY_GLOBAL, rootStackIndex } from '../utils/webHistorySync';
 
 const Stack = createNativeStackNavigator();
 
@@ -62,7 +62,14 @@ export default function BusinessWebNavigator() {
     historySync.current = createWebHistorySync({
       pop: (n) => { if (navRef.isReady()) navRef.dispatch(StackActions.pop(n)); },
     });
-    return () => historySync.current?.dispose();
+    // Sheets and the inbox view: browser Back closes the top one (react-native-web Modal patch + useWebOverlay).
+    const overlays = createWebOverlayHistory();
+    if (typeof window !== 'undefined') window[OVERLAY_GLOBAL] = overlays;
+    return () => {
+      historySync.current?.dispose();
+      overlays.dispose();
+      if (typeof window !== 'undefined' && window[OVERLAY_GLOBAL] === overlays) delete window[OVERLAY_GLOBAL];
+    };
   }, [navRef]);
   const onNavState = (state) => historySync.current?.onIndex(rootStackIndex(state));
 

@@ -152,6 +152,7 @@ import { categoryOutcomeLine, categoryRatingLine, offerPriceLabel } from '../uti
 import { countLabel } from '../utils/plural';
 import { bestTimeLine } from '../utils/bestTime';
 import { initialDashboardTab, readDashboardTab, writeDashboardTab } from '../utils/webDashboardTab';
+import { registerWebOverlay } from '../utils/webHistorySync';
 import ToggleRow from '../components/ToggleRow';
 import AppearancePicker from '../components/AppearancePicker';
 import { disabledButtonStyle, PRIMARY_BUTTON } from '../constants/buttonStates';
@@ -399,6 +400,14 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
   });
   useEffect(() => {
     if (Platform.OS === 'web') writeDashboardTab(section);
+  }, [section]);
+  // Website browser Back (utils/webHistorySync.js): the full-screen inbox returns to the tab it was opened from, and an
+  // open conversation inside it returns to the list, instead of the browser leaving the website.
+  const tabBeforeInbox = useRef('home');
+  useEffect(() => { if (section !== 'inbox_modal') tabBeforeInbox.current = section; }, [section]);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || section !== 'inbox_modal') return undefined;
+    return registerWebOverlay(() => setSectionRaw(tabBeforeInbox.current || 'home'));
   }, [section]);
   // "More tools" (bottom of Home): which supporting tool is expanded in place. Never a tab of its own.
   const [openTool, setOpenTool] = useState(route?.params?.initialSection === 'insights' ? 'analytics' : null);
@@ -998,6 +1007,11 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
   const [conversations, setConversations] = useState([]);
   const [conversationsLoadedFor, setConversationsLoadedFor] = useState(null); // business id the inbox list last loaded for
   const [activeConversation, setActiveConversation] = useState(null);
+  const conversationOpen = section === 'inbox_modal' && !!activeConversation;
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !conversationOpen) return undefined;
+    return registerWebOverlay(() => setActiveConversation(null));
+  }, [conversationOpen]);
   const [conversationMessages, setConversationMessages] = useState([]);
   const [replyText, setReplyText] = useState('');
 

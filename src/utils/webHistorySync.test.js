@@ -2,7 +2,7 @@
 // entries, an index, pushState drops forward entries, go() fires popstate asynchronously-in-order (here: at once).
 import fs from 'fs';
 import path from 'path';
-import { createWebHistorySync, DEPTH_KEY, rootStackIndex } from './webHistorySync';
+import { createWebHistorySync, createWebOverlayHistory, registerWebOverlay, DEPTH_KEY, OVERLAY_GLOBAL, OVERLAY_KEY, rootStackIndex } from './webHistorySync';
 
 function fakeWindow(initialState = null) {
   const listeners = new Set();
@@ -124,5 +124,87 @@ describe('browser Back / Forward on the website', () => {
     expect(web).toMatch(/StackActions\.pop\(n\)/);
     const native = fs.readFileSync(path.join(__dirname, '../navigation/RootNavigator.js'), 'utf8');
     expect(native).not.toMatch(/webHistorySync/);
+  });
+});
+
+describe('sheets and the inbox view: browser Back closes the top one', () => {
+  function overlaySetup() {
+    const base = setup();
+    const ov = createWebOverlayHistory({ win: base.w });
+    // A sheet: open -> release on close (any reason); Back calls close, which hides it and releases.
+    const sheet = () => { const s = { open: true }; const release = ov.open(() => { s.open = false; release(); }); s.closeInApp = () => { s.open = false; release(); }; return s; };
+    return { ...base, ov, sheet };
+  }
+
+  test('a sheet adds one same-address entry; Back closes it and stays on the website', () => {
+    const { w, sheet } = overlaySetup();
+    const a = sheet();
+    expect(w.history.length).toBe(2);
+    expect(w.history.state[OVERLAY_KEY]).toBeGreaterThan(0);
+    w.history.back();
+    expect(a.open).toBe(false);
+    expect(w.h.i).toBe(0);
+  });
+
+  test('closing a sheet in the app removes its entry, so the next Back is a real Back', () => {
+    const { w, stack, sheet, open } = overlaySetup();
+    open();
+    const a = sheet();
+    a.closeInApp();
+    expect(w.history.state[OVERLAY_KEY]).toBeUndefined();
+    expect(w.history.state[DEPTH_KEY]).toBe(1);
+    w.history.back();
+    expect(stack.index).toBe(0); // the screen under the sheet closed, nothing else
+  });
+
+  test('a sheet over a sheet: Back closes only the top one, then the next', () => {
+    const { w, sheet } = overlaySetup();
+    const a = sheet(); const b = sheet();
+    w.history.back();
+    expect([a.open, b.open]).toEqual([true, false]);
+    w.history.back();
+    expect(a.open).toBe(false);
+  });
+
+  test('a screen opened from a sheet: Back closes the screen and leaves the sheet open', () => {
+    const { w, stack, sheet, open } = overlaySetup();
+    const a = sheet();
+    open();
+    w.history.back();
+    expect(stack.index).toBe(0);
+    expect(a.open).toBe(true);
+    w.history.back();
+    expect(a.open).toBe(false);
+  });
+
+  test('a sheet open inside a secondary screen closes with it when Back leaves that screen', () => {
+    const { w, stack, sheet, open } = overlaySetup();
+    open();
+    const a = sheet();
+    w.history.go(-2);
+    expect(a.open).toBe(false);
+    expect(stack.index).toBe(0);
+  });
+
+  test('registerWebOverlay uses the installed manager, no-op without one', () => {
+    const { w } = overlaySetup();
+    expect(() => registerWebOverlay(() => {}, {})()).not.toThrow();
+    let closed = false;
+    w[OVERLAY_GLOBAL] = createWebOverlayHistory({ win: w });
+    registerWebOverlay(() => { closed = true; }, w);
+    w.history.back();
+    expect(closed).toBe(true);
+  });
+
+  test('wiring: react-native-web Modal (ESM + CJS) and the dashboard inbox call it; the navigator installs it', () => {
+    const rnw = (f) => fs.readFileSync(path.join(__dirname, '../../node_modules/react-native-web/dist', f), 'utf8');
+    for (const f of ['exports/Modal/index.js', 'cjs/exports/Modal/index.js']) expect(rnw(f)).toMatch(/window\.__nearbyOverlayHistory/);
+    expect(fs.readFileSync(path.join(__dirname, '../../patches/react-native-web+0.21.2.patch'), 'utf8')).toMatch(/__nearbyOverlayHistory/);
+    const nav = fs.readFileSync(path.join(__dirname, '../navigation/BusinessWebNavigator.js'), 'utf8');
+    expect(nav).toMatch(/window\[OVERLAY_GLOBAL\] = overlays/);
+    const dash = fs.readFileSync(path.join(__dirname, '../screens/BusinessDashboardScreen.js'), 'utf8');
+    expect(dash).toMatch(/registerWebOverlay\(\(\) => setSectionRaw\(tabBeforeInbox\.current/);
+    expect(dash).toMatch(/registerWebOverlay\(\(\) => setActiveConversation\(null\)\)/);
+    expect(OVERLAY_GLOBAL).toBe('__nearbyOverlayHistory');
   });
 });

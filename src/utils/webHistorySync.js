@@ -84,3 +84,63 @@ export function createWebHistorySync({ win, pop } = {}) {
 export function rootStackIndex(state) {
   return Number.isInteger(state?.index) ? state.index : 0;
 }
+
+// ---- Overlays (sheets, the inbox view): browser Back closes the top one instead of leaving the website ----
+// Same idea as the stack: an overlay that opens adds one same-address entry (history.state.nearbyOverlay = its id); browser
+// Back closes every overlay opened after the entry the browser moved to (newest first); closing an overlay in the app moves
+// the browser back off its entry (only while that entry is still the current one). Ids only grow, so "opened after" = a
+// larger id. Forward onto a closed overlay's entry changes nothing on screen (one extra Back press; never a half-shown overlay).
+// Installed once by BusinessWebNavigator as window.__nearbyOverlayHistory; react-native-web's Modal (patches/
+// react-native-web+0.21.2.patch) and useWebOverlay call it. Absent = nothing happens (the phone apps never install it).
+export const OVERLAY_KEY = 'nearbyOverlay';
+export const OVERLAY_GLOBAL = '__nearbyOverlayHistory';
+
+function overlayOf(state) {
+  const v = state && typeof state === 'object' ? Number(state[OVERLAY_KEY]) : 0;
+  return Number.isInteger(v) && v > 0 ? v : 0;
+}
+
+export function createWebOverlayHistory({ win } = {}) {
+  const w = win !== undefined ? win : (typeof window !== 'undefined' ? window : null);
+  if (!w?.history || typeof w.addEventListener !== 'function') return { open: () => () => {}, dispose() {} };
+  let seq = overlayOf(w.history.state);
+  const openList = []; // { id, close } oldest first
+  let ignore = 0;
+  function back() { ignore += 1; try { w.history.back(); } catch { ignore -= 1; } }
+  function onPopState(event) {
+    if (ignore > 0) { ignore -= 1; return; }
+    const cur = overlayOf(event?.state ?? w.history.state);
+    for (let i = openList.length - 1; i >= 0; i -= 1) {
+      if (openList[i].id <= cur) break;
+      const [o] = openList.splice(i, 1);
+      try { o.close(); } catch { /* never throws */ }
+    }
+  }
+  w.addEventListener('popstate', onPopState);
+  return {
+    // Returns release(): call when the overlay closes (any reason). close(): what Back does (onRequestClose).
+    open(close) {
+      seq += 1;
+      const id = seq;
+      const depth = depthOf(w.history.state);
+      try { w.history.pushState({ ...(w.history.state && typeof w.history.state === 'object' ? w.history.state : {}), [OVERLAY_KEY]: id }, ''); } catch { return () => {}; }
+      openList.push({ id, close });
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        const i = openList.findIndex((o) => o.id === id);
+        if (i !== -1) openList.splice(i, 1);
+        if (overlayOf(w.history.state) === id && depthOf(w.history.state) === depth) back();
+      };
+    },
+    dispose() { try { w.removeEventListener('popstate', onPopState); } catch { /* never throws */ } },
+  };
+}
+
+// Registers an in-screen overlay (not a Modal) while `open`; Back calls onBack. No-op where nothing is installed.
+export function registerWebOverlay(onBack, win) {
+  const w = win !== undefined ? win : (typeof window !== 'undefined' ? window : null);
+  const h = w && w[OVERLAY_GLOBAL];
+  return h && typeof h.open === 'function' ? h.open(onBack) : () => {};
+}
