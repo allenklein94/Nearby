@@ -59,6 +59,9 @@ HEAD. App changes since Build 89 (all client-side, no new native module; two JS 
 - Error colours, FieldError icon, white-on-coral fixes (ad0bc6813)
 - Bookings empty-state spacing (b926c50fc), accessibilityState as ARIA (website only, f128ad837)
 - Website-only: F1-F3, Back handling, form widths (no effect on the phone app)
+- **Failed reads never shown as "nothing" (owner approved 2026-12-05, second round; section 9):** the five cases + the
+  audit's confirmed instances in the consumer app and Business Mode, one shared rule `utils/loadParts.js` + `LoadNotice`.
+  Client only; also reaches the business website on its next export.
 - Edge functions (server, deployed separately, NOT part of the build): F1's browser-access rule (19 functions; on staging only)
 
 Branch audit (2026-12-05): every other branch's app change is already in this candidate, in the same or a newer form
@@ -118,7 +121,7 @@ end-to-end path waits for screening.
 | Website residual: dark error red too close to coral | brand decision | **Fixed** without touching the coral (decision 4, #FF5A36). |
 | Screenshot items 4 + 5 (form header column, Tell Nearby button width) | kept | **Fixed** (decisions 1 + 2). |
 | W4b refresh keeps the tab (2 of 28) | never built | **Fixed** (F2). |
-| UX audit: 5 failed reads shown as "nothing" (friend requests, host join requests, community gatherings, invite sheet friends, Interested row) | PROPOSED 2026-11-21, needs owner approval | **Still awaiting your yes.** Can be done now at no cost (client only, one case per commit, each with a test); not started because it was never approved. |
+| UX audit: 5 failed reads shown as "nothing" (friend requests, host join requests, community gatherings, invite sheet friends, Interested row) | PROPOSED 2026-11-21 | **APPROVED + FIXED 2026-12-05** (section 9), with the same defect fixed in 15 more places. |
 | UX plan areas (Discover clutter, long interest lists, business-profile editing, Settings, Quick Picks) | after Tier 1 phone evidence | Unchanged: waits for the phone session, by your 2026-11-21 decision. |
 | Visual gallery D1-D8 (round 3) | VISUAL APPROVAL PENDING | Still yours to approve; nothing to build. |
 
@@ -128,3 +131,47 @@ lands on its destination, Back returns to the same screen), `navigation/leaveGua
 Profile, Settings, Friends, gatherings, Edit Profile; iOS 26 back-button patch present), `screenRegistry.test.js` (every route has
 a job), `plansThisMonthNav.test.js`; the website's Back + tab-on-refresh were driven in a real browser on staging (t11 98/98).
 No new navigation defect found. Not checkable here: how navigation FEELS on a phone (Tier 1 / run order watches).
+
+## 9. Failed reads never shown as "nothing" (owner approved 2026-12-05, second round)
+
+**The rule (one source, `src/utils/loadParts.js`):** loading = the screen's own loader; ready = the part loaded, so an
+empty list is genuinely empty and may show its empty state; failed = the read failed, so the part keeps what it showed
+before, its empty state is NOT shown, and one quiet line names it with **Try again** (`src/components/LoadNotice.js`,
+the existing Activity/Home notice made shared); error = every part failed and nothing was ever shown, so the existing
+whole-screen `LoadErrorState`. A read opts in with `{ strict: true }` (throws instead of returning `[]`); every other
+caller of that read keeps today's behaviour, so nothing that relies on `[]` changed. No new screens; no full-screen
+reload on a refresh failure (kept data + notice instead).
+
+**The five approved cases (commit 208965675):**
+| Case | Before | Now |
+|---|---|---|
+| Friend requests (Activity + Friends) | "no requests" | kept list + "Part of Activity/Friends didn't load (friend requests)… Try again" |
+| Host join requests (gathering page + Activity) | requests silently missing; the host never approves anyone. Also: a failed blocks read let a blocked person into the host's list, and a failed read reset the join baseline (next load would animate everyone as newly joined) | notice "Couldn't load join requests. Try again"; blocks failure = whole read fails; baseline untouched |
+| Community gatherings | "No upcoming gatherings" | "Couldn't load this community's gatherings. Try again" |
+| Invite sheet friends | "No friends to invite yet" | "Couldn't load your friends. Try again" |
+| Plans' Interested row | row silently gone (and Upcoming could say "no plans") | kept row + notice; Upcoming's empty state waits |
+Also in Activity: gathering/community invitations and group-plan invites are parts of the same notice.
+
+**Audit (commit after 208965675):** a scan of `src/services` found 121 reads that return `[]`/`null` on error, 107 with
+a screen or component caller. Most feed optional extras (photos, counts, badges) where hiding is right. Fixed = places
+where the failure became a false statement the person could act on:
+- **Dead "Try again" states** (the screen already had one; the read made it unreachable, so the empty message showed):
+  Occasions, Chemistry diary, Goodbye archive, Legacy library, Blocked users (Settings > Safety), Emergency contacts,
+  My communities (Profile), Find Friends (Browse + Crossed Paths).
+- **Community membership:** a failed membership read showed "Join" to a member; now the page's Try again state.
+- **No failure state at all:** Memory vault and Shared playlist (first load = Try again; later reload = kept list + notice).
+- **Business Mode (app + website, same screen):** Opportunities said "no opportunities" after a failed read (the core
+  business list); Messages, Offers, Partnership requests the same. Each now keeps its list + notice; Needs Attention no
+  longer counts a failed inbox as "nothing waiting".
+Checked and left as is: Manage Subscription (its read never throws: an unreachable store already says "Subscription
+status unavailable"); Dating Browse (already fixed 2026-11-14); Bookings (already waits for a successful load).
+Not fixed (recorded): the remaining optional-extra reads (photos, counts, badges, suggestions), and the invite sheet's
+per-row state read (a failure shows Invite; the server refuses a duplicate and the row updates).
+
+**Wording:** 8 notice phrases + 4 Business Mode parts x 11 languages in `ui.homeParts.loadNotice` (machine-authored:
+native review list).
+
+**Verification (local, no device):** guard `src/utils/loadParts.test.js` 39 tests: the rule, every strict read throws
+while its lenient form keeps `[]` (with a failing Supabase stand-in), each screen's wiring; mutation-checked (removing the
+invite-sheet fix or one read's strict mode makes it fail). Full Jest **663/663 suites, 9,058/9,058 tests**. iOS export +
+website: iOS bundle export clean (2026-12-05, 16.6 MB, logs /workspaces/.nearby-verify/v-failreads); no website-only code changed, the business website picks it up at its next export. Not checkable here: how the notices look and read on a phone (in the next build's checks).
