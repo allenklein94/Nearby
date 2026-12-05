@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import React, { useEffect, useRef, useState } from 'react';
+import { NavigationContainer, DefaultTheme, DarkTheme, StackActions, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -25,6 +25,7 @@ import AdminReviewScreen from '../screens/AdminReviewScreen';
 import BusinessSignOutButton from '../components/BusinessSignOutButton';
 import { webFrameStyle } from '../utils/webLayout';
 import { webPageOptions } from '../components/WebPageHeader';
+import { createWebHistorySync, rootStackIndex } from '../utils/webHistorySync';
 
 const Stack = createNativeStackNavigator();
 
@@ -37,7 +38,8 @@ const Stack = createNativeStackNavigator();
 // to extend its nearby:// deep-link config, and keeping screens purely
 // in-memory (browser URL never changes per screen) sidesteps the classic
 // GitHub-Pages-SPA-refresh-404 problem for a v1 without a 404.html
-// redirect trick.
+// redirect trick. Browser Back / Forward still work: every screen opened on
+// top adds a same-address history entry (utils/webHistorySync.js).
 //
 // managed_partner_id is set only by the phone-matched claim
 // (_claim_web_business_requests): on approval when a profile already
@@ -53,11 +55,21 @@ export default function BusinessWebNavigator() {
   const navTheme = { ...base, colors: { ...base.colors, background: colors.background, card: colors.background, text: colors.textPrimary, border: colors.border } };
   // An alert email's request link is kept before sign-in and opened after it (utils/businessWebLink.js).
   useState(() => captureBusinessWebLink());
+  // Browser Back closes the top screen instead of leaving the website (utils/webHistorySync.js).
+  const navRef = useNavigationContainerRef();
+  const historySync = useRef(null);
+  useEffect(() => {
+    historySync.current = createWebHistorySync({
+      pop: (n) => { if (navRef.isReady()) navRef.dispatch(StackActions.pop(n)); },
+    });
+    return () => historySync.current?.dispose();
+  }, [navRef]);
+  const onNavState = (state) => historySync.current?.onIndex(rootStackIndex(state));
 
   if (loading || (session && profileLoading)) return null;
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer ref={navRef} theme={navTheme} onStateChange={onNavState} onReady={() => onNavState(navRef.getRootState())}>
       {/* W4: every website screen sits in one centred desktop column (utils/webLayout.js); narrow windows unchanged. */}
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { ...webFrameStyle(true), backgroundColor: colors.background } }}>
         {!session ? (
