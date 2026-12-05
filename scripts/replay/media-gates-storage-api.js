@@ -23,8 +23,9 @@ const crypto = require('crypto');
 let dbUrl; let api; let keys; let staging;
 if (STAGING) {
   const { stagingRef } = require('../lib/stagingTarget');
-  const ref = stagingRef();
-  const cfg = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../.claude/staging.json'), 'utf8'));
+  const cfgFile = [require('path').join(__dirname, '../../.claude/staging.json'), '/workspaces/Nearby/.claude/staging.json'].find((f) => fs.existsSync(f));
+  const { ref } = stagingRef({ file: cfgFile });
+  const cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
   if (!cfg.url.includes(ref)) { console.error('staging.json url does not match the staging ref'); process.exit(2); }
   api = `${cfg.url}/storage/v1`;
   keys = { anon: cfg.publishableKey, service: cfg.secretKey };
