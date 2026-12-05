@@ -48,5 +48,36 @@ One OPTIONS preflight each, origin `https://allenklein94.github.io`, no sign-in,
 offer and the AI assistant cannot work today); `screen-user-content` + `publish-business-logo` 404 (not deployed on production,
 they arrive with 0373+/0441). A production deploy of F1 needs its own approval and comes with the migration catch-up.
 
-## 4. Browser runs on real staging (local export of this branch, read-only: no saves)
-See section 5 (filled in at the end of the 2026-12-05 run).
+## 4. Browser runs on real staging (local export of 6ec44f18e, read-only: no saves)
+Served at `http://127.0.0.1:8787/business/`, signed in as staging fixture owner W; every run checks no request reached
+production and no token left Supabase. Scripts + JSON + screenshots: `/workspaces/.nearby-verify/web-stg-1204b/run/` (not in Git).
+
+| Run | Engines | Result | Covers |
+|---|---|---|---|
+| t10_f2 (F2 refresh keeps tab) | Chromium + WebKit, 1440 + 390 | 80/80 | each tab after refresh, no history entries, secondary-screen refresh, unknown value, link parameters, sign-out |
+| t11 sweep | Chromium + WebKit | 97/98, then WebKit rerun 49/49 | A appearance (System follows browser light/dark, page body follows too, stored choice wins, picker on the website); B contrast of every visible text on all 5 tabs + secondary screens, light + dark (0 below AA); C no text box > 720 px at 1440 (tabs + form screens); D keyboard (Tab through header + tabs, all 5 tabs reachable, visible focus ring on every focused control, Enter selects); E secondary screens (header title, in-app back, browser Back returns to the tab / stays on the site) |
+
+The one failure (WebKit light, first run): four dashboard reads logged "Load failed" = WebKit's message for a request cancelled
+in flight; same checks clean in WebKit dark and in the full WebKit rerun. Recorded as a flake, not a defect.
+Jest 661/661 suites, 8,996 tests (6ec44f18e). Earlier in the run (afbe21297): iOS + web exports clean.
+
+## 5. My screenshot review (inconsistencies found; none changed without your call)
+1. **"Completed 0" beside three "Redeemed" cards** (Opportunities strip): not a data error. Completed counts only THIS month's
+   business-confirmed visits (`utils/businessPipeline.js`) and those were in November, but the strip doesn't say "this month".
+   Proposal: label "Completed this month" (11 languages). Also two words ("Completed" / "Redeemed") for one stage.
+2. **Welcome card border is now the action red** (`#DC2E2E`) after F4: on a pink tint it reads like an error box. Proposal: tint
+   border in `brand` coral (decoration, no text on it).
+3. **Activity chips in Host a Gathering:** some chips show a photo thumbnail (Coffee, Foodie, Wine, Running ...), the rest repeat
+   their group's emoji (every Food & Drink chip without a photo shows 🍔, every activity 🏃). Pre-existing.
+4. **Form screens:** the header (Back + title) sits on the 1040 px column's left edge while the form is the centred 680 px column,
+   so they don't line up at 1440. Kept as built (header full width by design); align only if you prefer.
+5. **Tell Nearby:** text box 680 px, its button 480 px (the website's one rule for a lone button). Consistent with the rest; looks
+   slightly unmatched here.
+6. **Community Health tiles:** 3 + 2 grid that stops short of the card's right edge. Pre-existing.
+7. "Your business is on the map · Add your address" reads as a contradiction for a business with a pin but no address. Pre-existing copy.
+
+## 6. Still not tested here (needs setup or a person)
+- Any SAVE through the website flows F1 unblocks (offer, availability, profile text, Host a Gathering = B1/B3 through the UI,
+  AI assistant): needs the staging F1 deploy (section 2) + the staging Anthropic key (`STAGING_SETUP_CHECKLIST_2026-12-05.md`).
+- Real Safari on a Mac/iPhone (WebKit headless is close, not the same), real screen reader with the new ARIA states, your eye on
+  the F4 colour change.
