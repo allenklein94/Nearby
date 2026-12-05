@@ -34,7 +34,7 @@ describe.each(Object.entries(MODES))('%s mode coral', (_n, app) => {
     test(`${where}: coral text and icons >= 4.5:1 on every surface and on the coral tint`, () => {
       for (const bg of [...surfaces(c), ...tinted(c)]) expect(ratio(c.primaryText, bg)).toBeGreaterThanOrEqual(4.5);
     });
-    test(`${where}: text on a coral button (onPrimary) >= 4.5:1, at rest and pressed (activeOpacity 0.85, default 0.2 excluded: a 100 ms flash)`, () => {
+    test(`${where}: text on a coral button (onPrimary) >= 4.5:1, at rest and pressed (activeOpacity 0.85: the explicit value and, on the website, the patched default)`, () => {
       expect(ratio(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
       // TouchableOpacity fades the whole button (fill + label) over the page: both colours blend toward the surface.
       for (const bg of surfaces(c)) {
@@ -68,6 +68,19 @@ describe.each(Object.entries(MODES))('%s mode coral', (_n, app) => {
   test('success (✓ lines) >= 4.5:1 on every surface', () => {
     for (const bg of surfaces(app)) expect(ratio(app.success, bg)).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+// 2026-12-05 staging browser run: buttons without an explicit activeOpacity faded to react-native-web's default 0.2 while held
+// (label 1.3:1 on coral). The website's default is patched to 0.85 (patches/react-native-web+0.21.2.patch), both module builds.
+test('website: a held button with no explicit activeOpacity fades only to 0.85 (react-native-web default patched)', () => {
+  const patch = fs.readFileSync(path.join(__dirname, '../../patches/react-native-web+0.21.2.patch'), 'utf8');
+  const added = patch.split('\n').filter((l) => l.startsWith('+') && l.includes('activeOpacity : 0.85, duration'));
+  expect(added).toHaveLength(2);
+  for (const f of ['dist/exports/TouchableOpacity/index.js', 'dist/cjs/exports/TouchableOpacity/index.js']) {
+    const src = fs.readFileSync(require.resolve(`react-native-web/${f}`), 'utf8');
+    expect(src).toContain('activeOpacity : 0.85, duration');
+    expect(src).not.toContain('activeOpacity : 0.2, duration');
+  }
 });
 
 // Every place coral is a TEXT or ICON colour reads primaryText: a style `color:`, or the color= / tintColor= /
