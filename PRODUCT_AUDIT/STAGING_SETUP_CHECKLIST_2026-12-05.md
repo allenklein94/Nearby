@@ -14,29 +14,36 @@ moderation key. Database at 0450 (+0417). 36 edge functions = tag `build-89-rc1-
 | # | Item | Status |
 |---|---|---|
 | 1.1 | F1 website access on staging | **DONE + verified** (`WEBSITE_FIXES_2026-12-05.md` section 2). A successful call still needs 2.1/2.2. |
-| 1.2 | Test sign-in code (expires 2026-12-09 23:59 UTC) | **YOU** (walkthrough A below). Claude can't: the renewal script refuses the account-wide token by design. |
+| 1.2 | Test sign-in code (expires 2026-12-09 23:59 UTC; re-read 2026-12-05, 1 test number) | **YOU, temporary token route** (walkthrough A). The dashboard Save was refused for missing Twilio settings (2026-12-05), so the dashboard route is out; the script changes only the expiry and checks every other Auth setting is unchanged. |
 | 1.3 | Hosted photo-storage test | **DONE: 44/44 on real staging** (`scripts/replay/media-gates-storage-api.js` staging mode: offer media, private logo uploads + server publish, 0442's no-client-write rule, voice intros, bucket limits; fixtures deleted, 0 left). Memory photos (0444) wait for 2.2. |
-| 2.1 | Anthropic staging key | **YOU** (walkthrough B) |
+| 2.1 | Anthropic staging key | **Organization "Nearby Staging" CREATED (owner, 2026-12-05). Billing + key ON HOLD** (owner: no spending yet). Remaining = walkthrough B from "Billing" on |
 | 2.2 | AWS staging moderation user | **YOU** (walkthrough C) |
 | 2.3 | Google Maps staging key | **YOU** (walkthrough D); then a new staging iPhone build (you run EAS) |
 
 ## Owner walkthrough: only the steps that need you (in this order)
 
-**A. Sign-in code (5 min, before 2026-12-09).** supabase.com > project `nearby-staging` > Authentication > Sign In / Providers >
-Phone > "Test phone numbers and OTPs": leave the number + code as they are, set the expiry to **2026-12-19**, Save. Tell Claude
-"done": it re-reads the setting (read-only) and records it. (Alternative: create a temporary token with Auth config read+write,
-save it to `.claude/staging-auth-token`, and Claude runs `renew-test-otp.js`; the dashboard is quicker.)
+**A. Sign-in code (5 min, before 2026-12-09). Temporary token route (the dashboard Save needs Twilio settings, which must NOT be filled in).**
+1. supabase.com > your avatar > Account > Access Tokens > Generate new token: name `nearby-staging-otp-renewal`, scope = project
+   `nearby-staging` ONLY, permissions = Auth config read + write + project admin write (Supabase refuses the change without the
+   last one; found 2026-12-02), expiry = tomorrow. Copy it.
+2. In a codespace terminal (NOT the Claude prompt, so the token never enters the conversation):
+   `read -rs T && umask 077 && printf '%s' "$T" > /workspaces/Nearby/.claude/staging-auth-token && unset T && echo saved`
+   then paste the token and press Enter.
+3. Tell Claude "token saved". Claude runs `renew-test-otp.js status`, then `renew --until=2026-12-19` (dry run), then `--apply`
+   (production must refuse the token first, only the expiry changes, every other Auth setting is compared after), signs in once
+   on staging with the test number, then asks you to delete the token (Account > Access Tokens > delete), confirms 401, and
+   shreds the file. Record: `STAGING_AUTH_TOKEN_2026-12-02.md`.
 
-**B. Anthropic (15 min).** console.anthropic.com, signed in with a NEW email (not production's organization) > create organization
+**B. Anthropic (15 min; organization already created 2026-12-05, ON HOLD at billing).** console.anthropic.com > organization
 "Nearby Staging" > Billing: $10 prepaid, monthly spend limit $20, low-balance email on > API Keys > Create key "nearby-staging".
-Then in this terminal type: `! cd /workspaces/.nearby-verify/wt-p3 && node scripts/staging/provider-secrets.js set anthropic`
+Then in a codespace terminal (not the Claude prompt: its `!` commands are not interactive, and the key must never enter the conversation) run `cd /workspaces/.nearby-verify/wt-p3 && node scripts/staging/provider-secrets.js set anthropic`
 and paste the key at the hidden prompt. Never paste it in chat. The script refuses production and refuses production's key.
 
 **C. AWS (15 min).** console.aws.amazon.com > IAM > Users > Create user `nearby-staging-moderation`, NO console access > Add
 permissions > Create inline policy > JSON: paste `scripts/staging/aws-moderation-iam-policy.json` (Rekognition DetectModerationLabels +
 DetectFaces, Comprehend DetectToxicContent, us-east-1 only) > Create user > Security credentials > Create access key >
 "Application running outside AWS". Optional: Billing > Budgets > $5 monthly with an email alert.
-Then: `! cd /workspaces/.nearby-verify/wt-p3 && node scripts/staging/provider-secrets.js set aws` (both values at hidden prompts).
+Then, in a codespace terminal: `cd /workspaces/.nearby-verify/wt-p3 && node scripts/staging/provider-secrets.js set aws` (both values at hidden prompts).
 
 **D. Google Maps (10 min).** console.cloud.google.com (same project is fine) > APIs & Services > Credentials > Create credentials >
 API key > Edit: Application restrictions = iOS apps, bundle ID `com.allenklein.nearby.staging`; API restrictions = Maps SDK for
