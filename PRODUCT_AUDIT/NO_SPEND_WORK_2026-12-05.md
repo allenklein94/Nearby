@@ -184,4 +184,4 @@ native review list).
 **Verification (local, no device):** guard `src/utils/loadParts.test.js` 39 tests: the rule, every strict read throws
 while its lenient form keeps `[]` (with a failing Supabase stand-in), each screen's wiring; mutation-checked (removing the
 invite-sheet fix or one read's strict mode makes it fail). Full Jest **663/663 suites, 9,058/9,058 tests**. iOS export +
-website: iOS bundle export clean (2026-12-05, 16.6 MB, logs /workspaces/.nearby-verify/v-failreads); no website-only code changed, the business website picks it up at its next export. Not checkable here: how the notices look and read on a phone (in the next build's checks).
+website: iOS bundle export clean (2026-12-05, 16.6 MB, logs /workspaces/.nearby-verify/v-failreads); no website-only code changed, the business website picks it up at its next export. Business website re-checked 2026-12-05 after the fixes (export of 504a1cea6, mocked Supabase, no network): headless 147/147 + offer dock 128/128 (logs /workspaces/.nearby-verify/v-web1205). Not checkable here: how the notices look and read on a phone (in the next build's checks).
