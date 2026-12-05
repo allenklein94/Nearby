@@ -1,8 +1,9 @@
 # Staging website findings F1-F5: fixes, tests, staging deploy plan (2026-12-04/05)
 
 Owner paste 2026-12-04: fix every finding of `STAGING_WEBSITE_RUN_2026-12-04.md` now. Branch `post-b89/website-fixes`
-(from `post-p2/m7-m8` 682688855; worktree `/workspaces/.nearby-verify/wt-p3`). NOT merged, NOT deployed (staging or
-production), NOT published, NOT in Build 89. Production untouched: one read-only browser-style preflight (below).
+(from `post-p2/m7-m8` 682688855; worktree `/workspaces/.nearby-verify/wt-p3`). NOT merged, NOT published, NOT in Build 89.
+**F1's 19 functions DEPLOYED TO STAGING ONLY (owner approved, 2026-12-05; section 2).** Production untouched (checked read-only
+after the deploy: newest production function change is still moderate-photo v18 of 2026-11-29; no extra-origin secret there).
 
 ## 1. What changed
 
@@ -11,7 +12,7 @@ production), NOT published, NOT in Build 89. Production untouched: one read-only
 | F1 | 34 of 36 edge functions refuse a browser (no CORS) | ONE rule `_shared/webCors.js` via `_shared/serveWeb.ts` for the **19** functions the website can call (found by `scripts/web-check/websiteFunctionReach.js`, which scans every website-bundled file incl. calls through a variable). Preflight 204 only for Nearby's website origins (`thisisnearby.com`, `www.`, `allenklein94.github.io`) + `NEARBY_WEB_EXTRA_ORIGINS` (staging's local export only); exact origin + `Vary: Origin`, never `*`, never credentials; a foreign origin = 403 before the function runs (also blocks the no-preflight "simple request"); no Origin (phone apps, server, cron) = unchanged. Sign-in, RLS and ownership checks stay inside each function, after this. The two old `*` headers removed. The other 17 functions (webhooks, cron, push, phone-only) get no browser access. | `webCorsGuard.test.js` 16: allowed / foreign / look-alike / `null` / missing origin; signed in + signed out (function's own 401 stands); native unchanged; throw = 500 readable; 426 update answer; staging extra origin only where set; every header supabase-js really sends allowed; website-reachable set == serveWeb users; no function sets its own `Access-Control-*`. Real Deno server smoke (local). `deno check` error counts identical before/after. |
 | F2 | refresh returns to Home | `?tab=<key>` kept in the address by `replaceState` (no history entries), website only; a push/email destination still wins; sign-out removes it (`utils/webDashboardTab.js`) | 6 Jest + browser 80/80 (Chromium + WebKit, 1440 + 390): every tab survives refresh, unknown value = Home, secondary screen refresh lands on its tab |
 | F3 | Tell Nearby box 978 px | paragraph boxes capped at 680 px (`WEB_TEXTAREA_MAX`, your 640-720 range); form screens (Host a Gathering, Edit Gathering, Create/Edit Community) capped as a whole column at the same width in ONE place (`webFormFrameStyle`); phone + narrow windows unchanged | browser sweep: no text box > 720 px on any tab or form screen at 1440 |
-| F4 | coral text 2.66:1, white on coral 2.8:1 | three shared tokens: `brand` (identity coral, decoration only), `primary` (fills: white on it >= 4.5:1; light `#DC2E2E`, dark `#DE2150`), `primaryText` (coral text/icons >= 4.6:1 on every surface; light `#C22424`, dark `#FC7383`); 309 text uses moved by codemod in 114 files; success green 4.28 -> 4.71; static pages same roles | `design/coralContrast.test.js` (both modes, app + website palettes, no text in brand/primary, mutation-checked); browser sweep: every visible text >= AA on every tab, light + dark |
+| F4 | coral text 2.66:1, white on coral 2.8:1 | **Option B (owner, 2026-12-05): the coral stays.** Tokens (`src/theme.js`): `brand` = `primary` = `#FF6B5B` (dark `#ff4d6d`), the fill of buttons / selected chips; `onPrimary` `#140C0B` = text and icons ON a coral fill; `primaryBorder` (light `#E5533F`, dark = coral) = coral as a state line (selected outlines, switch tracks); `primaryText` (light `#C22424`, dark `#FC7383`) = coral as text/links on a page; `primaryMutedBorder` = the soft edge of a coral-tinted card (decoration only); `danger` (light `#C62F3B`, dark `#ff5056`) = errors + destructive actions only, always darker than the coral. 309 text uses + every white-on-coral label moved by codemod; success green 4.28 -> 4.71; static pages same roles | `design/coralContrast.test.js` (both modes, app + website palettes, no text in brand/primary, mutation-checked); browser sweep: every visible text >= AA on every tab, light + dark |
 | F5 | website ignores browser dark | System / Light / Dark, System default (nothing stored = follows the phone/browser live); old stored choices kept; picker in app Settings + website Settings; html/body take the theme background (no white past the edge) | `appearancePreference.test.js`, `webPageBackground.test.js`; browser sweep A |
 
 Found and fixed during the browser runs (same branch): accessibility states reach the DOM as ARIA on the website
@@ -19,11 +20,43 @@ Found and fixed during the browser runs (same branch): accessibility states reac
 patch `react-native-web+0.21.2.patch`); browser Back closes the top screen / sheet / inbox instead of leaving the site
 (`utils/webHistorySync.js`); welcome-card ✕ contrast.
 
-**Design decision for you (F4):** action buttons move from `#FF6B5B` to a deeper coral-red `#DC2E2E` (white text needs it for
-4.5:1). The logo, gradients and glows keep `#FF6B5B`. The other way to pass is keeping the `#FF6B5B` fill with a dark label
-(`#2D2420`, 5.4:1). The screenshots are the place to judge it; neither is shipped.
+**F4 decided (owner, 2026-12-05): Option B.** Contrast per state, computed from the tokens (WCAG 2.x), and guarded by
+`design/coralContrast.test.js` for both the app and the website palettes:
 
-## 2. Staging deploy plan for F1 (prepared, needs your approval; nothing deployed)
+| State | Light | Dark | Needs |
+|---|---|---|---|
+| button label on coral (rest, hover: the website has no hover colour change, selected chip) | 6.90 | 6.01 | 4.5 |
+| pressed (react-native-web fades the whole button to 0.85 over the page) | 5.29-5.35 | 4.61-4.66 | 4.5 |
+| coral text / links on page, card, raised card | 5.20-5.88 | 5.52-6.89 | 4.5 |
+| coral state line (selected outline, switch track) | 3.29-3.72 | 4.56-5.68 | 3.0 |
+| error / destructive text (`danger`) | 4.80-5.43 | 4.56-5.70 (was 4.35 on raised cards: **fixed 2026-12-05**, `#f2555f` -> `#ff5056`) | 4.5 |
+| focus | the browser's own focus ring (no custom outline exists); the 2026-12-05 sweep saw a visible ring on every focused control | | 3.0 |
+
+The light coral FILL against the page is 2.66:1: allowed (WCAG 1.4.11 needs the boundary only where it alone identifies the
+control; every coral button carries its text, and selected states carry the `primaryBorder` line, 3.29-3.72:1).
+
+## 2. Staging deploy of F1: DONE 2026-12-05 14:13-14:30 UTC (owner approved)
+
+Result: secret `NEARBY_WEB_EXTRA_ORIGINS=http://127.0.0.1:8787` set on staging; the 19 deployed from the branch (function code
+identical between the deployed commit and HEAD 80ea73df0+). Bundle hashes before/after (Management API): exactly these 19
+changed, the other 17 identical, `verify_jwt` unchanged on all 36 (every function's version number rose by one because setting a
+secret restarts them all). One deploy attempt hit a Supabase 502 and was retried. Logs: `/workspaces/.nearby-verify/cors-deploy-1205/`.
+
+Verification (real staging, 2026-12-05):
+- Preflight, all 19: allowed origin 204 with that exact origin; foreign origin 403, no CORS header; POST with no Origin (phone
+  shape) and from a foreign origin = 401 signed out, as before (`submit-business-application`: 400 bad body / 403 foreign,
+  it has no sign-in by design).
+- Authorization, signed-in fixtures (`authprobe3.log` 16/16): owner of ANOTHER business -> 403 "You do not manage this business",
+  a customer naming a business -> 403, phone shape (no Origin) -> the same 403 with no CORS header, a foreign site WITH a valid
+  sign-in -> refused before the function (`origin_not_allowed`), signed out 401, forged token 401, the function's own 400
+  readable by the page, every header supabase-js sends allowed, an internal function (send-push) still gives a browser no CORS.
+  CORS is not authorization: every refusal above comes from the function's own checks, after the origin check.
+- NOT yet seen: a successful (200) call through the browser, because every one of these functions needs the staging Anthropic or
+  AWS key first (STAGING_SETUP_CHECKLIST 2.1 / 2.2).
+
+Rollback (unchanged): redeploy the same 19 from tag `build-89-rc1-2026-11-30`; delete the secret.
+
+### The plan as approved
 
 1. Staging secret `NEARBY_WEB_EXTRA_ORIGINS=http://127.0.0.1:8787` (the local export's origin). Production never gets it.
 2. `NEARBY_STAGING_REF=hxsioiiulubavhogzipo bash scripts/staging/functions-deploy.sh <the 19>` from commit 6ec44f18e or later.
@@ -61,7 +94,7 @@ The one failure (WebKit light, first run): four dashboard reads logged "Load fai
 in flight; same checks clean in WebKit dark and in the full WebKit rerun. Recorded as a flake, not a defect.
 Jest 661/661 suites, 8,996 tests (6ec44f18e). Web export of 6ec44f18e clean; iOS export NOT run on this branch.
 
-## 5. My screenshot review (inconsistencies found; none changed without your call)
+## 5. Screenshot review (status 2026-12-05: 1, 2, 3, 6, 7 FIXED; 4 and 5 = your call, kept as built)
 1. **"Completed 0" beside three "Redeemed" cards** (Opportunities strip): not a data error. Completed counts only THIS month's
    business-confirmed visits (`utils/businessPipeline.js`) and those were in November, but the strip doesn't say "this month".
    Proposal: label "Completed this month" (11 languages). Also two words ("Completed" / "Redeemed") for one stage.
@@ -75,6 +108,18 @@ Jest 661/661 suites, 8,996 tests (6ec44f18e). Web export of 6ec44f18e clean; iOS
    slightly unmatched here.
 6. **Community Health tiles:** 3 + 2 grid that stops short of the card's right edge. Pre-existing.
 7. "Your business is on the map · Add your address" reads as a contradiction for a business with a pin but no address. Pre-existing copy.
+
+Outcomes (owner paste 2026-12-05; commit 0f6fe485e + this record):
+1. FIXED: the strip says "Completed this month" (11 languages, 10 machine-authored = native review). Accurate: the figure is this
+   month's business-confirmed visits only. "Redeemed" on the offer cards stays (per-offer state, a different word on purpose).
+2. FIXED: coral-tinted cards (welcome card + 8 others) take `primaryMutedBorder`, a soft coral edge (decoration only), never the
+   action or error red.
+3. FIXED: every activity chip in Host a Gathering = its category tint + its name; no photo thumbnails, no repeated group emoji.
+4. KEPT (your call): form header on the wide column, form centred at 680 px. Aligning them is a layout choice, not a defect.
+5. KEPT (your call): Tell Nearby's button 480 px under a 680 px box, the website's one rule for a lone button.
+6. FIXED: Community Health tiles grow to fill the card (3 + 2 rows reach the right edge).
+7. FIXED: a business with a pin but no street address reads "📍 Your map pin is set · add your street address too"
+   (`pinnedNoAddress`, 11 languages, 10 machine-authored).
 
 ## 6. Still not tested here (needs setup or a person)
 - Any SAVE through the website flows F1 unblocks (offer, availability, profile text, Host a Gathering = B1/B3 through the UI,

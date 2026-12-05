@@ -59,6 +59,9 @@ describe.each(Object.entries(MODES))('%s mode coral', (_n, app) => {
     expect(app.danger).not.toBe(app.primary);
     expect(lum(app.danger)).toBeLessThan(lum(app.primary));
   });
+  test('error / destructive text (danger) >= 4.5:1 on every surface (2026-12-05: dark was 4.35:1 on raised cards)', () => {
+    for (const bg of surfaces(app)) expect(ratio(app.danger, bg)).toBeGreaterThanOrEqual(4.5);
+  });
   test('coral on an inverted banner (textPrimary background) >= 4.5:1', () => {
     expect(ratio(app.primaryOnInverse, app.textPrimary)).toBeGreaterThanOrEqual(4.5);
   });

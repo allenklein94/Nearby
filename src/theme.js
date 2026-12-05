@@ -68,7 +68,7 @@ export const darkColors = {
   textSecondary: '#a8a8c0',
   textTertiary: '#6e6e8a',
   success: '#4ade80',
-  danger: '#f2555f',
+  danger: '#ff5056', // 2026-12-05: was #f2555f (4.35:1 on surfaceElevated); now >= 4.5:1 on every dark surface, still darker than the coral
   warning: '#E0A84A',
   info: '#6FA3E0',
   expired: '#8a8aa3',
