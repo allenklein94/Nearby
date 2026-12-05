@@ -12,20 +12,59 @@
 // afterwards (rows by id, files through the API). Exits non-zero on a database before 20270441 (15 of 41 checks fail there;
 // the voice-intro read stays closed even then for these fixtures, because 0349 un-verifies a photo that isn't bound to a
 // screened file: journey mediaStorageGates proves that rule with a really verified owner).
-const dbUrl = process.env.NEARBY_LOCAL_DB_URL;
-const api = process.env.NEARBY_LOCAL_STORAGE_URL;
-const local = /^(postgres:\/\/[^@]+@|http:\/\/)(localhost|127\.|172\.|10\.|192\.168\.)/;
-if (!dbUrl || !api || !local.test(dbUrl) || !local.test(api)) {
-  console.error('NEARBY_LOCAL_DB_URL and NEARBY_LOCAL_STORAGE_URL must point at the local replay stack.');
-  process.exit(2);
-}
+// STAGING mode (owner, 2026-12-05: hosted photo-storage test approved, isolated test data): NEARBY_STORAGE_TARGET=staging runs
+// the same checks against the hosted nearby-staging Storage API. Accounts are real (Auth admin API, labelled
+// media-api-test, signed in with a random password, deleted afterwards); SQL goes through the Management API with the
+// ordinary staging token (SUPABASE_ACCESS_TOKEN = .claude/staging-access-token; production refuses it), one job at a
+// time (scripts/lib/stagingLock.js). Production is refused in every form (scripts/lib/stagingTarget.js).
+const STAGING = process.env.NEARBY_STORAGE_TARGET === 'staging';
 const fs = require('fs');
 const crypto = require('crypto');
-const { Client } = require(process.env.NEARBY_PG_MODULE || 'pg');
-const keys = JSON.parse(fs.readFileSync(process.env.NEARBY_LOCAL_STORAGE_KEYS, 'utf8'));
+let dbUrl; let api; let keys; let staging;
+if (STAGING) {
+  const { stagingRef } = require('../lib/stagingTarget');
+  const ref = stagingRef();
+  const cfg = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../.claude/staging.json'), 'utf8'));
+  if (!cfg.url.includes(ref)) { console.error('staging.json url does not match the staging ref'); process.exit(2); }
+  api = `${cfg.url}/storage/v1`;
+  keys = { anon: cfg.publishableKey, service: cfg.secretKey };
+  staging = { ref, url: cfg.url };
+} else {
+  dbUrl = process.env.NEARBY_LOCAL_DB_URL;
+  api = process.env.NEARBY_LOCAL_STORAGE_URL;
+  const local = /^(postgres:\/\/[^@]+@|http:\/\/)(localhost|127\.|172\.|10\.|192\.168\.)/;
+  if (!dbUrl || !api || !local.test(dbUrl) || !local.test(api)) {
+    console.error('NEARBY_LOCAL_DB_URL and NEARBY_LOCAL_STORAGE_URL must point at the local replay stack (or NEARBY_STORAGE_TARGET=staging).');
+    process.exit(2);
+  }
+  keys = JSON.parse(fs.readFileSync(process.env.NEARBY_LOCAL_STORAGE_KEYS, 'utf8'));
+}
+const { Client } = STAGING ? { Client: null } : require(process.env.NEARBY_PG_MODULE || 'pg');
+
+// Staging SQL: the Management API query endpoint. 'begin' .. 'commit' are sent as ONE request (one transaction).
+const lit = (v) => (v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+class StagingDb {
+  constructor() { this.buf = null; this.run = require('../live-verify/lib/db').runSqlOnRef; }
+  async connect() {}
+  async end() {}
+  async query(sql, params = []) {
+    const q = sql.replace(/\$(\d+)/g, (_, i) => lit(params[Number(i) - 1]));
+    if (/^\s*begin\s*$/i.test(q)) { this.buf = []; return { rows: [] }; }
+    if (/^\s*commit\s*$/i.test(q)) { const b = this.buf; this.buf = null; if (b.length) await this.run(staging.ref, `begin; ${b.join(';\n')}; commit;`); return { rows: [] }; }
+    if (this.buf) { this.buf.push(q); return { rows: [] }; }
+    const rows = await this.run(staging.ref, q);
+    return { rows: Array.isArray(rows) ? rows : [] };
+  }
+}
+async function authAdmin(method, path, body) {
+  const res = await fetch(`${staging.url}/auth/v1${path}`, { method, headers: { apikey: keys.service, Authorization: `Bearer ${keys.service}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`auth admin ${method} ${path.split('/')[1]}: HTTP ${res.status}`);
+  return data;
+}
 
 const id = () => crypto.randomUUID();
-const [O, C, S, O2] = [id(), id(), id(), id()];        // business owner, customer, stranger, another business's owner
+let [O, C, S, O2] = [id(), id(), id(), id()];        // business owner, customer, stranger, another business's owner
 const [P, P2] = [id(), id()];                          // the business, another business
 let failures = 0; let passes = 0;
 const check = (ok, msg, detail) => {
@@ -39,14 +78,18 @@ function jwt(sub) {
   const body = `${enc({ alg: 'HS256', typ: 'JWT' })}.${enc({ sub, role: 'authenticated', aud: 'authenticated', iat: now, exp: now + 3600 })}`;
   return `${body}.${crypto.createHmac('sha256', keys.secret).update(body).digest('base64url')}`;
 }
-const tokens = { O: jwt(O), C: jwt(C), S: jwt(S), O2: jwt(O2), anon: keys.anon, service: keys.service };
+let tokens = STAGING ? {} : { O: jwt(O), C: jwt(C), S: jwt(S), O2: jwt(O2), anon: keys.anon, service: keys.service };
+const stagingPasswords = {};
 const JPEG = Buffer.from('ffd8ffe000104a46494600010100000100010000ffd9', 'hex');
 const M4A = Buffer.from('000000186674797069736f6d0000020069736f6d69736f32', 'hex');
 const HTML = Buffer.from('<html><script>alert(1)</script></html>');
 const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
 
 async function call(who, method, path, { json, body, type, extra } = {}) {
-  const headers = { apikey: keys.anon, Authorization: `Bearer ${tokens[who]}`, ...(extra || {}) };
+  // Staging's new-style keys are not JWTs: signed out = the publishable key alone, the server = the secret key alone.
+  const headers = STAGING && (who === 'anon' || who === 'service')
+    ? { apikey: who === 'anon' ? keys.anon : keys.service, ...(extra || {}) }
+    : { apikey: keys.anon, Authorization: `Bearer ${tokens[who]}`, ...(extra || {}) };
   if (json) headers['Content-Type'] = 'application/json';
   if (body) headers['Content-Type'] = type;
   const res = await fetch(`${api}${path}`, { method, headers, body: json ? JSON.stringify(json) : body });
@@ -83,12 +126,24 @@ let db;
 const uploaded = [];   // [bucket, name] for cleanup
 
 async function seed() {
+  if (STAGING) {
+    // real accounts: created through the Auth admin API (labelled, random password), signed in for real tokens
+    const made = [];
+    for (const label of ['O', 'C', 'S', 'O2']) {
+      const pw = crypto.randomBytes(24).toString('base64url');
+      const u = await authAdmin('POST', '/admin/users', { email: `media-api-test-${label.toLowerCase()}-${crypto.randomBytes(4).toString('hex')}@staging.nearby.invalid`, password: pw, email_confirm: true, user_metadata: { purpose: 'media-api-test' } });
+      made.push(u.id); stagingPasswords[u.id] = [u.email, pw];
+    }
+    [O, C, S, O2] = made;
+  }
   const actors = [O, C, S, O2];
   const sql = [];
   actors.forEach((u, i) => {
-    sql.push(`insert into auth.users (id, aud, role, email, created_at) values ('${u}', 'authenticated', 'authenticated', '${u}@media-api.invalid', now() - interval '${10 - i} days')`);
+    if (!STAGING) sql.push(`insert into auth.users (id, aud, role, email, created_at) values ('${u}', 'authenticated', 'authenticated', '${u}@media-api.invalid', now() - interval '${10 - i} days')`);
     sql.push(`insert into profiles (id, display_name, birthdate, created_at, terms_accepted_at, timezone, photo_verified, profile_hidden)
-      values ('${u}', 'Media API ${i}', date '1994-05-01', now() - interval '${10 - i} days', now(), 'America/New_York', true, false)`);
+      values ('${u}', 'Media API ${i} (test)', date '1994-05-01', now() - interval '${10 - i} days', now(), 'America/New_York', true, false)
+      on conflict (id) do update set display_name = excluded.display_name, birthdate = excluded.birthdate, terms_accepted_at = excluded.terms_accepted_at,
+        timezone = excluded.timezone, photo_verified = excluded.photo_verified, profile_hidden = excluded.profile_hidden`);
   });
   for (const [p, o, n] of [[P, O, 'A'], [P2, O2, 'B']]) {
     sql.push(`insert into brand_partners (id, name, active, latitude, longitude, address, category, subcategory, categories, max_group_size)
@@ -99,6 +154,16 @@ async function seed() {
   await db.query(`select set_config('app.trusted_update', 'on', true)`);
   for (const q of sql) await db.query(q);
   await db.query('commit');
+  if (STAGING) {
+    tokens = { anon: keys.anon, service: keys.service };
+    for (const [k, u] of [['O', O], ['C', C], ['S', S], ['O2', O2]]) {
+      const [email, password] = stagingPasswords[u];
+      const res = await fetch(`${staging.url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: keys.anon, 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
+      const d = await res.json();
+      if (!d.access_token) throw new Error(`sign-in of test account ${k} failed: HTTP ${res.status}`);
+      tokens[k] = d.access_token;
+    }
+  }
 }
 
 async function cleanup() {
@@ -114,8 +179,9 @@ async function cleanup() {
   await db.query(`update profiles set managed_partner_id = null where id in ${ids}`);
   await db.query(`delete from brand_partners where id in ('${P}', '${P2}')`);
   await db.query(`delete from profiles where id in ${ids}`);
-  await db.query(`delete from auth.users where id in ${ids}`);
+  if (!STAGING) await db.query(`delete from auth.users where id in ${ids}`);
   await db.query('commit');
+  if (STAGING) for (const u of [O, C, S, O2]) await authAdmin('DELETE', `/admin/users/${u}`).catch((e) => console.log(`cleanup: ${e.message}`));
   const left = (await db.query(`select
       (select count(*) from auth.users where id in ${ids}) + (select count(*) from brand_partners where id in ('${P}', '${P2}'))
       + (select count(*) from storage.objects where name like '${P}/%' or name like '${P2}/%' or name like '${S}/%' or name like '${C}/%') n`)).rows[0].n;
@@ -123,12 +189,12 @@ async function cleanup() {
 }
 
 (async () => {
-  db = new Client({ connectionString: dbUrl });
+  db = STAGING ? new StagingDb() : new Client({ connectionString: dbUrl });
   await db.connect();
   const has0441 = (await db.query(`select exists (select 1 from storage.buckets where id = 'business-logo-uploads') x`)).rows[0].x;
   const has0442 = (await db.query(`select not exists (select 1 from pg_policies where schemaname = 'storage'
     and policyname = 'Business owners can upload their own logo') x`)).rows[0].x;
-  console.log(`database: 20270441 ${has0441 ? 'present' : 'ABSENT'}, 20270442 ${has0442 ? 'present' : 'absent'}`);
+  console.log(`${STAGING ? 'STAGING (hosted) ' : ''}database: 20270441 ${has0441 ? 'present' : 'ABSENT'}, 20270442 ${has0442 ? 'present' : 'absent'}`);
   try {
     await seed();
 

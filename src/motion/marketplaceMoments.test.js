@@ -74,7 +74,7 @@ describe('moment 1: request sent pulse', () => {
     expect(body.indexOf('askDraft.clear();')).toBeGreaterThan(lastAwait); // the draft is cleared only on success
     expect(body.indexOf("navigation.replace('BusinessRequestDetail'")).toBeGreaterThan(body.indexOf('askDraft.clear();'));
     expect(body).toMatch(/presentRecoverableError\(Alert, \{ what: 'send your request', error: e, draftKept: true, onRetry: \(\) => handleSubmit\(\) \}\)/);
-    expect(ask).toMatch(/\{submitting \? <ActivityIndicator color="#fff" \/> :/); // the wait = the button spinner only
+    expect(ask).toMatch(/\{submitting \? <ActivityIndicator color=\{colors\.onPrimary\} \/> :/); // the wait = the button spinner only
   });
   it('Reduce Motion: the line alone, no rings', () => {
     expect(src('motion/RequestPulse.js')).toMatch(/const animate = useRef\(play && !reduceMotion\)\.current;/);

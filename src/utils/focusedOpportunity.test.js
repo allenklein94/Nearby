@@ -132,7 +132,7 @@ describe('idea "187": the single-request opportunity push uses the same focus', 
   test('the matching card is first and the only one outlined', () => {
     const list = [opp({ id: 'o2', request_id: 'r2' }), opp({ id: 'o1', request_id: 'r1' })];
     expect(focusFirst(list, 'r1').map((o) => o.id)).toEqual(['o1', 'o2']);
-    expect(dash).toMatch(/o\.request_id === focusRequestId && \{ borderColor: colors\.primary, borderWidth: 2 \}/);
+    expect(dash).toMatch(/o\.request_id === focusRequestId && \{ borderColor: colors\.primaryBorder, borderWidth: 2 \}/);
   });
   test('the dashboard scrolls the focus line (right above the outlined card) into view once per request, after the list loads', () => {
     expect(dash).toMatch(/<View ref=\{focusPanelRef\} collapsable=\{false\}/);

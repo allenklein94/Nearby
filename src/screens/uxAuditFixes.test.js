@@ -36,16 +36,16 @@ describe('keyboard: sheets and Modals (offset 0)', () => {
   });
 });
 
-test('primary CTAs are coral with white text, never the category colour', () => {
+test('primary CTAs are coral with dark text (onPrimary, owner Option B 2026-12-05), never the category colour', () => {
   for (const p of ['screens/CreateCommunityScreen.js', 'screens/EditCommunityScreen.js']) {
     expect(read(p)).not.toMatch(/styles\.button, selectedStyle/);
   }
   const attending = read('components/GatheringAttendingSection.js');
   expect(attending).not.toMatch(/growthAction, \{ backgroundColor: categoryStyle\.color \}/);
   expect(attending).not.toMatch(/iAmOnMyWay \? colors\.surface : categoryStyle\.color/);
-  expect(attending).toMatch(/growthActionText: \{ color: '#fff'/);
-  expect(attending).toMatch(/bigButtonText: \{ color: '#fff'/);
-  expect(read('screens/GatheringDetailScreen.js')).toMatch(/joinButtonText: \{ color: '#fff'/);
+  expect(attending).toMatch(/growthActionText: \{ color: colors\.onPrimary/);
+  expect(attending).toMatch(/bigButtonText: \{ color: colors\.onPrimary/);
+  expect(read('screens/GatheringDetailScreen.js')).toMatch(/joinButtonText: \{ color: colors\.onPrimary/);
 });
 
 test('no content under a transparent header', () => {
