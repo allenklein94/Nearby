@@ -38,14 +38,18 @@ function functionNames() {
   return fs.readdirSync(dir).filter((n) => !n.startsWith('_') && fs.existsSync(path.join(dir, n, 'index.ts')));
 }
 
+// A call by name (functionUrl('x'), invoke('x'), /functions/v1/x) or, in a file that builds function URLs from a variable
+// (e.g. stripeConnect.js's callFunction(name)), any quoted function name: a dynamic call must never hide a website function.
 function callsIn(text, names) {
-  return names.filter((n) => new RegExp(`functionUrl\\(\\s*['"\`]${n}['"\`]|functions/v1/${n}\\b|invoke\\(\\s*['"\`]${n}['"\`]`).test(text));
+  const dynamic = /functionUrl\(\s*[A-Za-z_$]|invoke\(\s*[A-Za-z_$]/.test(text);
+  return names.filter((n) => new RegExp(`functionUrl\\(\\s*['"\`]${n}['"\`]|functions/v1/${n}\\b|invoke\\(\\s*['"\`]${n}['"\`]`).test(text)
+    || (dynamic && new RegExp(`['"\`]${n}['"\`]`).test(text)));
 }
 
 function websiteFunctions() {
   const names = functionNames();
   const files = reachableFiles(path.join(ROOT, 'App.web.js'));
-  const app = callsIn(files.map((f) => fs.readFileSync(f, 'utf8')).join('\n'), names);
+  const app = [...new Set(files.flatMap((f) => callsIn(fs.readFileSync(f, 'utf8'), names)))];
   const docsDir = path.join(ROOT, 'docs');
   const pages = fs.readdirSync(docsDir).filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(docsDir, f), 'utf8')).join('\n');
   const page = callsIn(pages, names);
