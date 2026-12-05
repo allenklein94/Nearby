@@ -75,7 +75,7 @@ function UpdateRequired({ snap }) {
           <Text style={[styles.body, { color: colors.textSecondary }]}>{t('ui.appUpdate.noLink')}</Text>
         )}
         {web ? null : (
-          <Pressable onPress={check} disabled={snap.checking} accessibilityRole="button" style={styles.secondary}
+          <Pressable onPress={check} disabled={snap.checking} accessibilityRole="button" style={({ pressed }) => [styles.secondary, pressedStyle(pressed, snap.checking)]}
             accessibilityState={{ busy: !!snap.checking, disabled: !!snap.checking }}>
             <Text style={[styles.secondaryText, { color: colors.primaryText }]}>
               {snap.checking ? t('ui.appUpdate.checking') : t('ui.appUpdate.checkAgain')}
@@ -102,13 +102,13 @@ function OptionalUpdateNotice({ url }) {
         accessibilityLiveRegion="polite">
         <Text style={[styles.noticeText, { color: colors.textPrimary }]}>{t('ui.appUpdate.optionalTitle')}</Text>
         {web || url ? (
-          <Pressable onPress={() => openUpdate(url)} accessibilityRole="button" hitSlop={8} style={styles.noticeAction}>
+          <Pressable onPress={() => openUpdate(url)} accessibilityRole="button" hitSlop={8} style={({ pressed }) => [styles.noticeAction, pressedStyle(pressed)]}>
             <Text style={[styles.noticeActionText, { color: colors.primaryText }]}>
               {web ? t('ui.appUpdate.reloadButton') : t('ui.appUpdate.optionalUpdate')}
             </Text>
           </Pressable>
         ) : null}
-        <Pressable onPress={dismissOptionalUpdate} accessibilityRole="button" hitSlop={8} style={styles.noticeAction}
+        <Pressable onPress={dismissOptionalUpdate} accessibilityRole="button" hitSlop={8} style={({ pressed }) => [styles.noticeAction, pressedStyle(pressed)]}
           accessibilityLabel={t('ui.appUpdate.notNowA11y')}>
           <Text style={[styles.noticeActionText, { color: colors.textSecondary }]}>{t('ui.appUpdate.notNow')}</Text>
         </Pressable>

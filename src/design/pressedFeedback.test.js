@@ -50,4 +50,22 @@ describe('pressed feedback (PRESSED_OPACITY)', () => {
     walk(path.join(ROOT, 'src'));
     expect(bad).toEqual([]);
   });
+
+  test('every tappable Pressable shows the pressed look (pressedStyle) or its own press animation (onPressIn)', () => {
+    const bad = [];
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (p.endsWith('.js') && !p.includes('.test.')) {
+          const s = read(p);
+          for (const m of s.matchAll(/<Pressable\b([\s\S]*?)<\/Pressable>/g)) {
+            if (/onPress=/.test(m[1]) && !/pressedStyle\(|onPressIn=/.test(m[1])) bad.push(`${path.relative(ROOT, p)}:${s.slice(0, m.index).split('\n').length}`);
+          }
+        }
+      }
+    };
+    walk(path.join(ROOT, 'src'));
+    expect(bad).toEqual([]); // 2026-12-05: AppUpdateGate's Check again / notice actions had no pressed feedback at all
+  });
 });
