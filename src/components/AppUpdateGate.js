@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 // React Native's own SafeAreaView: the gate sits OUTSIDE the app's SafeAreaProvider, so it must not depend on one.
 import { AppState, Image, Linking, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { pressedStyle } from '../constants/buttonStates';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase, ENVIRONMENT, readAppVersionPolicy } from '../services/supabase';
@@ -67,7 +68,7 @@ function UpdateRequired({ snap }) {
         </Text>
         {web || url ? (
           <Pressable onPress={() => openUpdate(url)} accessibilityRole="button"
-            style={({ pressed }) => [styles.primary, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}>
+            style={({ pressed }) => [styles.primary, { backgroundColor: colors.primary, ...pressedStyle(pressed) }]}>
             <Text style={styles.primaryText}>{web ? t('ui.appUpdate.reloadButton') : t('ui.appUpdate.updateButton')}</Text>
           </Pressable>
         ) : (

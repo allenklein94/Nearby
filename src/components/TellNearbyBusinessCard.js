@@ -14,7 +14,7 @@ import SettingConflictNotice from './SettingConflictNotice';
 import { useSettingConflicts } from '../hooks/useSettingConflicts';
 import { checkBusinessSettingConflicts } from '../services/brandOffers';
 import { conflictMessages } from '../utils/settingConflicts';
-import { disabledButtonStyle } from '../constants/buttonStates';
+import { PRIMARY_BUTTON, disabledButtonStyle } from '../constants/buttonStates';
 
 // "Tell Nearby about your business": the owner describes the business in a sentence or two, Nearby reads it back as
 // chips, and "Yes, continue" saves it through the existing setters. AI suggests, the owner confirms; nothing is saved
@@ -249,7 +249,9 @@ const getStyles = (colors) => StyleSheet.create({
   title: { ...typography.title, color: colors.textPrimary },
   helper: { color: colors.textSecondary, fontSize: 13, marginTop: spacing.xs, marginBottom: spacing.sm },
   input: { minHeight: 72, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, color: colors.textPrimary, textAlignVertical: 'top' },
-  primary: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
+  // The shared block CTA (2026-12-05): same pill + height as every primary button; width = webControlStyle (480 on a wide
+  // window, left-aligned with the box; full width on a phone or narrow window).
+  primary: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, marginTop: spacing.sm },
   primaryText: { color: colors.onPrimary, fontWeight: '600', fontSize: 14 },
   secondary: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, alignItems: 'center', marginTop: spacing.sm, marginLeft: spacing.sm },
   secondaryText: { color: colors.textPrimary, fontSize: 14, fontWeight: '600' },

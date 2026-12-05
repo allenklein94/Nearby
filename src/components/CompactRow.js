@@ -40,7 +40,6 @@ export default function CompactRow({
       testID={testID}
       style={[styles.row, divider && styles.divider, style]}
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityLabel={accessibilityLabel ?? [title, meta].filter(Boolean).join(', ')}
       accessibilityRole="button"
       accessibilityState={accessibilityState}

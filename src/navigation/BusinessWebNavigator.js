@@ -73,7 +73,7 @@ export default function BusinessWebNavigator() {
   }, [navRef]);
   const onNavState = (state) => historySync.current?.onIndex(rootStackIndex(state));
   // A form screen: the same header, the form column capped at a readable width (utils/webLayout.js webFormFrameStyle).
-  const formPage = (title) => ({ ...webPageOptions(title), contentStyle: { ...webFormFrameStyle(true), backgroundColor: colors.background } });
+  const formPage = (title) => ({ ...webPageOptions(title, undefined, { form: true }), contentStyle: { ...webFormFrameStyle(true), backgroundColor: colors.background } });
 
   if (loading || (session && profileLoading)) return null;
 

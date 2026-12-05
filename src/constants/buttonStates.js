@@ -17,3 +17,13 @@ export const PRIMARY_BUTTON = {
   alignItems: 'center',
   justifyContent: 'center',
 };
+
+// One pressed look for every tap target, app + website (owner, 2026-12-05): the control fades to PRESSED_OPACITY while held:
+// visible feedback that keeps its label readable (a coral button's dark label stays >= 4.5:1 pressed, light and dark;
+// design/coralContrast.test.js). The defaults of React Native's and react-native-web's TouchableOpacity are patched to this
+// value (patches/, guard design/pressedFeedback.test.js), so a TouchableOpacity needs no activeOpacity prop; a Pressable
+// uses pressedStyle().
+export const PRESSED_OPACITY = 0.85;
+export function pressedStyle(pressed, disabled = false) {
+  return pressed && !disabled ? { opacity: PRESSED_OPACITY } : null;
+}

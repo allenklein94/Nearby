@@ -3,6 +3,7 @@
 // only here) in a bounded scroll, then Send Offer. No new screen, step or string; no motion (the panel simply opens/closes).
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Keyboard, Platform, useWindowDimensions } from 'react-native';
+import { pressedStyle } from '../constants/buttonStates';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { spacing, radius } from '../theme';
@@ -34,7 +35,7 @@ export default function OfferPreviewDock({ hasPreview, label, summary, sendButto
         <Pressable
           testID="offer-preview-toggle"
           onPress={() => setExpanded((v) => !v)}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: spacing.sm }, pressed ? { opacity: 0.7 } : null]}
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: spacing.sm }, pressedStyle(pressed)]}
           accessibilityRole="button"
           accessibilityLabel={summary ? `${label}: ${summary}` : label}
           accessibilityState={{ expanded: state.showPanel }}

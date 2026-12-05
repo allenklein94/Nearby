@@ -6,6 +6,7 @@
 // Not for rows that hold another button (a move arrow, a "reset" link): those keep a plain Switch.
 import React from 'react';
 import { Pressable, Switch, View } from 'react-native';
+import { pressedStyle } from '../constants/buttonStates';
 import { useTheme } from '../context/ThemeContext';
 import { toggleRowA11y } from '../utils/toggleRow';
 
@@ -15,7 +16,7 @@ export default function ToggleRow({ value, onValueChange, disabled = false, styl
   return (
     <Pressable
       testID={testID}
-      style={({ pressed }) => [style, pressed && !disabled ? { opacity: 0.7 } : null]}
+      style={({ pressed }) => [style, pressedStyle(pressed, disabled)]}
       onPress={() => { if (!disabled) onValueChange?.(!on); }}
       disabled={disabled}
       hitSlop={4}

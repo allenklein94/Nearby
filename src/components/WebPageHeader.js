@@ -7,14 +7,16 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { spacing } from '../theme';
-import { webFrameStyle, WEB_HEADER_HEIGHT } from '../utils/webLayout';
+import { webFrameStyle, webFormFrameStyle, WEB_HEADER_HEIGHT } from '../utils/webLayout';
 
-export default function WebPageHeader({ title, canGoBack, onBack, right }) {
+export default function WebPageHeader({ title, canGoBack, onBack, right, form = false }) {
   const { colors } = useTheme();
   const { t } = useLanguage();
   return (
     <View style={[styles.bar, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-      <View style={[styles.inner, webFrameStyle(true)]}>
+      {/* The header's column = its page's column (2026-12-05: on form screens Back + title sat on the 1040 px column while the
+          form was the centred 680 px one). */}
+      <View style={[styles.inner, form ? webFormFrameStyle(true) : webFrameStyle(true)]}>
         {canGoBack ? (
           <TouchableOpacity onPress={onBack} style={styles.back} accessibilityRole="button" accessibilityLabel={t('ui.onboarding.backA11y')}>
             <Text style={[styles.backText, { color: colors.textPrimary }]}>{t('ui.onboarding.back')}</Text>
@@ -28,8 +30,8 @@ export default function WebPageHeader({ title, canGoBack, onBack, right }) {
 }
 
 // Navigator options for one website screen: this header, the given title (a screen's setOptions title wins) and an
-// optional right-side control.
-export function webPageOptions(title, right) {
+// optional right-side control. `form`: the screen is a form (webFormFrameStyle), so the header uses the same column.
+export function webPageOptions(title, right, { form = false } = {}) {
   return {
     headerShown: true,
     header: ({ navigation, options, back }) => (
@@ -37,6 +39,7 @@ export function webPageOptions(title, right) {
         title={typeof options.headerTitle === 'string' ? options.headerTitle : (options.title ?? title)}
         canGoBack={!!back}
         onBack={() => navigation.goBack()}
+        form={form}
         // A screen's own setOptions({ headerRight }) (Conversation, CommunityChat, ViewProfile) still shows.
         right={right ? right() : (options.headerRight ? options.headerRight({ canGoBack: !!back }) : null)}
       />

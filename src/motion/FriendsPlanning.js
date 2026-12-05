@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { pressedStyle } from '../constants/buttonStates';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { spacing } from '../theme';
@@ -62,7 +63,7 @@ export default function FriendsPlanning({ people, photoUrls = {}, text, textStyl
         >
           <Pressable
             onPress={() => onOpen?.(p)}
-            style={({ pressed }) => [styles.chip, { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
+            style={({ pressed }) => [styles.chip, { backgroundColor: colors.surface, borderColor: colors.border, ...pressedStyle(pressed) }]}
             accessibilityRole="button"
             accessibilityLabel={p.title}
           >
