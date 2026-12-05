@@ -44,9 +44,10 @@ offer button, shared playlist), Discovery's Notice button, the gathering's "Look
 
 | Check | Result |
 |---|---|
-| Jest, full | 661/662 suites before the fixes (the 1 = a test not yet updated for decision 1's header change); after: see section 6 |
-| Design guards (`src/design`) | 59/59 |
-| Website browser sweeps on staging (local export, read-only) | see section 6 |
+| Jest, full (00c98f42e = app code 4d30af64c) | **662/662 suites, 9,019/9,019 tests** (before: 1 failure = `webLayout.test.js` not yet updated for decision 1, fixed) |
+| iOS bundle export (same commit) | clean |
+| Website on real staging, local staging export of 4d30af64c, read-only, signed in as fixture owner W | t11 sweep **98/98** (Chromium + WebKit, light + dark: appearance, contrast of every visible text on all 5 tabs + form screens, widths, keyboard, Back); t12 button states **24/24** (every coral control at rest / hover / held / focus); no request reached production, no token outside Supabase. Logs `/workspaces/.nearby-verify/web-stg-1204b/run/t11_dec05.log`, `t12_dec05.log` |
+| Note on the export's safety line "PRODUCTION REF FOUND" | expected: `src/config/environments.js` holds production's ref on purpose so a staging build can refuse it (since 2026-11-15); the runs' network check is the real guard and passed |
 
 ## 3. Next iPhone build (NOT started: owner approval + owner runs EAS)
 
@@ -88,6 +89,21 @@ Nothing executed. Additions to that plan:
   owner decides after a STOP. Data-losing rollbacks named there (0416 evidence guard, 0423 contact rows, 0430 who-confirmed)
   need their own approval + export first.
 
-## 5. Manual actions (owner) and what is blocked
+## 5. Manual actions (owner), free
+1. **Staging sign-in code before 2026-12-09:** temporary scoped token (`STAGING_SETUP_CHECKLIST_2026-12-05.md` walkthrough A);
+   Claude then renews to 2026-12-19 and you delete the token.
+2. **Review the next-build contents (section 3)** and say when to build; you run `eas build` (production) and, if wanted,
+   `eas build --profile staging`.
+3. **Optional, free to create:** the Google Maps staging key (walkthrough D: an API key restricted to the staging bundle id).
+   Google needs a billing account on the project; per Google's published pricing the iOS map display itself is not charged,
+   address search (Places / Geocoding) is: check the console's pricing before enabling those two.
 
-See the consolidated report at the end of this session (also section 7 below once filled).
+## 6. Blocked by missing credentials (no spending yet, by the owner's choice)
+| Blocked | Needs |
+|---|---|
+| Website saves that pass screening: send an offer, post availability, profile text, Host a Gathering (B1 personal vs business, B3 one Publish = one gathering, end to end through the website), AI assistant, Tell Nearby | Anthropic staging key (billing on the new organization) |
+| Memory photos (0444) approval end to end; profile/logo photo moderation; Comprehend text check | AWS staging moderation user |
+| M5 outage + recovery alerts end to end | both keys |
+| Map screens in the staging app | Google Maps staging key + a staging build |
+B1 and B3 are already proven in the database (journeys + real PostgREST on staging, 2026-12-04: 14/14); only the website's
+end-to-end path waits for screening.
