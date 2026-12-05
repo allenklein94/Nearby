@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, Alert } from 'react-native';
 import { installReducedMotionPolicy } from './src/motion/motionPolicy';
@@ -27,7 +27,17 @@ installWebAlert(Alert);
 // AuthProvider/ThemeProvider/LanguageProvider (pure JS/AsyncStorage, no
 // native deps) and every screen underneath are reused verbatim.
 function StatusBarWithTheme() {
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
+  // F5 follow-up: the page itself (html/body) takes the theme's background, so scrolling past the edge (Safari's
+  // rubber-band) and the browser's own controls never show white behind a dark page; color-scheme tells the browser.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    for (const el of [document.documentElement, document.body]) {
+      if (!el) continue;
+      el.style.backgroundColor = colors.background;
+      el.style.colorScheme = isDark ? 'dark' : 'light';
+    }
+  }, [isDark, colors.background]);
   return <StatusBar style={isDark ? 'light' : 'dark'} />;
 }
 
