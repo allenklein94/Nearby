@@ -49,7 +49,10 @@ offer button, shared playlist), Discovery's Notice button, the gathering's "Look
 | Website on real staging, local staging export of 4d30af64c, read-only, signed in as fixture owner W | t11 sweep **98/98** (Chromium + WebKit, light + dark: appearance, contrast of every visible text on all 5 tabs + form screens, widths, keyboard, Back); t12 button states **24/24** (every coral control at rest / hover / held / focus); no request reached production, no token outside Supabase. Logs `/workspaces/.nearby-verify/web-stg-1204b/run/t11_dec05.log`, `t12_dec05.log` |
 | Note on the export's safety line "PRODUCTION REF FOUND" | expected: `src/config/environments.js` holds production's ref on purpose so a staging build can refuse it (since 2026-11-15); the runs' network check is the real guard and passed |
 
-## 3. Next iPhone build (NOT started: owner approval + owner runs EAS)
+## 3. Build 90: proposed contents, one consolidated build (NOT started: owner approval + owner runs EAS)
+
+Owner (2026-12-05): everything newly approved goes into ONE build, no single-fix builds. Build 90 = `post-b89/website-fixes`
+HEAD at the time of approval; nothing below is in Build 89 except D1-D8 (see the note after the list).
 
 Build 89 (`build-89-rc1-2026-11-30`, b6a882e69) is uploaded for internal TestFlight. The next build = `post-b89/website-fixes`
 HEAD. App changes since Build 89 (all client-side, no new native module; two JS patches applied by patch-package at install):
@@ -63,6 +66,13 @@ HEAD. App changes since Build 89 (all client-side, no new native module; two JS 
   audit's confirmed instances in the consumer app and Business Mode, one shared rule `utils/loadParts.js` + `LoadNotice`.
   Client only; also reaches the business website on its next export.
 - Edge functions (server, deployed separately, NOT part of the build): F1's browser-access rule (19 functions; on staging only)
+
+**D1-D8 (design round 3) are already in Build 89** (commit 4c175620b is an ancestor of b6a882e69), so Build 90 changes
+nothing there unless your review of the gallery (https://claude.ai/artifact/4cGZzk5p3b7DtiJZXknwT1, rendered 2026-12-05 from
+c8ade57c9 = this branch with the failed-read fixes) asks for a change; any such change goes into Build 90 too.
+**Still open and would join Build 90 if approved before it starts:** your D1-D8 verdict (esp. D7); the Business Home empty-line
+wording ("Views, followers and redemptions…": Nearby has no views or followers, item 77; proposal only). Nothing else is queued.
+**Not part of the build (server, separate approvals):** F1's 19 edge functions on production, migrations 0350+, website publish.
 
 Branch audit (2026-12-05): every other branch's app change is already in this candidate, in the same or a newer form
 (`business-web-only`, `offer-preview-dock`, `integ/build-88`, `release/website-option-a-src`, the Friends swipe fix 0433;
@@ -123,7 +133,7 @@ end-to-end path waits for screening.
 | W4b refresh keeps the tab (2 of 28) | never built | **Fixed** (F2). |
 | UX audit: 5 failed reads shown as "nothing" (friend requests, host join requests, community gatherings, invite sheet friends, Interested row) | PROPOSED 2026-11-21 | **APPROVED + FIXED 2026-12-05** (section 9), with the same defect fixed in 15 more places. |
 | UX plan areas (Discover clutter, long interest lists, business-profile editing, Settings, Quick Picks) | after Tier 1 phone evidence | Unchanged: waits for the phone session, by your 2026-11-21 decision. |
-| Visual gallery D1-D8 (round 3) | VISUAL APPROVAL PENDING | Still yours to approve; nothing to build. |
+| Visual gallery D1-D8 (round 3) | VISUAL APPROVAL PENDING | Re-rendered 2026-12-05 from this branch, before/after per decision with recommendations: https://claude.ai/artifact/4cGZzk5p3b7DtiJZXknwT1 (before = main 64c8e492, 28 Nov; D1-D8 are already in Build 89). Still yours to approve; nothing to build unless you ask for a change. |
 
 ## 8. Navigation review (consumer + Business Mode), what was actually checked
 No device, so this is code + automated only: the full Jest run above includes `pushNavigationContract.test.js` (every push type

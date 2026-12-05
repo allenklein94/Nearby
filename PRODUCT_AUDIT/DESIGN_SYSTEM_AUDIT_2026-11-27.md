@@ -86,3 +86,11 @@ Limits: fixture data on react-native-web (fonts, shadows, safe areas, native hea
   GatheringDetail hero is blank (no photo in the fixture), and the business screens show an empty business.
 - **Observed, left for your review (no change without a decision):** Business Home's empty line says "Views, followers and redemptions…" (Nearby has
   no view counts or followers, item 77): wording proposal only if you want it changed.
+
+## 6. Round 6 (2026-12-05): gallery re-rendered for review
+Owner asked to review D1-D8 now. Re-rendered 29 variants x light/dark from `post-b89/website-fixes` c8ade57c9 (D1-D8 + Option B
+coral + failed-read fixes) beside main 64c8e492 (28 Nov, before D1-D8); published as one page per decision with status and
+recommendation: https://claude.ai/artifact/4cGZzk5p3b7DtiJZXknwT1 (files /workspaces/.nearby-verify/v-gallery-1205/site).
+Correction: earlier notes said D1-D8 had not reached a phone build; they are in Build 89 (b6a882e69, internal TestFlight).
+Recommendation unchanged: approve D1-D6 + D8; look hardest at D7 (built from a written spec, no mockup). Status: VISUAL
+APPROVAL PENDING; not reviewed on an iPhone.
