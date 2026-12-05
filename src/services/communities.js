@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 import { searchScope } from '../constants/categoryTree';
 import { filterToMyFriends } from './friends';
@@ -429,16 +430,13 @@ export async function updateCommunityArea(communityId, { city, region, label, la
   if (error) throw error;
 }
 
-export async function getCommunityGatherings(communityId) {
+export async function getCommunityGatherings(communityId, opts = {}) {
   const { data, error } = await supabase
     .from('gatherings')
     .select('id, title, description, interest_tag, scheduled_at, duration_minutes, host_id')
     .eq('community_id', communityId)
     .order('scheduled_at', { ascending: true });
 
-  if (error) {
-    console.error('getCommunityGatherings error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getCommunityGatherings', opts);
   return data ?? [];
 }

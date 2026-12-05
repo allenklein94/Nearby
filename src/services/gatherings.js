@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { writeWithOptionalColumns, isMissingColumnError } from '../utils/optionalProfileColumns';
 import { relatedHobbyFor } from '../constants/hobbyRelations';
 import { completedPlanFor } from '../utils/gatheringCompletion';
@@ -576,7 +577,7 @@ export async function getMyInterestedGatheringIds() {
 }
 
 // Upcoming gatherings the caller marked Interested and has not (yet) joined.
-export async function getMyInterestedGatherings() {
+export async function getMyInterestedGatherings(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
   if (!userId) return [];
@@ -584,10 +585,7 @@ export async function getMyInterestedGatherings() {
     .from('gathering_interested')
     .select('created_at, gatherings(id, title, description, interest_tag, scheduled_at, duration_minutes, show_on_map, host_id, hosting_partner_id)')
     .eq('user_id', userId);
-  if (error) {
-    console.error('getMyInterestedGatherings error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyInterestedGatherings', opts);
   const now = new Date();
   return (data ?? [])
     .map((row) => row.gatherings)
@@ -701,13 +699,15 @@ export async function expressInterest(gatheringId) {
 
 // Host-only read of one gathering's join requests + attendees (same
 // gathering_interest rows the Gatherings hosting list reads, minus blocked users).
-export async function getGatheringRequestsForHost(gatheringId) {
+// opts.strict: a failed read (incl. either blocks read, which would otherwise let a blocked person into the list) throws.
+export async function getGatheringRequestsForHost(gatheringId, opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
-  const [{ data: blockedByMe }, { data: blockedMe }] = await Promise.all([
+  const [{ data: blockedByMe, error: blockErrA }, { data: blockedMe, error: blockErrB }] = await Promise.all([
     supabase.from('blocks').select('blocked_id').eq('blocker_id', userId),
     supabase.from('blocks').select('blocker_id').eq('blocked_id', userId),
   ]);
+  if (opts.strict && (blockErrA || blockErrB)) readFailure(blockErrA || blockErrB, 'getGatheringRequestsForHost blocks', opts);
   const excluded = new Set([
     ...(blockedByMe ?? []).map((b) => b.blocked_id),
     ...(blockedMe ?? []).map((b) => b.blocker_id),
@@ -716,10 +716,7 @@ export async function getGatheringRequestsForHost(gatheringId) {
     .from('gathering_interest')
     .select('id, user_id, status, profiles(display_name)')
     .eq('gathering_id', gatheringId);
-  if (error) {
-    console.error('getGatheringRequestsForHost error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getGatheringRequestsForHost', opts);
   return (data ?? []).filter((i) => !excluded.has(i.user_id));
 }
 
@@ -871,7 +868,7 @@ export async function getUpcomingReminders() {
   return [...attendingItems, ...hostingItems].sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
 }
 
-export async function getAllPendingRequests() {
+export async function getAllPendingRequests(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return [];
@@ -883,10 +880,7 @@ export async function getAllPendingRequests() {
     .eq('gatherings.host_id', myId)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getAllPendingRequests error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getAllPendingRequests', opts);
   return data ?? [];
 }
 

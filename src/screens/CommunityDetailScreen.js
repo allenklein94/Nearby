@@ -23,6 +23,8 @@ import AcceptedBusinessOfferCard from '../components/AcceptedBusinessOfferCard';
 import { bookedPartySize } from '../utils/acceptedBooking';
 import InviteFriendsModal from '../components/InviteFriendsModal';
 import LoadErrorState from '../components/LoadErrorState';
+import LoadNotice from '../components/LoadNotice';
+import { singleLoadNotice } from '../utils/homeLoadNotice';
 import { useTheme } from '../context/ThemeContext';
 import { spacing, radius, typography } from '../theme';
 import { getUserLocation } from '../services/userLocation';
@@ -63,6 +65,8 @@ export default function CommunityDetailScreen({ route, navigation }) {
   const [reporting, setReporting] = useState(false);
   const [memberCount, setMemberCount] = useState(null); // null = not known (never shown as 0)
   const [gatherings, setGatherings] = useState([]);
+  // utils/loadParts.js: a failed gatherings read keeps the list it showed and says so; never "no upcoming gatherings".
+  const [gatheringsFailed, setGatheringsFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   // Item 139: the object was deleted or is no longer visible (often opened from a push or link): say so, never retry.
@@ -111,7 +115,7 @@ export default function CommunityDetailScreen({ route, navigation }) {
         supabase.auth.getSession(),
         getMyCommunities(),
         getCommunityMemberCount(communityId),
-        getCommunityGatherings(communityId),
+        getCommunityGatherings(communityId, { strict: true }).then((list) => ({ ok: true, list }), () => ({ ok: false })),
         getCommunityMembers(communityId),
         Promise.all([getCommunityOffers(communityId), getMyRedemptionRows().catch(() => [])]),
       ]);
@@ -125,7 +129,8 @@ export default function CommunityDetailScreen({ route, navigation }) {
       setIsCreator(data?.creator_id === myId);
       setIsMember(mine.some((c) => c.id === communityId));
       setMemberCount(count);
-      setGatherings(upcoming.filter((g) => isGatheringUpcoming(g)));
+      setGatheringsFailed(!upcoming.ok);
+      if (upcoming.ok) setGatherings(upcoming.list.filter((g) => isGatheringUpcoming(g)));
       setMembers(memberList);
       setOffers(communityOffers);
       setMyRedemptions(redemptionsByOffer(myRedemptions));
@@ -793,8 +798,13 @@ export default function CommunityDetailScreen({ route, navigation }) {
         {gatherings.length === 0 && (
           <>
             <Text style={styles.sectionHeader}>{t('ui.community.upcomingGatherings')}</Text>
-            <EmptyCopy id="community_calendar" />
+            {gatheringsFailed
+              ? <LoadNotice text={singleLoadNotice('communityGatherings')} onRetry={load} />
+              : <EmptyCopy id="community_calendar" />}
           </>
+        )}
+        {gatherings.length > 0 && gatheringsFailed && (
+          <LoadNotice text={singleLoadNotice('communityGatherings')} onRetry={load} />
         )}
         {gatherings.length > 0 && (
           <>

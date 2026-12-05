@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 import { restrictionRefusal } from '../utils/accountRestrictions';
 
@@ -71,12 +72,9 @@ export async function getMutualFriends(otherUserId) {
   return data ?? [];
 }
 
-export async function getSuggestedFriends() {
+export async function getSuggestedFriends(opts = {}) {
   const { data, error } = await supabase.rpc('get_suggested_friends');
-  if (error) {
-    console.error('getSuggestedFriends error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getSuggestedFriends', opts);
   return data ?? [];
 }
 
@@ -120,7 +118,8 @@ export async function respondToFriendRequest(friendshipId, accept) {
   if (error) throw error;
 }
 
-export async function getMyFriends() {
+// opts.strict (utils/loadParts.js): a failed read throws instead of returning [] (never shown as "no friends").
+export async function getMyFriends(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return [];
@@ -131,10 +130,7 @@ export async function getMyFriends() {
     .eq('status', 'accepted')
     .or(`user_a.eq.${myId},user_b.eq.${myId}`);
 
-  if (error) {
-    console.error('getMyFriends error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyFriends', opts);
 
   return (data ?? []).map((row) => {
     const friend = row.user_a === myId ? row.b : row.a;
@@ -142,7 +138,7 @@ export async function getMyFriends() {
   });
 }
 
-export async function getPendingFriendRequests() {
+export async function getPendingFriendRequests(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return [];
@@ -154,10 +150,7 @@ export async function getPendingFriendRequests() {
     .neq('requested_by', myId)
     .or(`user_a.eq.${myId},user_b.eq.${myId}`);
 
-  if (error) {
-    console.error('getPendingFriendRequests error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getPendingFriendRequests', opts);
 
   return (data ?? []).map((row) => {
     const requester = row.user_a === myId ? row.b : row.a;

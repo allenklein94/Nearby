@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 import { throwSingleError } from '../utils/notFound';
 
@@ -59,17 +60,18 @@ export async function getMyGroupPlans() {
 // explicit per-participant consent) had no path into Activity's own
 // "Needs Your Attention" cluster, the exact place every other pending
 // invite/request in this app already surfaces.
-export async function getMyPendingGroupPlanInvites() {
+export async function getMyPendingGroupPlanInvites(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return [];
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('group_plan_participants')
     .select('proposal_id, group_plan_proposals!inner(status, category, profiles!group_plan_proposals_initiator_id_fkey(display_name))')
     .eq('user_id', myId)
     .eq('status', 'invited')
     .eq('group_plan_proposals.status', 'pending');
+  if (error) return readFailure(error, 'getMyPendingGroupPlanInvites', opts);
 
   return (data ?? []).map((row) => ({
     proposalId: row.proposal_id,

@@ -18,6 +18,8 @@ import { getGatheringMemoryCounts } from '../services/stories';
 import { getRequestReplyStatuses } from '../services/businessFulfillment';
 import { placeStatusLine } from '../utils/planCompletion';
 import LoadErrorState from '../components/LoadErrorState';
+import LoadNotice from '../components/LoadNotice';
+import { plansLoadNotice } from '../utils/homeLoadNotice';
 import { useTheme } from '../context/ThemeContext';
 import { spacing, radius, typography } from '../theme';
 
@@ -73,7 +75,17 @@ export default function PlansScreen({ navigation, route }) {
   const [requestReplyStatus, setRequestReplyStatus] = useState({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  // utils/loadParts.js: the Interested row is its own part; a failed read keeps the row as it was and is named in a notice
+  // (never a silently missing row).
+  const [loadFailures, setLoadFailures] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
+
+  // The Interested read never fails the whole screen: it answers { ok, list } and only a loaded list replaces the row.
+  const settleInterested = () => getMyInterestedGatherings({ strict: true }).then((list) => ({ ok: true, list }), () => ({ ok: false }));
+  const applyInterested = (r) => {
+    setLoadFailures(r.ok ? [] : ['interested']);
+    if (r.ok) setInterestedList(r.list);
+  };
 
   const load = useCallback(async () => {
     try {
@@ -84,10 +96,10 @@ export default function PlansScreen({ navigation, route }) {
         getMyStandaloneBusinessRequestPlans(),
         getMyDateProposalPlans(),
         getMyExperiencePlans(),
-        getMyInterestedGatherings(),
+        settleInterested(),
       ]);
       getSharedExperiencePlans().then(setSharedNights).catch(() => {});
-      setInterestedList(interestedData);
+      applyInterested(interestedData);
       setAttending(attendingData);
       setHosting(hostingData);
       setGroupPlans(groupPlanData);
@@ -113,10 +125,10 @@ export default function PlansScreen({ navigation, route }) {
             getMyGroupPlans(),
             getMyStandaloneBusinessRequestPlans(),
             getMyDateProposalPlans(),
-            getMyInterestedGatherings(),
+            settleInterested(),
           ]);
           if (cancelled) return;
-          setInterestedList(interestedData);
+          applyInterested(interestedData);
           setAttending(attendingData);
           setHosting(hostingData);
           setGroupPlans(groupPlanData);
@@ -295,7 +307,8 @@ export default function PlansScreen({ navigation, route }) {
           keyExtractor={(row) => `${row.type}-${row.key}`}
           contentContainerStyle={{ padding: spacing.lg }}
           refreshControl={<PullToRefresh refreshing={refreshing} onRefresh={onRefresh} />}
-          ListEmptyComponent={
+          ListHeaderComponent={loadFailures.length > 0 ? <LoadNotice text={plansLoadNotice(loadFailures)} onRetry={load} /> : null}
+          ListEmptyComponent={(tab === 'upcoming' && loadFailures.includes('interested')) ? null : (
             <FadeInState opportunity style={styles.emptyState}>
               <EmptyCopy id={emptyId} />
               {/* Item 56 ("no dead ends"): a real next action per tab
@@ -312,7 +325,7 @@ export default function PlansScreen({ navigation, route }) {
                 )}
               </View>
             </FadeInState>
-          }
+          )}
           renderItem={({ item }) => {
             if (item.type === 'header') {
               return <Text style={styles.sectionHeader}>{item.label}</Text>;

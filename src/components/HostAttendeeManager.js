@@ -9,6 +9,8 @@ import { spacing, radius } from '../theme';
 import { pendingReview, applyDecision, moderationActions } from '../utils/hostCommandCenter';
 import { blockAndUnmatch } from '../services/blockedUsers';
 import ReportBlockModal from './ReportBlockModal';
+import LoadNotice from './LoadNotice';
+import { singleLoadNotice } from '../utils/homeLoadNotice';
 
 // Host-only: approve/decline join requests and remove attendees, inline on
 // GatheringDetail (the one place everything about a gathering is managed).
@@ -21,6 +23,9 @@ export default function HostAttendeeManager({ gatheringId, onChanged, expanded =
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const [rows, setRows] = useState(null);
+  // utils/loadParts.js: a failed read keeps the rows already shown and says so; never "no join requests" (a host who
+  // sees none never approves anyone).
+  const [loadFailed, setLoadFailed] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   // Moderation (item 146): which person's More menu is open, and who is being reported. Only inside Manage attendees.
   const [menuFor, setMenuFor] = useState(null);
@@ -31,8 +36,17 @@ export default function HostAttendeeManager({ gatheringId, onChanged, expanded =
   const loadSeq = useRef(0);
   const load = useCallback(async () => {
     const seq = ++loadSeq.current;
-    const next = await getGatheringRequestsForHost(gatheringId);
-    if (seq === loadSeq.current) setRows(next);
+    let next;
+    try {
+      next = await getGatheringRequestsForHost(gatheringId, { strict: true });
+    } catch (e) {
+      if (seq === loadSeq.current) setLoadFailed(true);
+      return;
+    }
+    if (seq === loadSeq.current) {
+      setLoadFailed(false);
+      setRows(next);
+    }
   }, [gatheringId]);
 
   useEffect(() => {
@@ -192,10 +206,12 @@ export default function HostAttendeeManager({ gatheringId, onChanged, expanded =
   );
 
   // Collapsed (default): the one Review row; tapping it opens the requests in place. No pending request = nothing.
+  const failedNotice = loadFailed ? <LoadNotice text={singleLoadNotice('joinRequests')} onRetry={load} /> : null;
   if (!expanded) {
-    if (!review.show) return null;
+    if (!review.show) return failedNotice ? <View style={styles.wrap}>{failedNotice}</View> : null;
     return (
       <View style={styles.wrap}>
+        {failedNotice}
         <TouchableOpacity
           style={styles.reviewRow}
           onPress={() => setReviewOpen((v) => !v)}
@@ -211,10 +227,11 @@ export default function HostAttendeeManager({ gatheringId, onChanged, expanded =
     );
   }
 
-  if (rows == null || rows.length === 0) return null;
+  if (rows == null || rows.length === 0) return failedNotice ? <View style={styles.wrap}>{failedNotice}</View> : null;
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{t('ui.gatheringParts.requestsAttendees')}</Text>
+      {failedNotice}
       {rows.map((row) => renderRow(row, true))}
       {reportModal}
     </View>

@@ -156,7 +156,7 @@ describe('actions', () => {
   });
   test('pending join requests always surface (a Review row, item 144); everyone else folds behind Manage attendees', () => {
     const mgr = read('components/HostAttendeeManager.js');
-    expect(mgr).toMatch(/if \(!expanded\) \{\s*if \(!review\.show\) return null;/);
+    expect(mgr).toMatch(/if \(!expanded\) \{\s*if \(!review\.show\) return failedNotice \? <View style=\{styles\.wrap\}>\{failedNotice\}<\/View> : null;/);
     expect(detail).toMatch(/<HostAttendeeManager gatheringId=\{gatheringId\} onChanged=\{load\} expanded=\{attendeesExpanded\}/);
   });
 });
@@ -262,7 +262,7 @@ describe('item 144 audit: one source, every visibility, no stale state', () => {
   test('both decisions update the list before the reload; only the newest load may write it; the row resets closed', () => {
     expect(manager).toMatch(/setRows\(\(prev\) => applyDecision\(prev, row\.id, result\?\.status === 'waitlisted' \? 'waitlisted' : 'approved'\)\)/);
     expect(manager).toMatch(/setRows\(\(prev\) => applyDecision\(prev, row\.id, null\)\)/);
-    expect(manager).toMatch(/if \(seq === loadSeq\.current\) setRows\(next\)/);
+    expect(manager).toMatch(/if \(seq === loadSeq\.current\) \{\s*setLoadFailed\(false\);\s*setRows\(next\);/);
     expect(manager).toMatch(/if \(!review\.show && reviewOpen\) setReviewOpen\(false\)/);
     // the count and the list are the same array: no second count source anywhere in the command center
     expect(manager).toMatch(/const review = pendingReview\(rows\)/);

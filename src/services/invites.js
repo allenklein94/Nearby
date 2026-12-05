@@ -1,3 +1,4 @@
+import { readFailure } from '../utils/loadParts';
 import { supabase } from './supabase';
 
 // "Invite people" — the biggest confirmed gap from the Aug 7 2026 vision-doc
@@ -24,7 +25,7 @@ export async function respondToInvite(inviteId, accept) {
 // Real target titles aren't stored on social_invites itself (a plain
 // polymorphic FK, not a denormalized copy), so this fetches them in two
 // batched follow-up queries rather than one row-by-row lookup per invite.
-export async function getMyReceivedInvites() {
+export async function getMyReceivedInvites(opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const myId = sessionData?.session?.user?.id;
   if (!myId) return [];
@@ -36,10 +37,7 @@ export async function getMyReceivedInvites() {
     .eq('status', 'pending')
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getMyReceivedInvites error', error);
-    return [];
-  }
+  if (error) return readFailure(error, 'getMyReceivedInvites', opts);
 
   const invites = data ?? [];
   const gatheringIds = invites.filter((i) => i.invite_type === 'gathering').map((i) => i.target_id);

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { presentRecoverableError } from '../utils/recoverableError';
 import EmptyCopy from '../components/EmptyCopy';
@@ -12,6 +12,9 @@ import PersonCard from '../components/PersonCard';
 import { Share } from 'react-native';
 import { getSignedPhotoUrl } from '../services/photos';
 import LoadErrorState from '../components/LoadErrorState';
+import LoadNotice from '../components/LoadNotice';
+import { loadParts, loadOutcome, showEmptyState } from '../utils/loadParts';
+import { friendsLoadNotice } from '../utils/homeLoadNotice';
 import { MatchAnimation, SkeletonFeed, modalAnimation } from '../motion';
 import { useTheme } from '../context/ThemeContext';
 import { spacing, radius, typography } from '../theme';
@@ -30,12 +33,18 @@ export default function FriendsScreen({ navigation }) {
   const [photoUrls, setPhotoUrls] = useState({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  // utils/loadParts.js: which parts failed on the last load (kept parts show what they had; never "no friends").
+  const [loadFailures, setLoadFailures] = useState([]);
+  const everLoaded = useRef(false);
   const [contactMatches, setContactMatches] = useState(null);
   const [searchingContacts, setSearchingContacts] = useState(false);
   const [requestedIds, setRequestedIds] = useState({});
   const [celebratingFriend, setCelebratingFriend] = useState(null);
   const [notOnAppContacts, setNotOnAppContacts] = useState([]);
   const [suggestedFriends, setSuggestedFriends] = useState([]);
+  // load() is created once, so it reads the lists it may keep from here (always this render's values).
+  const shownRef = useRef({});
+  shownRef.current = { friends, pending, suggestedFriends };
   const [circles, setCircles] = useState([]);
   const [selectedCircleId, setSelectedCircleId] = useState(null);
   const [newCircleModalVisible, setNewCircleModalVisible] = useState(false);
@@ -48,7 +57,23 @@ export default function FriendsScreen({ navigation }) {
 
   const load = useCallback(async () => {
     try {
-      const [friendsList, pendingList, suggested] = await Promise.all([getMyFriends(), getPendingFriendRequests(), getSuggestedFriends()]);
+      const keys = ['friends', 'pending', 'suggested'];
+      const { values, failed } = await loadParts({
+        friends: () => getMyFriends({ strict: true }),
+        pending: () => getPendingFriendRequests({ strict: true }),
+        suggested: () => getSuggestedFriends({ strict: true }),
+      });
+      setLoadFailures(failed);
+      if (loadOutcome({ failed, keys, everLoaded: everLoaded.current }) === 'error') {
+        setLoadError(true);
+        return;
+      }
+      if (failed.length < keys.length) everLoaded.current = true;
+      // A failed part keeps what it showed before (useState's current value), never an empty list.
+      const shown = shownRef.current;
+      const friendsList = 'friends' in values ? values.friends : shown.friends;
+      const pendingList = 'pending' in values ? values.pending : shown.pending;
+      const suggested = 'suggested' in values ? values.suggested : shown.suggestedFriends;
       setFriends(friendsList);
       setPending(pendingList);
       setSuggestedFriends(suggested);
@@ -196,6 +221,7 @@ export default function FriendsScreen({ navigation }) {
         contentContainerStyle={{ padding: spacing.lg }}
         ListHeaderComponent={
           <>
+            <LoadNotice text={friendsLoadNotice(loadFailures)} onRetry={load} />
             <View style={styles.searchBarWrap}>
               <Ionicons name={FUNCTIONAL_ICONS.search} size={16} color={colors.textTertiary} style={{ marginRight: 6 }} />
               <TextInput
@@ -393,7 +419,7 @@ export default function FriendsScreen({ navigation }) {
           </>
         }
         ListEmptyComponent={
-          !loading && (
+          !loading && showEmptyState('friends', loadFailures, friends) && (
             <FadeInState opportunity style={styles.emptyState}>
               <Text style={styles.emptyText}>
                 {t('ui.friends.addFriendsFromAnyonesProfile')}

@@ -5,6 +5,8 @@ import { presentRecoverableError } from '../utils/recoverableError';
 import EmptyCopy from './EmptyCopy';
 import { View, Text, FlatList, TouchableOpacity, Image, StyleSheet, Modal, Alert, ActivityIndicator, Share } from 'react-native';
 import { getMyFriends } from '../services/friends';
+import LoadNotice from './LoadNotice';
+import { singleLoadNotice } from '../utils/homeLoadNotice';
 import { gatheringInviteShareUrl } from '../services/gatherings';
 import { getSignedPhotoUrl } from '../services/photos';
 import { supabase } from '../services/supabase';
@@ -38,6 +40,8 @@ export default function InviteFriendsModal({
   const [friends, setFriends] = useState([]);
   const [photoUrls, setPhotoUrls] = useState({});
   const [loading, setLoading] = useState(true);
+  // utils/loadParts.js: a failed friends read is never "No friends to invite yet"; it keeps any list shown and says so.
+  const [friendsFailed, setFriendsFailed] = useState(false);
   // Idea "360": each friend's real state for this gathering (going / invited / ineligible / invite), from the server's one
   // rule, plus this sheet's own "sent". Unknown = Invite; the server re-checks every send.
   const [rowStates, setRowStates] = useState({});
@@ -58,9 +62,18 @@ export default function InviteFriendsModal({
 
   async function loadFriends() {
     setLoading(true);
-    const [friendsList, states] = await Promise.all([getMyFriends(), loadInviteStates()]);
-    setFriends(friendsList);
+    const [friendsResult, states] = await Promise.all([
+      getMyFriends({ strict: true }).then((list) => ({ ok: true, list }), () => ({ ok: false })),
+      loadInviteStates(),
+    ]);
+    setFriendsFailed(!friendsResult.ok);
     setRowStates(states);
+    if (!friendsResult.ok) {
+      setLoading(false);
+      return;
+    }
+    const friendsList = friendsResult.list;
+    setFriends(friendsList);
 
     const urlEntries = await Promise.all(
       friendsList.map(async (f) => {
@@ -135,9 +148,8 @@ export default function InviteFriendsModal({
               data={inviteSheetRows(friends, rowStates)}
               keyExtractor={(row) => row.friend.id}
               style={{ maxHeight: 400 }}
-              ListEmptyComponent={
-                <EmptyCopy id="no_friends_to_invite" />
-              }
+              ListHeaderComponent={friendsFailed ? <LoadNotice text={singleLoadNotice('friends')} onRetry={loadFriends} /> : null}
+              ListEmptyComponent={friendsFailed ? null : <EmptyCopy id="no_friends_to_invite" />}
               renderItem={({ item: { friend: item, state } }) => (
                 <View style={styles.friendRow}>
                   {photoUrls[item.id] ? (

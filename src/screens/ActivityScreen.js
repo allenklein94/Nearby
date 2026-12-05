@@ -30,6 +30,8 @@ import { inviteAction } from '../utils/primaryAction';
 import { recommendationContext, contextItem, PEOPLE_FRIENDS } from '../utils/recommendationContext';
 import { openDestination } from '../services/openDestination';
 import { activityLoadNotice } from '../utils/homeLoadNotice';
+import { loadParts } from '../utils/loadParts';
+import LoadNotice from '../components/LoadNotice';
 import { displayAgo } from '../i18n/display';
 import useCategoryNames from '../hooks/useCategoryNames';
 import { disabledButtonStyle } from '../constants/buttonStates';
@@ -79,6 +81,9 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [loadFailures, setLoadFailures] = useState([]);
+  // Needs Your Attention's own parts (utils/loadParts.js): a failed one keeps what it showed and is named in the notice,
+  // never shown as "no requests".
+  const [attentionFailures, setAttentionFailures] = useState({ requests: [], invitations: [] });
   const [refreshing, setRefreshing] = useState(false);
   const [compatScores, setCompatScores] = useState({});
   const [noticedBackIds, setNoticedBackIds] = useState({});
@@ -234,7 +239,10 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
 
   const loadConnectionRequests = useCallback(async () => {
     try {
-      const results = await getAllPendingRequests();
+      const { values, failed } = await loadParts({ joinRequests: () => getAllPendingRequests({ strict: true }) });
+      setAttentionFailures((cur) => ({ ...cur, requests: failed }));
+      if (failed.length) return;
+      const results = values.joinRequests;
       setConnectionRequests(results);
       const urlEntries = await Promise.all(
         results.map(async (r) => {
@@ -252,10 +260,17 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
 
   const loadInvitations = useCallback(async () => {
     try {
-      const [friends, invites, groupPlans] = await Promise.all([getPendingFriendRequests(), getMyReceivedInvites(), getMyPendingGroupPlanInvites()]);
+      const { values, failed } = await loadParts({
+        friendRequests: () => getPendingFriendRequests({ strict: true }),
+        invitations: () => getMyReceivedInvites({ strict: true }),
+        groupPlanInvites: () => getMyPendingGroupPlanInvites({ strict: true }),
+      });
+      setAttentionFailures((cur) => ({ ...cur, invitations: failed }));
+      if ('invitations' in values) setSocialInvites(values.invitations);
+      if ('groupPlanInvites' in values) setGroupPlanInvites(values.groupPlanInvites);
+      if (!('friendRequests' in values)) return;
+      const friends = values.friendRequests;
       setFriendRequests(friends);
-      setSocialInvites(invites);
-      setGroupPlanInvites(groupPlans);
       const urlEntries = await Promise.all(
         friends.map(async (f) => {
           if (!f.photo_url) return [f.friendshipId, null];
@@ -297,6 +312,14 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
     loadInvitations();
     loadReminders();
   }, [openedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Every part that failed, from the feed and from Needs Your Attention: one notice, one Try again for all of them.
+  const allLoadFailures = [...loadFailures, ...attentionFailures.requests, ...attentionFailures.invitations];
+  function reloadAll() {
+    load();
+    loadConnectionRequests();
+    loadInvitations();
+  }
 
   async function onRefresh() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -603,10 +626,12 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
         </TouchableOpacity>
       )}
 
-      {!loading && !loadError && activityLoadNotice(loadFailures) && (
-        <TouchableOpacity onPress={load} style={{ marginHorizontal: spacing.lg, marginBottom: spacing.sm }} accessibilityRole="button" accessibilityLabel={t('ui.activity.retryA11y')}>
-          <Text style={{ color: colors.textSecondary, fontSize: 13 }}>{activityLoadNotice(loadFailures)} <Text style={{ color: colors.primaryText, fontWeight: '700' }}>{t('ui.common.tryAgainArrow')}</Text></Text>
-        </TouchableOpacity>
+      {!loading && !loadError && (
+        <LoadNotice
+          text={activityLoadNotice(allLoadFailures)}
+          onRetry={reloadAll}
+          style={{ marginHorizontal: spacing.lg }}
+        />
       )}
 
       {loading ? (
@@ -625,7 +650,7 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
               {items.length > 0 && <Text style={styles.clusterHeader}>{t('ui.activity.earlier')}</Text>}
             </View>
           ) : null}
-          ListEmptyComponent={hasAnyGroupContent ? null : (
+          ListEmptyComponent={(hasAnyGroupContent || allLoadFailures.length > 0) ? null : (
             <FadeInState opportunity style={styles.emptyState}>
               <EmptyCopy id="activity" />
               {/* Thursday plan item 25: a real next action instead of a

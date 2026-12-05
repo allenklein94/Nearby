@@ -252,11 +252,13 @@ export default function GatheringDetailScreen({ route, navigation }) {
           getApprovedAttendeeCount(gatheringId),
           getPendingInterestCount(gatheringId),
           getHostSentInvitations(gatheringId).catch(() => null),
-          getGatheringRequestsForHost(gatheringId),
+          // utils/loadParts.js: a failed read is null (never [] = "nobody"): the join baseline and the moment are left as
+          // they were, so a failure can never make everyone look newly joined on the next load.
+          getGatheringRequestsForHost(gatheringId, { strict: true }).catch(() => null),
           getGatheringMessageCount(gatheringId),
         ]);
         setHostMessageCount(messageCount);
-        const fresh = newJoinsToAnimate(joinRows, {
+        const fresh = joinRows == null ? [] : newJoinsToAnimate(joinRows, {
           previousIds: joinBaselineRef.current?.ids,
           previousGoing: joinBaselineRef.current?.going,
           going,
@@ -264,7 +266,7 @@ export default function GatheringDetailScreen({ route, navigation }) {
           shown: joinShownRef.current,
         });
         const goingBefore = joinBaselineRef.current?.going ?? null;
-        joinBaselineRef.current = { ids: approvedIds(joinRows), going };
+        if (joinRows != null) joinBaselineRef.current = { ids: approvedIds(joinRows), going };
         if (fresh.length > 0) {
           fresh.forEach((id) => joinShownRef.current.add(id));
           // Item 73: full or small is decided NOW, from when this join arrived on screen (never from an animation finishing).
@@ -307,7 +309,8 @@ export default function GatheringDetailScreen({ route, navigation }) {
           interested: g.interestedCount ?? null,
         });
         const attendance = new Map((joinRows ?? []).map((r) => [r.user_id, r.status]));
-        setHostInvitations(invites == null ? null : invitationRows(invites, attendance, { past: gatheringViewerState(g).time === 'past' }));
+        // Without the attendance rows an invitation's Going/Invited state isn't known: left out (null), never guessed.
+        setHostInvitations(invites == null || joinRows == null ? null : invitationRows(invites, attendance, { past: gatheringViewerState(g).time === 'past' }));
         setHostRefreshKey((k) => k + 1);
 
         // Gap #1 (CLAUDE.md, "vision doc describes a fully merged
