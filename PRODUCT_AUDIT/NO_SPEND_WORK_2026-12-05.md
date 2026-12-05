@@ -107,3 +107,24 @@ Nothing executed. Additions to that plan:
 | Map screens in the staging app | Google Maps staging key + a staging build |
 B1 and B3 are already proven in the database (journeys + real PostgREST on staging, 2026-12-04: 14/14); only the website's
 end-to-end path waits for screening.
+
+## 7. Outstanding findings: triage (2026-12-05, 19:15 UTC)
+| Finding | Was | Now |
+|---|---|---|
+| Device finding 19 (Dating Browse + Crossed Paths empty) | blocked on 0348 | **Resolved on production** by 0348 (live 2026-11-29); the next build also carries the fallback. Phone check only. |
+| Device finding 20 (Set as main photo) | blocked on 0349 | **Server side resolved** (0349 live; prod photo API test 32/32 incl. Set as Main both ways). Left: the same tap on the iPhone (owner). |
+| Device finding 22 (Manage Subscription) | untested | Still a phone check (native purchase sheet); nothing to do in code. |
+| Website residual: native press dim 0.2 | owner's call | **Fixed** (decision 3, 554233403 + 4d30af64c). |
+| Website residual: dark error red too close to coral | brand decision | **Fixed** without touching the coral (decision 4, #FF5A36). |
+| Screenshot items 4 + 5 (form header column, Tell Nearby button width) | kept | **Fixed** (decisions 1 + 2). |
+| W4b refresh keeps the tab (2 of 28) | never built | **Fixed** (F2). |
+| UX audit: 5 failed reads shown as "nothing" (friend requests, host join requests, community gatherings, invite sheet friends, Interested row) | PROPOSED 2026-11-21, needs owner approval | **Still awaiting your yes.** Can be done now at no cost (client only, one case per commit, each with a test); not started because it was never approved. |
+| UX plan areas (Discover clutter, long interest lists, business-profile editing, Settings, Quick Picks) | after Tier 1 phone evidence | Unchanged: waits for the phone session, by your 2026-11-21 decision. |
+| Visual gallery D1-D8 (round 3) | VISUAL APPROVAL PENDING | Still yours to approve; nothing to build. |
+
+## 8. Navigation review (consumer + Business Mode), what was actually checked
+No device, so this is code + automated only: the full Jest run above includes `pushNavigationContract.test.js` (every push type
+lands on its destination, Back returns to the same screen), `navigation/leaveGuard.test.js` + `nativeBackPatch.test.js` (Back on
+Profile, Settings, Friends, gatherings, Edit Profile; iOS 26 back-button patch present), `screenRegistry.test.js` (every route has
+a job), `plansThisMonthNav.test.js`; the website's Back + tab-on-refresh were driven in a real browser on staging (t11 98/98).
+No new navigation defect found. Not checkable here: how navigation FEELS on a phone (Tier 1 / run order watches).
