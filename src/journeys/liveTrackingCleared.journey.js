@@ -10,7 +10,7 @@ d('journey: a live location share keeps no location once it ends', () => {
   let s;
   beforeAll(async () => {
     const log = await runJourney(`
-      v_u uuid := gen_random_uuid(); v_a uuid; v_b uuid; v_c uuid; v_e uuid;`, `
+      v_u uuid := gen_random_uuid(); v_a uuid; v_b uuid; v_c uuid; v_e uuid; v_err text;`, `
   insert into auth.users (id, aud, role, email) values (v_u, 'authenticated', 'authenticated', v_u || '@lt.test');
   insert into profiles (id, display_name, birthdate) values (v_u, 'LT-' || left(v_u::text, 4), date '1990-01-01');
   perform set_config('request.jwt.claims', json_build_object('sub', v_u, 'role', 'authenticated')::text, true);
@@ -47,6 +47,37 @@ d('journey: a live location share keeps no location once it ends', () => {
   insert into live_tracking_sessions (user_id, expires_at, active, current_lat, current_lng) values (v_u, now() + interval '1 hour', false, 40.7, -75.7) returning id into v_e;
   log := log || jsonb_build_array(jsonb_build_object('step', 'insertEnded', 'ok', true, 'data', (
     select jsonb_build_object('lat', current_lat) from live_tracking_sessions where id = v_e)));
+  -- the sharer tries to switch the stopped share back on through the API: refused, the old link stays dead
+  perform set_config('request.jwt.claims', json_build_object('sub', v_u, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    update live_tracking_sessions set active = true, current_lat = 42.0, current_lng = -77.0 where id = v_a;
+    v_err := 'allowed';
+  exception when others then
+    get stacked diagnostics v_err = pg_exception_hint;
+  end;
+  reset role;
+  log := log || jsonb_build_array(jsonb_build_object('step', 'reactivate', 'ok', true, 'data', (
+    select jsonb_build_object('hint', v_err, 'active', active, 'lat', current_lat, 'pub', (select count(*) from get_live_tracking_session(v_a)))
+    from live_tracking_sessions where id = v_a)));
+  -- a share asked for longer than 24 hours is refused; 24 hours exactly-ish is fine
+  perform set_config('request.jwt.claims', json_build_object('sub', v_u, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    insert into live_tracking_sessions (user_id, expires_at) values (v_u, now() + interval '25 hours');
+    v_err := 'allowed';
+  exception when others then
+    get stacked diagnostics v_err = pg_exception_hint;
+  end;
+  log := log || jsonb_build_array(jsonb_build_object('step', 'tooLong', 'ok', true, 'data', v_err));
+  begin
+    insert into live_tracking_sessions (user_id, expires_at) values (v_u, now() + interval '23 hours');
+    v_err := 'allowed';
+  exception when others then
+    get stacked diagnostics v_err = pg_exception_hint;
+  end;
+  reset role;
+  log := log || jsonb_build_array(jsonb_build_object('step', 'dayOk', 'ok', true, 'data', v_err));
   log := log || jsonb_build_array(jsonb_build_object('step', 'leftover', 'ok', true, 'data', (
     select count(*) from live_tracking_sessions where (current_lat is not null or current_lng is not null) and (not active or expires_at <= now()))));`);
     s = stepMap(log);
@@ -67,6 +98,13 @@ d('journey: a live location share keeps no location once it ends', () => {
   });
   test('a share inserted already ended keeps no position', () => {
     expect(s.insertEnded.data.lat).toBeNull();
+  });
+  test('a stopped share can never be switched back on, so an old link stays dead', () => {
+    expect(s.reactivate.data).toEqual({ hint: 'live_share_ended', active: false, lat: null, pub: 0 });
+  });
+  test('a share can last at most 24 hours', () => {
+    expect(s.tooLong.data).toBe('live_share_too_long');
+    expect(s.dayOk.data).toBe('allowed');
   });
   test('no ended share anywhere still holds a position (includes the one-off clean of older rows)', () => {
     expect(s.leftover.data).toBe(0);
