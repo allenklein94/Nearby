@@ -609,6 +609,10 @@ const STEPS = {
       'rollback: scripts/rollback/20270449 (refuses while it would publish unscreened text)'] },
   20270450: { journeys: [],
     manual: ['order: after 20270449', 'read-only: 3 HVAC rows in category_synonyms; a signed-in "fix my AC" ask resolves to HVAC', 'rollback: scripts/rollback/20270450'] },
+  20270451: { journeys: ['blockEndsSharedGatherings', 'blockedAttendeePrivacy'],
+    manual: ['order: after 20270450', 'read-only: trigger zz_block_ends_shared_gatherings on blocks; private.block_attendance_removals has no anon/authenticated grant',
+      'controlled test (dedicated test accounts): scripts/replay/block-ends-gatherings-api.js adapted to production, both directions, 0 leftovers',
+      'rollback: scripts/rollback/20270451 (export private.block_attendance_removals first; owner approval)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };
