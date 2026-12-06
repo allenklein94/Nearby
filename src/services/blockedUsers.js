@@ -15,6 +15,18 @@ export async function getMyBlockedUsers(opts = {}) {
   return data ?? [];
 }
 
+// Owner 2026-12-06 (failed reads fail safe): the people blocked either way, for client-side filters. THROWS when either
+// read fails, so a caller can never mistake "couldn't check" for "nobody is blocked" and show or act on a blocked person.
+export async function getBlockedEitherWayIds(userId) {
+  const [mine, theirs] = await Promise.all([
+    supabase.from('blocks').select('blocked_id').eq('blocker_id', userId),
+    supabase.from('blocks').select('blocker_id').eq('blocked_id', userId),
+  ]);
+  const error = mine.error || theirs.error;
+  if (error) readFailure(error, 'getBlockedEitherWayIds', { strict: true });
+  return new Set([...(mine.data ?? []).map((b) => b.blocked_id), ...(theirs.data ?? []).map((b) => b.blocker_id)]);
+}
+
 export async function unblockUser(blockId) {
   const { error } = await supabase.from('blocks').delete().eq('id', blockId);
   if (error) throw error;

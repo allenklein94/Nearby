@@ -16,6 +16,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { getMyFriends } from './friends';
 import { getMyCommunities } from './communities';
+import { getBlockedEitherWayIds } from './blockedUsers';
 import { REASON_TEXT, becauseYouLikeReason, reasonText } from '../constants/recommendationReasonVocabulary';
 import { SIGNAL_TIERS, tierVector, compareRanked } from '../constants/signalPriority';
 import { isTrendingGathering } from '../constants/trending';
@@ -226,17 +227,12 @@ const NEARBY_GATHERING_SELECT = `${SAFE_GATHERING_FIELDS}, host:profiles!gatheri
 // friends/community/invite_only gathering -- see homeDashboard.js's own
 // friendsActivity fix, the first real case this was needed for.
 export async function fetchGatheringVisibilityContext(userId) {
-  const [blockedByMeRes, blockedMeRes, profileRes, myFriends, myCommunities] = await Promise.all([
-    supabase.from('blocks').select('blocked_id').eq('blocker_id', userId),
-    supabase.from('blocks').select('blocker_id').eq('blocked_id', userId),
+  // Blocks THROW on failure (owner 2026-12-06): without them a blocked host's gathering could be shown.
+  const [excludedHostIds, profileRes, myFriends, myCommunities] = await Promise.all([
+    getBlockedEitherWayIds(userId),
     readMyProfile('interests, gender, basics'),
     getMyFriends(),
     getMyCommunities(),
-  ]);
-
-  const excludedHostIds = new Set([
-    ...(blockedByMeRes.data ?? []).map((b) => b.blocked_id),
-    ...(blockedMeRes.data ?? []).map((b) => b.blocker_id),
   ]);
   const myInterests = profileRes.data?.interests ?? [];
   const myGender = (profileRes.data?.gender || profileRes.data?.basics?.gender || '').toLowerCase();
@@ -336,7 +332,12 @@ export async function getNearbyGatheringsResult(tier = 'local') {
   const myLat = location.coords.latitude;
   const myLng = location.coords.longitude;
 
-  const context = await fetchGatheringVisibilityContext(userId);
+  let context;
+  try {
+    context = await fetchGatheringVisibilityContext(userId);
+  } catch (e) {
+    return { data: [], error: e };
+  }
   const maxMiles = tierMaxMiles(tier);
 
   const { data: candidateRows, error: candidateError } = await supabase.rpc('get_bounded_nearby_gathering_ids', {
@@ -444,19 +445,8 @@ export async function getMyGatherings() {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
 
-  const { data: blockedByMe } = await supabase
-    .from('blocks')
-    .select('blocked_id')
-    .eq('blocker_id', userId);
-  const { data: blockedMe } = await supabase
-    .from('blocks')
-    .select('blocker_id')
-    .eq('blocked_id', userId);
-
-  const excludedUserIds = new Set([
-    ...(blockedByMe ?? []).map((b) => b.blocked_id),
-    ...(blockedMe ?? []).map((b) => b.blocker_id),
-  ]);
+  // Throws when blocks can't be read (owner 2026-12-06): never an attendee list that might include a blocked person.
+  const excludedUserIds = await getBlockedEitherWayIds(userId);
 
   const { data, error } = await supabase
     .from('gatherings')
@@ -656,20 +646,7 @@ export async function getFellowAttendees(gatheringId) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
 
-  const { data: blockedByMe } = await supabase
-    .from('blocks')
-    .select('blocked_id')
-    .eq('blocker_id', userId);
-  const { data: blockedMe } = await supabase
-    .from('blocks')
-    .select('blocker_id')
-    .eq('blocked_id', userId);
-
-  const excludedUserIds = new Set([
-    userId,
-    ...(blockedByMe ?? []).map((b) => b.blocked_id),
-    ...(blockedMe ?? []).map((b) => b.blocker_id),
-  ]);
+  const excludedUserIds = new Set([userId, ...(await getBlockedEitherWayIds(userId))]);
 
   const { data, error } = await supabase
     .from('gathering_interest')
@@ -703,15 +680,8 @@ export async function expressInterest(gatheringId) {
 export async function getGatheringRequestsForHost(gatheringId, opts = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
-  const [{ data: blockedByMe, error: blockErrA }, { data: blockedMe, error: blockErrB }] = await Promise.all([
-    supabase.from('blocks').select('blocked_id').eq('blocker_id', userId),
-    supabase.from('blocks').select('blocker_id').eq('blocked_id', userId),
-  ]);
-  if (opts.strict && (blockErrA || blockErrB)) readFailure(blockErrA || blockErrB, 'getGatheringRequestsForHost blocks', opts);
-  const excluded = new Set([
-    ...(blockedByMe ?? []).map((b) => b.blocked_id),
-    ...(blockedMe ?? []).map((b) => b.blocker_id),
-  ]);
+  // Blocks failing always throws, strict or not (owner 2026-12-06): a blocked person is never listed or approvable.
+  const excluded = await getBlockedEitherWayIds(userId);
   const { data, error } = await supabase
     .from('gathering_interest')
     .select('id, user_id, status, profiles(display_name)')
@@ -1032,20 +1002,22 @@ export async function askGatheringQuestion(gatheringId, questionBody) {
     .eq('id', gatheringId)
     .single();
 
-  const { data: blockedByMe } = await supabase
+  const { data: blockedByMe, error: blockErrA } = await supabase
     .from('blocks')
     .select('id')
     .eq('blocker_id', userId)
     .eq('blocked_id', gathering?.host_id)
     .maybeSingle();
 
-  const { data: blockedMe } = await supabase
+  const { data: blockedMe, error: blockErrB } = await supabase
     .from('blocks')
     .select('id')
     .eq('blocker_id', gathering?.host_id)
     .eq('blocked_id', userId)
     .maybeSingle();
 
+  // Owner 2026-12-06: a block check that couldn't run never lets the question through.
+  if (blockErrA || blockErrB) throw new Error((blockErrA || blockErrB).message || 'block check failed');
   if (blockedByMe || blockedMe) {
     throw new Error("You can't ask a question on this gathering.");
   }

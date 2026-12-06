@@ -81,7 +81,7 @@ describe('the reads: strict throws, every other caller keeps its behaviour', () 
     ['../services/friends', 'getSuggestedFriends', []],
     ['../services/gatherings', 'getAllPendingRequests', []],
     ['../services/gatherings', 'getMyInterestedGatherings', []],
-    ['../services/gatherings', 'getGatheringRequestsForHost', ['g1']],
+    // getGatheringRequestsForHost: blocks failing now throws for every caller (blockedFailSafe.test.js).
     ['../services/communities', 'getCommunityGatherings', ['c1']],
     ['../services/invites', 'getMyReceivedInvites', []],
     ['../services/groupPlans', 'getMyPendingGroupPlanInvites', []],
@@ -141,9 +141,9 @@ describe('the five screens: a failed read is named with Try again, never shown a
     const d = src('screens/GatheringDetailScreen.js');
     expect(d).toMatch(/getGatheringRequestsForHost\(gatheringId, \{ strict: true \}\)\.catch\(\(\) => null\)/);
     expect(d).toMatch(/if \(joinRows != null\) joinBaselineRef\.current =/);
-    // the blocks reads that keep blocked people out of the host's list are part of the strict read
+    // the blocks reads that keep blocked people out of the host's list now throw for every caller (owner 2026-12-06)
     const g = src('services/gatherings.js');
-    expect(g).toMatch(/if \(opts\.strict && \(blockErrA \|\| blockErrB\)\)/);
+    expect(g).toMatch(/const excluded = await getBlockedEitherWayIds\(userId\);/);
   });
 });
 

@@ -5,7 +5,7 @@ import { joinAnd } from '../i18n/list';
 // Parts, subject and sentence are read in the person's language (ui.homeParts.loadNotice); English is unchanged.
 const HOME_LABELS = { people: 'people', gatherings: 'gatherings', interests: 'interests', interested: 'interested', groupPlans: 'groupPlans', offers: 'offers' };
 
-const ACTIVITY_LABELS = { people: 'crossedPaths', businessUpdates: 'businessUpdates', businessActivity: 'businessActivity', friendRequests: 'friendRequests', joinRequests: 'joinRequests', invitations: 'invitations', groupPlanInvites: 'groupPlans' };
+const ACTIVITY_LABELS = { notices: 'notices', people: 'crossedPaths', businessUpdates: 'businessUpdates', businessActivity: 'businessActivity', friendRequests: 'friendRequests', joinRequests: 'joinRequests', invitations: 'invitations', groupPlanInvites: 'groupPlans' };
 // Owner 2026-12-05 (failed reads never shown as nothing; utils/loadParts.js): the same notice on the other multi-part screens.
 const FRIENDS_LABELS = { friends: 'friends', pending: 'friendRequests', suggested: 'suggestedFriends' };
 const PLANS_LABELS = { interested: 'interested' };

@@ -142,8 +142,10 @@ describe('client code never decides "who blocked me" (migration 20270265)', () =
 
   test('only known readers remain: the own-blocks Settings list, and the reported one-way filters not yet moved', () => {
     expect(readers).toEqual({
-      'src/services/blockedUsers.js': 2,     // the person's own block list + unblock (blocker_id = me): legitimate
-      'src/services/gatherings.js': 10,      // reported 2026-10-02, not changed yet
+      // own block list + unblock, + getBlockedEitherWayIds (owner 2026-12-06): the ONE client reader of both directions,
+      // which THROWS on failure so a filter never treats "couldn't check" as "nobody blocked"
+      'src/services/blockedUsers.js': 4,
+      'src/services/gatherings.js': 2,       // askGatheringQuestion's pairwise check (refuses on a read error); the other 8 moved to the reader
       'src/screens/ActivityScreen.js': 2,    // reported 2026-10-02, not changed yet
     });
   });

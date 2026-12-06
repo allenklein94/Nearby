@@ -33,7 +33,10 @@ import { openUberToDestination } from '../utils/uberDeepLink';
 import { buildDirectionsUrl } from '../utils/planLogisticsActions';
 import InviteFriendsModal from './InviteFriendsModal';
 import { sendNoticeTo } from '../services/noticeActions';
-import { getMyBlockedUsers } from '../services/blockedUsers';
+import { supabase } from '../services/supabase';
+import { getBlockedEitherWayIds } from '../services/blockedUsers';
+import LoadNotice from './LoadNotice';
+import { singleLoadNotice } from '../utils/homeLoadNotice';
 import { useTheme } from '../context/ThemeContext';
 import { spacing, radius, typography } from '../theme';
 import { getCountdownLabel, showsAttendingSection, attendingDayOf } from '../utils/gatheringAttending';
@@ -56,7 +59,11 @@ export default function GatheringAttendingSection({ gathering, gatheringId, navi
   const [sentNoticeTo, setSentNoticeTo] = useState({});
   // People I've blocked never show in the meet list (and get no notice button). Only my own blocks are
   // readable client-side (blocks RLS); counts elsewhere are unchanged.
-  const [blockedIds, setBlockedIds] = useState(new Set());
+  // null = not checked yet or the check failed (owner 2026-12-06: fail safe): the meet list shows nobody until blocks
+  // (either way) are known, so a blocked person is never shown or offered a notice.
+  const [blockedIds, setBlockedIds] = useState(null);
+  const [blocksFailed, setBlocksFailed] = useState(false);
+  const [blocksRetry, setBlocksRetry] = useState(0);
   const [showAllAttendees, setShowAllAttendees] = useState(false);
   const [hostStats, setHostStats] = useState(null);
 
@@ -65,15 +72,17 @@ export default function GatheringAttendingSection({ gathering, gatheringId, navi
     if (!showsAttendingSection(gathering)) return undefined;
     let cancelled = false;
     (async () => {
-      let blocked = new Set();
+      let blocked = null;
       try {
-        blocked = new Set((await getMyBlockedUsers()).map((b) => b.blocked_id));
+        const { data: sessionData } = await supabase.auth.getSession();
+        blocked = await getBlockedEitherWayIds(sessionData?.session?.user?.id);
       } catch (e) {
         console.error('GatheringAttendingSection blocked lookup failed', e);
       }
       if (cancelled) return;
       setBlockedIds(blocked);
-      const others = gathering.approvedAttendees.filter((a) => a.user_id !== gathering.myAttendee?.user_id && !blocked.has(a.user_id));
+      setBlocksFailed(!blocked);
+      const others = blocked ? gathering.approvedAttendees.filter((a) => a.user_id !== gathering.myAttendee?.user_id && !blocked.has(a.user_id)) : [];
       if (others.length > 0) {
         Promise.all(
           others.map(async (a) => {
@@ -92,7 +101,7 @@ export default function GatheringAttendingSection({ gathering, gatheringId, navi
     })();
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gatheringId, gathering?.isHost, gathering?.myStatus, attendeeKey, gathering?.latitude, gathering?.longitude, gathering?.host_id]);
+  }, [gatheringId, gathering?.isHost, gathering?.myStatus, attendeeKey, gathering?.latitude, gathering?.longitude, gathering?.host_id, blocksRetry]);
 
   useEffect(() => {
     if (justJoined) {
@@ -170,7 +179,7 @@ export default function GatheringAttendingSection({ gathering, gatheringId, navi
   }
 
   const categoryStyle = categoryStyleFor(gathering.interest_tag);
-  const others = gathering.approvedAttendees.filter((a) => a.user_id !== gathering.myAttendee?.user_id && !blockedIds.has(a.user_id));
+  const others = blockedIds ? gathering.approvedAttendees.filter((a) => a.user_id !== gathering.myAttendee?.user_id && !blockedIds.has(a.user_id)) : [];
   const onTheWay = gathering.approvedAttendees.filter((a) => a.on_my_way_at);
   const checkedIn = gathering.approvedAttendees.filter((a) => a.checked_in_at);
   const iAmOnMyWay = !!gathering.myAttendee?.on_my_way_at;
@@ -280,6 +289,7 @@ export default function GatheringAttendingSection({ gathering, gatheringId, navi
         </View>
       ) : (
         <>
+          {blocksFailed && <LoadNotice text={singleLoadNotice('communityMembers')} onRetry={() => setBlocksRetry((n) => n + 1)} />}
           {others.length > 0 && (
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>{t('ui.gatheringHub.whoYoullMeet')}</Text>

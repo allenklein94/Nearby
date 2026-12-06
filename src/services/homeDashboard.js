@@ -635,8 +635,9 @@ export async function getHomeDashboard() {
       .gte('created_at', friendsActivitySince())
       .order('created_at', { ascending: false })
       .limit(15);
-    const visibilityContext = await fetchGatheringVisibilityContext(myId);
-    ({ shown: friendsActivity, more: friendsActivityMore } = splitFriendsActivity(friendGatherings ?? [], { visibilityContext, upcomingPlanIds }));
+    // Visibility (incl. blocks) couldn't be checked = the friends line stays off (owner 2026-12-06: fail safe, never unfiltered).
+    const visibilityContext = await fetchGatheringVisibilityContext(myId).catch(() => null);
+    if (visibilityContext) ({ shown: friendsActivity, more: friendsActivityMore } = splitFriendsActivity(friendGatherings ?? [], { visibilityContext, upcomingPlanIds }));
   }
 
 

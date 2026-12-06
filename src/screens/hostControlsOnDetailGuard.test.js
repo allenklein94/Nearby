@@ -42,9 +42,9 @@ describe('host controls live on GatheringDetail', () => {
     expect(read('GatheringDetailScreen.js')).toMatch(/<GatheringFeedbackPrompt/);
     expect(read('PlansScreen.js')).toMatch(/getMyAttendingGatherings/);
   });
-  test('the attending section\'s meet list (and its notice button) excludes people I blocked', () => {
+  test('the attending section\'s meet list (and its notice button) excludes people blocked either way (fails safe, 2026-12-06)', () => {
     const h = read('../components/GatheringAttendingSection.js');
-    expect(h).toMatch(/getMyBlockedUsers/);
+    expect(h).toMatch(/getBlockedEitherWayIds/);
     expect(h).toMatch(/!blockedIds\.has\(a\.user_id\)/);
   });
 });

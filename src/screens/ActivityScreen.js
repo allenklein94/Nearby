@@ -140,8 +140,8 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
       premiumStatus,
       { data: myProfile },
       { data: existingMatches },
-      { data: blockedByMe },
-      { data: blockedMe },
+      { data: blockedByMe, error: blockErrA },
+      { data: blockedMe, error: blockErrB },
       { data: noticesData },
       sightings,
       businessUpdates,
@@ -183,7 +183,10 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
       ...(blockedMe ?? []).map((b) => b.blocker_id),
     ]);
 
-    const filteredNotices = (noticesData ?? []).filter((n) => !matchedUserIds.has(n.from_user) && !excludedUserIds.has(n.from_user));
+    // Owner 2026-12-06: blocks that couldn't be read = no notices shown (never one from a blocked person) + the notice line.
+    const blocksUnknown = !!(blockErrA || blockErrB);
+    if (blocksUnknown) failed.push('notices');
+    const filteredNotices = blocksUnknown ? [] : (noticesData ?? []).filter((n) => !matchedUserIds.has(n.from_user) && !excludedUserIds.has(n.from_user));
 
     const noticeItems = filteredNotices.map((n) => ({
       type: 'notice',
