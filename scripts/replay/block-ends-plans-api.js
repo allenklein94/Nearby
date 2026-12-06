@@ -50,7 +50,7 @@ const sqlCount = async (q) => Number((await runSql(q))[0].n);
 
 const U = {}; const pw = {};
 const GP1 = crypto.randomUUID(); const OP1 = crypto.randomUUID(); const SN = crypto.randomUUID();
-let PL3 = null; let RB3 = null;
+let PL3 = null; let RB3 = null; let SRC_I = null;
 const ids = () => Object.values(U);
 const LAT = 40.0; const LNG = -75.0;
 
@@ -77,10 +77,11 @@ async function seed() {
   await runSql(`begin; ${sql.join(';\n')}; commit;`);
   const src = {};
   for (const k of ['I', 'A', 'O']) src[k] = (await runSql(`${reqRow(k)}`))[0].id;
+  SRC_I = src.I;
   RB3 = (await runSql(reqRow('T')))[0].id;
   PL3 = (await runSql(`select id from plans where resulting_business_request_id = '${RB3}'`))[0].id;
   const s2 = [`select set_config('app.trusted_update', 'on', true)`,
-    `insert into group_plan_proposals (id, initiator_id, category, date, status, expires_at) values ('${GP1}', '${U.I}', 'Coffee', current_date + 1, 'pending', '${later}')`,
+    `insert into group_plan_proposals (id, initiator_id, category, date, status, expires_at, resulting_request_id) values ('${GP1}', '${U.I}', 'Coffee', current_date + 1, 'pending', '${later}', '${src.I}')`,
     `insert into group_plan_participants (proposal_id, user_id, source_request_id, status) values
       ('${GP1}', '${U.I}', '${src.I}', 'accepted'), ('${GP1}', '${U.A}', '${src.A}', 'accepted'), ('${GP1}', '${U.O}', '${src.O}', 'accepted')`,
     `insert into occasion_group_plans (id, host_id, occasion_type, title, scheduled_date) values ('${OP1}', '${U.I}', 'birthday', 'Block plans test (test)', current_date + 5)`,
@@ -141,6 +142,7 @@ const participantNames = (r) => (Array.isArray(r.data?.participants) ? r.data.pa
     await seed();
     console.log('Phase 0: no block (each read must work, or a later "gone" proves nothing)');
     check(await count('A', `group_plan_proposals?select=id&id=eq.${GP1}`) === 1, 'A reads I\'s group plan');
+    check(await count('A', `business_requests?select=latitude,longitude&id=eq.${SRC_I}`) === 1, 'A reads the group plan\'s request, incl. I\'s point');
     check((await rpc('A', 'get_occasion_group_plan_detail', { plan_id_param: OP1 })).ok, 'A reads I\'s occasion plan');
     check(await count('I', `plan_messages?select=id&plan_id=eq.${PL3}&sender_id=eq.${U.A}`) === 1, 'I reads A\'s line in T\'s plan chat');
     const p0 = await rpc('I', 'get_plan_participants', { plan_id_param: PL3 });
@@ -156,6 +158,7 @@ const participantNames = (r) => (Array.isArray(r.data?.participants) ? r.data.pa
     check(await sqlCount(`select count(*) n from group_plan_participants where proposal_id = '${GP1}' and user_id = '${U.O}'`) === 1, 'the unrelated participant O keeps theirs');
     check(await sqlCount(`select count(*) n from occasion_group_plan_participants where group_plan_id = '${OP1}' and user_id = '${U.A}'`) === 0, 'A\'s place in I\'s occasion plan is gone');
     check(await count('A', `group_plan_proposals?select=id&id=eq.${GP1}`) === 0, 'A can no longer read the group plan');
+    check(await count('A', `business_requests?select=latitude,longitude&id=eq.${SRC_I}`) === 0, 'A can no longer read the plan\'s request or I\'s point');
     check(!(await rpc('A', 'get_occasion_group_plan_detail', { plan_id_param: OP1 })).ok, 'A can no longer open the occasion plan');
     check(await sqlCount(`select count(*) n from plan_organizers where plan_id = '${PL3}'`) === 2, 'T\'s plan (third party): nobody removed');
     check(await count('I', `plan_messages?select=id&plan_id=eq.${PL3}&sender_id=eq.${U.A}`) === 0, 'I no longer reads A\'s chat line there');
