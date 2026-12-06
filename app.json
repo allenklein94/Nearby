@@ -19,11 +19,11 @@
         "googleMapsApiKey": "$GOOGLE_MAPS_API_KEY"
       },
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Nearby uses your approximate location to show you people you've crossed paths with nearby. We never show your exact location to other users.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby checks for crossed paths periodically in the background so you don't miss a connection while your phone is locked. We never show your exact location to other users.",
-        "NSCameraUsageDescription": "Nearby needs camera access so you can take a profile photo.",
-        "NSPhotoLibraryUsageDescription": "Nearby needs photo library access so you can choose a profile photo.",
-        "NSMicrophoneUsageDescription": "Nearby needs microphone access so you can send voice notes in chat.",
+        "NSLocationWhenInUseUsageDescription": "Nearby uses your location to discover nearby people, places and activities, calculate distances and set meeting points. Your precise location is not automatically shared with other users.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby uses your location in the background for enabled features such as Crossed Paths and live-location sharing, even when you are not actively using the app. When you choose to share your live location, your selected recipients can see it.",
+        "NSCameraUsageDescription": "Nearby uses your camera to take photos and videos for your profile, stories, your business and identity verification.",
+        "NSPhotoLibraryUsageDescription": "Nearby accesses your photo library when you choose photos or videos to share in your profile, chats, stories, gatherings, gathering memories or your business.",
+        "NSMicrophoneUsageDescription": "Nearby uses your microphone when you record voice messages, a voice introduction or a video.",
         "NSContactsUsageDescription": "Nearby can check your contacts to see if any of your friends are already using the app, so you can connect with them. We never store your contacts, only match phone numbers securely.",
         "UIBackgroundModes": [
           "location",
@@ -65,7 +65,8 @@
         "expo-location",
         {
           "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true
+          "isAndroidBackgroundLocationEnabled": true,
+          "locationAlwaysPermission": "Nearby uses your location in the background for enabled features such as Crossed Paths and live-location sharing, even when you are not actively using the app. When you choose to share your live location, your selected recipients can see it."
         }
       ],
       [
@@ -78,7 +79,8 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "Nearby can look at events on calendars you choose to share, to help suggest occasions and plans. Nearby never edits, adds, or shares your calendar."
+          "calendarPermission": "Nearby looks at events on calendars you choose to share, to suggest occasions and plans, and lets you review and save planned activities to your calendar. You control which events are saved.",
+          "remindersPermission": false
         }
       ],
       "@sentry/react-native/expo",
