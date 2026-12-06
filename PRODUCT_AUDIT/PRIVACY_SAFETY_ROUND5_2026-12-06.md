@@ -95,7 +95,15 @@ Kept (each used by a shipped feature), but their purpose strings are inaccurate:
 Also: `UIBackgroundModes` lists `location` twice (harmless duplicate from the plugin). Changing purpose strings changes the
 native build: owner approval before Build 90.
 
-## 5. Not done here (owner)
+## 5. Final verification (2026-12-06, local, logs /workspaces/.nearby-verify/v623)
+
+At 886aebb2a (last code change): release-compat of this app from production's 0349 through 0454, 20 checkpoints,
+runtime 15/15 at every one (static flags = expected pre-0348 fallback reads, 68 at 0349 -> 2 from 0447 on); from-scratch
+replay 578/578; journeys 1724/1724; Jest 670/670 suites, 9,205/9,205. Re-run at e67129289 (HEAD; only docs +
+`post-deploy.js` plan text changed) after a codespace restart: journeys 1724/1724, Jest 670/670 suites, 9,205/9,205, iOS
+export clean. Not run: phone, real browser, staging after the last commit.
+
+## 6. Not done here (owner)
 
 Production deploys, website publication, merging, Build 90, paid services, staging sign-in renewal (owner action), iPhone
 tests, native-language review.
