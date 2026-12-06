@@ -28,6 +28,8 @@ d('journey: a plan chat message -> a push to the other participants -> the tap o
     update auth.users set phone = '1555' || lpad(((('x0' || substr(md5(id::text), 1, 7))::bit(32)::int) % 100000000)::text, 8, '0'), phone_confirmed_at = now() where id in (u);
     insert into profiles (id, display_name, birthdate) values (u, 'PM-' || left(u::text, 4), date '1990-01-01');
   end loop;
+  -- previews on (20270456: off by default = generic text; this journey checks the preview wording itself)
+  update profiles set show_message_previews = true where id in (v_a, v_b, v_c, v_m, v_x);
   perform set_config('app.push_handoff_test_failure', 'on', true);  -- kept in the outbox as 'retry', never handed to send-push
   perform set_config('app.trusted_update', 'on', true);
   select coalesce(max(id), 0) into v_start from push_outbox;

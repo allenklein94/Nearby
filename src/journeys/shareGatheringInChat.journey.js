@@ -31,6 +31,8 @@ d('journey: a gathering shared into a one-to-one chat', () => {
   ${actorsSql({ people: ['v_host', 'v_f', 'v_s'], friends: [['v_host', 'v_f']] })}
   perform set_config('app.push_handoff_test_failure', 'on', true);
   update profiles set notify_dating = true where id in (v_host, v_f, v_s);
+  -- previews on (20270456: off by default = generic text; this journey checks the preview wording itself)
+  update profiles set show_message_previews = true where id in (v_host, v_f, v_s);
   insert into matches (user_a, user_b) values (v_f, v_s) returning id into v_m_fs;
   insert into matches (user_a, user_b) values (v_host, v_f) returning id into v_m_hf;
   perform set_config('request.jwt.claims', json_build_object('sub', v_host, 'role', 'authenticated')::text, true);
