@@ -102,6 +102,7 @@ VARIANTS = [
   ('25-Home-loading', 'Home', 'loading', False, None), ('26-Discover-loading', 'Discover', 'loading', False, None),
   ('27-Home-error', 'Home', 'error', False, None), ('28-Discover-error', 'Discover', 'error', False, None),
   ('29-Activity-error', 'Activity', 'error', False, None),
+  ('30-QuickPick-alternatives', 'QuickPickVariants', 'populated', True, None),
 ]
 if ONLY: VARIANTS = [v for v in VARIANTS if v[0] in ONLY]
 report = {}
