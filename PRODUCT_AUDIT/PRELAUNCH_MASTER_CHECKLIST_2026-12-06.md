@@ -1,0 +1,79 @@
+# Nearby pre-launch master checklist (2026-12-06)
+
+One list of every outstanding privacy, security, moderation and deployment requirement before outside users. Sources:
+CLAUDE.md "MANDATORY PRE-LAUNCH RELEASE GATES", the deployment plans, and today's round
+(`PRIVACY_SAFETY_ROUND5_2026-12-06.md`). Status words: LIVE (production, verified), STAGING (live on staging, tested
+there), STAGED (file + local tests only), OPEN (not done), OWNER (needs the owner), DEVICE (needs a phone/browser check).
+Production is at 0349. Public sign-up is closed and stays closed until this list is done.
+
+## A. Deployment chain (each migration its own approval, number order, same-day verified backup)
+
+| Step | Migrations | Status | Blocked on |
+|---|---|---|---|
+| Stage A | 0350-0371 | STAGED, plan ready (`STAGE_A_0350-0372_DEPLOYMENT_PLAN_2026-12-06.md`, revised: 0372 moves to the hold) | OWNER: backup passphrase, Privacy sentences for 0351/0355/0356/0357/0363 published first, per-migration codes |
+| Hold | 0372 + 0373 (offer + public-text screening) | STAGED, HELD | production moderation funded + verified (Anthropic org + low-balance alert + spend limit: M6) |
+| After the hold | 0374-0450 | STAGED (most on staging) | number order after 0373; build-floor gates (0442 needs Build 89 floor + strict mode, M13) |
+| Round 5 | 0451 (block: gatherings), 0452 (block: plans), 0453 (live location), 0454 (deletion: notifications) | STAGING | number order; Privacy sentences for 0451/0452 (gate in `releaseGates.js`) |
+
+## B. Privacy
+
+| Requirement | Status |
+|---|---|
+| Profile columns narrowed (0348) | LIVE |
+| Photo screening bound to the file (0349) | LIVE |
+| Block = platform-wide rule: profiles (0382), host lists (0411), shared gatherings (0451), shared plans (0452) | STAGED / STAGING; mandatory |
+| Live location: no position kept after a share ends, no re-activation, 24 h cap (0453) | STAGING |
+| Account deletion removes every file + row (0391, 0400, 0402, 0403, 0454) | STAGED/STAGING; staging test 35/35; production test after deploy (adapt `account-deletion-completeness-api.js`) |
+| Crossed-paths consent + presence containment (0353) | STAGED (Stage A) |
+| Orientation private by default (0439), birthday opt-in (0440), people-finding privacy (0438) | STAGED |
+| Privacy Policy rewrite | DRAFT on `privacy/policy-rewrite-2026-12-06` (describes production today); OWNER review + counsel (L1-L6, F1-F11) before publication |
+| Per-migration Privacy sentences published with each migration | OPEN (drafted; `releaseGates.js` enforces) |
+| PostHog per-person deletion, backup retention statement, event-log retention | OPEN (flags F4, F8, F9) |
+| Purpose strings accurate (camera, photos, location, microphone) | OPEN: proposals in the round-5 record, OWNER approval, Build 90 |
+| Bluetooth permission removed | DONE on the branch (Build 90) |
+
+## C. Moderation + storage (owner gates M1-M13)
+
+| Gate | Status |
+|---|---|
+| M1 0372 + 0373 live | STAGED, HELD (moderation funding) |
+| M2 0388-0390 (stories/covers/moments paused or host-only) | STAGED |
+| M3 0441 + edge functions | STAGED |
+| M4/M13 0442 + Build 89 floor + strict mode; public logo upload = 403 on production | STAGED; OWNER |
+| M5 0443 alerts seen end to end on staging | OPEN: staging Anthropic + AWS keys (owner, no spend approved) |
+| M6 Anthropic funded + alert + spend limit | OPEN: OWNER |
+| M7 0444 memory photos, M8 0445 messages to businesses, M10 0446/0447, M11 0448, M12 0449 + guest pages published | STAGED |
+| M9 only Build 89+ in use | OWNER (App Store Connect) |
+
+## D. Security + trust
+
+| Requirement | Status |
+|---|---|
+| Suspension real (0351) + existing-session test through the real API | STAGED; test plan in CLAUDE.md account-state section |
+| Phone-only sign-up hook (0367) + switch | STAGED; separate approval |
+| Account recovery gates (0375) | STAGED; OPEN decisions |
+| B5 Auth settings (min password, reauth) | OPEN: OWNER |
+| CAPTCHA enforcement | OFF until device-tested |
+| Business website CORS for the 19 functions (F1) | STAGING only |
+| Supabase support ticket (HS256 admin route) | OPEN: awaiting Supabase |
+
+## E. Business website + product blockers
+
+W5 sign-out, W4a sheets scroll, W4b no full reload on save, W4 desktop layout, B1 personal vs business activity (0437),
+B3 publish lock (0436): implemented + locally tested; real browser + phone OUTSTANDING. Website re-export + publish = its own
+approval.
+
+## F. Devices, review, builds
+
+| Item | Status |
+|---|---|
+| Staging sign-in code renewal (expires 2026-12-09) | OWNER: save the dedicated token, then Claude runs the script |
+| iPhone checks: Set as Main Photo, Dating Browse, Manage Subscription | OWNER, one at a time (`IPHONE_CHECKS_2026-12-05.md`) |
+| Tier 1 + session A/B on a current build | OPEN |
+| Native-language review (all machine-authored strings, incl. today's block sentence) | OPEN |
+| App Store age-rating items AR1-AR6 | OPEN (tracked separately) |
+| Build 90 | NOT STARTED: OWNER approval; contents = this branch at approval |
+
+## G. Never claimed
+
+Nothing above is production-verified unless marked LIVE. Staging passes are evidence, not production approval.
