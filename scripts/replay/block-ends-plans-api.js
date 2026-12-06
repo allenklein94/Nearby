@@ -82,6 +82,7 @@ async function seed() {
   PL3 = (await runSql(`select id from plans where resulting_business_request_id = '${RB3}'`))[0].id;
   const s2 = [`select set_config('app.trusted_update', 'on', true)`,
     `insert into group_plan_proposals (id, initiator_id, category, date, status, expires_at, resulting_request_id) values ('${GP1}', '${U.I}', 'Coffee', current_date + 1, 'pending', '${later}', '${src.I}')`,
+    `update business_requests set group_plan_id = '${GP1}' where id = '${src.I}'`,
     `insert into group_plan_participants (proposal_id, user_id, source_request_id, status) values
       ('${GP1}', '${U.I}', '${src.I}', 'accepted'), ('${GP1}', '${U.A}', '${src.A}', 'accepted'), ('${GP1}', '${U.O}', '${src.O}', 'accepted')`,
     `insert into occasion_group_plans (id, host_id, occasion_type, title, scheduled_date) values ('${OP1}', '${U.I}', 'birthday', 'Block plans test (test)', current_date + 5)`,
