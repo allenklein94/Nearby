@@ -120,7 +120,7 @@ async function cleanup() {
     const xRead = await rest('X', 'GET', `live_tracking_sessions?id=eq.${A}&select=current_lat,current_lng`);
     check(!xRead.ok || xRead.data.length === 0, 'another signed-in account can\'t read the row', xRead);
     const ownRead = await rest('S', 'GET', `live_tracking_sessions?id=eq.${A}&select=current_lat`);
-    check(!ownRead.ok, 'even the sharer reads coordinates only through the link, never the table', ownRead.status);
+    check(ownRead.ok && ownRead.data.length === 1, 'the sharer can read their own share (their own position)', ownRead);
     await rest('X', 'PATCH', `live_tracking_sessions?id=eq.${A}`, { current_lat: 1, current_lng: 1 });
     await rest('anon', 'PATCH', `live_tracking_sessions?id=eq.${A}`, { active: false });
     const afterX = await row(A);
