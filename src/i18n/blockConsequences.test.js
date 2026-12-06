@@ -1,9 +1,11 @@
-// 20270451 (owner 2026-12-06, R1): the block confirmation says what a block now does to gatherings, in every language.
+// 20270451 + 20270452 (owner 2026-12-06): the block confirmation says what a block does to gatherings and plans, in every language.
 const { STRINGS } = (() => { try { return { STRINGS: require('./ui/reportBlock').default || require('./ui/reportBlock') }; } catch (e) { return { STRINGS: null }; } })();
 const json = require('../../scripts/i18n/strings/reportBlock.json');
 
 test('every language\'s block confirmation carries the gathering consequence (one more sentence than the contact line)', () => {
-  expect(json.en.theyWontBeAbleTo).toMatch(/gathering the other is hosting, that spot is cancelled/);
+  expect(json.en.theyWontBeAbleTo).toMatch(/gathering or plan the other organizes, that place is cancelled/);
+  // 20270452: third-party plans hide each from the other
+  expect(json.en.theyWontBeAbleTo).toMatch(/In plans someone else organizes, you won't see each other\./);
   expect(json.en.theyWontBeAbleTo).toMatch(/Unblocking won't restore it\./);
   const langs = Object.keys(json);
   expect(langs).toHaveLength(11);
