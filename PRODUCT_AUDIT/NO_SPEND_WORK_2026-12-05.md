@@ -269,3 +269,27 @@ blocked since then stayed visible; it now clears and shows only "Couldn't load â
 
 **Verified (local):** Jest 667/667 suites, 9,187 tests; iOS export clean (logs /workspaces/.nearby-verify/v614-*). Phone NOT checked.
 All of the above is in the Build 90 candidate (this branch head); Build 90 NOT started.
+
+## 2026-12-06 (third round): Option B, block privacy, records (branch post-b89/website-fixes, nothing deployed/merged/built)
+
+**Approved by the owner:** D7 Option B for Home quick picks; translation source reconciliation + regression safeguards (c7b7becbc,
+f8cf3eea4; native review stays outstanding); 0382 + 0411 treated as mandatory privacy fixes (prepare, never execute without approval).
+
+**Option B (49d05f864, 2014f1b34, + Start Something this round):** one tile `components/QuickPickTile.js` + rule `utils/quickPickTile.js` on Home:
+subtle category tint (18% light / 26% dark), 30 pt icon in the category hue in both modes (adjusted only to reach 3:1), label
+>= 4.5:1, fixed 104 pt tile, two-line label, own icons for activities sharing a colour (Dinner/Lunch/Breakfast, Walk, Morning Run),
+a real icon for every category. Same taps, labels, order and dynamic picks. Equivalent surface: Create's "I want to..." sheet
+(`StartSomethingModal`): photo tiles unchanged; a tile with no photo now uses the same colours + icon rule (was a raw 12% hex tint
+with the unadjusted category colour). Nothing else redesigned. Taxonomy code inventory rebuilt for the new icon names
+(`scripts/taxonomy/code-dependencies.json`; the production inventory sync is NOT run, it needs its own approval).
+Verified (logs /workspaces/.nearby-verify/v616): Jest 668/668 suites, 9,198 tests (the one failure in the full run was the stale
+inventory, fixed and rerun 13/13); contrast guard = every category colour x light + dark; iOS export clean; preview screenshots
+light + dark of Home quick picks and the Create sheet: `/workspaces/Nearby-OptionB-2026-12-06.zip` (react-native-web, not iOS;
+the sheet's photo tiles show grey because the preview has no network). Phone NOT checked.
+
+**0382 + 0411:** `BLOCK_PRIVACY_0382_0411_DEPLOYMENT_PLAN_2026-12-06.md`. Earliest safe path = number order (deploy.js refuses older
+versions; no slot before 0350): stage A (0350-0372) can start now; 0382 + 0411 need stage B/C gates, of which 0373's fail-closed
+text screening makes Anthropic credit on production effectively required (owner decision 1 vs 2 in the plan). Staging API test
+`scripts/replay/block-privacy-api.js` 45/45, 0 leftovers (both block directions; profiles direct + embedded + list scan, attendance
+rows + embeds, 1:1 chat read + send, gathering chat lines, notices, friend requests, joins; no over-blocking; by-design exceptions
+reported). Not testable on staging: stories (paused, 0388), questions (screening fails closed without a key).

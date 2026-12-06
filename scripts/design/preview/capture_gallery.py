@@ -85,7 +85,7 @@ VARIANTS = [
   ('04-Discover-Dating-header', P('Discover', initialMode='people', initialPeopleSubMode='dating'), 'populated', False, None),
   ('05-Discover-Friends-header', P('Discover', initialMode='people', initialPeopleSubMode='friends'), 'populated', False, None),
   ('06-FriendDiscovery', 'FriendDiscovery', 'populated', False, None),
-  ('07-Create', 'Create', 'populated', False, None), ('08-CreateGathering', 'CreateGathering', 'populated', False, None),
+  ('07-Create', 'Create', 'populated', False, None), ('07b-Create-quick-picks', 'Create', 'populated', False, 'Gathering'), ('08-CreateGathering', 'CreateGathering', 'populated', False, None),
   ('09-GatheringDetail', 'GatheringDetail', 'populated', False, None),
   ('10-GatheringDetail-women-only', 'GatheringDetail', 'women', False, None),
   ('11-Discover-women-only-card', 'Discover', 'women', True, None),

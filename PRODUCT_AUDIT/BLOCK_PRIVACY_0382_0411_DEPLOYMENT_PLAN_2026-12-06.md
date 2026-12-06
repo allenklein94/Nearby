@@ -46,6 +46,7 @@ A rule change in `deploy.js` to allow skipping is **not** recommended: it would 
 Script: `scripts/replay/block-privacy-api.js`.
 - Real hosted API; three labelled accounts with verified fictional phones; real tokens; plain id-filtered reads, embeds, direct inserts and RPCs (what a modified client could send).
 - Result 2026-12-06: **31 passed, 0 failed, 0 leftovers** (log `/workspaces/.nearby-verify/v615-block-api.log`).
+- Rerun 2026-12-06 (second pass, extended): **45 passed, 0 failed, 0 leftovers** (log `/workspaces/.nearby-verify/v616/block-api.log`). Added: 1:1 chat history read and 1:1 message send in both directions and both block directions (the app's `block_and_unmatch` deletes the chat; phase 2 restores it so the read/send RULE is tested, not an empty table), each side's gathering-chat lines hidden both ways while both still attend, and a list scan of profiles by id (`id=in.(...)`) that skips someone who blocked the reader.
 - Every read was first proven to WORK with no block.
 
 **With the host blocking the person:**
@@ -63,6 +64,8 @@ Script: `scripts/replay/block-privacy-api.js`.
 **By design (owner decisions, not leaks):**
 - A blocker still reads the profile of someone on their own block list.
 - Someone ALREADY approved for a gathering keeps that gathering and its meet-up point after a block (recorded in 0411).
+
+**Not testable on staging:** stories (paused by 0388; memory photos stay hidden until AWS screening approves them, so no readable baseline exists); their read rule hides a poster blocked either way (policy read, not run). Business messages: their read rule already hides a sender blocked either way (an inline `blocks` check, a style residual listed in CLAUDE.md, not a leak); not changed by 0382/0411, not run here.
 
 **Inconclusive:** questions are refused on staging even without a block (no AI key, so the content check fails closed). The block's own refusal of a question rests on the rule: insert needs the gathering visible.
 
