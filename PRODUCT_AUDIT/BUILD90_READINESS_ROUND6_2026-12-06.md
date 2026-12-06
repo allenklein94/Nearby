@@ -1,0 +1,37 @@
+# Build 90 readiness + Round 6 privacy work (owner, 2026-12-06)
+
+The one tracker for Round 6 and Build 90 readiness. Updated after every step (restarts). Branch `post-b89/website-fixes`
+(worktree /workspaces/.nearby-verify/wt-p3). Rules for this round: NO Privacy Policy publication, production deploy, merge into
+main, paid service or Build 90 without separate owner approval. Items get a status only from a test that ran here.
+
+Status words: TODO / IN PROGRESS / DONE LOCALLY / TESTED ON STAGING / AWAITING PROD DEPLOY / AWAITING OWNER /
+AWAITING PROVIDER ACCESS / AWAITING COUNSEL.
+
+## A. Owner steps
+| # | Item | Status |
+|---|---|---|
+| A1 | Staging sign-in renewal (temporary scoped token, renew to 2026-12-19, sign in once, revoke + 401 + shred) | AWAITING OWNER (token not saved, checked 2026-12-06 20:5x UTC) |
+| A2 | Permission wording: approve exact text (section C) | AWAITING OWNER |
+| A3 | iPhone checks one at a time: Set as Main Photo -> Dating Browse -> Manage Subscription (`IPHONE_CHECKS_2026-12-05.md`) | AWAITING OWNER |
+
+## B. Round 6 technical items
+| # | Item | First findings (2026-12-06, code reading) | Status |
+|---|---|---|---|
+| R6-1 | Sensitive profile fields: visibility controls, server-enforced | Orientation: control ALREADY BUILT + staged (20270439: `sexual_orientation_visible`, default false, NULL from people_rows for others). The reviewed audit described production (no switch). Still to audit: gender / gender identity, ethnicity, pronouns, interested_in_genders, relationship_intention, basics (religion, politics, etc.), embedded reads, caches | IN PROGRESS |
+| R6-2 | "Show message previews" setting, enforced before Expo | 5 push builders put `left(new.body, 100)` + sender name into the payload (1:1 chat, plan chat, share-in-chat, ...); no setting exists. Disappearing messages default generic | TODO |
+| R6-3 | Data export complete (existing export) | `export-data` reads 15 tables; missing at least business requests, behavior_events, stories/memories, plans/group plans, friendships, gathering feedback, notification settings, interest consent log | TODO |
+| R6-4 | Retention audit, every table + bucket; scheduled server cleanup | No purge of `domain_events` found in any migration; outbox statuses + inactive-account behavior_events to check | TODO |
+| R6-5 | Account deletion re-audit (0391/0402/0403/0454 + storage, signed URLs, retries, partial failure, backups) | Round 5 staging 35/35 for 0454; signed-URL expiry + restore procedure open | TODO |
+| R6-6 | ID document retention (0400 review, proposed periods) | 0400 staged | TODO |
+| R6-7 | Backup retention + destruction + restore-respects-deletion procedure | no written schedule | TODO |
+| R6-8 | Third-party provider inventory (verified vs assumed) | | TODO |
+| R6-9 | Policy inconsistencies (live-location 3 h vs 24 h, outbox retention, AI availability, blocking, deletion, age screening, inactive signals, change notices, publication sequence) | Live location: the app only ever asks for 3 h (`startLiveTracking(3)`, the one caller DateCheckInModal); 0453's database cap is 24 h (direct API). Proposed: cap = 3 h | TODO |
+| R6-10 | Permission purpose strings (after A2) | proposals in section C | AWAITING OWNER |
+| R6-11 | Counsel question pack | | TODO |
+
+## C. Permission messages (iOS; exact current text from app.json)
+See the reply of 2026-12-06 / section 4 of `PRIVACY_SAFETY_ROUND5_2026-12-06.md`.
+
+## D. Before asking for Build 90 approval
+- Real-browser website pass + final staging verification after the last Round 6 commit
+- Full local run (compat 0349 -> last, replay, journeys, Jest, iOS export)
