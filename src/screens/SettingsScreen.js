@@ -127,6 +127,9 @@ export default function SettingsScreen({ navigation, route }) {
   // Owner idea 156: Friends discovery's own list/cards choice (list by default), separate from Dating's above.
   const [friendDiscoveryViewStyle, setFriendDiscoveryViewStyle] = useState('list');
   const [readReceiptsEnabled, setReadReceiptsEnabled] = useState(true);
+  // 20270456: notifications show the sender + message text only when the person turns this on (off by default). null =
+  // the database has no such column yet (builds talk to older databases): the switch stays hidden.
+  const [showMessagePreviews, setShowMessagePreviews] = useState(null);
   // Item 39: "Let friends know when I'm nearby" -- OFF by default; this toggle is the ONLY way to turn it on.
   const [friendNearbyOn, setFriendNearbyOn] = useState(false);
   // 20270384: null = the server has no Crossed Paths switch yet (no row shown); off by default
@@ -324,6 +327,7 @@ export default function SettingsScreen({ navigation, route }) {
       setDiscoveryViewStyle(data.discovery_view_style ?? 'list');
       setFriendDiscoveryViewStyle(friendViewStyle(data.friend_discovery_view_style));
       setReadReceiptsEnabled(data.read_receipts_enabled ?? true);
+      setShowMessagePreviews(data.show_message_previews === undefined ? null : data.show_message_previews === true);
       setShareInterestInDemand(data.share_interest_in_demand === true);
       setShowSponsoredPlaces(data.show_sponsored_places ?? true);
       setWomenMessageFirst(data.women_message_first ?? false);
@@ -377,7 +381,10 @@ export default function SettingsScreen({ navigation, route }) {
   // A plain on/off profile column behind one of four Privacy switches. Restored 2026-10-11: item 142 removed it while these
   // switches still called it (a ReferenceError on every tap). Allow-listed so it can never write a notification column
   // (those go through the one store, setMyNotificationGroup).
-  const PRIVACY_SWITCH_COLUMNS = ['share_interest_in_demand', 'show_sponsored_places', 'read_receipts_enabled', 'women_message_first'];
+  // The preview switch shows once, under the first visible section that lists Messages.
+  const messagePreviewArea = (visibleSettingsSections({ isBusinessOwner }).find((a) => a.groups.includes('messages')) || {}).key;
+  // show_message_previews (20270456) is a privacy choice about notification CONTENT, not a mute group, so it lives here.
+  const PRIVACY_SWITCH_COLUMNS = ['share_interest_in_demand', 'show_sponsored_places', 'read_receipts_enabled', 'women_message_first', 'show_message_previews'];
   async function toggleNotifPref(column, value, setter) {
     if (!PRIVACY_SWITCH_COLUMNS.includes(column)) return;
     setter(value);
@@ -971,6 +978,13 @@ export default function SettingsScreen({ navigation, route }) {
                         <Text style={styles.helperText}><Text style={{ fontWeight: '600' }}>{label}</Text>{'\n'}{t(keys.hint)}</Text>
                       </View>
                     </ToggleRow>
+                    {g === 'messages' && on && showMessagePreviews !== null && area.key === messagePreviewArea && (
+                      <ToggleRow style={styles.settingRow} value={showMessagePreviews} onValueChange={(v) => toggleNotifPref('show_message_previews', v, setShowMessagePreviews)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.settings.showMessagePreviewsA11y')}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.helperText}><Text style={{ fontWeight: '600' }}>{t('ui.settings.showMessagePreviews')}</Text>{'\n'}{t('ui.settings.showMessagePreviewsHelp')}</Text>
+                        </View>
+                      </ToggleRow>
+                    )}
                     {g === 'discover_recommendations' && on && (
                       <>
                     <TouchableOpacity
