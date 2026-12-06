@@ -7,7 +7,7 @@ import { quickOptionLabel } from '../i18n/optionLabels';
 import { spacing, radius, typography } from '../theme';
 import { getQuickPrompts } from '../utils/timeContext';
 import { quickPickActivityFor } from '../utils/createActivityPicker';
-import { iconNameForOption } from '../constants/quickPickIcons';
+import { quickPickIcon, quickPickTileColors } from '../utils/quickPickTile';
 import { categoryStyleFor } from '../constants/gatheringCategoryStyles';
 import { curatedCoverPhotoFor } from '../constants/gatheringCoverPhotos';
 import { ACTIVITY_REFINEMENTS } from '../constants/activityRefinements';
@@ -36,7 +36,7 @@ export const CREATE_HUB_OPTIONS = [
 export const SUB_OPTIONS = ACTIVITY_REFINEMENTS;
 
 export default function StartSomethingModal({ visible, onClose, navigation, topLevelOptions = null }) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t, language } = useLanguage();
   const styles = getStyles(colors);
   function handleClose() {
@@ -73,14 +73,17 @@ export default function StartSomethingModal({ visible, onClose, navigation, topL
               // Same "real curated category photo, never blank white"
               // treatment as CreateHubScreen's own copy of this grid --
               // reuses each option's own real category photo/color.
+              // D7 Option B (owner 2026-12-06): a tile without a photo uses the shared quick-pick colours + icon
+              // (utils/quickPickTile.js), the same rule as Home's QuickPickTile.
               const categoryColor = item.category ? categoryStyleFor(item.category).color : null;
               const photoUrl = item.category ? curatedCoverPhotoFor(item.category) : null;
+              const tone = categoryColor ? quickPickTileColors(categoryColor, { isDark, screen: colors.background, text: colors.textPrimary }) : null;
               return (
                 <TouchableOpacity
                   key={item.label}
                   style={[
                     styles.option,
-                    !photoUrl && (categoryColor ? { backgroundColor: `${categoryColor}20` } : { backgroundColor: colors.surfaceElevated }),
+                    !photoUrl && (tone ? { backgroundColor: tone.background, borderColor: tone.background } : { backgroundColor: colors.surfaceElevated }),
                   ]}
                   onPress={() => handlePick(item)}
                   accessibilityLabel={quickOptionLabel(item, language)}
@@ -89,14 +92,14 @@ export default function StartSomethingModal({ visible, onClose, navigation, topL
                   {photoUrl ? (
                     <ImageBackground source={{ uri: photoUrl }} style={styles.optionPhoto}>
                       <View style={styles.optionPhotoScrim}>
-                        <Ionicons name={iconNameForOption(item)} size={24} color="#fff" style={styles.optionIcon} />
+                        <Ionicons name={quickPickIcon(item)} size={24} color="#fff" style={styles.optionIcon} />
                         <Text style={[styles.optionLabel, styles.optionLabelOnPhoto]}>{quickOptionLabel(item, language)}</Text>
                       </View>
                     </ImageBackground>
                   ) : (
                     <>
-                      <Ionicons name={iconNameForOption(item)} size={26} color={categoryColor ?? colors.textSecondary} style={styles.optionIcon} />
-                      <Text style={styles.optionLabel}>{quickOptionLabel(item, language)}</Text>
+                      <Ionicons name={quickPickIcon(item)} size={26} color={tone?.icon ?? colors.textSecondary} style={styles.optionIcon} />
+                      <Text style={[styles.optionLabel, tone && { color: tone.label }]}>{quickOptionLabel(item, language)}</Text>
                     </>
                   )}
                 </TouchableOpacity>

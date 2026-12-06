@@ -4,7 +4,7 @@
 //   label (textPrimary) on the tile >= 4.5:1 (WCAG AA text); icon on the tile >= 3:1 (WCAG non-text).
 // The icon keeps its category hue: darkened (light mode) or lightened (dark mode) only as far as needed to reach 3:1.
 // No new colour per activity (owner: not chaotic); activities that share a category colour get their own icon instead.
-import { iconNameForCategory } from '../constants/quickPickIcons';
+import { iconNameForOption } from '../constants/quickPickIcons';
 
 export const QUICK_PICK_TILE = { width: 104, minHeight: 104, iconSize: 30, labelSize: 14, radius: 16 };
 export const QUICK_PICK_TINT = { light: 0.18, dark: 0.26 };
@@ -22,7 +22,7 @@ export const QUICK_PICK_ICON_BY_ACTIVITY = {
 };
 
 export function quickPickIcon(item) {
-  return QUICK_PICK_ICON_BY_ACTIVITY[item?.label] || iconNameForCategory(item?.category);
+  return QUICK_PICK_ICON_BY_ACTIVITY[item?.label] || iconNameForOption(item || {});
 }
 
 const hex = (h) => { const s = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)); };

@@ -70,3 +70,17 @@ describe('no generic star where Nearby knows the activity (D7 Option B)', () => 
     expect(iconNameForCategory('Live Music')).toBe('musical-note-outline');
   });
 });
+
+describe('Start Something grid shares the rule (owner 2026-12-06: equivalent quick-pick tiles)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../components/StartSomethingModal.js'), 'utf8');
+  test('non-photo tiles take the shared colours, every tile the shared icon', () => {
+    expect(src).toMatch(/quickPickTileColors\(categoryColor, \{ isDark, screen: colors\.background, text: colors\.textPrimary \}\)/);
+    expect(src).not.toMatch(/\$\{categoryColor\}20/);
+    expect(src).not.toMatch(/iconNameForOption/);
+    expect((src.match(/quickPickIcon\(item\)/g) || []).length).toBe(2);
+  });
+  test('options without a category keep their own icons (Something Else, cuisines)', () => {
+    expect(t.quickPickIcon({ label: 'Something Else' })).toBe('ellipsis-horizontal-outline');
+    expect(t.quickPickIcon({ label: 'Pizza' })).toBe('pizza-outline');
+  });
+});
