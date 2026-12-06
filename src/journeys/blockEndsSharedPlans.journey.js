@@ -139,7 +139,11 @@ d('journey: a block ends the other person\'s place in plans either one organizes
   ${note('sn_shares', '(select count(*) from plan_shares where plan_id = sn)')}
   ${note('outbox', `(select jsonb_build_object('a', (select count(*) from push_outbox where recipient_id = v_a and data->>'proposal_id' = gp1::text), 'o', (select count(*) from push_outbox where recipient_id = v_o and data->>'proposal_id' = gp1::text)))`)}
   ${note('no_new_push', `(select count(*) from push_outbox where id > v_push_max and recipient_id in (v_i, v_a, v_b))`)}
-  ${note('record', `(select jsonb_agg(jsonb_build_object('kind', kind, 'who', ${who('user_id')}, 'by', ${who('removed_by_block_of')}, 'booked', detail->'booked') order by kind, ${who('user_id')}, detail->>'booked') from private.block_plan_removals where user_id in (v_a, v_b, v_i))`)}
+  if to_regclass('private.block_plan_removals') is not null then
+    ${note('record', `(select jsonb_agg(jsonb_build_object('kind', kind, 'who', ${who('user_id')}, 'by', ${who('removed_by_block_of')}, 'booked', detail->'booked') order by kind, ${who('user_id')}, detail->>'booked') from private.block_plan_removals where user_id in (v_a, v_b, v_i))`)}
+  else
+  ${note('record', 'null::jsonb')}
+  end if;
 
   -- A after the block: none of I's plans, nor their request, offers or roster
   ${as('a_reads_gp1', 'v_a', 'select count(*) into v_n from group_plan_proposals where id = gp1', 'v_n')}
