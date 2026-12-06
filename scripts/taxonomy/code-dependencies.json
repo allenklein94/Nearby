@@ -8192,7 +8192,63 @@
    "group": null
   },
   {
+   "tag": "Amusement Park",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Aquariums",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Art",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Bakeries",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Bars & Lounges",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Bowling",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Breweries",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Brunch",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Camping",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8206,7 +8262,21 @@
    "group": null
   },
   {
+   "tag": "Climbing",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Coffee",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Comedy",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8227,6 +8297,34 @@
    "group": null
   },
   {
+   "tag": "Cooking Class",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Coworking",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Crafts",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Cycling",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Dancing",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
@@ -8235,6 +8333,20 @@
   },
   {
    "tag": "Dating",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Day Trip",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Dog Meetup",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8255,7 +8367,35 @@
    "group": null
   },
   {
+   "tag": "Family Playdate",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Farmers Markets",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Fishing",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Fitness",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Food Trucks",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8269,7 +8409,35 @@
    "group": null
   },
   {
+   "tag": "Fundraiser",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Gaming",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Golf",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Group Hangouts",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Happy Hour",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8283,7 +8451,63 @@
    "group": null
   },
   {
+   "tag": "Karaoke",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Kayaking",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Kids Activity",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Landmarks",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Language Exchange",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Lectures",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Live Music",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Meditation",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Mini Golf",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8311,7 +8535,28 @@
    "group": null
   },
   {
+   "tag": "Networking",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Nightlife",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Outdoors",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Padel",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8325,7 +8570,21 @@
    "group": null
   },
   {
+   "tag": "Pickleball",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Reading",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Road Trip",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8339,7 +8598,84 @@
    "group": null
   },
   {
+   "tag": "Self-Care",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Sightseeing",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Singles Events",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Spa Day",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Speed Dating",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Sports",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Staycation",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Study Group",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Swimming",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Tech Meetup",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Tennis",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Thrift & Vintage",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8353,7 +8689,21 @@
    "group": null
   },
   {
+   "tag": "Trivia",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Volunteering",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Weekend Getaway",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -8367,7 +8717,21 @@
    "group": null
   },
   {
+   "tag": "Workshops",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
    "tag": "Yoga",
+   "file": "src/constants/quickPickIcons.js",
+   "consumer": "code",
+   "occurrences": 1,
+   "group": null
+  },
+  {
+   "tag": "Zoos",
    "file": "src/constants/quickPickIcons.js",
    "consumer": "code",
    "occurrences": 1,
@@ -11101,6 +11465,13 @@
    "file": "src/utils/planAsk.js",
    "consumer": "code",
    "occurrences": 2,
+   "group": null
+  },
+  {
+   "tag": "Breakfast",
+   "file": "src/utils/quickPickTile.js",
+   "consumer": "code",
+   "occurrences": 1,
    "group": null
   }
  ]
