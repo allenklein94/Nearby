@@ -188,7 +188,7 @@ async function actions(from, to) {
     check(!r1.hostEmbedSeesPerson, 'host can\'t see the person through an embed on the gathering');
     check(!r1.personReadsHostProfile, 'the person can\'t read the host\'s profile (20270382)');
     check(!r1.personSeesGathering, 'the person can\'t read a gathering of the host\'s they don\'t attend (20270322)');
-    notes.push(`owner decision (20270411): someone ALREADY approved keeps that one gathering + meet-up point after a block: gathering = ${r1.personSeesAttendedGathering}, meet-up point = ${r1.personSeesHostViaRpc}`);
+    notes.push(`(20270411 kept an approved attendee's place; 20270451 now ends it, see block-ends-gatherings-api.js): gathering = ${r1.personSeesAttendedGathering}, meet-up point = ${r1.personSeesHostViaRpc}`);
     check(r1.otherAttendeeSeesPerson, 'an unrelated attendee is unaffected (not over-blocking)');
     check(!r1.personReadsHostDm && !r1.hostReadsPersonDm, '1:1 chat history hidden both ways', r1);
     check(!r1.hostReadsPersonChatLine && !r1.personReadsHostChatLine, 'gathering chat lines hidden both ways (both still attend)', r1);
