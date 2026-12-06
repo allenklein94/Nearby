@@ -48,6 +48,7 @@ async function rest(who, method, p, body, prefer) {
 const rows = async (who, p) => { const r = await rest(who, 'GET', p); if (!r.ok) throw new Error(`${who} GET ${p}: ${r.status} ${JSON.stringify(r.data).slice(0, 200)}`); return r.data; };
 
 const U = {}; const pw = {}; const G = crypto.randomUUID(); const G2 = crypto.randomUUID();
+const M = crypto.randomUUID(); const S = crypto.randomUUID(); // a 1:1 match (H-X) and a story of X's
 const ids = () => Object.values(U);
 
 async function seed() {
@@ -73,6 +74,13 @@ async function seed() {
       values ('${g}', '${U.H}', 'Block API gathering (test)', 'Test row, deleted after the run.', '${when}', 26.59, -80.04, 'Coffee', 'Test area', 'everyone', true)`);
   }
   sql.push(`insert into gathering_interest (gathering_id, user_id, status) values ('${G}', '${U.X}', 'approved'), ('${G}', '${U.A}', 'approved')`);
+  // Chats and stories (added 2026-12-06, second pass): a 1:1 match with one message each way, each side's line in the
+  // gathering chat, no story: stories are paused (0388) and memory photos stay hidden until AWS screening approves them, so staging can't
+  // make a readable baseline; the story read rule (blocked either way = hidden) is checked in the policy, not by this run.
+  const [ma, mb] = [U.H, U.X].sort();
+  sql.push(`insert into matches (id, user_a, user_b) values ('${M}', '${ma}', '${mb}')`);
+  sql.push(`insert into messages (match_id, sender_id, body) values ('${M}', '${U.H}', 'Test message from H (block api)'), ('${M}', '${U.X}', 'Test message from X (block api)')`);
+  sql.push(`insert into gathering_messages (gathering_id, sender_id, body) values ('${G}', '${U.H}', 'Test chat line from H (block api)'), ('${G}', '${U.X}', 'Test chat line from X (block api)')`);
   await runSql(`begin; ${sql.join(';\n')}; commit;`);
   for (const k of Object.keys(U)) {
     const [email, password] = pw[k];
@@ -88,6 +96,10 @@ async function cleanup() {
   try {
     await runSql(`begin; select set_config('app.trusted_update', 'on', true);
       delete from gathering_questions where gathering_id in ('${G}', '${G2}');
+      delete from gathering_messages where gathering_id in ('${G}', '${G2}');
+      delete from messages where match_id = '${M}' or sender_id in ${list};
+      delete from matches where id = '${M}' or user_a in ${list} or user_b in ${list};
+      delete from stories where id = '${S}' or user_id in ${list};
       delete from gathering_interest where gathering_id in ('${G}', '${G2}') or user_id in ${list};
       delete from gatherings where id in ('${G}', '${G2}');
       delete from notices where from_user in ${list} or to_user in ${list};
@@ -97,7 +109,8 @@ async function cleanup() {
   } catch (e) { console.log(`cleanup rows: ${e.message}`); }
   for (const u of ids()) await authAdmin('DELETE', `/admin/users/${u}`).catch((e) => console.log(`cleanup user: ${e.message}`));
   const left = await runSql(`select (select count(*) from auth.users where id in ${list}) + (select count(*) from profiles where id in ${list})
-    + (select count(*) from gatherings where id in ('${G}', '${G2}')) + (select count(*) from blocks where blocker_id in ${list} or blocked_id in ${list}) n`);
+    + (select count(*) from gatherings where id in ('${G}', '${G2}')) + (select count(*) from matches where id = '${M}')
+    + (select count(*) from stories where id = '${S}') + (select count(*) from gathering_messages where gathering_id = '${G}') + (select count(*) from blocks where blocker_id in ${list} or blocked_id in ${list}) n`);
   return Number(left[0].n);
 }
 
@@ -112,6 +125,11 @@ async function reads(label) {
   r.personSeesGathering = (await rows('X', `gatherings?select=id&id=eq.${G2}`)).length > 0; // one they don't attend
   r.personSeesAttendedGathering = (await rows('X', `gatherings?select=id&id=eq.${G}`)).length > 0; // kept by design (0411)
   r.otherAttendeeSeesPerson = (await rows('A', `gathering_interest?select=id&gathering_id=eq.${G}&user_id=eq.${U.X}`)).length > 0;
+  r.personReadsHostDm = (await rows('X', `messages?select=id&match_id=eq.${M}&sender_id=eq.${U.H}`)).length > 0;
+  r.hostReadsPersonDm = (await rows('H', `messages?select=id&match_id=eq.${M}&sender_id=eq.${U.X}`)).length > 0;
+  r.hostReadsPersonChatLine = (await rows('H', `gathering_messages?select=id&gathering_id=eq.${G}&sender_id=eq.${U.X}`)).length > 0;
+  r.personReadsHostChatLine = (await rows('X', `gathering_messages?select=id&gathering_id=eq.${G}&sender_id=eq.${U.H}`)).length > 0;
+  r.hostListScanFindsPerson = (await rows('H', `profiles?select=id&id=in.(${U.X},${U.A})`)).some((x) => x.id === U.X);
   r.personSeesHostViaRpc = await rest('X', 'POST', 'rpc/get_gathering_meetup_point', { gathering_id_param: G }).then((x) => x.ok && x.data != null && !(Array.isArray(x.data) && x.data.length === 0));
   console.log(`  [${label}] ${JSON.stringify(r)}`);
   return r;
@@ -127,6 +145,8 @@ async function actions(from, to) {
   const f = await rest(from, 'POST', 'friendships', { user_a: a, user_b: b, requested_by: U[from], status: 'pending' }, 'return=minimal');
   out.friendRequestAccepted = f.ok;
   out.friendRequestError = f.ok ? null : `${f.status} ${f.data?.code ?? ''} ${(f.data?.message ?? '').slice(0, 80)}`;
+  const dm = await rest(from, 'POST', 'messages', { match_id: M, sender_id: U[from], body: 'Test message (block api)' }, 'return=minimal');
+  out.dmAccepted = dm.ok;
   if (from === 'X') {
     const j = await rest('X', 'POST', 'rpc/join_gathering', { gathering_id_param: G2 });
     out.joinAccepted = j.ok && (await runSql(`select count(*) n from gathering_interest where gathering_id = '${G2}' and user_id = '${U.X}'`))[0].n > 0;
@@ -136,7 +156,7 @@ async function actions(from, to) {
     out.questionError = q.ok ? null : `${q.status} ${q.data?.code ?? ''} ${(q.data?.message ?? '').slice(0, 80)}`;
   }
   await runSql(`begin; select set_config('app.trusted_update', 'on', true);
-    delete from notices where from_user = '${U[from]}'; delete from friendships where user_a in ('${a}','${b}') and user_b in ('${a}','${b}');
+    delete from notices where from_user = '${U[from]}'; delete from messages where match_id = '${M}' and body = 'Test message (block api)'; delete from friendships where user_a in ('${a}','${b}') and user_b in ('${a}','${b}');
     delete from gathering_interest where gathering_id = '${G2}'; delete from gathering_questions where gathering_id = '${G}'; commit;`);
   console.log(`  [${from} -> ${to}] ${JSON.stringify(out)}`);
   return out;
@@ -154,12 +174,15 @@ async function actions(from, to) {
     const r0 = await reads('no block');
     for (const [k, v] of Object.entries(r0)) check(v === true, `baseline read works: ${k}`, r0);
     const a0 = await actions('X', 'H');
+    check(a0.dmAccepted, 'baseline: the person can message the host in their 1:1 chat', a0);
     check(a0.noticeReadable && a0.joinAccepted, 'baseline: the host reads the person\'s wave and the person can join the host\'s other gathering', a0);
     if (!a0.questionAccepted) notes.push(`INCONCLUSIVE: questions are refused on staging even without a block (${a0.questionError}); the block's own refusal of a question is shown by the rule (insert needs the gathering visible), not by this run`);
 
     console.log('Phase 1: host blocks the person');
     const b1 = await rest('H', 'POST', 'rpc/block_and_unmatch', { blocked_user_id: U.X });
     check(b1.ok, 'host blocks through the app\'s own call', b1);
+    const kept = Number((await runSql(`select count(*) n from messages where match_id = '${M}'`))[0].n);
+    notes.push(`after the host's block_and_unmatch, ${kept} of the 1:1 test messages still exist in the table (0 = the unmatch removed the chat; then phase 1's chat checks show removal, phase 2 tests the read rule on a restored chat)`);
     const r1 = await reads('host blocked person');
     check(!r1.hostSeesPersonRow, 'host can\'t read the person\'s attendance row by id (20270411)');
     check(!r1.hostEmbedSeesPerson, 'host can\'t see the person through an embed on the gathering');
@@ -167,20 +190,28 @@ async function actions(from, to) {
     check(!r1.personSeesGathering, 'the person can\'t read a gathering of the host\'s they don\'t attend (20270322)');
     notes.push(`owner decision (20270411): someone ALREADY approved keeps that one gathering + meet-up point after a block: gathering = ${r1.personSeesAttendedGathering}, meet-up point = ${r1.personSeesHostViaRpc}`);
     check(r1.otherAttendeeSeesPerson, 'an unrelated attendee is unaffected (not over-blocking)');
+    check(!r1.personReadsHostDm && !r1.hostReadsPersonDm, '1:1 chat history hidden both ways', r1);
+    check(!r1.hostReadsPersonChatLine && !r1.personReadsHostChatLine, 'gathering chat lines hidden both ways (both still attend)', r1);
     notes.push(`by design: a blocker can still read the profile of someone on their own block list: host reads person's profile = ${r1.hostReadsPersonProfile}`);
     const a1 = await actions('X', 'H');
     check(!a1.noticeReadable, 'a notice from the person never reaches the host');
     check(!a1.friendRequestAccepted, 'the person can\'t send the host a friend request', a1);
+    check(!a1.dmAccepted, 'the person can\'t message the host (1:1)', a1);
     check(!a1.joinAccepted, 'the person can\'t join the host\'s other gathering', a1);
     if (a0.questionAccepted) check(!a1.questionAccepted, 'the person can\'t ask a question on the host\'s gathering', a1);
     const a1b = await actions('H', 'X');
     check(!a1b.noticeReadable, 'a notice from the host never reaches the person');
     check(!a1b.friendRequestAccepted, 'the host can\'t send the person a friend request', a1b);
+    check(!a1b.dmAccepted, 'the host can\'t message the person (1:1)', a1b);
 
     console.log('Phase 2: the block reversed (the person blocks the host)');
     const ub = await rest('H', 'DELETE', `blocks?blocker_id=eq.${U.H}&blocked_id=eq.${U.X}`);
     check(ub.ok, 'host removes their block', ub);
-    await runSql(`begin; select set_config('app.trusted_update', 'on', true); insert into gathering_interest (gathering_id, user_id, status) values ('${G}', '${U.X}', 'approved') on conflict (gathering_id, user_id) do update set status = 'approved'; commit;`);
+    await runSql(`begin; select set_config('app.trusted_update', 'on', true); insert into gathering_interest (gathering_id, user_id, status) values ('${G}', '${U.X}', 'approved') on conflict (gathering_id, user_id) do update set status = 'approved';
+      insert into matches (id, user_a, user_b) select '${M}', least('${U.H}'::uuid, '${U.X}'::uuid), greatest('${U.H}'::uuid, '${U.X}'::uuid) where not exists (select 1 from matches where id = '${M}');
+      insert into messages (match_id, sender_id, body) select '${M}', s, 'Test message from ' || s || ' (block api)' from unnest(array['${U.H}'::uuid, '${U.X}'::uuid]) s
+        where not exists (select 1 from messages where match_id = '${M}' and sender_id = s);
+      commit;`); // the first block's unmatch may have removed the chat: restore it so phase 2 tests the rule, not an empty table
     const b2 = await rest('X', 'POST', 'rpc/block_and_unmatch', { blocked_user_id: U.H });
     check(b2.ok, 'the person blocks the host', b2);
     const r2 = await reads('person blocked host');
@@ -190,10 +221,14 @@ async function actions(from, to) {
     check(!r2.hostEmbedsPersonProfile, 'nor embed it through an attendance row');
     check(!r2.personSeesGathering, 'a blocked host\'s other gathering stays hidden from the blocker too (either way)');
     check(r2.otherAttendeeSeesPerson, 'an unrelated attendee is unaffected');
+    check(!r2.personReadsHostDm && !r2.hostReadsPersonDm, '1:1 chat history hidden both ways', r2);
+    check(!r2.hostReadsPersonChatLine && !r2.personReadsHostChatLine, 'gathering chat lines hidden both ways', r2);
+    check(!r2.hostListScanFindsPerson, 'a list scan of profiles by id skips someone who blocked the host (20270382)', r2);
     notes.push(`by design: the blocker (person) still reads the blocked host's profile = ${r2.personReadsHostProfile}`);
     const a2 = await actions('H', 'X');
     check(!a2.noticeReadable, 'a notice from the host never reaches the person who blocked them');
     check(!a2.friendRequestAccepted, 'the host can\'t send a friend request to someone who blocked them', a2);
+    check(!a2.dmAccepted, 'the host can\'t message someone who blocked them (1:1)', a2);
   } catch (e) {
     failures += 1; console.log(`  ✗ FAIL: run stopped: ${e.message}`);
   } finally {
