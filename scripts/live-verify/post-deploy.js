@@ -625,6 +625,10 @@ const STEPS = {
     manual: ['order: right after 20270453', 'read-only: trigger c_account_deleted_clear_notifications on profiles; 0 push_outbox / domain_event_notifications rows whose recipient has no profile and no sign-in; 0 domain_events.actor_id of a gone account',
       'controlled test (dedicated test account): scripts/replay/account-deletion-completeness-api.js adapted to production: every file + row gone, old signed links stop, nothing names the account except other people\'s own notification log',
       'rollback: scripts/rollback/20270454 (removed rows are not restored)'] },
+  20270455: { journeys: ['liveTrackingCleared'],
+    manual: ['order: right after 20270454', 'read-only BEFORE: count active shares with expires_at > now() + 3 h (the one-off shortens them); AFTER: 0 such rows',
+      'controlled test (dedicated test account): a direct API insert asking 24 h is stored with expires_at <= now() + 3 h; an expires_at update is refused (42501 for the client; live_share_fixed_end for service role)',
+      'rollback: scripts/rollback/20270455 (restores the 24 h rule; shortened shares are not lengthened)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };

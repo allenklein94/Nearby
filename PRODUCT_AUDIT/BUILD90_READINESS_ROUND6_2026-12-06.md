@@ -11,7 +11,7 @@ AWAITING PROVIDER ACCESS / AWAITING COUNSEL.
 | # | Item | Status |
 |---|---|---|
 | A1 | Staging sign-in renewal (temporary scoped token, renew to 2026-12-19, sign in once, revoke + 401 + shred) | AWAITING OWNER (token not saved, checked 2026-12-06 20:5x UTC) |
-| A2 | Permission wording: approve exact text (section C) | AWAITING OWNER |
+| A2 | Permission wording | APPROVED by owner 2026-12-06 (owner's own text, subject to the usage audit) -> R6-10 |
 | A3 | iPhone checks one at a time: Set as Main Photo -> Dating Browse -> Manage Subscription (`IPHONE_CHECKS_2026-12-05.md`) | AWAITING OWNER |
 
 ## B. Round 6 technical items
@@ -26,7 +26,7 @@ AWAITING PROVIDER ACCESS / AWAITING COUNSEL.
 | R6-7 | Backup retention + destruction + restore-respects-deletion procedure | no written schedule | TODO |
 | R6-8 | Third-party provider inventory (verified vs assumed) | | TODO |
 | R6-9 | Policy inconsistencies (live-location 3 h vs 24 h, outbox retention, AI availability, blocking, deletion, age screening, inactive signals, change notices, publication sequence) | Live location: the app only ever asks for 3 h (`startLiveTracking(3)`, the one caller DateCheckInModal); 0453's database cap is 24 h (direct API). Proposed: cap = 3 h | TODO |
-| R6-10 | Permission purpose strings (after A2) | proposals in section C | AWAITING OWNER |
+| R6-10 | Permission purpose strings | owner wording approved 2026-12-06; usage audit (memory photos, business photos, friend nearby) + iOS/Android/localized | IN PROGRESS |
 | R6-11 | Counsel question pack | | TODO |
 
 ## C. Permission messages (iOS; exact current text from app.json)
@@ -35,3 +35,6 @@ See the reply of 2026-12-06 / section 4 of `PRIVACY_SAFETY_ROUND5_2026-12-06.md`
 ## D. Before asking for Build 90 approval
 - Real-browser website pass + final staging verification after the last Round 6 commit
 - Full local run (compat 0349 -> last, replay, journeys, Jest, iOS export)
+
+## E. Log
+- 2026-12-06: 20270455 live share max 3 h (insert capped, end never extended for any role, one-off shorten) DONE LOCALLY: journey liveTrackingCleared 10/10, rolled back 10/10 fail, re-applied 10/10; packet + post-deploy entry; Jest 670/9,206. Staging: TODO (one heavy job at a time).
