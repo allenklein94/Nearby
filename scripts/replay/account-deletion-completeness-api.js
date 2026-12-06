@@ -203,6 +203,11 @@ async function cleanup() {
     const po = await runSql(`select status, data->>'type' type, left(title, 60) title, left(body, 60) body, created_at from push_outbox where recipient_id = '${U.D}'`);
     console.log(`  push_outbox: ${JSON.stringify(po)}`);
     check(!after.some((r) => r.tbl === 'public.profiles' || r.tbl === 'auth.users'), 'profile + sign-in account gone');
+    check(po.length === 0, 'no notification addressed to D remains (20270454)', po);
+    check(de.length === 0, 'the event log no longer names D (20270454)', de);
+    // allowed: other people's own notification log mentioning D (purged after 7 days), nothing else
+    const unexpected = after.filter((r) => r.tbl !== 'public.push_outbox');
+    check(unexpected.length === 0, 'nothing else anywhere names D or D\'s files', unexpected);
     fs.writeFileSync(process.env.DELETION_SCAN_OUT || '/dev/null', JSON.stringify({ before, after, queued }, null, 2));
   } catch (e) {
     failures += 1; console.log(`  ✗ FAIL: run stopped: ${e.message}`);
