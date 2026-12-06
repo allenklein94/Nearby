@@ -26,7 +26,8 @@ verifiable" = depends on a provider's practice or a contract we can't read.
 | Gathering meeting point | gathering | host + approved attendees (exact); others "About x mi" + keyed approximate pin | while the gathering exists | gathering/account deletion |
 | Business request location | routing | never sent to businesses | request lifetime | cascade |
 | Story / sighting points | stories | approximate pin only (item 148) | story expiry | cron |
-| Live location share | safety | anyone with the link while active | 3 h or stop; coordinates kept forever AFTER end until 0453 deploys | 0453 (staged) clears them |
+| Live location share | safety | anyone with the link while active | 3 h or stop; last position kept (unreadable) after the end until 0453 deploys | 0453 (staging 2026-12-06) clears it, refuses re-activation, caps shares at 24 h |
+| Calendar events (opt-in, chosen calendars) | occasion suggestions | nobody: read on the device only (no network call in `deviceCalendar.js` / `calendarOccasionSuggestion.js`) | not stored by us | disconnect / OS setting |
 | Contacts (opt-in) | find friends | server only, matching | not stored (checked `match_contacts_to_users`) | - |
 | Messages, voice, chat photos/videos, GIFs | chat | the other person; Expo/Apple push carries sender name + first 100 chars | account; disappearing modes 24 h / 10 s after read | cron; deletion cascades rows, BUT live delete-account does not remove chat-media / stories / memories files (only staged 0403 does) |
 | Screenshot alert | disappearing mode | the other person | with the chat | cascade |
@@ -35,8 +36,9 @@ verifiable" = depends on a provider's practice or a contract we can't read.
 | Activity signals (`behavior_events`) | personalisation | owner only (Settings) | 90 days (purged as you use the app) + Forget/Clear | function on use |
 | Interested marks | maybe-list | host sees count only; businesses only aggregate, opted-in, floor 5 | account | cascade |
 | Interest-trend consent log | proof of choice | none | until account deletion | cascade |
-| Push token | notifications | Expo + Apple/Google | until replaced/invalid | private table |
-| Notification rows (outbox) | delivery | Expo | sent/queued 7 days, failed 30 days | cron (rows not linked to the account, so they live out that window after deletion) |
+| Push token | notifications | Expo + Apple/Google | until replaced/invalid | private table, cascades on deletion |
+| Notification rows (outbox: recipient, title, start of text) | delivery | Expo | queued 7 days, failed 30 days; a row in another status is never purged | cron; after deletion they live out that window until 0454 (staging) removes them at deletion |
+| Event log (`domain_events`: type, object id, actor id) | notification decisions, counts | nobody outside | no purge (indefinite) | actor id kept after deletion until 0454 (staging) clears it; retention period = flag F8 |
 | Usage events | analytics | PostHog (prod only), app-generated id, no `identify` call | PostHog's retention (not verifiable) | not deletable by us per user today |
 | Crash reports | stability | Sentry (prod only) | Sentry's retention (not verifiable) | - |
 | Subscriptions | premium | Apple, RevenueCat (app user id = account id) | provider | - |
@@ -60,6 +62,9 @@ Data export (Settings) exists but omits business requests and activity signals: 
 | Providers list incomplete/wrong | full table: Supabase, Twilio, Brevo, AWS, Anthropic, Expo/Apple/Google, Turnstile, PostHog, Sentry, Apple/RevenueCat, Spotify, GIPHY, Google Maps | checked in code + Auth config |
 | (absent) | Businesses: what they receive before/after acceptance | business payload privacy rule |
 | (absent) | Contacts, background location, disappearing messages + screenshot alert, live location link, search words 180 days, activity signals, export | all operational, undisclosed |
+| (absent) | Calendar (read on the device only) | operational, undisclosed |
+| Blocking: "no longer see each other" | can't contact you; hidden in suggestions, chats, lists; NOT removed from shared gatherings/plans (today) | 0451/0452 staged |
+| Deletion: chat/story/memory photos "may remain for a period" | not yet removed automatically; ask us; notification records up to 30 days; event log keeps the id | staging test 2026-12-06 |
 | Profile visibility vague | exact list of what others can see | 0348's 19 columns + view rules |
 | Location section (Crossed Paths, interest trends, Google) | kept, verbatim where still true | already accurate |
 | Retention scattered | one retention table | crons checked |
@@ -70,15 +75,21 @@ Data export (Settings) exists but omits business requests and activity signals: 
 Not verifiable from code (need the provider's terms or account settings):
 - F1 Anthropic no-training: true under its commercial terms; confirm the account's terms (and zero-retention, if wanted).
 - F2 PostHog / Sentry / GIPHY / RevenueCat / Turnstile retention and their use of IP data.
-- F3 **Deletion claim:** live delete-account removes profile photos, voice messages and ID files, then the profile (rows
+- F3 (UPDATED 2026-12-06 with a staging test, `PRIVACY_SAFETY_ROUND5_2026-12-06.md` section 3; draft sentence now says what production does today) **Deletion claim:** live delete-account removes profile photos, voice messages and ID files, then the profile (rows
   cascade) and the auth user, but NOT story, memory or chat-media FILES (staged 0403 fixes it). The draft says "your photos"
   are deleted: TRUE ONLY AFTER 0403. Either deploy 0403 before publishing or narrow the sentence. Recommended: narrow it now.
 - F4 PostHog: per-user deletion isn't wired; "ask us" requests can't be fully honoured for analytics without a manual process.
 - F5 Push text: chat pushes carry the first 100 characters to Apple/Google; disclosed, but consider a setting.
-- F6 `NSBluetoothAlwaysUsageDescription` in app.json claims Bluetooth detection that no code uses: remove in Build 90
-  (Apple review risk + inaccurate claim). Not changed (native string).
-- F7 Live location coordinates kept after a share ends: fixed by 0453 (staged); until deployed the policy's "the link then
-  shows nothing" is true but the coordinates remain stored.
+- F6 DONE on the branch (2026-12-06): Bluetooth removed from app.json (iOS + Android) for Build 90. Other purpose strings are
+  inaccurate (camera/photos say "profile photo" only, location says "crossed paths" only): proposals in the round-5 record, owner approval.
+- F7 Live location coordinates kept after a share ends: fixed by 0453 (staging); the draft now says the last position is kept
+  (not viewable) until 0453 deploys.
+- F8 Event log (`domain_events`) has no retention period; it holds object ids and actor ids. Set one (counsel).
+- F9 Backups: production has no PITR; the owner's encrypted manual backups contain every account that existed when taken,
+  incl. later-deleted ones, until destroyed. The policy needs a backup sentence + a destruction schedule (counsel).
+- F10 Calendar: disclosed in the draft (on-device only); the iOS calendar purpose string is accurate.
+- F11 Blocking today (0349) does not remove anyone from shared gatherings/plans and a modified client can still read a
+  blocked person's profile by id (0382 staged): the draft's blocking sentence now says only what is true today.
 
 Legal review (counsel):
 - L1 Controller identity (sole proprietor name vs a company), address, and jurisdiction-specific sections (GDPR legal
@@ -97,6 +108,19 @@ Legal review (counsel):
 location jump signals, 0373 public text screened by AI, 0374/0375/0376/0378 trust records, 0391, 0396 Web Risk, 0400 ID
 retention, 0402/0403 deletion, 0414, 0444, 0445, 0448, 0449, 0451, 0452 (block removal records), 0453 (live share
 coordinates). `releaseGates.js` refuses each migration until its sentence is published.
+
+Sentences to publish when each deploys (drafted 2026-12-06, replacing the today-sentences in the draft):
+- 0391 + 0402 + 0403 + 0454 (deletion): "When you delete your account we delete your profile, photos, voice recordings,
+  messages, stories, gathering memories, the covers of gatherings you hosted and identity verification photos (those within
+  an hour), and notifications addressed to you. A link to one of your files that was already opened may keep working for
+  up to a minute. We keep limited records only where the law or user safety requires it (for example a report under
+  review)."
+- 0451 + 0452 (blocking): "If either of you is part of a gathering or plan the other organizes, that place is cancelled
+  and its meeting point is no longer shared. In gatherings and plans someone else organizes, you both keep your place and
+  are hidden from each other there, but you could still both be there in person. We keep a private record of the removal.
+  Unblocking doesn't restore it."
+- 0453 (live location): "When a share ends, its last position is deleted, and an ended share can't be restarted: start a
+  new one. A share lasts at most 24 hours."
 
 ## 5. Disabled (not described as features)
 
