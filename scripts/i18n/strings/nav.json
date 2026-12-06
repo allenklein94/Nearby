@@ -13,7 +13,6 @@
     "title.sharedDecisions": "Big Picture",
     "title.relationshipLegacy": "Leave Wisdom",
     "title.legacyLibrary": "Relationship Wisdom",
-    "title.goodbyeArchiveEntry": "Private Reflection",
     "title.goodbyeArchiveList": "Private Reflections",
     "title.relationshipEmergencyKit": "Toolkit",
     "title.relationshipHub": "Relationship",
@@ -23,7 +22,6 @@
     "title.plans": "Your Plans",
     "title.occasions": "Occasions & Reminders",
     "title.musicMode": "Music Mode",
-    "title.chemistryDiaryEntry": "Chemistry Check-In",
     "title.chemistryDiaryList": "Chemistry Diary",
     "title.stressTest": "What If...",
     "title.relationshipConstitution": "Our Constitution",
@@ -61,8 +59,7 @@
     "tab.discover": "Discover",
     "tab.create": "Create",
     "tab.activity": "Activity",
-    "tab.profile": "Profile",
-    "title.messagesFriends": "Friends"
+    "tab.profile": "Profile"
   },
   "es": {
     "title.messages": "Mensajes",
@@ -78,7 +75,6 @@
     "title.sharedDecisions": "Panorama general",
     "title.relationshipLegacy": "Dejar sabiduría",
     "title.legacyLibrary": "Sabiduría de relaciones",
-    "title.goodbyeArchiveEntry": "Reflexión privada",
     "title.goodbyeArchiveList": "Reflexiones privadas",
     "title.relationshipEmergencyKit": "Herramientas",
     "title.relationshipHub": "Relación",
@@ -88,7 +84,6 @@
     "title.plans": "Tus planes",
     "title.occasions": "Ocasiones y recordatorios",
     "title.musicMode": "Modo música",
-    "title.chemistryDiaryEntry": "Registro de química",
     "title.chemistryDiaryList": "Diario de química",
     "title.stressTest": "¿Y si...?",
     "title.relationshipConstitution": "Nuestra constitución",
@@ -126,8 +121,7 @@
     "tab.discover": "Descubrir",
     "tab.create": "Crear",
     "tab.activity": "Actividad",
-    "tab.profile": "Perfil",
-    "title.messagesFriends": "Amigos"
+    "tab.profile": "Perfil"
   },
   "de": {
     "title.messages": "Nachrichten",
@@ -143,7 +137,6 @@
     "title.sharedDecisions": "Großes Ganzes",
     "title.relationshipLegacy": "Weisheit hinterlassen",
     "title.legacyLibrary": "Beziehungsweisheiten",
-    "title.goodbyeArchiveEntry": "Private Reflexion",
     "title.goodbyeArchiveList": "Private Reflexionen",
     "title.relationshipEmergencyKit": "Werkzeugkasten",
     "title.relationshipHub": "Beziehung",
@@ -153,7 +146,6 @@
     "title.plans": "Deine Pläne",
     "title.occasions": "Anlässe & Erinnerungen",
     "title.musicMode": "Musikmodus",
-    "title.chemistryDiaryEntry": "Chemie-Check-in",
     "title.chemistryDiaryList": "Chemie-Tagebuch",
     "title.stressTest": "Was wäre, wenn...",
     "title.relationshipConstitution": "Unsere Verfassung",
@@ -191,8 +183,7 @@
     "tab.discover": "Entdecken",
     "tab.create": "Erstellen",
     "tab.activity": "Aktivität",
-    "tab.profile": "Profil",
-    "title.messagesFriends": "Freunde"
+    "tab.profile": "Profil"
   },
   "fr": {
     "title.messages": "Messages",
@@ -208,7 +199,6 @@
     "title.sharedDecisions": "Vue d'ensemble",
     "title.relationshipLegacy": "Transmettre sa sagesse",
     "title.legacyLibrary": "Sagesse du couple",
-    "title.goodbyeArchiveEntry": "Réflexion privée",
     "title.goodbyeArchiveList": "Réflexions privées",
     "title.relationshipEmergencyKit": "Boîte à outils",
     "title.relationshipHub": "Relation",
@@ -218,7 +208,6 @@
     "title.plans": "Vos plans",
     "title.occasions": "Occasions et rappels",
     "title.musicMode": "Mode musique",
-    "title.chemistryDiaryEntry": "Point sur l'alchimie",
     "title.chemistryDiaryList": "Journal de l'alchimie",
     "title.stressTest": "Et si...",
     "title.relationshipConstitution": "Notre constitution",
@@ -256,8 +245,7 @@
     "tab.discover": "Découvrir",
     "tab.create": "Créer",
     "tab.activity": "Activité",
-    "tab.profile": "Profil",
-    "title.messagesFriends": "Amis"
+    "tab.profile": "Profil"
   },
   "pt": {
     "title.messages": "Mensagens",
@@ -273,7 +261,6 @@
     "title.sharedDecisions": "Visão geral",
     "title.relationshipLegacy": "Deixar sabedoria",
     "title.legacyLibrary": "Sabedoria de relacionamento",
-    "title.goodbyeArchiveEntry": "Reflexão privada",
     "title.goodbyeArchiveList": "Reflexões privadas",
     "title.relationshipEmergencyKit": "Kit de ferramentas",
     "title.relationshipHub": "Relacionamento",
@@ -283,7 +270,6 @@
     "title.plans": "Seus planos",
     "title.occasions": "Ocasiões e lembretes",
     "title.musicMode": "Modo música",
-    "title.chemistryDiaryEntry": "Check-in de química",
     "title.chemistryDiaryList": "Diário de química",
     "title.stressTest": "E se...",
     "title.relationshipConstitution": "Nossa constituição",
@@ -321,8 +307,7 @@
     "tab.discover": "Descobrir",
     "tab.create": "Criar",
     "tab.activity": "Atividade",
-    "tab.profile": "Perfil",
-    "title.messagesFriends": "Amigos"
+    "tab.profile": "Perfil"
   },
   "ht": {
     "title.messages": "Mesaj",
@@ -338,7 +323,6 @@
     "title.sharedDecisions": "Gwo imaj la",
     "title.relationshipLegacy": "Kite sajès",
     "title.legacyLibrary": "Sajès relasyon",
-    "title.goodbyeArchiveEntry": "Refleksyon prive",
     "title.goodbyeArchiveList": "Refleksyon prive yo",
     "title.relationshipEmergencyKit": "Bwat zouti",
     "title.relationshipHub": "Relasyon",
@@ -348,7 +332,6 @@
     "title.plans": "Plan ou yo",
     "title.occasions": "Okazyon ak rapèl",
     "title.musicMode": "Mòd mizik",
-    "title.chemistryDiaryEntry": "Chèk-in chimi",
     "title.chemistryDiaryList": "Jounal chimi",
     "title.stressTest": "E si...",
     "title.relationshipConstitution": "Konstitisyon nou",
@@ -386,8 +369,7 @@
     "tab.discover": "Dekouvri",
     "tab.create": "Kreye",
     "tab.activity": "Aktivite",
-    "tab.profile": "Pwofil",
-    "title.messagesFriends": "Zanmi"
+    "tab.profile": "Pwofil"
   },
   "zh": {
     "title.messages": "消息",
@@ -403,7 +385,6 @@
     "title.sharedDecisions": "大局观",
     "title.relationshipLegacy": "留下智慧",
     "title.legacyLibrary": "感情智慧",
-    "title.goodbyeArchiveEntry": "私人反思",
     "title.goodbyeArchiveList": "私人反思",
     "title.relationshipEmergencyKit": "工具箱",
     "title.relationshipHub": "感情",
@@ -413,7 +394,6 @@
     "title.plans": "你的计划",
     "title.occasions": "纪念日和提醒",
     "title.musicMode": "音乐模式",
-    "title.chemistryDiaryEntry": "默契记录",
     "title.chemistryDiaryList": "默契日记",
     "title.stressTest": "如果……",
     "title.relationshipConstitution": "我们的约定",
@@ -451,8 +431,7 @@
     "tab.discover": "发现",
     "tab.create": "创建",
     "tab.activity": "动态",
-    "tab.profile": "个人资料",
-    "title.messagesFriends": "朋友"
+    "tab.profile": "个人资料"
   },
   "vi": {
     "title.messages": "Tin nhắn",
@@ -468,7 +447,6 @@
     "title.sharedDecisions": "Bức tranh toàn cảnh",
     "title.relationshipLegacy": "Để lại lời khuyên",
     "title.legacyLibrary": "Kinh nghiệm tình cảm",
-    "title.goodbyeArchiveEntry": "Suy ngẫm riêng",
     "title.goodbyeArchiveList": "Những suy ngẫm riêng",
     "title.relationshipEmergencyKit": "Bộ công cụ",
     "title.relationshipHub": "Mối quan hệ",
@@ -478,7 +456,6 @@
     "title.plans": "Kế hoạch của bạn",
     "title.occasions": "Dịp đặc biệt & lời nhắc",
     "title.musicMode": "Chế độ âm nhạc",
-    "title.chemistryDiaryEntry": "Ghi nhận sự hòa hợp",
     "title.chemistryDiaryList": "Nhật ký hòa hợp",
     "title.stressTest": "Nếu như...",
     "title.relationshipConstitution": "Hiến chương của chúng ta",
@@ -516,8 +493,7 @@
     "tab.discover": "Khám phá",
     "tab.create": "Tạo",
     "tab.activity": "Hoạt động",
-    "tab.profile": "Hồ sơ",
-    "title.messagesFriends": "Bạn bè"
+    "tab.profile": "Hồ sơ"
   },
   "tl": {
     "title.messages": "Mga mensahe",
@@ -533,7 +509,6 @@
     "title.sharedDecisions": "Kabuuang larawan",
     "title.relationshipLegacy": "Mag-iwan ng karunungan",
     "title.legacyLibrary": "Karunungan sa relasyon",
-    "title.goodbyeArchiveEntry": "Pribadong pagninilay",
     "title.goodbyeArchiveList": "Mga pribadong pagninilay",
     "title.relationshipEmergencyKit": "Toolkit",
     "title.relationshipHub": "Relasyon",
@@ -543,7 +518,6 @@
     "title.plans": "Ang mga plano mo",
     "title.occasions": "Mga okasyon at paalala",
     "title.musicMode": "Music mode",
-    "title.chemistryDiaryEntry": "Chemistry check-in",
     "title.chemistryDiaryList": "Chemistry diary",
     "title.stressTest": "Paano kung...",
     "title.relationshipConstitution": "Ang aming konstitusyon",
@@ -581,8 +555,7 @@
     "tab.discover": "Tuklasin",
     "tab.create": "Gumawa",
     "tab.activity": "Aktibidad",
-    "tab.profile": "Profile",
-    "title.messagesFriends": "Mga kaibigan"
+    "tab.profile": "Profile"
   },
   "ru": {
     "title.messages": "Сообщения",
@@ -598,7 +571,6 @@
     "title.sharedDecisions": "Общая картина",
     "title.relationshipLegacy": "Оставить мудрость",
     "title.legacyLibrary": "Мудрость отношений",
-    "title.goodbyeArchiveEntry": "Личное размышление",
     "title.goodbyeArchiveList": "Личные размышления",
     "title.relationshipEmergencyKit": "Инструменты",
     "title.relationshipHub": "Отношения",
@@ -608,7 +580,6 @@
     "title.plans": "Ваши планы",
     "title.occasions": "События и напоминания",
     "title.musicMode": "Режим музыки",
-    "title.chemistryDiaryEntry": "Отметка о химии",
     "title.chemistryDiaryList": "Дневник химии",
     "title.stressTest": "Что если...",
     "title.relationshipConstitution": "Наша конституция",
@@ -646,8 +617,7 @@
     "tab.discover": "Обзор",
     "tab.create": "Создать",
     "tab.activity": "Активность",
-    "tab.profile": "Профиль",
-    "title.messagesFriends": "Друзья"
+    "tab.profile": "Профиль"
   },
   "ko": {
     "title.messages": "메시지",
@@ -663,7 +633,6 @@
     "title.sharedDecisions": "큰 그림",
     "title.relationshipLegacy": "지혜 남기기",
     "title.legacyLibrary": "관계의 지혜",
-    "title.goodbyeArchiveEntry": "나만의 회고",
     "title.goodbyeArchiveList": "나만의 회고 목록",
     "title.relationshipEmergencyKit": "도구 모음",
     "title.relationshipHub": "관계",
@@ -673,7 +642,6 @@
     "title.plans": "내 계획",
     "title.occasions": "기념일 및 알림",
     "title.musicMode": "음악 모드",
-    "title.chemistryDiaryEntry": "케미 체크인",
     "title.chemistryDiaryList": "케미 다이어리",
     "title.stressTest": "만약에...",
     "title.relationshipConstitution": "우리의 약속",
@@ -711,7 +679,6 @@
     "tab.discover": "둘러보기",
     "tab.create": "만들기",
     "tab.activity": "활동",
-    "tab.profile": "프로필",
-    "title.messagesFriends": "친구"
+    "tab.profile": "프로필"
   }
 }

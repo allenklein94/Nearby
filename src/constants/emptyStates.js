@@ -8,7 +8,7 @@ export const EMPTY_STATES = {
   plans_past: { title: 'No past plans yet', body: "Gatherings you've been to will be kept here." },
   activity: { title: 'Nothing new yet', body: 'Notices, crossed paths and other activity will show up here.' },
   business_opportunities: { title: 'No new opportunities', body: "We'll show requests from nearby customers here." },
-  business_stats: { title: 'No activity to show yet', body: 'Track your requests, bookings and redemptions as your business grows on Nearby.' },
+  business_stats: { title: 'No activity to show yet', body: 'See your followers, redemptions and repeat customers as your community grows on Nearby.' },
   // Open now (item 71): the list has items, none confirmed open this minute.
   open_now_none: { title: 'Nothing confirmed open right now', body: 'Only places with known hours or live availability can show here. Turn off Open now to see everything nearby.' },
   // Cuisine chip in the Restaurants view (item 76): an exact declared-cuisine filter found nothing in view.
