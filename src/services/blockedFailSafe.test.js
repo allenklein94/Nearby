@@ -132,3 +132,19 @@ describe('screens', () => {
     }
   });
 });
+
+describe('earlier results never outlive a failed block re-check (owner 2026-12-06)', () => {
+  test('host attendee manager clears its rows when the block-checked reload fails', () => {
+    const s = src('components/HostAttendeeManager.js');
+    expect(s).toMatch(/catch \(e\) \{\n\s+if \(seq === loadSeq\.current\) \{ setRows\(null\); setLoadFailed\(true\); \}/);
+  });
+  test("Who you'll meet shows nobody until blocks are known again", () => {
+    const s = src('components/GatheringAttendingSection.js');
+    expect(s).toMatch(/setBlockedIds\(blocked\);/);
+    expect(s).toMatch(/const others = blockedIds \? .* : \[\];/);
+  });
+  test('Activity drops notices when blocks are unknown (feed rebuilt, nothing kept)', () => {
+    const s = src('screens/ActivityScreen.js');
+    expect(s).toMatch(/const filteredNotices = blocksUnknown \? \[\]/);
+  });
+});

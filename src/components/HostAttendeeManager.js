@@ -23,8 +23,9 @@ export default function HostAttendeeManager({ gatheringId, onChanged, expanded =
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const [rows, setRows] = useState(null);
-  // utils/loadParts.js: a failed read keeps the rows already shown and says so; never "no join requests" (a host who
-  // sees none never approves anyone).
+  // utils/loadParts.js: a failed read is never "no join requests" (a host who sees none never approves anyone). Owner
+  // 2026-12-06: it also never keeps the rows shown before: this list is block-checked on the phone (until 20270411 is live
+  // the server lets a host read a blocked person's row), so a failed re-check clears it and shows only the notice.
   const [loadFailed, setLoadFailed] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   // Moderation (item 146): which person's More menu is open, and who is being reported. Only inside Manage attendees.
@@ -40,7 +41,7 @@ export default function HostAttendeeManager({ gatheringId, onChanged, expanded =
     try {
       next = await getGatheringRequestsForHost(gatheringId, { strict: true });
     } catch (e) {
-      if (seq === loadSeq.current) setLoadFailed(true);
+      if (seq === loadSeq.current) { setRows(null); setLoadFailed(true); }
       return;
     }
     if (seq === loadSeq.current) {

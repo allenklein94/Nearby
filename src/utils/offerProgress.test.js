@@ -103,9 +103,9 @@ describe('push + live wiring', () => {
     expect(src).not.toMatch(/biz_offer_progress[\s\S]{0,400}payload\.new/);
   });
 
-  it('the pipeline tile keeps its locked "Completed" wording (item 147)', () => {
+  it('the pipeline tile keeps its wording: "Completed this month" (owner screenshot finding 1, 2026-12-05; was "Completed", item 147)', () => {
     const strings = JSON.parse(read('../scripts/i18n/strings/bizDash2.json'));
-    expect(strings.en['pipeline.completed']).toBe('Completed');
+    expect(strings.en['pipeline.completed']).toBe('Completed this month');
     expect(strings.en['progress.redeemed']).toBe('Redeemed');
   });
 });

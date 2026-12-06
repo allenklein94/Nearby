@@ -231,3 +231,41 @@ Same shared rule (`utils/loadParts.js` + `LoadNotice`) on app, Business Mode and
 
 **Verified (local):** Jest 666/666 suites, 9,083 tests; iOS export clean (logs /workspaces/.nearby-verify/v612, v613). NOT on a
 phone. New strings needing native review: `ui.homeParts.loadNotice.part.notices` (10), `ui.bizHelp...business_stats.body` (10).
+
+## 2026-12-06 (second round): owner approvals + item 4 audit (branch post-b89/website-fixes, nothing deployed/merged/built)
+
+**Approved by the owner:** blocked-user fail-safe, shared retry handling, shared Friends/Dating header. Business Home empty line
+= "See your followers, redemptions and repeat customers as your community grows on Nearby." (c7b7becbc; 10 languages
+machine-authored, native review open).
+
+**Translation source (owner: fix now).** c7b7becbc: 16 of 94 JSON-sourced namespaces had drifted; each JSON rebuilt from the shipped
+file, `build-ns.js` refuses to delete an existing string unless named with `--remove=`. f8cf3eea4: the two Python-sourced
+namespaces had drifted too (`gen-gathering-form.py` lacked `edit.requestReplied` / `requestRepliedBody`, `gen-gathering-options.py`
+lacked `format.league`; a rerun would have deleted them in all 11 languages) and wrote to a hard-coded `/workspaces/Nearby` path:
+both now use one writer `scripts/i18n/pygen_write.py` (repo path, refuses deletions, `--stdout`), proven by a deliberate removal
+(refused, exit 1). `src/i18n/translationSources.test.js` regenerates all 96 sources and compares byte for byte. Authoritative
+source per namespace: the JSON (94), the Python generator (2), else the hand-authored ui file itself. Also found: a test still
+expected the pipeline label "Completed" from the stale JSON; the app has shown the approved "Completed this month" since
+0f6fe485e (screenshot finding 1): test updated. Native review unchanged (outstanding).
+
+**Item 4: where block/membership protection is enforced (migration files read; production is at 0349).**
+| Client path (now fail-safe) | Database rule | Live on production? |
+|---|---|---|
+| Gathering browse, search, Home friends line (blocked host) | `_gathering_row_visible` refuses a host blocked either way (20270322) | YES |
+| Asking a gathering question | insert needs the gathering visible = same rule | YES |
+| Fellow attendees, Who you'll meet | approved rows hidden both ways (20270138 / 20270172) | YES |
+| Activity notices | notices policy `NOT is_blocked(from_user, to_user)` (both ways) | YES |
+| Host join requests / hosted attendee rows | host reads a blocked person's row only until 20270411 (staged) | NO: app filter only until 0411 |
+| A profile read directly by id | `viewer_may_read_profile` refuses blocked either way (20270382, staged) | NO: until 0382 |
+| Business messages | inline one-way block in RLS (known residual, CLAUDE.md) | partial |
+Membership: community member-only data is RLS-protected; the app's membership read is strict (failure = whole-screen error).
+So the app check is the ONLY protection for the host lists and direct profile reads until 0382 / 0411 deploy; the fail-safe
+reader keeps those from leaking on a failed read, but a modified client could still read them on production today.
+
+**Cached data on a failed re-check (owner).** Checked every block-filtered list: Plans replaces everything with its error state;
+Who you'll meet resets to nobody; Activity rebuilds its feed (no notices kept); Home's friends line turns off. FOUND + FIXED: the
+host's Manage attendees list (`HostAttendeeManager`) kept the rows from its last good load when a reload failed, so a person
+blocked since then stayed visible; it now clears and shows only "Couldn't load … Try again". Guard in `blockedFailSafe.test.js`.
+
+**Verified (local):** Jest 667/667 suites, 9,187 tests; iOS export clean (logs /workspaces/.nearby-verify/v614-*). Phone NOT checked.
+All of the above is in the Build 90 candidate (this branch head); Build 90 NOT started.
