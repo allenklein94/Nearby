@@ -58,7 +58,17 @@ d('journey: a host never reads a blocked person\'s attendance row, either direct
     (g1, v_ok, 'approved'), (g1, v_hb, 'approved'), (g1, v_ab, 'approved'), (g1, v_pb, 'pending'), (g1, v_wb, 'waitlisted'), (g1, v_po, 'pending'),
     (g3, v_hb, 'approved'), (g_old, v_ok, 'approved'), (g_old, v_hb, 'approved'), (gb, v_bm, 'approved'), (gb, v_bm2, 'approved');
   update gatherings set scheduled_at = now() - interval '3 days' where id in (g_old, gb);
+  -- 20270451 (a block ends the other person's place at upcoming gatherings) would remove these rows the moment the blocks
+  -- exist; this journey tests 20270411's READ rule for attendance rows that coexist with a block (ended gatherings, rows a
+  -- service path writes), so 0451's trigger is paused for its blocks only (rolled back with everything else).
+  -- blockEndsSharedGatherings.journey.js covers 0451 itself.
+  if exists (select 1 from pg_trigger where tgname = 'zz_block_ends_shared_gatherings') then
+    execute 'alter table public.blocks disable trigger zz_block_ends_shared_gatherings';
+  end if;
   insert into blocks (blocker_id, blocked_id) values (v_h, v_hb), (v_ab, v_h), (v_h, v_pb), (v_wb, v_h), (v_bm, v_biz);
+  if exists (select 1 from pg_trigger where tgname = 'zz_block_ends_shared_gatherings') then
+    execute 'alter table public.blocks enable trigger zz_block_ends_shared_gatherings';
+  end if;
   select count(*) into v_n from gathering_interest where gathering_id in (g1, g3, g_old, gb);
   log := log || jsonb_build_array(jsonb_build_object('step', 'rows_before', 'ok', true, 'data', v_n));
 
