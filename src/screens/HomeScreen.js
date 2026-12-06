@@ -79,6 +79,7 @@ import { supabase } from '../services/supabase';
 import { readMyProfile } from '../services/myProfile';
 import SurpriseMeSheet from '../components/SurpriseMeSheet';
 import QuickPicksEditModal from '../components/QuickPicksEditModal';
+import QuickPickTile from '../components/QuickPickTile';
 import DiningPreferencesPromptModal from '../components/DiningPreferencesPromptModal';
 import { shouldOfferDiningPrompt } from '../constants/interestGraph';
 import useMyGoals from '../hooks/useMyGoals';
@@ -87,7 +88,6 @@ import PlacesToGoSection from '../components/PlacesToGoSection';
 import useAlsoNearby from '../hooks/useAlsoNearby';
 import { askBusinessesFits } from '../utils/placesToGo';
 import { categoryStyleFor } from '../constants/gatheringCategoryStyles';
-import { iconNameForCategory } from '../constants/quickPickIcons';
 import LoadErrorState from '../components/LoadErrorState';
 import ExperienceComponentList from '../components/ExperienceComponentList';
 import TabHeaderActions from '../components/TabHeaderActions';
@@ -2850,22 +2850,10 @@ export default function HomeScreen({ navigation }) {
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: spacing.lg }}>
+          {/* D7 Option B (owner approved 2026-12-06): one shared tile, category-tinted card + large coloured icon
+              (components/QuickPickTile.js, utils/quickPickTile.js). Same tap, same label, same order as before. */}
           {quickPicks.map((item) => (
-            <TouchableOpacity
-              key={item.label}
-              style={styles.quickActionChip}
-              onPress={() => handleQuickAction(item)}
-              activeOpacity={0.85}
-              accessibilityLabel={quickPickLabel(item, language)}
-              accessibilityRole="button"
-            >
-              {/* Device test 2026-11-27 (item 24): each tile carries its own category's colour in a small tinted circle
-                  (the same restrained category palette Create's chips use), instead of identical coral outlines. */}
-              <View style={[styles.quickActionIconWrap, { backgroundColor: `${categoryStyleFor(item.category).color}1F` }]}>
-                <Ionicons name={iconNameForCategory(item.category)} size={20} color={categoryStyleFor(item.category).color} />
-              </View>
-              <Text style={styles.quickActionLabel}>{quickPickLabel(item, language)}</Text>
-            </TouchableOpacity>
+            <QuickPickTile key={item.label} item={item} label={quickPickLabel(item, language)} onPress={() => handleQuickAction(item)} />
           ))}
         </ScrollView>
 
@@ -3091,7 +3079,6 @@ const getStyles = (colors) => StyleSheet.create({
     paddingVertical: spacing.md, paddingHorizontal: spacing.md, marginRight: spacing.sm, minWidth: 84,
   },
   quickActionIcon: { marginBottom: 4 },
-  quickActionIconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   quickActionLabel: { color: colors.textPrimary, fontSize: 12, fontWeight: '600', textAlign: 'center' },
   happeningNowChip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1.5,
