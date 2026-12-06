@@ -133,6 +133,8 @@ with sync_playwright() as p:
                     try:
                         page.get_by_text(tab, exact=True).last.click(timeout=3000); page.wait_for_timeout(2000)
                     except Exception as e: note = f'tab {tab} not found'
+                if os.environ.get('SCROLL'):
+                    page.mouse.move(195, 500); page.mouse.wheel(0, int(os.environ['SCROLL'])); page.wait_for_timeout(1200)
                 try:
                     page.screenshot(path=f'{OUT}/{fname}-{scheme}.png', full_page=full, timeout=30000, animations='disabled')
                     text = page.inner_text('body')

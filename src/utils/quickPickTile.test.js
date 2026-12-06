@@ -59,3 +59,14 @@ describe('one component, behaviour unchanged', () => {
     expect(comp).toMatch(/minHeight: QUICK_PICK_TILE\.minHeight/);
   });
 });
+
+describe('no generic star where Nearby knows the activity (D7 Option B)', () => {
+  const { iconNameForCategory, QUICK_PICK_ICON_BY_GROUP } = require('../constants/quickPickIcons');
+  const { CATEGORY_GROUPS } = require('../constants/gatheringCategories');
+  test('every styled category and every grouped tag has a real icon', () => {
+    for (const tag of Object.keys(CATEGORY_STYLES)) expect([tag, iconNameForCategory(tag)]).not.toEqual([tag, 'star-outline']);
+    for (const g of CATEGORY_GROUPS) for (const tag of g.tags) expect([tag, iconNameForCategory(tag)]).not.toEqual([tag, 'star-outline']);
+    for (const n of Object.values(QUICK_PICK_ICON_BY_GROUP)) expect(glyphs).toHaveProperty([n]);
+    expect(iconNameForCategory('Live Music')).toBe('musical-note-outline');
+  });
+});
