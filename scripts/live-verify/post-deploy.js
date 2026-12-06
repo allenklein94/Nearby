@@ -637,6 +637,9 @@ const STEPS = {
     manual: ['order: right after 20270456; THEN redeploy export-data from the same commit', 'read-only: private.personal_data_tables() minus the inventory = 0 rows on prod; export_personal_data has EXECUTE for service_role only',
       'controlled test (dedicated test account): Settings > Download my data on the phone saves a file with "format": "nearby-personal-data-export-2", "account", "profile" and "not_included"; a signed-out call = 401',
       'rollback: redeploy the previous export-data FIRST, then scripts/rollback/20270457'] },
+  20270458: { journeys: ['eventLogRetention'],
+    manual: ['order: right after 20270457; owner approved the periods (180 / 90 / 7 days) first', 'read-only BEFORE: counts of domain_events > 180 d, domain_event_notifications > 90 d, pending push_outbox > 7 d (= what the first run deletes); AFTER the next 04:29 UTC run: cron job purge-event-logs succeeded, those counts = 0',
+      'rollback: scripts/rollback/20270458 (stops the job; deleted rows are not restored)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };
