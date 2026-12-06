@@ -640,6 +640,11 @@ const STEPS = {
   20270458: { journeys: ['eventLogRetention'],
     manual: ['order: right after 20270457; owner approved the periods (180 / 90 / 7 days) first', 'read-only BEFORE: counts of domain_events > 180 d, domain_event_notifications > 90 d, pending push_outbox > 7 d (= what the first run deletes); AFTER the next 04:29 UTC run: cron job purge-event-logs succeeded, those counts = 0',
       'rollback: scripts/rollback/20270458 (stops the job; deleted rows are not restored)'] },
+  20270459: { journeys: ['sensitiveProfileFields', 'datingConsent'],
+    manual: ['read-only: select count(*) from profiles where basics ?| private.sensitive_basics_keys() = 0 (every dating answer moved)',
+      'signed-in API as a non-Dating test account: profiles?select=basics,ethnicity on a Dating test person = no dating answer, ethnicity refused/null',
+      'phone (build 90): Profile shows "Show my ethnicity" + "Show on my Dating profile" under each dating answer; Dating Browse still honours an ethnicity preference',
+      'rollback: scripts/rollback/20270459 (answers merged back into basics; visibility choices lost)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };

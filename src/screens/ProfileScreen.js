@@ -45,6 +45,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE } from '../constants/functionalIcons';
 import { PRIMARY_BUTTON } from '../constants/buttonStates';
 import { sharingSwitchValue } from '../utils/sharingSwitches';
+import { isSensitiveBasic, datingBasicsVisibleFrom, toggledDatingBasics } from '../constants/sensitiveBasics';
 const MAX_VOICE_INTRO_SECONDS = 30;
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -169,6 +170,9 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
   const [ethnicityHidden, setEthnicityHidden] = useState(false);
   // 20270439 / 20270440 (owner, 2026-11-28): null = the server doesn't have the switch yet (switch not shown).
   const [orientationVisible, setOrientationVisible] = useState(null);
+  // 20270459 (owner D1 + D2): null = the server doesn't have the column yet (switch left out)
+  const [ethnicityVisible, setEthnicityVisible] = useState(null);
+  const [datingBasicsVisible, setDatingBasicsVisible] = useState(null);
   const [birthdaySharing, setBirthdaySharing] = useState(null);
   // Phase F (CLAUDE.md, Sep 3 2026 master plan) -- height promoted out
   // of the free-text basics.height field into a real first-class column,
@@ -320,6 +324,8 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
       setGenderHidden(data.gender_hidden ?? false);
       setEthnicityHidden(data.ethnicity_hidden ?? false);
       setOrientationVisible(sharingSwitchValue(data, 'sexual_orientation_visible'));
+      setEthnicityVisible(sharingSwitchValue(data, 'ethnicity_visible'));
+      setDatingBasicsVisible(datingBasicsVisibleFrom(data));
       setBirthdaySharing(sharingSwitchValue(data, 'share_birthday_with_connections'));
       const heightPair = totalInchesToFeetInches(data.height_inches);
       setHeightFeet(heightPair.feet);
@@ -400,6 +406,28 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
     if (error) {
       setter(!value);
       presentRecoverableError(Alert, { what: 'complete that', error: error, onRetry: () => toggleHiddenPref(key, value, setter) });
+    }
+  }
+
+  // Show my ethnicity (D1): one switch; showing also clears the older "hide" flag so the two never disagree.
+  async function toggleEthnicityVisible(value) {
+    setEthnicityVisible(value);
+    const { error } = await supabase.from('profiles').update({ ethnicity_visible: value, ethnicity_hidden: !value }).eq('id', userId);
+    if (error) {
+      setEthnicityVisible(!value);
+      presentRecoverableError(Alert, { what: 'complete that', error: error, onRetry: () => toggleEthnicityVisible(value) });
+    }
+  }
+
+  // Show one dating answer on my Dating profile (D2); saved at once, like the other privacy switches.
+  async function toggleDatingBasic(key, show) {
+    const before = datingBasicsVisible;
+    const next = toggledDatingBasics(before, key, show);
+    setDatingBasicsVisible(next);
+    const { error } = await supabase.from('profiles').update({ dating_basics_visible: next }).eq('id', userId);
+    if (error) {
+      setDatingBasicsVisible(before);
+      presentRecoverableError(Alert, { what: 'complete that', error: error, onRetry: () => toggleDatingBasic(key, show) });
     }
   }
 
@@ -1303,12 +1331,21 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
               </TouchableOpacity>
             ))}
           </View>
-          <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={ethnicityHidden} onValueChange={(v) => toggleHiddenPref('ethnicity_hidden', v, setEthnicityHidden)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.hideMyEthnicityA11y')}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>{t('ui.profile.hideMyEthnicity')}</Text>
-              <Text style={styles.helperText}>{t('ui.profile.yourEthnicityWontBeShown')}</Text>
-            </View>
-          </ToggleRow>
+          {ethnicityVisible !== null ? (
+            <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={ethnicityVisible} onValueChange={toggleEthnicityVisible} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.showMyEthnicity')}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>{t('ui.profile.showMyEthnicity')}</Text>
+                <Text style={styles.helperText}>{t('ui.profile.ethnicityPrivateHint')}</Text>
+              </View>
+            </ToggleRow>
+          ) : (
+            <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={ethnicityHidden} onValueChange={(v) => toggleHiddenPref('ethnicity_hidden', v, setEthnicityHidden)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.hideMyEthnicityA11y')}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>{t('ui.profile.hideMyEthnicity')}</Text>
+                <Text style={styles.helperText}>{t('ui.profile.yourEthnicityWontBeShown')}</Text>
+              </View>
+            </ToggleRow>
+          )}
 
           <Text style={[styles.label, { marginTop: spacing.lg }]}>{t('ui.profile.myHeight')}</Text>
           <View style={styles.heightRow}>
@@ -1425,6 +1462,14 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
                   );
                 })}
               </View>
+              {datingBasicsVisible !== null && isSensitiveBasic(field.key) && !!basics[field.key] && (
+                <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={datingBasicsVisible.includes(field.key)} onValueChange={(v) => toggleDatingBasic(field.key, v)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={`${t('ui.profile.showOnDatingProfile')}: ${basicsLabel(field, language)}`}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>{t('ui.profile.showOnDatingProfile')}</Text>
+                    <Text style={styles.helperText}>{t('ui.profile.datingAnswerPrivateHint')}</Text>
+                  </View>
+                </ToggleRow>
+              )}
             </AccordionField>
           ))}
         </View>

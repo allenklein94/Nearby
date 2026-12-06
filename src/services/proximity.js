@@ -16,6 +16,7 @@
  * Gatherings' wide-radius tier, never exact coordinates.
  */
 
+import { fitsEthnicityPreference, FITS_ETHNICITY_COLUMN } from '../utils/ethnicityPreferenceFit';
 import * as Location from 'expo-location';
 import { getUserLocation } from './userLocation';
 import { selectPeople } from './peopleRead';
@@ -306,10 +307,11 @@ export async function getNearbyMatches() {
 
   // Item 121 follow-up: Dating consent is decided by the server (dating_candidates_visible_to_me, 20270314): a sighting or
   // a shared gathering whose person never chose Dating returns no profile, so it never becomes a card or a count.
-  const { data: profiles, error: profilesError } = await selectPeople((columns) => supabase
+  // 20270459: + the server's ethnicity-preference answer (asked again without it on an older database).
+  const { data: profiles, error: profilesError } = await readWithOptionalColumns((cols) => selectPeople((columns) => supabase
     .from('dating_candidates_visible_to_me')
     .select(columns)
-    .in('id', otherUserIds), DATING_CANDIDATE_COLUMNS);
+    .in('id', otherUserIds), cols), `${DATING_CANDIDATE_COLUMNS}, ${FITS_ETHNICITY_COLUMN}`, [FITS_ETHNICITY_COLUMN]);
 
   if (profilesError) {
     console.error('getNearbyMatches profiles error', profilesError);
@@ -353,7 +355,7 @@ export async function getNearbyMatches() {
       if (age !== null && (age < minAge || age > maxAge)) {
         return false;
       }
-      if (ethnicityPreferences.length > 0 && !ethnicityPreferences.includes(item.profiles.ethnicity)) {
+      if (!fitsEthnicityPreference(ethnicityPreferences, item.profiles)) {
         return false;
       }
       // Hair color, eye color and height never exclude (owner, 2026-11-14): they are soft preferences, used only to
@@ -424,7 +426,7 @@ function browseEligibility(myProfile) {
     if (!p || !isDatingOptedIn({ profiles: p }) || !passesGenderMatch(myProfile, p)) return false;
     const age = p.age ?? null;
     if (age !== null && (age < minAge || age > maxAge)) return false;
-    if (ethnicityPreferences.length > 0 && !ethnicityPreferences.includes(p.ethnicity)) return false;
+    if (!fitsEthnicityPreference(ethnicityPreferences, p)) return false;
     // Appearance preferences rank (rankDatingCandidates), never exclude (owner, 2026-11-14).
     return true;
   };
