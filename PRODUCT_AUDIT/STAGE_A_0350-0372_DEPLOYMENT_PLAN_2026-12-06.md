@@ -1,4 +1,12 @@
-# Stage A: production migrations 0350-0372, prepared for approval (owner, 2026-12-06)
+# Stage A: production migrations 0350-0371, prepared for approval (owner, 2026-12-06; revised same day)
+
+**REVISED (owner, 2026-12-06, final):** Stage A = **0350-0371** (22 migrations). **0372 and 0373 are HELD** until
+production Anthropic moderation is funded and verified (owner chose option (b) below). 0350 may proceed after a fresh
+verified backup and its own approval; 0351-0371 after the Privacy Policy publication their gates need, each with its own
+`--check` code, deploy code and post-deploy checks. The fresh encrypted + verified backup is taken at the BEGINNING of the
+deployment session (not before). No safeguard is bypassed. 0382 + 0411 + the new 0451 (R1) are mandatory pre-launch
+privacy/safety fixes; all three sit after 0373 in number order, so they wait for the same Anthropic gate.
+(The filename keeps "0372" so links stay valid.)
 
 PREPARED ONLY. Production is unchanged (ledger through 20270349, read-only `migration:status` 2026-12-06). Each migration
 keeps its own two codes (`--check` then deploy). STOP before 0373 until production Anthropic moderation is funded AND
@@ -44,14 +52,13 @@ Parent plan: `DEPLOYMENT_SEQUENCE_0349-0440_2026-11-29.md` steps 1b-5. 0382 + 04
 | A5 | 0363-0366 | Privacy 0363 live | `report-presence` right after 0363 (own approval) | 0364 gated SQL + signed-in check now and after the next 12:00 UTC cron |
 | A6 | 0367-0369 | — | Auth hook switch stays OFF; photo detection OFF | 0369 admin case history signed-in check |
 | A7 | 0370-0371 | — | — | report reasons on the installed build |
-| A8 | 0372 (optional now) | your choice below | `screen-business-content` from this candidate | automatic replies unaffected; a hand-written offer is refused cleanly |
-| STOP | 0373 | production Anthropic funded + verified | | |
+| STOP | 0372 + 0373 | production Anthropic funded + verified (owner, 2026-12-06: both held) | `screen-business-content` with 0372 | automatic replies unaffected; a hand-written offer screened and published |
 
 **0372 decision:** 0372 binds business offer text to screening. Without Anthropic credit a hand-written offer, availability
 note or decline note is refused ("couldn't check this right now"), never published unscreened. Automatic replies are not
 screened and keep working. Production has 0 open requests and no routable business, so nothing breaks in practice; your
 own production test of Make an Offer would. Option (a) deploy 0372 in stage A; option (b) stop at 0371 and deploy 0372
-together with 0373 once moderation works. **Recommended: (b)**, same principle as 0373 (no feature broken on purpose).
+together with 0373 once moderation works. **Recommended: (b)**, same principle as 0373 (no feature broken on purpose). **DECIDED (owner, 2026-12-06): (b).**
 
 ## 4. Rollback
 
