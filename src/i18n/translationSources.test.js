@@ -33,3 +33,19 @@ describe('the generator refuses to delete existing strings', () => {
     expect(s).toMatch(/process\.exit\(1\);\n  \}\n  header = cur\.slice/);
   });
 });
+
+describe('the two Python-sourced namespaces regenerate exactly and refuse deletions', () => {
+  const { execFileSync } = require('child_process');
+  test.each([['gatheringForm', 'gen-gathering-form.py'], ['gatheringOptions', 'gen-gathering-options.py']])('%s', (ns, gen) => {
+    const out = execFileSync('python3', ['-I', path.join(ROOT, 'scripts/i18n', gen), '--stdout'], { encoding: 'utf8' });
+    expect(out).toBe(fs.readFileSync(path.join(ROOT, 'src/i18n/ui', `${ns}.js`), 'utf8'));
+  });
+  test('both use the shared writer (no hard-coded output path)', () => {
+    for (const gen of ['gen-gathering-form.py', 'gen-gathering-options.py']) {
+      const s = fs.readFileSync(path.join(ROOT, 'scripts/i18n', gen), 'utf8');
+      expect(s).toMatch(/write_ui\('/);
+      expect(s).not.toMatch(/open\('\/workspaces/);
+    }
+    expect(fs.readFileSync(path.join(ROOT, 'scripts/i18n/pygen_write.py'), 'utf8')).toMatch(/refusing to rebuild/);
+  });
+});
