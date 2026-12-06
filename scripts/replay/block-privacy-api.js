@@ -125,6 +125,7 @@ async function reads(label) {
   r.personSeesGathering = (await rows('X', `gatherings?select=id&id=eq.${G2}`)).length > 0; // one they don't attend
   r.personSeesAttendedGathering = (await rows('X', `gatherings?select=id&id=eq.${G}`)).length > 0; // kept by design (0411)
   r.otherAttendeeSeesPerson = (await rows('A', `gathering_interest?select=id&gathering_id=eq.${G}&user_id=eq.${U.X}`)).length > 0;
+  r.otherAttendeeKeepsPlace = (await rows('A', `gathering_interest?select=id&gathering_id=eq.${G}&user_id=eq.${U.A}&status=eq.approved`)).length > 0;
   r.personReadsHostDm = (await rows('X', `messages?select=id&match_id=eq.${M}&sender_id=eq.${U.H}`)).length > 0;
   r.hostReadsPersonDm = (await rows('H', `messages?select=id&match_id=eq.${M}&sender_id=eq.${U.X}`)).length > 0;
   r.hostReadsPersonChatLine = (await rows('H', `gathering_messages?select=id&gathering_id=eq.${G}&sender_id=eq.${U.X}`)).length > 0;
@@ -189,9 +190,10 @@ async function actions(from, to) {
     check(!r1.personReadsHostProfile, 'the person can\'t read the host\'s profile (20270382)');
     check(!r1.personSeesGathering, 'the person can\'t read a gathering of the host\'s they don\'t attend (20270322)');
     notes.push(`(20270411 kept an approved attendee's place; 20270451 now ends it, see block-ends-gatherings-api.js): gathering = ${r1.personSeesAttendedGathering}, meet-up point = ${r1.personSeesHostViaRpc}`);
-    check(r1.otherAttendeeSeesPerson, 'an unrelated attendee is unaffected (not over-blocking)');
+    check(r1.otherAttendeeKeepsPlace, 'an unrelated attendee keeps their own place (not over-blocking)');
+    notes.push(`20270451: the blocked person's own place at the host's gathering ends with the block; unrelated attendee still sees it = ${r1.otherAttendeeSeesPerson} (expected false)`);
     check(!r1.personReadsHostDm && !r1.hostReadsPersonDm, '1:1 chat history hidden both ways', r1);
-    check(!r1.hostReadsPersonChatLine && !r1.personReadsHostChatLine, 'gathering chat lines hidden both ways (both still attend)', r1);
+    check(!r1.hostReadsPersonChatLine && !r1.personReadsHostChatLine, 'gathering chat lines hidden both ways', r1);
     notes.push(`by design: a blocker can still read the profile of someone on their own block list: host reads person's profile = ${r1.hostReadsPersonProfile}`);
     const a1 = await actions('X', 'H');
     check(!a1.noticeReadable, 'a notice from the person never reaches the host');
@@ -220,7 +222,7 @@ async function actions(from, to) {
     check(!r2.hostReadsPersonProfile, 'host can\'t read the profile of someone who blocked them (20270382)');
     check(!r2.hostEmbedsPersonProfile, 'nor embed it through an attendance row');
     check(!r2.personSeesGathering, 'a blocked host\'s other gathering stays hidden from the blocker too (either way)');
-    check(r2.otherAttendeeSeesPerson, 'an unrelated attendee is unaffected');
+    check(r2.otherAttendeeKeepsPlace, 'an unrelated attendee keeps their own place');
     check(!r2.personReadsHostDm && !r2.hostReadsPersonDm, '1:1 chat history hidden both ways', r2);
     check(!r2.hostReadsPersonChatLine && !r2.personReadsHostChatLine, 'gathering chat lines hidden both ways', r2);
     check(!r2.hostListScanFindsPerson, 'a list scan of profiles by id skips someone who blocked the host (20270382)', r2);
