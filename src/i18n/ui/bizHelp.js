@@ -350,7 +350,7 @@ export default {
       },
       business_stats: {
         title: "No activity to show yet",
-        body: "Views, followers and redemptions appear here once customers start finding your business.",
+        body: "Track your requests, bookings and redemptions as your business grows on Nearby.",
       },
     },
     funnel: {
@@ -742,7 +742,7 @@ export default {
       },
       business_stats: {
         title: "Aún no hay actividad que mostrar",
-        body: "Las vistas, los seguidores y los canjes aparecen aquí cuando los clientes empiecen a encontrar tu negocio.",
+        body: "Sigue tus solicitudes, reservas y canjes a medida que tu negocio crece en Nearby.",
       },
     },
     funnel: {
@@ -1134,7 +1134,7 @@ export default {
       },
       business_stats: {
         title: "Noch keine Aktivität",
-        body: "Aufrufe, Follower und Einlösungen erscheinen hier, sobald Kunden dein Geschäft finden.",
+        body: "Behalte deine Anfragen, Buchungen und Einlösungen im Blick, während dein Geschäft auf Nearby wächst.",
       },
     },
     funnel: {
@@ -1526,7 +1526,7 @@ export default {
       },
       business_stats: {
         title: "Pas encore d'activité à afficher",
-        body: "Les vues, abonnés et utilisations apparaissent ici dès que les clients commencent à trouver votre établissement.",
+        body: "Suivez vos demandes, réservations et utilisations à mesure que votre établissement se développe sur Nearby.",
       },
     },
     funnel: {
@@ -1918,7 +1918,7 @@ export default {
       },
       business_stats: {
         title: "Ainda não há atividade para mostrar",
-        body: "Visualizações, seguidores e resgates aparecem aqui quando os clientes começarem a encontrar seu negócio.",
+        body: "Acompanhe seus pedidos, reservas e resgates à medida que seu negócio cresce no Nearby.",
       },
     },
     funnel: {
@@ -2310,7 +2310,7 @@ export default {
       },
       business_stats: {
         title: "Poko gen aktivite pou montre",
-        body: "Vi, abone ak itilizasyon parèt isit la lè kliyan yo kòmanse jwenn biznis ou.",
+        body: "Swiv demann, rezèvasyon ak itilizasyon ou yo pandan biznis ou ap grandi sou Nearby.",
       },
     },
     funnel: {
@@ -2702,7 +2702,7 @@ export default {
       },
       business_stats: {
         title: "暂无活动可显示",
-        body: "顾客开始发现你的商家后，浏览、关注和兑换数据会显示在这里。",
+        body: "随着你的商家在 Nearby 上成长，在这里跟进你的请求、预订和兑换。",
       },
     },
     funnel: {
@@ -3094,7 +3094,7 @@ export default {
       },
       business_stats: {
         title: "Chưa có hoạt động để hiển thị",
-        body: "Lượt xem, người theo dõi và lượt dùng sẽ xuất hiện ở đây khi khách bắt đầu tìm thấy doanh nghiệp của bạn.",
+        body: "Theo dõi yêu cầu, lượt đặt chỗ và lượt dùng khi doanh nghiệp của bạn phát triển trên Nearby.",
       },
     },
     funnel: {
@@ -3486,7 +3486,7 @@ export default {
       },
       business_stats: {
         title: "Wala pang aktibidad na maipapakita",
-        body: "Lalabas dito ang mga view, follower at redemption kapag nagsimula nang mahanap ng mga customer ang negosyo mo.",
+        body: "Subaybayan ang iyong mga request, booking at redemption habang lumalago ang negosyo mo sa Nearby.",
       },
     },
     funnel: {
@@ -3878,7 +3878,7 @@ export default {
       },
       business_stats: {
         title: "Активности пока нет",
-        body: "Просмотры, подписчики и использования появятся здесь, когда клиенты начнут находить ваш бизнес.",
+        body: "Следите за запросами, бронированиями и использованиями по мере роста вашего бизнеса в Nearby.",
       },
     },
     funnel: {
@@ -4270,7 +4270,7 @@ export default {
       },
       business_stats: {
         title: "아직 표시할 활동이 없습니다",
-        body: "고객이 비즈니스를 찾기 시작하면 조회수, 팔로워, 사용 건수가 여기에 표시됩니다.",
+        body: "Nearby에서 비즈니스가 성장하는 동안 요청, 예약, 사용 건수를 확인하세요.",
       },
     },
     funnel: {
