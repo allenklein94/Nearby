@@ -631,7 +631,7 @@ const STEPS = {
       'rollback: scripts/rollback/20270455 (restores the 24 h rule; shortened shares are not lengthened)'] },
   20270456: { journeys: ['messagePreviewPrivacy', 'planMessagePush', 'shareGatheringInChat'],
     manual: ['order: right after 20270455', 'read-only: every profiles.show_message_previews = false right after deploy; private.message_push_text has no anon/authenticated EXECUTE',
-      'controlled test (two dedicated test accounts, one phone): a 1:1 message arrives on the phone as "Nearby / You have a new message." (lock screen + Notification Center); with Build 90 and the switch on, the sender + text appear; push_outbox rows for the test carry no message text while off',
+      'controlled test (two dedicated test accounts, one phone): a 1:1 message arrives on the phone as "Nearby / You have a new message." (lock screen + Notification Center); with Build 90 and the switch on, the sender + text appear; a disappearing chat stays generic with the switch on; push_outbox rows for the test carry no message text while off',
       'rollback: scripts/rollback/20270456 (builders back to previews always on)'] },
   20270457: { journeys: ['personalDataExport'],
     manual: ['order: right after 20270456; THEN redeploy export-data from the same commit', 'read-only: private.personal_data_tables() minus the inventory = 0 rows on prod; export_personal_data has EXECUTE for service_role only',

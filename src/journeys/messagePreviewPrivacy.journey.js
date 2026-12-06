@@ -4,7 +4,8 @@
 //     person as title 'Nearby' / body 'You have a new message.', with no message text, sender name or plan title anywhere
 //     in title, body or data (data keeps only ids, so the tap still opens the right chat);
 //   * the person turns previews on themselves (the app's own update) -> the sender's name and the text appear again;
-//   * another account can neither read nor change someone's choice, and cannot call the shared rule.
+//   * another account can neither read nor change someone's choice, and cannot call the shared rule;
+//   * a disappearing chat (24-hour, instant or the older flag) stays generic even with previews on.
 // One rolled-back transaction; app.push_handoff_test_failure keeps every push in the outbox (never sent).
 // Not covered (device only): how the generic notification looks on a phone; the Settings switch itself.
 jest.mock('../services/supabase', () => ({ supabase: {} }));
@@ -61,12 +62,22 @@ d('journey: message previews stay off unless the person turns them on', () => {
   ${as('cReads', 'v_c', `perform show_message_previews from profiles where id = v_b`)}
   ${as('cWrites', 'v_c', `update profiles set show_message_previews = true where id = v_b`, `(select show_message_previews from profiles where id = v_b)`)}
   log := log || jsonb_build_array(jsonb_build_object('step', 'bAfterC', 'ok', true, 'data', (select show_message_previews from profiles where id = v_b)));
-  ${as('cHelper', 'v_c', `perform private.message_push_text(v_b, 'x', 'y')`)}
+  ${as('cHelper', 'v_c', `perform private.message_push_text(v_b, 'x', 'y', false)`)}
 
   -- B turns previews on (the app's own update)
   ${as('bOn', 'v_b', `update profiles set show_message_previews = true where id = v_b`)}
   ${as('sendText2', 'v_a', `insert into messages (match_id, sender_id, body) values (v_m, v_a, 'MPV-SECRET see you')`)}
   ${OUTBOX('onText', `o.data->>'match_id' = v_m::text`)}
+  -- a disappearing chat stays generic even with previews on (24-hour mode, instant mode, and the older flag)
+  update matches set disappearing_mode = '24h' where id = v_m;
+  ${as('sendGone24', 'v_a', `insert into messages (match_id, sender_id, body) values (v_m, v_a, 'MPV-SECRET gone tomorrow')`)}
+  ${OUTBOX('gone24', `o.data->>'match_id' = v_m::text`)}
+  update matches set disappearing_mode = 'instant' where id = v_m;
+  ${as('sendGoneNow', 'v_a', `insert into messages (match_id, sender_id, body) values (v_m, v_a, 'MPV-SECRET gone now')`)}
+  ${OUTBOX('goneNow', `o.data->>'match_id' = v_m::text`)}
+  update matches set disappearing_mode = 'off', disappearing_messages_enabled = true where id = v_m;
+  ${as('sendGoneOld', 'v_a', `insert into messages (match_id, sender_id, body) values (v_m, v_a, 'MPV-SECRET old flag')`)}
+  ${OUTBOX('goneOld', `o.data->>'match_id' = v_m::text`)}
   -- the plan chat sends at most one push per person per plan per 2 minutes (dedupe key); free it so the second message pushes
   delete from push_outbox where data->>'plan_id' = v_plan::text;
   ${as('sendPlan2', 'v_a', `insert into plan_messages (plan_id, sender_id, body) values (v_plan, v_a, 'MPV-SECRET 7:30')`)}
@@ -95,6 +106,9 @@ d('journey: message previews stay off unless the person turns them on', () => {
     expect(s.cReads.data).toBe('42501');
     expect(s.bAfterC.data).toBe(false);
     expect(s.cHelper.data).toBe('42501');
+  });
+  test('a disappearing chat is always generic, even with previews on (24 h, instant, older flag)', () => {
+    for (const k of ['gone24', 'goneNow', 'goneOld']) expect(s[k].data).toEqual([{ ...generic, type: 'message' }]);
   });
   test('previews on (the person chose it): the sender and the text appear again', () => {
     expect(s.bOn.data).toBe('ok');

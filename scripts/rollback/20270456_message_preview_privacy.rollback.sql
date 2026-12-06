@@ -71,6 +71,7 @@ begin
 end;
 $function$;
 
+drop function if exists private.message_push_text(uuid, text, text, boolean);
 drop function if exists private.message_push_text(uuid, text, text);
 revoke update (show_message_previews) on public.profiles from authenticated;
 alter table public.profiles drop column if exists show_message_previews;
