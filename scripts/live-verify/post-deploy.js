@@ -613,6 +613,10 @@ const STEPS = {
     manual: ['order: after 20270450', 'read-only: trigger zz_block_ends_shared_gatherings on blocks; private.block_attendance_removals has no anon/authenticated grant',
       'controlled test (dedicated test accounts): scripts/replay/block-ends-gatherings-api.js adapted to production, both directions, 0 leftovers',
       'rollback: scripts/rollback/20270451 (export private.block_attendance_removals first; owner approval)'] },
+  20270452: { journeys: ['blockEndsSharedPlans', 'planMessagePush', 'blockEndsSharedGatherings'],
+    manual: ['order: right after 20270451', 'read-only: _on_block_created calls _block_ends_shared_plans; zz_plan_place_block_guard on group_plan_participants, occasion_group_plan_participants, plan_organizers, plan_shares; private.block_plan_removals has no anon/authenticated grant',
+      'controlled test (dedicated test accounts): scripts/replay/block-ends-plans-api.js adapted to production, both directions, 0 leftovers',
+      'rollback: scripts/rollback/20270452 (export private.block_plan_removals first; owner approval)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };
