@@ -15,14 +15,16 @@ const dirs = fs.readdirSync(FUNCTIONS, { withFileTypes: true })
   .filter((e) => e.isDirectory() && !e.name.startsWith('_')).map((e) => e.name).sort();
 const src = (name) => fs.readFileSync(path.join(FUNCTIONS, name, 'index.ts'), 'utf8');
 
-const RECOVERED = ['export-data', 'generate-courage-message', 'generate-icebreaker', 'generate-introduction',
+const RECOVERED = ['generate-courage-message', 'generate-icebreaker', 'generate-introduction',
   'generate-strengths', 'get-online-status', 'moderate-chat-image', 'moderate-text', 'rehearsal-chat',
   'revenuecat-webhook', 'review-login', 'setup-review-account', 'translate-message'];
 const LIVE = ['admin-sponsored-refund', 'ai-concierge', 'business-ai-assistant', 'business-email',
   'business-onboarding-assistant', 'business-stripe-connect-onboarding', 'cancel-sponsored-placement', 'create-assistant',
   'create-business-payment-intent', 'create-sponsored-checkout', 'delete-account', 'moderate-photo', 'read-offer-creative',
   'report-presence', 'resweep-business-content', 'rewrite-offer-plain-language', 'screen-business-content', 'send-push',
-  'sponsored-stripe-webhook', 'stripe-connect-webhook', 'submit-business-application', ...RECOVERED].sort();
+  'sponsored-stripe-webhook', 'stripe-connect-webhook', 'submit-business-application', 'export-data', ...RECOVERED].sort();
+// export-data: rewritten for 20270457 (Round 6), reads its key through the helper; the live v10 stays the recovered bundle
+// until it is redeployed after 20270457.
 // In the repo, NOT deployed yet (each deploys only with its migration's own approval): 20270373's screen-user-content.
 const STAGED = ['publish-business-logo', 'screen-user-content'];
 
