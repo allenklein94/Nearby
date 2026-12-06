@@ -48,6 +48,7 @@ import { MOTION_BUDGET, SEQUENCES, AMBIENT } from '../motion/motionBudget';
 import ToggleRow from '../components/ToggleRow';
 import { Ionicons } from '@expo/vector-icons';
 import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE, switchToIcon } from '../constants/functionalIcons';
+import PeopleModeHeader, { PeopleHeaderIcon } from '../components/PeopleModeHeader';
 const UNDO_WINDOW_SECONDS = 5;
 
 const DISCOVERY_FILTER_FIELDS = [
@@ -628,68 +629,26 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
 
   return (
     <Container style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            {!embedded && (
-              <Text style={styles.headerTitle} accessibilityRole="header">
-                {discoveryMode === 'browse' ? t('ui.dating.browse') : t('discovery.title')}
-              </Text>
-            )}
-          </View>
-          <View style={styles.headerIconsRow}>
-            <TouchableOpacity
-              onPress={showRadiusInfo}
-              style={styles.headerIconButton}
-              accessibilityLabel={discoveryMode === 'browse' ? t('ui.dating.learnHowBrowseWorksA11y') : t('ui.dating.learnHowCrossedPathsWorksA11y')}
-              accessibilityRole="button"
-            >
-              <Ionicons name={FUNCTIONAL_ICONS.info} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={toggleViewStyle}
-              style={styles.headerIconButton}
-              accessibilityLabel={viewStyle === 'cards' ? t('ui.dating.currentlyOnCardViewSwitchA11y') : t('ui.dating.currentlyOnListViewSwitchA11y')}
-              accessibilityRole="button"
-            >
-              <Ionicons name={switchToIcon(viewStyle, ['cards', 'list'])} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
-            </TouchableOpacity>
-            {discoveryMode === 'crossedPaths' && (
-              <TouchableOpacity
-                onPress={() => setShowSightingsOverview(true)}
-                style={styles.headerIconButton}
-                accessibilityLabel={t('ui.dating.seeAllYourCrossedPathsA11y')}
-                accessibilityRole="button"
-              >
-                <Ionicons name={FUNCTIONAL_ICONS.map} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
-              </TouchableOpacity>
-            )}
-            {/* Aug 30 2026 (CLAUDE.md, external product-critique reply):
-                "Dating should own the dating-specific information" -- a
-                real entry point into the dedicated Dating Profile, right
-                here inside Discover -> People -> Dating rather than only
-                reachable through generic Settings. */}
-            <TouchableOpacity
-              onPress={() => navigation.navigate('DatingPreferences')}
-              style={styles.headerIconButton}
-              accessibilityLabel={t('ui.dating.yourDatingProfileWhatYoureA11y')}
-              accessibilityRole="button"
-            >
-              <Ionicons name={FUNCTIONAL_ICONS.datingProfile} size={FUNCTIONAL_ICON_SIZE} color={colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
-        </View>
-        {/* Was a static "Crossed Paths"/"People you've been near recently"
-            title+subtitle, unconditionally, even in Browse mode -- directly
-            contradicting the mode switcher two rows below it. Now tracks
-            whichever mode is actually selected -- and, since the mode
-            switcher itself moved into the Filters sheet (Aug 30 2026,
-            CLAUDE.md), this subtitle is now the *only* on-screen indicator
-            of which discovery mode is active. */}
-        <Text style={styles.headerSubtitle}>
-          {discoveryMode === 'browse' ? t('ui.dating.aWiderPoolOfPeople') : t('discovery.subtitle')}
-        </Text>
-      </View>
+      <PeopleModeHeader
+        title={embedded ? null : (discoveryMode === 'browse' ? t('ui.dating.browse') : t('discovery.title'))}
+        subtitle={discoveryMode === 'browse' ? t('ui.dating.aWiderPoolOfPeople') : t('discovery.subtitle')}
+      >
+        <PeopleHeaderIcon
+          icon={FUNCTIONAL_ICONS.info}
+          onPress={showRadiusInfo}
+          accessibilityLabel={discoveryMode === 'browse' ? t('ui.dating.learnHowBrowseWorksA11y') : t('ui.dating.learnHowCrossedPathsWorksA11y')}
+        />
+        <PeopleHeaderIcon
+          icon={switchToIcon(viewStyle, ['cards', 'list'])}
+          onPress={toggleViewStyle}
+          accessibilityLabel={viewStyle === 'cards' ? t('ui.dating.currentlyOnCardViewSwitchA11y') : t('ui.dating.currentlyOnListViewSwitchA11y')}
+        />
+        {discoveryMode === 'crossedPaths' && (
+          <PeopleHeaderIcon icon={FUNCTIONAL_ICONS.map} onPress={() => setShowSightingsOverview(true)} accessibilityLabel={t('ui.dating.seeAllYourCrossedPathsA11y')} />
+        )}
+        {/* Dating owns its own profile entry (Aug 30 2026): Discover > People > Dating -> DatingPreferences. */}
+        <PeopleHeaderIcon icon={FUNCTIONAL_ICONS.datingProfile} onPress={() => navigation.navigate('DatingPreferences')} accessibilityLabel={t('ui.dating.yourDatingProfileWhatYoureA11y')} />
+      </PeopleModeHeader>
 
       {/* The one-time "tap Browse" hint banner was removed -- the two-button
           Crossed Paths / Browse switcher directly above is already
@@ -1011,9 +970,6 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
 
 const getStyles = (colors, shadow) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md },
-  headerRow: { flexDirection: 'row', alignItems: 'center' },
-  headerTitle: { ...typography.title, color: colors.textPrimary },
   // Aug 30 2026 (CLAUDE.md, external UX critique response): the three
   // header-right actions (info / Cards-List / crossed-paths map) used to
   // be bordered, labeled pills -- same visual weight class as the primary
@@ -1024,10 +980,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   // chrome, not an action, and this app's own already-locked "coral =
   // action, not decoration" rule (see the Aug 16 2026 coral-usage section)
   // already says brand color shouldn't be spent on it.
-  headerIconsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  headerIconButton: { padding: spacing.xs },
   headerIconText: { fontSize: 16, color: colors.textSecondary },
-  headerSubtitle: { ...typography.caption, color: colors.textTertiary, marginTop: 2 },
   // Replaces the old modeSwitcher (2 full-width pill buttons) + a
   // 2-section accordion (Looking For / Quick Filters) + a separate
   // premium-gated "Filters" chip -- all three now live inside the one

@@ -185,3 +185,49 @@ native review list).
 while its lenient form keeps `[]` (with a failing Supabase stand-in), each screen's wiring; mutation-checked (removing the
 invite-sheet fix or one read's strict mode makes it fail). Full Jest **663/663 suites, 9,058/9,058 tests**. iOS export +
 website: iOS bundle export clean (2026-12-05, 16.6 MB, logs /workspaces/.nearby-verify/v-failreads); no website-only code changed, the business website picks it up at its next export. Business website re-checked 2026-12-05 after the fixes (export of 504a1cea6, mocked Supabase, no network): headless 147/147 + offer dock 128/128 (logs /workspaces/.nearby-verify/v-web1205). Not checkable here: how the notices look and read on a phone (in the next build's checks).
+
+## 2026-12-06: owner decisions + follow-ups (branch post-b89/website-fixes, client only, nothing deployed/merged/built)
+
+**Decisions recorded (owner):** D1-D6 + D8 design direction APPROVED, subject to final iPhone visual check (direction approval,
+not final visual approval: the owner has not seen rendered images; the artifact link did not load for them). D7 split:
+Friends = shared header with Dating APPROVED; Profile = stronger hierarchy, quieter completion card, outline gear APPROVED (keep it
+personal and social, never a settings dashboard); Home quick-pick tiles = keep category colours, three alternatives requested.
+Failed-read handling + the 15 extra fixes APPROVED. Business Home empty line APPROVED.
+
+**Built:**
+1. Business Home empty line (`business_stats`): "Track your requests, bookings and redemptions as your business grows on
+   Nearby." in 11 languages (10 machine-authored, native review). Fact check: views are not shown anywhere (item 77). Followers
+   ARE a real metric, shown in this exact block when it has data (Community Health: followers, new this month, total
+   redemptions, repeat customers; `get_business_dashboard_stats`); removing the word is harmless, but the premise "Nearby has no
+   followers" is wrong. Requests and bookings are on the same Home (tiles, Today chips). Owner may prefer "Followers, redemptions
+   and repeat customers appear here ..." (matches the block exactly). Found: `scripts/i18n/strings/bizHelp.json` is BEHIND the
+   generated `src/i18n/ui/bizHelp.js` on this branch (a rebuild drops ~10 newer strings); edited both by hand, NOT rebuilt.
+   Guard `src/i18n/businessStatsEmptyWording.test.js`.
+2. Failed block reads fail SAFE: ONE reader `getBlockedEitherWayIds` (services/blockedUsers.js) that THROWS when either direction
+   can't be read. Before, 7 client filters treated a failed blocks read as "nobody blocked": gathering browse + search + Home's
+   friends line (blocked hosts), host join requests (non-strict callers), hosted gatherings' attendee rows, fellow attendees,
+   Who you'll meet (also only ONE direction before: now both), Activity notices, and asking a gathering question. Now: browse
+   reports a failed read; search fails (Discover's existing catch); Home's friends line stays off; host lists / Plans fail
+   (existing Try again); Who you'll meet shows nobody until blocks are known (also removes a first-render flash of the
+   unfiltered list) + "Couldn't load members." Try again; Activity hides notices + names "notices from people nearby" in its
+   notice (new part string, 11 languages, 10 machine-authored); a question is refused when the check errors. Server rules are
+   unchanged (most reads are already block-filtered server-side; these were the client-side residuals listed in CLAUDE.md).
+   Guards `services/blockedFailSafe.test.js` (9), updated counts in `blockVisibilityGuard.test.js`.
+3. Membership reads: CHECKED, no change. CommunityDetail's own membership read is strict (failure = whole-screen error, no
+   Join/Leave/member actions); a failed member list returns [] which only REMOVES leader/creator actions (fails closed); member-only
+   data is protected by RLS regardless.
+4. D7 Friends: Dating and Friends now render ONE component `components/PeopleModeHeader.js` (+ `PeopleHeaderIcon`); the copied
+   header styles removed from both screens. Same look (values unchanged). Guard `components/peopleModeHeader.test.js`.
+5. D7 Home alternatives: preview-only screen in the gallery harness (nothing in the app changed): Now / A Accent edge / B Tinted
+   card / C Poster, real tokens, colours, icons, labels, light + dark. Files: `/workspaces/Nearby-D7-review-2026-12-06/`
+   (+ `.zip`): 30-QuickPick-alternatives-{light,dark}.png and before/after composites for Home, Friends (Discover + standalone),
+   Dating reference, Profile. Observations: the category palette has 6 colours shared across categories (Dinner, Concert and
+   Travel are all #E27D60), so no tile style alone makes every pick distinct; C's coral Dinner tile sits close to the primary
+   action coral (coral = primary action rule). Recommendation: A (keeps colour as a signal, not a fill; fits the card system).
+
+**Retries (code reading + tests, not a device):** every Try again re-runs reads only (no write repeated); `mergeParts` keeps
+loaded parts; no navigation call on retry; Home/plan moments key on stored "seen" ids so a re-render does not replay them.
+Same shared rule (`utils/loadParts.js` + `LoadNotice`) on app, Business Mode and website (same screens on web).
+
+**Verified (local):** Jest 666/666 suites, 9,083 tests; iOS export clean (logs /workspaces/.nearby-verify/v612, v613). NOT on a
+phone. New strings needing native review: `ui.homeParts.loadNotice.part.notices` (10), `ui.bizHelp...business_stats.body` (10).

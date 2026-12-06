@@ -73,13 +73,11 @@ describe('item 23: one way to start something', () => {
 
 describe('item 16: Dating and Friends headers share one layout', () => {
   const rd = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
-  test('both group their controls in headerIconsRow with the same button padding', () => {
-    for (const f of ['screens/DiscoveryScreen.js', 'screens/FriendDiscoveryScreen.js']) {
-      const src = rd(f);
-      expect(src).toContain('<View style={styles.headerIconsRow}>');
-      expect(src).toContain("headerIconsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs }");
-      expect(src).toContain('headerIconButton: { padding: spacing.xs }');
-    }
+  test('both render the one shared header (D7, 2026-12-06: components/PeopleModeHeader.js)', () => {
+    for (const f of ['screens/DiscoveryScreen.js', 'screens/FriendDiscoveryScreen.js']) expect(rd(f)).toContain('<PeopleModeHeader');
+    const h = rd('components/PeopleModeHeader.js');
+    expect(h).toContain("controls: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs }");
+    expect(h).toContain('iconButton: { padding: spacing.xs }');
   });
   test('Friends filter summary is translated', () => {
     const src = rd('screens/FriendDiscoveryScreen.js');
