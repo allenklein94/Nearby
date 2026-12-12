@@ -111,6 +111,12 @@ export async function prepareSignOut({ client, userId, storage = AsyncStorage, t
   try {
     await withTimeout(client.from('profiles').update({ expo_push_token: null }).eq('id', userId), timeoutMs);
   } catch { /* the next account's registration removes it (20270464) */ }
+  // A live location share stops being updated once this phone signs out (the background task stops): end it now, so the
+  // trusted contact sees it ended rather than a frozen last position. Offline: it ends at its own end time (max 3 h, 0455).
+  try {
+    await withTimeout(client.from('live_tracking_sessions').update({ active: false })
+      .eq('user_id', userId).eq('active', true), timeoutMs);
+  } catch { /* ends by itself */ }
   return { markersSaved };
 }
 
@@ -163,4 +169,49 @@ export async function restoreSeenMarkers({ client, userId, storage = AsyncStorag
   } catch {
     return 0;
   }
+}
+
+// ---- the phone's account owner, checked at every launch and sign-in (Round 6, 2026-12-12) ----
+// FOUND: the clearing ran only on the SIGNED_OUT event. If the app was closed or crashed while clearing, the next launch had no
+// session, so no event fired and the next account could find leftovers. The phone now records whose data it holds (an account
+// id only, removed with everything else at sign-out); at launch and at every sign-in, data belonging to anyone else (or to
+// nobody, when signed out) is cleared before any screen reads it. Markers found then are parked under the recorded owner.
+export const DEVICE_OWNER_KEY = 'nearby.deviceDataOwner';
+
+export async function reconcileDeviceOwner(currentUserId, storage = AsyncStorage) {
+  try {
+    const owner = await storage.getItem(DEVICE_OWNER_KEY);
+    let cleared = 0;
+    if (owner && owner !== currentUserId) {
+      cleared = await clearDeviceDataAfterSignOut(owner, storage);
+    } else if (!owner && !currentUserId) {
+      const keys = (await storage.getAllKeys()) || [];
+      if (keys.some((k) => !isDeviceSettingKey(k) && !k.startsWith(PENDING_MARKERS_PREFIX))) {
+        cleared = await clearDeviceDataAfterSignOut(null, storage); // signed out with unattributed leftovers: cleared, nothing parked
+      }
+    }
+    if (currentUserId && owner !== currentUserId) await storage.setItem(DEVICE_OWNER_KEY, currentUserId);
+    return cleared;
+  } catch {
+    return 0;
+  }
+}
+
+// ---- what lives outside storage, cleared at sign-out (Round 6, 2026-12-12) ----
+// Scheduled local notifications (the date check-in reminder names the match), notifications still shown, the app badge, the
+// background location task (Crossed Paths presence / live share), and the account memory caches. Dependencies are injected
+// so this is testable; AuthContext passes the real ones. Never throws.
+export async function clearAccountRuntime({ notifications, stopBackgroundLocation, resetMemory } = {}) {
+  const steps = [
+    () => notifications?.cancelAllScheduledNotificationsAsync?.(),
+    () => notifications?.dismissAllNotificationsAsync?.(),
+    () => notifications?.setBadgeCountAsync?.(0),
+    () => stopBackgroundLocation?.(),
+    () => resetMemory?.(),
+  ];
+  let done = 0;
+  for (const step of steps) {
+    try { await step(); done += 1; } catch { /* the rest still run */ }
+  }
+  return done;
 }

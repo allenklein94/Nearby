@@ -57,6 +57,13 @@ export const reportFriendNearbyFix = createFriendNearbyReporter({
 
 let readCache = null; // { at, friend }
 
+// Sign-out / account switch (Round 6): nothing of the previous account's nearby friend or switch survives in memory.
+export function resetFriendNearbyState() {
+  readCache = null;
+  sharingOn = false;
+  reportFriendNearbyFix.reset();
+}
+
 export async function getMyFriendNearbySharing() {
   const { data, error } = await supabase.rpc('get_my_friend_nearby_sharing');
   if (error) throw error;

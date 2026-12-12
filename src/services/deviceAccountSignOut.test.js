@@ -2,7 +2,7 @@
 // kept per account (server, else parked under the account id) and come back at that account's next sign-in.
 import {
   prepareSignOut, clearDeviceDataAfterSignOut, restoreSeenMarkers, markAccountDeleted, mergeMarkerValue,
-  PENDING_MARKERS_PREFIX, isSeenMarkerKey,
+  PENDING_MARKERS_PREFIX, isSeenMarkerKey, reconcileDeviceOwner, clearAccountRuntime, DEVICE_OWNER_KEY,
 } from './deviceAccountData';
 
 function memStorage(init = {}) {
@@ -29,7 +29,14 @@ function fakeServer({ offline = false } = {}) {
       if (fn === 'get_my_seen_markers') return { data: store.m || {}, error: null };
       return { error: { message: 'unknown' } };
     },
-    from: () => ({ update: (row) => ({ eq: async () => { calls.push(['token', row.expo_push_token]); if (offline) throw new Error('network'); return { error: null }; } }) }),
+    from: (table) => ({ update: (row) => {
+      // chainable like supabase-js: .eq(...).eq(...) then awaited
+      const q = { eq: () => q, then: (ok, bad) => {
+        calls.push(table === 'profiles' ? ['token', row.expo_push_token] : [table, row]);
+        return (offline ? Promise.reject(new Error('network')) : Promise.resolve({ error: null })).then(ok, bad);
+      } };
+      return q;
+    } }),
   };
   return { client, store, calls };
 }
@@ -137,4 +144,67 @@ test('every once-only store the app writes is a recognised marker (a new one mus
   expect(read('services/offerProgressShown.js')).toContain('visit_confirmed_shown:');
   expect(read('context/AuthContext.js')).toMatch(/clearDeviceDataAfterSignOut\(previousUserId\)/);
   expect(read('screens/SettingsScreen.js')).toMatch(/prepareSignOut\(\{ client: supabase/);
+});
+
+// ---- Round 6 gaps found 2026-12-12: restart/crash, runtime state, memory caches, live share ----
+const C = 'cccccccc-0000-4000-8000-000000000003'; // never marked deleted by an earlier test
+test('an interrupted sign-out (app closed mid-clear) is finished at the next launch: B never reads A\'s data', async () => {
+  const st = memStorage({ ...accountData(), [DEVICE_OWNER_KEY]: C, [`nearby-seen-match-ids-${C}`]: '["m9"]' }); // SIGNED_OUT never finished: A's data + stamp remain
+  // next launch, nobody signed in
+  await reconcileDeviceOwner(null, st);
+  expect([...st.m.keys()].filter((k) => !k.startsWith(PENDING_MARKERS_PREFIX)).sort())
+    .toEqual(['nearby-language-preference', 'nearby-theme-preference']);
+  // C's markers parked under C (ids only), never B's
+  expect(st.m.has(PENDING_MARKERS_PREFIX + C)).toBe(true);
+  await reconcileDeviceOwner(B, st);
+  expect(st.m.get(DEVICE_OWNER_KEY)).toBe(B);
+  expect(st.m.has('nearby_last_location')).toBe(false);
+});
+test('B signs in while A\'s data is still on the phone (crash before any launch check): cleared before B\'s screens read it', async () => {
+  const st = memStorage({ ...accountData(), [DEVICE_OWNER_KEY]: A });
+  await reconcileDeviceOwner(B, st);
+  expect(st.m.has('nearby_selected_calendar_ids_v1')).toBe(false);
+  expect(st.m.has('hidden_gathering_chats')).toBe(false);
+  expect(st.m.get('nearby-language-preference')).toBe('fr');
+  expect(st.m.get(DEVICE_OWNER_KEY)).toBe(B);
+});
+test('the same account relaunching keeps its data (no clearing on a normal restart)', async () => {
+  const st = memStorage({ ...accountData(), [DEVICE_OWNER_KEY]: A });
+  expect(await reconcileDeviceOwner(A, st)).toBe(0);
+  expect(st.m.get('nearby_last_location')).toBe('{"lat":26.6}');
+});
+test('signed out with leftovers and no owner recorded (older build): cleared, nothing parked under anyone', async () => {
+  const st = memStorage(accountData());
+  await reconcileDeviceOwner(null, st);
+  expect([...st.m.keys()].sort()).toEqual(['nearby-language-preference', 'nearby-theme-preference']);
+});
+test('a normal sign-out removes the owner record too', async () => {
+  const st = memStorage({ ...accountData(), [DEVICE_OWNER_KEY]: A });
+  await clearDeviceDataAfterSignOut(A, st);
+  expect(st.m.has(DEVICE_OWNER_KEY)).toBe(false);
+});
+test('runtime clearing: scheduled + shown notifications, badge, background location, memory; one failure never stops the rest', async () => {
+  const done = [];
+  const n = {
+    cancelAllScheduledNotificationsAsync: async () => { done.push('scheduled'); throw new Error('x'); },
+    dismissAllNotificationsAsync: async () => done.push('shown'),
+    setBadgeCountAsync: async (v) => done.push(`badge${v}`),
+  };
+  const count = await clearAccountRuntime({ notifications: n, stopBackgroundLocation: async () => done.push('location'), resetMemory: () => done.push('memory') });
+  expect(done).toEqual(['scheduled', 'shown', 'badge0', 'location', 'memory']);
+  expect(count).toBe(4);
+});
+test('signing out ends an active live location share while still signed in', async () => {
+  const srv = fakeServer();
+  await prepareSignOut({ client: srv.client, userId: A, storage: memStorage() });
+  expect(srv.calls).toContainEqual(['live_tracking_sessions', { active: false }]);
+});
+test('AuthContext runs the launch check, the sign-in check and the runtime clearing', () => {
+  const fs = require('fs'); const path = require('path');
+  const s = fs.readFileSync(path.join(__dirname, '../context/AuthContext.js'), 'utf8');
+  expect(s).toMatch(/await reconcileDeviceOwner\(data\.session\?\.user\?\.id \?\? null\)/);
+  expect(s).toMatch(/await reconcileDeviceOwner\(nextUserId\)/);
+  expect(s).toMatch(/clearDeviceDataAfterSignOut\(previousUserId\);\s*clearRuntime\(\);/);
+  expect(s).toMatch(/stopBackgroundLocation: stopBackgroundPresenceReporting/);
+  expect(s.indexOf('reconcileDeviceOwner(nextUserId)')).toBeLessThan(s.indexOf('restoreSeenMarkers({ client: supabase, userId: nextUserId })'));
 });

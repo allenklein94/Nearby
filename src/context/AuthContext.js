@@ -3,7 +3,15 @@ import { supabase } from '../services/supabase';
 import { readMyProfile } from '../services/myProfile';
 import { hydrateCategoryTags } from '../services/categoryTags';
 import { discoverSession } from '../services/discoverSession';
-import { clearDeviceDataAfterSignOut, restoreSeenMarkers } from '../services/deviceAccountData';
+import { clearDeviceDataAfterSignOut, restoreSeenMarkers, reconcileDeviceOwner, clearAccountRuntime } from '../services/deviceAccountData';
+import * as Notifications from 'expo-notifications';
+import { stopBackgroundPresenceReporting } from '../services/proximity';
+import { resetAccountMemory } from '../services/accountMemory';
+
+// Round 6: what sign-out clears outside storage (scheduled/shown notifications, badge, background location, memory caches)
+const clearRuntime = () => clearAccountRuntime({
+  notifications: Notifications, stopBackgroundLocation: stopBackgroundPresenceReporting, resetMemory: resetAccountMemory,
+});
 
 const AuthContext = createContext(null);
 
@@ -32,8 +40,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       if (data.session?.user?.id && !userIdRef.current) userIdRef.current = data.session.user.id;
+      // Round 6: a sign-out interrupted by a crash or a closed app is finished here, before any screen reads storage
+      const cleared = await reconcileDeviceOwner(data.session?.user?.id ?? null);
+      if (cleared && !data.session) await clearRuntime();
       setSession(data.session);
       setLoading(false);
       checkProfile(data.session);
@@ -48,11 +59,15 @@ export function AuthProvider({ children }) {
       if (event === 'SIGNED_OUT') {
         discoverSession.clearAll();
         clearDeviceDataAfterSignOut(previousUserId);
+        clearRuntime();
       }
       if (event === 'SIGNED_IN' && nextUserId && nextUserId !== previousUserId) {
         // A new sign-in on this phone: the account's "already shown" markers come back before its screens read them, so
         // nothing celebrates twice. Outside the auth callback (supabase-js: no awaited client calls inside it).
         setTimeout(async () => {
+          // anything left from another account (an interrupted sign-out) goes first; memory caches never carry over
+          resetAccountMemory();
+          await reconcileDeviceOwner(nextUserId);
           await restoreSeenMarkers({ client: supabase, userId: nextUserId });
           setSession(newSession);
           checkProfile(newSession);
