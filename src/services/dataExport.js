@@ -21,13 +21,19 @@ export async function requestDataExport() {
   const fileUri = FileSystem.documentDirectory + `nearby-data-export-${Date.now()}.json`;
   await FileSystem.writeAsStringAsync(fileUri, jsonText);
 
-  const isAvailable = await Sharing.isAvailableAsync();
-  if (!isAvailable) {
-    throw new Error('Sharing is not available on this device.');
+  // The file holds all of the person's data (and 7-day file links): it lives on the phone only while the share sheet is open,
+  // then it is deleted, also when sharing fails or isn't available (Round 6, 2026-12-12). A copy the person saved elsewhere
+  // through the share sheet is theirs.
+  try {
+    const isAvailable = await Sharing.isAvailableAsync();
+    if (!isAvailable) {
+      throw new Error('Sharing is not available on this device.');
+    }
+    await Sharing.shareAsync(fileUri, {
+      mimeType: 'application/json',
+      dialogTitle: 'Your Nearby Data Export',
+    });
+  } finally {
+    await FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => {});
   }
-
-  await Sharing.shareAsync(fileUri, {
-    mimeType: 'application/json',
-    dialogTitle: 'Your Nearby Data Export',
-  });
 }
