@@ -40,6 +40,11 @@ async function rpcFor(db) {
   const store = rec.storeClient(storeCfg);
   const deadStore = rec.storeClient({ ...storeCfg, endpoint: 'http://127.0.0.1:9/s3' });
 
+  // start from exactly 20270465 with an empty deletion record (a rerun on the same LOCAL replay: earlier runs committed
+  // their deletions and 0466): the rollback file brings the database back to 0465, which also exercises it
+  psql('postgres', fs.readFileSync(path.join(W, 'scripts/rollback/20270466_deletion_record_mirror.rollback.sql'), 'utf8'));
+  psql('postgres', "delete from profiles where bio like 'PRIVATE-BIO-%'; delete from auth.users where email like 'dr-%@journey.invalid'; delete from private.deleted_accounts;");
+  ok(psql('postgres', "select to_regclass('private.deletion_record_outbox') is null and (select count(*) from private.deleted_accounts) = 0") === 't', 'start: database at 20270465 (0466 rolled back), deletion record empty');
   // fixture at 20270465: A (deleted before the backup), B + C (deleted after), D (already banned before), K (kept)
   const [A, B, C, D, K] = [uuid(), uuid(), uuid(), uuid(), uuid()];
   const person = (id, extra = '') => `insert into auth.users (id, aud, role, email, created_at${extra ? ', banned_until' : ''}) values ('${id}', 'authenticated', 'authenticated', 'dr-${id}@journey.invalid', now()${extra ? `, ${extra}` : ''});
@@ -92,7 +97,7 @@ async function rpcFor(db) {
   ok(chk('select private.check_deletion_records();').status === 0, 'alert job quiet while everything is sent and reconciled');
   psql('postgres', `insert into private.deleted_accounts (user_id, deleted_at) values ('${uuid()}', now() - interval '2 hours'); update private.deletion_record_outbox set queued_at = now() - interval '2 hours' where sent_at is null`);
   ok(/not yet copied/.test(chk('select private.check_deletion_records();').stderr), 'alert job fails (= one admin alert) when a deletion is unsent after 1 hour');
-  ok(psql('postgres', "set app.deletion_record_dispatch_dry_run = 'on'; select private.dispatch_deletion_records('send')") === '1', 'switched on: the dispatcher hands due rows to the worker');
+  ok(psql('postgres', "select set_config('app.deletion_record_dispatch_dry_run', 'on', false), private.dispatch_deletion_records('send')").endsWith('|1'), 'switched on: the dispatcher hands due rows to the worker');
   psql('postgres', "update private.deletion_record_settings set function_url = null; delete from private.deletion_record_outbox where sent_at is null");
 
   // minimum information in the store
@@ -134,7 +139,7 @@ async function rpcFor(db) {
   let rd = node('scripts/backup/reapply-deletions.js', ['--deletions-store', '--apply', '--approval=x'], { ...gateEnv, DELETION_STORE_ENDPOINT: 'http://127.0.0.1:9/s3' });
   ok(rd.status === 1 && /stays closed/.test(rd.stderr), 'outside record unreachable: reconciliation fails safely');
   ok(JSON.parse(psql('restored', 'select private.restore_status()')).closed === true, '...and the copy is still closed');
-  rd = node('scripts/backup/reapply-deletions.js', [], gateEnv);
+  rd = node('scripts/backup/reapply-deletions.js', ['--backup-taken-at=2026-01-01T00:00:00Z'], gateEnv);
   ok(rd.status === 4, 'no outside record named at all: refused (exit 4)');
 
   // interrupted restore: closing again keeps the saved state (D's own ban survives)
@@ -162,7 +167,7 @@ async function rpcFor(db) {
 
   // a backup older than the deletion tables (prod's own backups predate 20270375 + 20270462): --delete-now
   restore('restored2');
-  psql('restored2', 'drop table if exists private.deleted_accounts cascade; drop table if exists private.account_deletion_requests cascade;');
+  psql('restored2', 'drop trigger if exists zz_record_deleted_account on auth.users; drop table if exists private.deleted_accounts cascade; drop table if exists private.account_deletion_requests cascade;');
   const g2 = { NEARBY_RESTORED_DB_URL: urlFor('restored2') };
   rd = node('scripts/backup/reapply-deletions.js', ['--deletions-store', '--apply', '--delete-now', '--approval=x'], g2);
   ok(rd.status === 3, 'old backup: an apply without the dry run\'s approval is refused');
@@ -172,6 +177,7 @@ async function rpcFor(db) {
   ok(rd.status === 5, '--delete-now refused while the copy is not closed by the gate');
   node('scripts/backup/restore-gate.js', ['close'], g2);
   rd = node('scripts/backup/reapply-deletions.js', ['--deletions-store', '--apply', '--delete-now', `--approval=${ap2}`], g2);
+  if (rd.status !== 0) console.log('reapply output:', rd.stdout.slice(-600), rd.stderr.slice(-600));
   ok(rd.status === 0 && /deleted 2/.test(rd.stdout), 'old backup (no deletion tables): B and C deleted again in the closed copy');
   g = node('scripts/backup/restore-gate.js', ['open'], g2);
   ok(g.status === 0 && present('restored2', B) === '0' && present('restored2', C) === '0' && present('restored2', K) === '3', 'old backup: opens with B and C gone, K kept');
