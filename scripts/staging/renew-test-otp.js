@@ -38,7 +38,10 @@ function readToken(env = process.env) {
   if (!token) throw new Error('staging auth token file is empty');
   if (env.SUPABASE_ACCESS_TOKEN && token === env.SUPABASE_ACCESS_TOKEN.trim()) throw new Error('token is SUPABASE_ACCESS_TOKEN (account-wide): refused');
   const ordinary = path.join(path.dirname(file), 'staging-access-token');
-  if (fs.existsSync(ordinary) && fs.readFileSync(ordinary, 'utf8').trim() === token) throw new Error('token is the ordinary staging token: use the dedicated auth token');
+  // One combined temporary token (owner approved 2026-12-12) is allowed only when asked for by name.
+  if (env.NEARBY_STAGING_COMBINED_TOKEN !== '1' && fs.existsSync(ordinary) && fs.readFileSync(ordinary, 'utf8').trim() === token) {
+    throw new Error('token is the ordinary staging token: use the dedicated auth token (or NEARBY_STAGING_COMBINED_TOKEN=1 for the approved combined token)');
+  }
   return token;
 }
 

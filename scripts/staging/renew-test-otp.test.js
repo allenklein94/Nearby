@@ -57,6 +57,15 @@ describe('renew-test-otp: production and token gates', () => {
     fs.unlinkSync(path.join(dir, 'staging-access-token'));
     await expect(main(['status'], { ...env(), SUPABASE_ACCESS_TOKEN: 'tok-auth' }, fetcher(403, []))).rejects.toThrow(/account-wide/);
   });
+  test('the combined token is allowed only with NEARBY_STAGING_COMBINED_TOKEN=1 (account token still refused)', async () => {
+    fs.writeFileSync(path.join(dir, 'staging-access-token'), 'tok-auth\n');
+    const calls = [];
+    await expect(main(['status'], { ...env(), NEARBY_STAGING_COMBINED_TOKEN: 'yes' }, fetcher(403, []))).rejects.toThrow(/ordinary staging token/);
+    await expect(main(['status'], { ...env(), NEARBY_STAGING_COMBINED_TOKEN: '1', SUPABASE_ACCESS_TOKEN: 'tok-auth' }, fetcher(403, []))).rejects.toThrow(/account-wide/);
+    await main(['status'], { ...env(), NEARBY_STAGING_COMBINED_TOKEN: '1' }, fetcher(403, calls)).catch(() => {});
+    expect(calls.length).toBeGreaterThan(0);
+    fs.unlinkSync(path.join(dir, 'staging-access-token'));
+  });
   test('production ref as staging = refused', async () => {
     await expect(main(['status'], { ...env(), NEARBY_STAGING_REF: 'enmosvippabmuqslzrox' }, fetcher(403, []))).rejects.toThrow(/PRODUCTION/);
   });
