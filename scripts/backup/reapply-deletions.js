@@ -1,30 +1,79 @@
 #!/usr/bin/env node
 // After restoring a backup: delete again every account that was deleted after the backup was taken (Round 6 R6-7, 20270462).
-//   NEARBY_RESTORED_DB_URL=postgres://... node scripts/backup/reapply-deletions.js --backup-taken-at=2026-11-27T20:02:58Z
-//       dry run: lists how many accounts came back and their ids (nothing changes)
-//   ... --apply --approval=<count>:<first 8 chars of the first id>   (the dry run prints the exact approval value)
+// WHY AN OUTSIDE SOURCE IS REQUIRED (found 2026-12-12): private.deleted_accounts lives in the same database, so restoring an
+// older backup also restores the OLDER copy of the record, which lacks every deletion made after that backup. The restored
+// database alone can never say what to delete again. The deletion list must come from outside it:
+//   --deletions-from-url=<postgres URL of the database being replaced>   (normal case: the live DB is still readable), and/or
+//   --deletions-file=<ledger file written by --export-ledger>             (the live DB is gone: the newest ledger export)
+// Both may be given; the lists are combined with whatever the restored copy holds.
+//
+//   NEARBY_RESTORED_DB_URL=... node scripts/backup/reapply-deletions.js --backup-taken-at=<ISO> --deletions-from-url=...
+//       dry run: lists the accounts that came back (nothing changes)
+//   ... --apply --approval=<count>:<first 8 chars of the first id>   (the dry run prints the exact value)
 //       queues each through the NORMAL deletion path (private.account_deletion_requests, purge due now; the hourly
 //       delete-account job then removes rows, files and the sign-in account, keeping held evidence exactly as a deletion does).
-// IMPORTANT: run against the RESTORED database BEFORE it serves any traffic, and BEFORE re-enabling sign-in. The record
-// (private.deleted_accounts) must come from the CURRENT database if the backup predates 20270462 or its rows: copy the rows
-// newer than the backup into the restored database first (step 2 of PRODUCT_AUDIT/BACKUP_RETENTION_AND_RESTORE_2026-12-12.md).
+//   NEARBY_LEDGER_DB_URL=... node scripts/backup/reapply-deletions.js --export-ledger=<file>
+//       writes the deletion record (account ids + times only) to <file>, mode 600; encrypt it with encrypt-backup.sh and keep it
+//       with each backup (and more often, if possible): it covers deletions up to the moment it was written.
+// Run against the RESTORED database BEFORE it serves any traffic and BEFORE re-enabling sign-in.
+const fs = require('fs');
 const { Client } = require(process.env.NEARBY_PG_MODULE || 'pg');
 const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=');
-(async () => {
-  const url = process.env.NEARBY_RESTORED_DB_URL;
-  const at = arg('backup-taken-at');
-  if (!url || !at || Number.isNaN(Date.parse(at))) { console.error('need NEARBY_RESTORED_DB_URL and --backup-taken-at=<ISO time>'); process.exit(2); }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+async function readLedger(url) {
   const c = new Client({ connectionString: url });
   await c.connect();
   try {
+    const { rows } = await c.query('select user_id::text as id, deleted_at from private.deleted_accounts');
+    return rows.map((r) => ({ id: r.id, at: new Date(r.deleted_at).toISOString() }));
+  } finally { await c.end(); }
+}
+
+(async () => {
+  const exportTo = arg('export-ledger');
+  if (exportTo) {
+    const url = process.env.NEARBY_LEDGER_DB_URL;
+    if (!url) { console.error('need NEARBY_LEDGER_DB_URL'); process.exit(2); }
+    const rows = await readLedger(url);
+    fs.writeFileSync(exportTo, JSON.stringify({ written_at: new Date().toISOString(), deletions: rows }), { mode: 0o600 });
+    console.log(`ledger written: ${rows.length} deletion(s) -> ${exportTo} (ids + times only). Encrypt it before storing.`);
+    return;
+  }
+  const url = process.env.NEARBY_RESTORED_DB_URL;
+  const at = arg('backup-taken-at');
+  if (!url || !at || Number.isNaN(Date.parse(at))) { console.error('need NEARBY_RESTORED_DB_URL and --backup-taken-at=<ISO time>'); process.exit(2); }
+  const fromUrl = arg('deletions-from-url');
+  const fromFile = arg('deletions-file');
+  const outside = [];
+  if (fromUrl) outside.push(...await readLedger(fromUrl));
+  if (fromFile) {
+    const f = JSON.parse(fs.readFileSync(fromFile, 'utf8'));
+    for (const d of f.deletions || []) if (UUID.test(d.id)) outside.push(d);
+    console.log(`ledger file written ${f.written_at}: deletions after that moment are NOT covered by it.`);
+  }
+  const c = new Client({ connectionString: url });
+  await c.connect();
+  try {
+    // copy the outside record into the restored database (ids + times only), then ask the one rule which accounts came back
+    await c.query('begin');
+    for (const d of outside) {
+      await c.query(`insert into private.deleted_accounts (user_id, deleted_at) values ($1, $2)
+                     on conflict (user_id) do update set deleted_at = greatest(private.deleted_accounts.deleted_at, excluded.deleted_at)`, [d.id, d.at]);
+    }
     const { rows } = await c.query('select private.deletions_since($1) as id', [at]);
     const ids = rows.map((r) => r.id);
     const approval = `${ids.length}:${(ids[0] || 'none').slice(0, 8)}`;
     console.log(`${ids.length} deleted account(s) came back with the restore (deleted after ${at}).`);
     ids.forEach((id) => console.log(`  ${id}`));
-    if (!process.argv.includes('--apply')) { console.log(`dry run. To delete them again: --apply --approval=${approval}`); return; }
-    if (arg('approval') !== approval) { console.error(`approval mismatch: expected ${approval}`); process.exit(3); }
-    await c.query('begin');
+    if (!outside.length) {
+      await c.query('rollback');
+      console.error('NO OUTSIDE DELETION RECORD GIVEN: the restored copy cannot list deletions made after its own backup.'
+        + ' Give --deletions-from-url and/or --deletions-file. Refusing to call this complete.');
+      process.exit(4);
+    }
+    if (!process.argv.includes('--apply')) { await c.query('rollback'); console.log(`dry run. To delete them again: --apply --approval=${approval}`); return; }
+    if (arg('approval') !== approval) { await c.query('rollback'); console.error(`approval mismatch: expected ${approval}`); process.exit(3); }
     for (const id of ids) {
       await c.query(`insert into private.account_deletion_requests (user_id, requested_at, purge_at, status)
                      values ($1, now(), now(), 'pending')

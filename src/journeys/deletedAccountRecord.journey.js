@@ -1,4 +1,6 @@
 // Deletions survive a backup restore (owner, 2026-12-12, Round 6 R6-7; 20270462). One rolled-back transaction:
+// NOTE (2026-12-12): this journey restores auth.users rows but KEEPS the newer deleted_accounts rows, so it does not model a real
+// restore (which also rolls the record back). The real proof is scripts/replay/restore-deletion-local.sh (outside record required).
 //   * deleting a sign-in account (the same DELETE every deletion path ends with) records its id + time, nothing else;
 //   * after a simulated restore (the account row is back), private.deletions_since(<backup time>) lists it, and only it;
 //     an account deleted BEFORE the backup is not listed (the backup didn't have it);
