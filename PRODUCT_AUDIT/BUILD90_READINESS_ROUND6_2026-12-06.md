@@ -51,11 +51,20 @@ Levels: BUILT -> TESTED LOCALLY -> VERIFIED ON STAGING -> VERIFIED ON A DEVICE -
 | delete-account RevenueCat deletion | yes | deno check + guards | NO | n/a | no (needs REVENUECAT_SECRET_API_KEY) |
 | export file deleted from the phone after sharing | yes | 3/3 | n/a | no (Build 90) | no |
 | permission texts, 11 languages | yes | guard 8/8, expo config resolves | n/a | no (Build 90) | no; 10 languages await native review |
-| D3 Dating discoverability | NOT BUILT (owner decision) | - | - | - | - |
+| 0463 D3 Dating only for Dating users; diet private (+ Show on my profile); cultural values private (+ Dating) | yes | datingPrivacy 11 cases (incl. match chat after leaving), 9/10 fail rolled back; rollback 0 diff | no | no (Build 90, floor 90) | no |
+| 0464 sign-out: one account per phone for pushes; seen markers per account | yes | accountDeviceHandoff 4/4, rollback 0 diff | no | no | no |
+| Sign-out gaps (2026-12-12): interrupted sign-out finished at launch/sign-in; notifications, badge, background location, live share, memory caches | yes (app) | 24/24 | n/a | no (Build 90) | no |
+| 0465 provider deletion: only RevenueCat's 404 confirms; retried hourly; alert 48 h; app says pending; subscription warning + Manage subscription | yes | providerDeletionRetries 5/5 (fails rolled back), rollback exact, deno clean | no (needs REVENUECAT key on staging) | no | no |
+| Export streamed (256 MB edge memory limit found: 308 MB -> 109 MB) + app refuses incomplete file | yes | builder 11/11, journeys 13/13, Deno measurement | NOT verified (staging token) | no | no |
+| Backup restore: deletion record from outside the restored DB; script refuses otherwise | yes | real restore proof 13/13 | n/a | n/a | n/a |
+| Unencrypted dumps | staging dump shredded (approved); PRODUCTION dump from 2026-11-25 found, awaiting owner | - | - | - | - |
 | R6-5a phone data cleared after account deletion (allowlist) | yes | guard 4/4 | n/a | no (Build 90) | no |
 | R6-5 deletion / R6-6 ID / R6-7 backups / R6-8 providers / R6-9 policy / R6-11 legal pack | documented + the fixes above | - | - | - | - |
 
 ## E. Log
+- 2026-12-12 19:05 UTC: final run v625 started at 1b082dc59 (compat 0349 -> 0465, replay, journeys, Jest, iOS export).
+- 2026-12-12 ~18:30-19:30 UTC: 0465 + app; export streaming; backup restore fix + proof; sign-out gaps; staging dump shredded;
+  production dump found (not touched); policy reconciliation §8b; legal L13-L16. Codespace restarted ~18:40 (containers revived).
 - 2026-12-12 13:57 UTC: v624 restarted (the 13:49 run died with a codespace restart; logs of the dead start in v624-dead). R6-5a built (e0cf2dbb0; the run's Jest includes it). Staging test sign-in code EXPIRED 2026-12-09: renewal now targets 2026-12-26.
 - 2026-12-12: owner decisions D1/D2 (= what 0459 built), periods approved, translations ordered. Built 0460-0462, export-data paged, delete-account RevenueCat, export file cleanup, 11-language permission texts, audits R6-5..R6-9 + legal pack. Final run v624 started 13:49 UTC.
 - 2026-12-06 23:32 UTC: 0455-0458 deployed to STAGING only via deploy.js (staging codes from each committed hash; ledger rows recorded). Journeys on staging: liveTrackingCleared, accountDeletionNotifications, eventLogRetention, messagePreviewPrivacy, planMessagePush, personalDataExport, shareGatheringInChat = 44/44 (log /workspaces/.nearby-verify/r6-staging-journeys.log). Production untouched (0349).
