@@ -227,7 +227,35 @@ caches; once-only markers per account (server, else parked by id). NOT device-ve
 - FOUND 2026-12-12: an UNENCRYPTED PRODUCTION dump from the 2026-11-25 backup-script dry run,
   `catchup/backup-dryrun/prod-20261125T123511Z.dump` (full data: auth.users, profiles, messages; 306 tables; mode 600) + a
   60-byte `.env` beside it holding the temporary role's connection string (role deleted 2026-11-27). Missed by the
-  2026-11-27 cleanup. Covered by the later encrypted, restore-verified backups (2026-11-27/28). NOT removed: awaits owner approval.
+  2026-11-27 cleanup. Covered by the later encrypted, restore-verified backups (2026-11-27/28). REMOVED (owner approved 2026-12-12), see below.
+- REMOVAL RECORD (2026-12-12, owner approved). The dump and the `.env` beside it are gone from
+  `catchup/backup-dryrun/` (removed 19:44 UTC by the session that started this work, before a codespace restart; the method
+  wasn't written down, the guard below uses `shred -u -n 1 -z`; on this loop-mounted disk shred is not a guarantee that old
+  blocks are unreadable). Left in that folder, no user data: the dump's sha256 line, two restore logs, the extensions list and
+  the 52 cron job definitions (checked: no keys, tokens or passwords in them).
+  Checks made before writing this record:
+  - Replacements: `nearby-backup-20261127T200258Z.tar.gpg` and `...20261128T173845Z.tar.gpg` present, sha256 = their records,
+    AES-256 symmetric gpg; each was restored in isolation when made (207 tables, row fingerprints identical, Storage
+    checksums). Both are newer than the removed dump (2026-11-25), so nothing recoverable was lost. A fresh decrypt + restore
+    needs the owner's passphrase and was not repeated. NOTE: neither is current: production moved to 0349 on 2026-11-29 and
+    has changed since; any deploy still needs a fresh same-day backup (the deploy gate requires it).
+  - Credentials: production has no login role except Supabase's own (`authenticator`, `pgbouncer`, `postgres`, `supabase_*`;
+    read-only `pg_roles` query 2026-12-12), so the temporary role the `.env` named no longer exists and its connection string
+    can't sign in. No `.claude/prod-db-url` file exists.
+  - Git: never committed. The folder is outside the repository; repo history (all branches) has no `.dump`, backup folder or
+    `.env` path and no blob of dump size (largest blobs = CLAUDE_HISTORY.md and website bundles).
+  - Other copies on this machine: none. Search of /workspaces, /tmp, /home: no `.dump` file; no container or volume holds a
+    restored copy (the dry run's `nearby-restore` container was removed 2026-11-27).
+  - NOT checkable from here (remaining possible exposure): GitHub's own storage of this codespace's disk (persists while the
+    codespace exists; deleting the codespace ends it), any copy the owner may have downloaded (no record of one), and earlier
+    session transcripts (they hold command output only; no dump was ever printed as far as the logs show).
+- SAFEGUARD (built 2026-12-12, commit 22fd9ed70): `scripts/backup/plaintext-guard.sh`. Every logical backup run sweeps
+  leftovers first and holds a lock; a failed dump or Storage run removes its own copy; encryption shreds the dump, the Storage
+  folder and the passphrase copy after proving the archive; `scripts/dev/workspace-cleanup.sh` sweeps too. A run killed by a
+  restart (its exit trap never runs) is cleaned by the next sweep once no run holds the lock and the item is older than 6 h
+  (the gap allowed between hand-run steps). Residual: until that next sweep, a killed run's plaintext stays on disk; nothing
+  runs at codespace start. Tests `scripts/backup/plaintextGuard.test.js` (4 cases) pass; `plaintext-guard.sh check` on the real
+  folders = none.
 - Staging dump SHREDDED 2026-12-12 (owner approved): confirmed test-only first (5 sign-in accounts, 4 `@staging.nearby.invalid`,
   phones in the reserved 561-555-01xx range), sha256 matched its record; the rollout it protected was verified 2026-12-02,
   so no replacement was needed. Sweep of /workspaces, /tmp, home: no other dumps with data (rules.sql = rate-limit settings only).
