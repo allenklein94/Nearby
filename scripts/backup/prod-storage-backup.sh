@@ -11,8 +11,11 @@ BASE="https://$REF.supabase.co"
 OUT=${OUT:-/workspaces/.nearby-verify/backups}
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 umask 077; mkdir -p "$OUT"; chmod 700 "$OUT"
-DIR="$OUT/storage-$TS"; mkdir -p "$DIR"
-TOKF=$(mktemp "$OUT/.tok.XXXXXX"); KEYF=$(mktemp "$OUT/.key.XXXXXX")
+# 2026-12-12 evening: downloaded files, manifest, token and key live only in memory (RAM-only folder): a killed run
+# leaves nothing on disk. encrypt-backup.sh turns the folder into the archive (the only copy that reaches disk).
+RAM=$(OUT="$OUT" bash "$(dirname "$0")/plaintext-guard.sh" ram) || { echo "FAIL: no RAM-only folder"; exit 4; }
+DIR="$RAM/storage-$TS"; mkdir -p "$DIR"
+TOKF=$(mktemp "$RAM/.tok.XXXXXX"); KEYF=$(mktemp "$RAM/.key.XXXXXX")
 cleanup() { rc=$?; shred -u "$KEYF" "$TOKF" 2>/dev/null || rm -f "$KEYF" "$TOKF"; echo "cleanup: temporary key copy removed"
   # 2026-12-12: a failed Storage backup leaves no unencrypted files (a killed one: plaintext-guard.sh sweep)
   if [ "$rc" != 0 ] && [ -d "$DIR" ]; then find "$DIR" -type f -exec shred -u -n 1 -z {} + 2>/dev/null; rm -rf "$DIR"; echo "cleanup: partial Storage copy removed"; fi

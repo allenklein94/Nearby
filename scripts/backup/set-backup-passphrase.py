@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-"""Owner types the backup encryption passphrase (hidden, twice). Stored only in a 0600 file outside the repo so
-encrypt-backup.sh can use it; delete it once the passphrase is in your password manager and the download is confirmed.
+"""Owner types the backup encryption passphrase (hidden, twice). Stored only in a 0600 file in the RAM-only backup folder
+(plaintext-guard.sh ram; a tmpfs, so it never reaches disk and a restart erases it); encrypt-backup.sh removes it after
+the archive is proven.
 Never paste the passphrase into chat.
 
     python3 /workspaces/.nearby-verify/wt-catchup/scripts/backup/set-backup-passphrase.py
 """
-import getpass, os, sys
+import getpass, os, subprocess, sys
 
-PATH = '/workspaces/.nearby-verify/backups/.passphrase'
+GUARD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plaintext-guard.sh')
+r = subprocess.run(['bash', GUARD, 'ram'], capture_output=True, text=True)
+if r.returncode != 0:
+    sys.exit('No RAM-only folder (%s). Nothing saved.' % r.stderr.strip())
+PATH = os.path.join(r.stdout.strip(), '.passphrase')
 p1 = getpass.getpass('Backup passphrase (hidden, at least 16 characters): ')
 p2 = getpass.getpass('Type it again: ')
 if p1 != p2:
     sys.exit('The two entries differ. Nothing saved; run it again.')
 if len(p1) < 16:
     sys.exit('Use at least 16 characters (a few random words works well). Nothing saved.')
-os.makedirs(os.path.dirname(PATH), mode=0o700, exist_ok=True)
 fd = os.open(PATH, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 with os.fdopen(fd, 'w') as f:
     f.write(p1)

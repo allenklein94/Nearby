@@ -10,9 +10,13 @@
 #
 # What it does:
 #  1. pg_dump (custom format, schemas public, private, auth, storage, extensions, cron, vault excluded) -> a 0600 file in
-#     $OUT (default /workspaces/.nearby-verify/backups, outside the repo). The dump holds personal data: never commit it.
+#     the RAM-only run folder ($BACKUP_RAM/run-<ts>, a tmpfs: plaintext-guard.sh ram). NOTHING unencrypted reaches disk
+#     (owner, 2026-12-12 evening): dump, fingerprints, schema, cron, logs and the connection file all live in memory, so a
+#     restart or a killed run leaves nothing behind. $OUT (disk) receives only the dump's sha256 and the verified- record.
 #  2. Restores it into a NEW container on an internal Docker network with no route out (production's engine image), so
-#     nothing restored can call production (several functions post to production's edge-function URLs).
+#     nothing restored can call production (several functions post to production's edge-function URLs). The container's
+#     data directory and /tmp are tmpfs, its dump is read from the RAM folder (read-only mount, never docker cp), and
+#     Docker logging is off (postgres error details can quote row values).
 #  3. Verifies: per-table exact row count + an md5 of every row (ordered by its text) on SOURCE and RESTORED, compared
 #     table by table; plus a schema-only dump of both, diffed. Any table mismatch = FAIL (exit 1).
 # Leaves the restored container running (name nearby-restore) for the full-sequence migration test.
@@ -30,11 +34,14 @@ umask 077
 mkdir -p "$OUT"; chmod 700 "$OUT"
 GUARD="$REPO/scripts/backup/plaintext-guard.sh"   # 2026-12-12: no unencrypted leftovers, also after a killed run
 OUT="$OUT" bash "$GUARD" sweep; OUT="$OUT" bash "$GUARD" lock $$ || exit 3
+RAM=$(OUT="$OUT" bash "$GUARD" ram) || { OUT="$OUT" bash "$GUARD" unlock; echo "FAIL: no RAM-only folder: nothing collected"; exit 4; }
+[ -n "${RESTORE_ONLY:-}" ] && TS=$RESTORE_ONLY
+W="$RAM/run-$TS"; mkdir -p "$W"; chmod 700 "$W"
 DUMP_CREATED=
-ENVF=$(mktemp "$OUT/.env.XXXXXX")
+ENVF=$(mktemp "$W/.env.XXXXXX")
 on_exit() { rc=$?; rm -f "$ENVF"; OUT="$OUT" bash "$GUARD" unlock
-  # a run that collected a dump and then failed leaves no unencrypted copy behind (a killed run: the next sweep does it)
-  if [ "$rc" != 0 ] && [ -n "$DUMP_CREATED" ] && [ -f "$DUMP_CREATED" ]; then shred -u -n 1 -z "$DUMP_CREATED"; echo "removed the unverified dump"; fi
+  # a failed run removes its whole RAM folder (a killed one: memory only, gone at restart, swept otherwise)
+  if [ "$rc" != 0 ] && [ -n "$DUMP_CREATED" ]; then docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$W"; echo "removed the unverified run (memory only)"; fi
   exit $rc; }
 trap on_exit EXIT
 if [ -z "${RESTORE_ONLY:-}" ]; then   # restore-only never contacts the source, so it needs no connection (2026-11-27)
@@ -43,7 +50,7 @@ if [ -z "${RESTORE_ONLY:-}" ]; then   # restore-only never contacts the source, 
   printf 'SRC=%s\nPGOPTIONS=-c default_transaction_read_only=on\n' "$(tr -d '\n' < "$URL_FILE")" > "$ENVF"
 fi
 NETFLAG=${SOURCE_NETWORK:+--network $SOURCE_NETWORK}
-DUMP="$OUT/prod-$TS.dump"
+DUMP="$W/prod-$TS.dump"
 [ -n "${RESTORE_ONLY:-}" ] || DUMP_CREATED=$DUMP
 
 # Every source read happens in ONE read-only repeatable-read snapshot, opened once (2026-11-26: production's temporary
@@ -56,7 +63,7 @@ CRONQ="select format('select cron.schedule(%L, %L, %L);', jobname, schedule, com
 EXTQ="select format('create schema if not exists %I; create extension if not exists %I with schema %I;', n.nspname, e.extname, n.nspname) from pg_extension e join pg_namespace n on n.oid = e.extnamespace where e.extname in ('pg_trgm', 'btree_gist') and n.nspname not in ('public', 'private', 'auth', 'storage')"
 EXTPUBQ="select format('create extension if not exists %I with schema public;', e.extname) from pg_extension e join pg_namespace n on n.oid = e.extnamespace where n.nspname = 'public' and e.extname in ('pg_trgm', 'btree_gist')"
 PUBQ="select exists (select 1 from pg_namespace n, aclexplode(coalesce(n.nspacl, acldefault('n', n.nspowner))) a where n.nspname = 'public' and a.grantee = 0 and a.privilege_type = 'USAGE')"
-B=$(basename "$DUMP" .dump); SRCSQL="$OUT/source-$TS.psql"
+B=$(basename "$DUMP" .dump); SRCSQL="$W/source-$TS.psql"
 cat > "$SRCSQL" <<PSQL
 \\set ON_ERROR_STOP 1
 \\pset tuples_only on
@@ -95,19 +102,19 @@ PSQL
 
 if [ -n "${RESTORE_ONLY:-}" ]; then
   # Re-prove a restore from an existing backup (no source connection at all): RESTORE_ONLY=<timestamp of that backup>
-  TS=$RESTORE_ONLY; DUMP="$OUT/prod-$TS.dump"; [ -f "$DUMP" ] || { echo "no $DUMP"; exit 2; }
+  [ -f "$DUMP" ] || { echo "no $DUMP (the dump lives only in memory: gone after a restart; take a new backup)"; exit 2; }
   echo "restore-only: $DUMP (source not contacted)"
 else
 echo "1/3 source snapshot: dump + schema + fingerprints + cron -> $DUMP"
-docker run --rm $NETFLAG --user "$(id -u):$(id -g)" -e HOME=/tmp -e SRC_ROLE --env-file "$ENVF" -v "$OUT":/out "$CLIENT" bash -c \
-  'umask 077; psql "$SRC" -X -q -f /out/'"$(basename "$SRCSQL")" > "$OUT/source-$TS.log" 2>&1 || { echo "FAIL: source snapshot (see source-$TS.log)"; exit 3; }
+docker run --rm --log-driver none $NETFLAG --user "$(id -u):$(id -g)" -e HOME=/tmp -e SRC_ROLE --env-file "$ENVF" -v "$W":/out "$CLIENT" bash -c \
+  'umask 077; psql "$SRC" -X -q -f /out/'"$(basename "$SRCSQL")" > "$W/source-$TS.log" 2>&1 || { echo "FAIL: source snapshot (see $W/source-$TS.log)"; exit 3; }
 [ -f "$DUMP.ok" ] || { echo "FAIL: pg_dump did not finish (see source-$TS.log)"; rm -f "$DUMP"; exit 3; }
-[ -f "$OUT/schema-source-$TS.sql.ok" ] || { echo "FAIL: schema dump did not finish"; exit 3; }
-rm -f "$DUMP.ok" "$OUT/schema-source-$TS.sql.ok"
-chmod 600 "$OUT"/*-"$TS"* "$DUMP"
+[ -f "$W/schema-source-$TS.sql.ok" ] || { echo "FAIL: schema dump did not finish"; exit 3; }
+rm -f "$DUMP.ok" "$W/schema-source-$TS.sql.ok"
+chmod 600 "$W"/*-"$TS"* "$DUMP"
 [ "$(stat -c %a "$DUMP")" = 600 ] || { echo "$DUMP not 0600: deleting it"; rm -f "$DUMP"; exit 3; }
-sha256sum "$DUMP" | tee "$DUMP.sha256"
-echo "   cron jobs exported: $(grep -c 'cron.schedule' "$OUT/cron-$TS.sql"); tables fingerprinted: $(grep -vc '^cron.job' "$OUT/fp-source-$TS.txt")"
+sha256sum "$DUMP" | tee "$DUMP.sha256"; sed "s#  .*/#  #" "$DUMP.sha256" > "$OUT/prod-$TS.dump.sha256"; chmod 600 "$OUT/prod-$TS.dump.sha256"
+echo "   cron jobs exported: $(grep -c 'cron.schedule' "$W/cron-$TS.sql"); tables fingerprinted: $(grep -vc '^cron.job' "$W/fp-source-$TS.txt")"
 echo "   source connections closed: nothing below touches the source"
 # SOURCE_ONLY=1 (owner, 2026-11-28): stop here, so the wrapper deletes the temporary role BEFORE any local verification;
 # then verify with RESTORE_ONLY=<this TS> (no source connection). Prints the timestamp for that second run.
@@ -117,50 +124,50 @@ fi
 echo "2/3 restore into $NAME (internal network, no route out)"
 docker network inspect $NET >/dev/null 2>&1 || docker network create --internal $NET >/dev/null
 docker rm -f "$NAME" >/dev/null 2>&1 || true
-docker run -d --name "$NAME" --network $NET -e POSTGRES_PASSWORD=postgres "$IMAGE" >/dev/null
+docker run -d --name "$NAME" --network $NET --log-driver none --tmpfs /var/lib/postgresql/data:rw,size=${RESTORE_RAM:-2g} \
+  --tmpfs /tmp:rw,size=256m -v "$W":/in:ro -e POSTGRES_PASSWORD=postgres "$IMAGE" >/dev/null
 for i in $(seq 1 90); do [ "$(docker inspect -f '{{.State.Health.Status}}' "$NAME")" = healthy ] && break; sleep 2; done
 [ "$(docker inspect -f '{{.State.Health.Status}}' "$NAME")" = healthy ] || { echo "restore container never became healthy"; exit 3; }
 SA() { docker exec -i -e PGPASSWORD=postgres "$NAME" "$@"; }  # as supabase_admin: this image's postgres is not a superuser
 docker exec "$NAME" bash -c 'getent hosts example.com >/dev/null 2>&1 && exit 9 || exit 0' || { echo "restore container can resolve the internet: abort"; exit 3; }
-SA psql -h localhost -U supabase_admin -d postgres -X -q < "$OUT/ext-$TS.sql" > "$OUT/ext-restore-$TS.log" 2>&1 || true
-docker cp "$DUMP" "$NAME":/tmp/prod.dump
-SA pg_restore -h localhost -U supabase_admin -d postgres --clean --if-exists /tmp/prod.dump > "$OUT/restore-$TS.log" 2>&1 || true
+SA psql -h localhost -U supabase_admin -d postgres -X -q < "$W/ext-$TS.sql" > "$W/ext-restore-$TS.log" 2>&1 || true
+PD=/in/$(basename "$DUMP")   # read from the RAM folder; no copy inside the container
+SA pg_restore -h localhost -U supabase_admin -d postgres --clean --if-exists "$PD" > "$W/restore-$TS.log" 2>&1 || true
 # Extensions in public (pg_trgm, btree_gist on production) can't be made before the restore: public would then survive
 # --clean and keep this image's default grants. So: restore, add them, then replay only the indexes/constraints that
 # failed for lack of them (named in the restore log).
-if [ -s "$OUT/extpub-$TS.sql" ]; then
-  SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 < "$OUT/extpub-$TS.sql" >/dev/null
-  grep -oE 'CREATE (UNIQUE )?INDEX [a-z0-9_]+|ADD CONSTRAINT [a-z0-9_]+' "$OUT/restore-$TS.log" | awk '{print $NF}' | sort -u > "$OUT/replay-$TS.names"
-  SA pg_restore -l /tmp/prod.dump | grep -E ' (INDEX|CONSTRAINT|FK CONSTRAINT) ' | grep -wFf "$OUT/replay-$TS.names" > "$OUT/replay-$TS.list" || true
-  docker cp "$OUT/replay-$TS.list" "$NAME":/tmp/replay.list
-  SA pg_restore -h localhost -U supabase_admin -d postgres -L /tmp/replay.list /tmp/prod.dump > "$OUT/replay-$TS.log" 2>&1 || true
-  echo "   replayed after public extensions: $(wc -l < "$OUT/replay-$TS.list") objects, errors: $(grep -c 'error:' "$OUT/replay-$TS.log" || true)"
+if [ -s "$W/extpub-$TS.sql" ]; then
+  SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 < "$W/extpub-$TS.sql" >/dev/null
+  grep -oE 'CREATE (UNIQUE )?INDEX [a-z0-9_]+|ADD CONSTRAINT [a-z0-9_]+' "$W/restore-$TS.log" | awk '{print $NF}' | sort -u > "$W/replay-$TS.names"
+  SA pg_restore -l "$PD" | grep -E ' (INDEX|CONSTRAINT|FK CONSTRAINT) ' | grep -wFf "$W/replay-$TS.names" > "$W/replay-$TS.list" || true
+  SA pg_restore -h localhost -U supabase_admin -d postgres -L /in/replay-$TS.list "$PD" > "$W/replay-$TS.log" 2>&1 || true
+  echo "   replayed after public extensions: $(wc -l < "$W/replay-$TS.list") objects, errors: $(grep -c 'error:' "$W/replay-$TS.log" || true)"
 fi
-echo "   restore errors: $(grep -c 'ERROR' "$OUT/restore-$TS.log" || true) (see $OUT/restore-$TS.log)"
-if [ "$(tr -d '[:space:]' < "$OUT/pub-$TS.txt")" = t ]; then
+echo "   restore errors: $(grep -c 'ERROR' "$W/restore-$TS.log" || true) (see $W/restore-$TS.log)"
+if [ "$(tr -d '[:space:]' < "$W/pub-$TS.txt")" = t ]; then
   SA psql -h localhost -U supabase_admin -d postgres -X -q -c 'grant usage on schema public to public' >/dev/null
 fi
 SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 -c 'create extension if not exists pg_cron' >/dev/null
 # pg_net as on production (2026-11-27: the dump skips extensions, so the copy had none and every net.http_post failed
 # before any request). The copy has no route out, so a request it makes fails with "Couldn't resolve host name".
 SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 -c 'create extension if not exists pg_net' >/dev/null
-SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 < "$OUT/cron-$TS.sql" >/dev/null || { echo "FAIL: cron jobs did not recreate"; exit 1; }
+SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 < "$W/cron-$TS.sql" >/dev/null || { echo "FAIL: cron jobs did not recreate"; exit 1; }
 
 echo "3/3 verify (row counts + row md5 per table, schema + grants diff)"
 printf '%s\n' '\pset tuples_only on' '\pset format unaligned' "$FPQ \\gexec" "$CRONFP;" \
-  | SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 > "$OUT/fp-restored-$TS.txt"
-SA pg_dump -h localhost -U supabase_admin -d postgres --schema-only -n public -n private > "$OUT/schema-restored-$TS.sql"
-diff <(grep -v '^--' "$OUT/schema-source-$TS.sql" | grep -v '^$') <(grep -v '^--' "$OUT/schema-restored-$TS.sql" | grep -v '^$') > "$OUT/schema-diff-$TS.txt" || true
-grants=$(diff <(grep -E '^(GRANT|REVOKE)' "$OUT/schema-source-$TS.sql" | sort) <(grep -E '^(GRANT|REVOKE)' "$OUT/schema-restored-$TS.sql" | sort) | grep -c '^[<>]' || true)
+  | SA psql -h localhost -U supabase_admin -d postgres -X -q -v ON_ERROR_STOP=1 > "$W/fp-restored-$TS.txt"
+SA pg_dump -h localhost -U supabase_admin -d postgres --schema-only -n public -n private > "$W/schema-restored-$TS.sql"
+diff <(grep -v '^--' "$W/schema-source-$TS.sql" | grep -v '^$') <(grep -v '^--' "$W/schema-restored-$TS.sql" | grep -v '^$') > "$W/schema-diff-$TS.txt" || true
+grants=$(diff <(grep -E '^(GRANT|REVOKE)' "$W/schema-source-$TS.sql" | sort) <(grep -E '^(GRANT|REVOKE)' "$W/schema-restored-$TS.sql" | sort) | grep -c '^[<>]' || true)
 echo "   grant lines differing: $grants"
-tables=$(wc -l < "$OUT/fp-source-$TS.txt")
+tables=$(wc -l < "$W/fp-source-$TS.txt")
 [ "$tables" -gt 1 ] || { echo "FAIL: source fingerprint is empty"; exit 1; }
-bad=$(diff "$OUT/fp-source-$TS.txt" "$OUT/fp-restored-$TS.txt" | grep -c '^[<>]' || true)
-echo "   fingerprint lines compared: $tables (one per table + 1 for cron.job); differing lines: $bad; schema diff lines: $(wc -l < "$OUT/schema-diff-$TS.txt")"
-chmod 600 "$OUT"/*-"$TS"* 2>/dev/null || true
+bad=$(diff "$W/fp-source-$TS.txt" "$W/fp-restored-$TS.txt" | grep -c '^[<>]' || true)
+echo "   fingerprint lines compared: $tables (one per table + 1 for cron.job); differing lines: $bad; schema diff lines: $(wc -l < "$W/schema-diff-$TS.txt")"
+chmod 600 "$W"/*-"$TS"* 2>/dev/null || true
 if [ "$grants" != 0 ]; then echo "FAIL: restored grants differ from the source (see schema-diff-$TS.txt)"; exit 1; fi
 if [ "$bad" != 0 ]; then echo "FAIL: restored data differs (see fp-*-$TS.txt)"; exit 1; fi
-echo "PASS: backup $DUMP restores with identical rows in every table ($(grep -vc "^cron.job" "$OUT/fp-source-$TS.txt")) and identical cron jobs. Restored copy left running as $NAME."
+echo "PASS: backup $DUMP restores with identical rows in every table ($(grep -vc "^cron.job" "$W/fp-source-$TS.txt")) and identical cron jobs. Restored copy left running as $NAME (data in memory only)."
 # Machine-readable pass record, read by deploy.js's backup gate (scripts/migrations/releaseGates.js): only written on PASS.
 printf '{"ts":"%s","verified_at":"%s","tables":%s,"dump_sha256":"%s"}\n' "$TS" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$tables" \
   "$(sha256sum "$DUMP" | cut -d' ' -f1)" > "$OUT/verified-$TS.json"; chmod 600 "$OUT/verified-$TS.json"

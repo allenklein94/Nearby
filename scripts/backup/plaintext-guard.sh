@@ -6,6 +6,14 @@
 #   bash scripts/backup/plaintext-guard.sh check          # list leftovers; exit 1 if any (no change)
 #   bash scripts/backup/plaintext-guard.sh sweep          # shred leftovers not held by a live run
 #   bash scripts/backup/plaintext-guard.sh lock|unlock    # used by the backup scripts around a run
+#   bash scripts/backup/plaintext-guard.sh ram            # mount (if needed) + prove the RAM-only work folder; prints its path
+#
+# RAM-only (owner, 2026-12-12 evening: "an unencrypted production backup never touches persistent disk"): every backup
+# script keeps ALL plaintext (dump, fingerprints, logs, Storage files, temporary secrets, passphrase, encryption scratch,
+# the restored copy's data directory) in BACKUP_RAM (default /run/nearby-backup), a tmpfs mounted here. A restart or a
+# killed run therefore leaves nothing on disk: the memory is gone. `ram` refuses (exit 4) when the folder is not a tmpfs,
+# not owned by this user / mode 700, or when swap is on (tmpfs pages could then be written to a swap disk).
+# Only ciphertext and non-personal records reach $OUT: *.tar.gpg, checksums, verified-/encrypted- records.
 #
 # Leftovers = an unencrypted dump (*.dump), a downloaded Storage folder (storage-<ts>/), temporary secret files
 # (mktemp's .env.XXXXXX .url.XXXXXX .tok.XXXXXX .key.XXXXXX, .role, .passphrase), encryption scratch (.stage.* .check.* .inner.sha256), and a running
@@ -15,7 +23,8 @@
 # Never touches: encrypted archives (*.tar.gpg), checksum files, verified-/encrypted- records, logs.
 set -uo pipefail
 OUT=${OUT:-/workspaces/.nearby-verify/backups}
-ROOTS=${GUARD_ROOTS:-"$OUT /workspaces/.nearby-verify/catchup"}
+RAM=${BACKUP_RAM:-/run/nearby-backup}
+ROOTS=${GUARD_ROOTS:-"$OUT /workspaces/.nearby-verify/catchup $RAM"}
 GRACE_MIN=${GRACE_MIN:-360}
 LOCK="$OUT/.backup.lock"
 cmd=${1:-check}
@@ -27,7 +36,7 @@ leftovers() {  # prints one path per line (files, folders, or container:<name>)
     [ -d "$r" ] || continue
     find "$r" -maxdepth 3 \( -type f \( -name '*.dump' -o -name '.env.??????' -o -name '.url.??????' -o -name '.tok.??????' -o -name '.key.??????' \
       -o -name '.role' -o -name '.passphrase' -o -name '.inner.sha256' \) -o -type d \( -name 'storage-20*' -o -name '.stage.*' \
-      -o -name '.check.*' \) \) -print 2>/dev/null
+      -o -name '.check.*' -o -name 'run-20*' \) \) -print 2>/dev/null
   done | sort -u
   [ -n "${GUARD_NO_DOCKER:-}" ] && return 0   # tests only
   docker ps -a --format '{{.Names}}' 2>/dev/null | grep -E '^nearby-restore' | sed 's/^/container:/'
@@ -47,7 +56,22 @@ remove() {
   esac
 }
 
+ram_ok() {  # the folder is a tmpfs mount point of its own, ours, mode 700, and nothing can page it to disk
+  [ -d "$RAM" ] || return 1
+  [ "$(findmnt -n -o FSTYPE --mountpoint "$RAM" 2>/dev/null)" = tmpfs ] || return 1
+  [ "$(stat -c '%u %a' "$RAM")" = "$(id -u) 700" ] || return 1
+  local swap=${GUARD_SWAP_LIST-$(swapon --noheadings 2>/dev/null)}; [ -z "$swap" ] || return 2
+}
+
 case $cmd in
+  ram) ram_ok; rc=$?
+       if [ $rc = 2 ]; then echo "plaintext-guard: swap is on: memory could be written to disk; refusing" >&2; exit 4; fi
+       if [ $rc != 0 ] && [ -z "${GUARD_NO_MOUNT:-}" ]; then
+         sudo -n mkdir -p "$RAM" && sudo -n mount -t tmpfs -o "size=${RAM_SIZE:-3g},mode=700,uid=$(id -u),gid=$(id -g),nosuid,nodev" tmpfs "$RAM" \
+           || { echo "plaintext-guard: could not mount a tmpfs at $RAM" >&2; exit 4; }
+         ram_ok || { echo "plaintext-guard: $RAM is not a private tmpfs after mounting; refusing" >&2; exit 4; }
+       elif [ $rc != 0 ]; then echo "plaintext-guard: $RAM is not a private tmpfs; refusing" >&2; exit 4; fi
+       echo "$RAM";;
   lock) umask 077; mkdir -p "$OUT"; if live_run; then echo "another backup run is active (pid $(cat "$LOCK"))"; exit 3; fi
         echo "${2:-$PPID}" > "$LOCK";;
   unlock) rm -f "$LOCK";;
@@ -60,5 +84,5 @@ case $cmd in
            else remove "$it"; n=$((n+1)); echo "plaintext-guard: removed $it"; fi
          done <<< "$(leftovers)"
          echo "plaintext-guard: removed $n, kept $kept";;
-  *) echo "usage: $0 check|sweep|lock|unlock"; exit 2;;
+  *) echo "usage: $0 check|sweep|lock|unlock|ram"; exit 2;;
 esac

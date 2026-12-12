@@ -14,7 +14,10 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd)
 REF=enmosvippabmuqslzrox
 OUT=${OUT:-/workspaces/.nearby-verify/backups}
 umask 077; mkdir -p "$OUT"; chmod 700 "$OUT"
-TOKF=$(mktemp "$OUT/.tok.XXXXXX"); URLF=$(mktemp "$OUT/.url.XXXXXX"); ENVF=
+# 2026-12-12 evening: the token, the connection string and the role name live only in memory (RAM-only folder), so a
+# restart in the middle leaves no credential file on disk.
+RAM=$(OUT="$OUT" bash "$REPO/scripts/backup/plaintext-guard.sh" ram) || { echo "FAIL: no RAM-only folder"; exit 4; }
+TOKF=$(mktemp "$RAM/.tok.XXXXXX"); URLF=$(mktemp "$RAM/.url.XXXXXX"); ENVF=
 python3 -I -c "import json,re,sys;print(re.search(r'sbp_[A-Za-z0-9]+',open(sys.argv[1]).read()).group(0))" \
   /workspaces/Nearby/.claude/mcp.json > "$TOKF"
 api() { curl -sS -f -H "Authorization: Bearer $(cat "$TOKF")" -H 'Content-Type: application/json' "$@"; }
@@ -51,14 +54,14 @@ d=json.load(sys.stdin)
 sys.stderr.write('temporary role: %s (ttl %ss)\n' % (d['role'], d['ttl_seconds']))
 open(sys.argv[3],'w').write(d['role'][len('cli_login_'):] if d['role'].startswith('cli_login_') else '')
 print('postgresql://%s.%s:%s@%s:5432/postgres?sslmode=require' % (d['role'], sys.argv[1], u.quote(d['password'], safe=''), sys.argv[2]))
-" "$REF" "$POOLER" "$OUT/.role" > "$URLF"
+" "$REF" "$POOLER" "$RAM/.role" > "$URLF"
 # The login role reads nothing itself; like the Supabase CLI, each session switches to the role it stands for.
-SRC_ROLE=$(cat "$OUT/.role"); rm -f "$OUT/.role"; export SRC_ROLE
+SRC_ROLE=$(cat "$RAM/.role"); rm -f "$RAM/.role"; export SRC_ROLE
 [ -n "$SRC_ROLE" ] || { echo "FAIL: unexpected login role name"; exit 4; }
 echo "session role: $SRC_ROLE"
 chmod 600 "$URLF"
 
-ENVF=$(mktemp "$OUT/.env.XXXXXX")
+ENVF=$(mktemp "$RAM/.env.XXXXXX")
 # Owner (2026-11-26): the FULL_READ role can write, so EVERY connection to production is read-only. Supabase's pooler
 # drops connect-time options (PGOPTIONS / ?options=, tested 2026-11-26: both arrive as "off") and the direct host is
 # IPv6-only, so: each psql session's FIRST statement sets default_transaction_read_only=on (RO below), every check
