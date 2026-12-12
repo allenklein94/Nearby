@@ -64,7 +64,25 @@ async function deleteEverything(admin: any, userId: string): Promise<number> {
   const { error: authDeleteError } = await admin.auth.admin.deleteUser(userId);
   if (authDeleteError) throw await failed(admin, userId, 'auth', authDeleteError.message);
 
+  await deleteAtProviders(userId);
   return await removeDueFiles(admin, userId);
+}
+
+// Outside services that hold the account id (Round 6 R6-5, 2026-12-12). RevenueCat (in-app subscriptions) is configured with the
+// Nearby account id as its customer id, so the customer record is deleted there too. Never blocks the deletion: Nearby's own
+// data is already gone; a failure is logged (no personal data in the line) for a manual retry from the RevenueCat dashboard.
+// Not configured (no REVENUECAT_SECRET_API_KEY) = skipped. Purchase records Apple keeps are Apple's, outside this.
+async function deleteAtProviders(userId: string): Promise<void> {
+  const key = Deno.env.get('REVENUECAT_SECRET_API_KEY');
+  if (!key) { console.log('provider deletion: RevenueCat not configured, skipped'); return; }
+  try {
+    const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, {
+      method: 'DELETE', headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok && res.status !== 404) console.error('provider deletion: RevenueCat answered', res.status, '(retry by hand)');
+  } catch (e) {
+    console.error('provider deletion: RevenueCat unreachable (retry by hand):', String(e).slice(0, 120));
+  }
 }
 
 // The claims of a token getUser() has already verified (session_id + aal; 20270375 decides with them).
