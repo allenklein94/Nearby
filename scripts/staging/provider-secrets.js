@@ -4,6 +4,8 @@
 //   node scripts/staging/provider-secrets.js set anthropic     prompts (hidden) for ANTHROPIC_API_KEY
 //   node scripts/staging/provider-secrets.js set aws           prompts (hidden) for AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY,
 //                                                              AWS_REGION from NEARBY_STAGING_AWS_REGION (default us-east-1)
+//   node scripts/staging/provider-secrets.js set revenuecat    (owner 2026-12-12 night) the secret key of the SEPARATE RevenueCat
+//                                                              staging project; production's key is refused by its digest
 //   node scripts/staging/provider-secrets.js set deletion-record   (20270466, owner 2026-12-12 evening) prompts for the STAGING R2
 //                                                              bucket: endpoint, bucket (must contain "staging"), access key id,
 //                                                              secret; GENERATES DELETION_RECORD_KEY and shows it ONCE in this
@@ -27,12 +29,14 @@ const ROOT = path.resolve(__dirname, '../..');
 const GROUPS = {
   anthropic: ['ANTHROPIC_API_KEY'],
   aws: ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'],
+  revenuecat: ['REVENUECAT_SECRET_API_KEY'],
   'deletion-record': ['DELETION_STORE_ENDPOINT', 'DELETION_STORE_BUCKET', 'DELETION_STORE_ACCESS_KEY_ID', 'DELETION_STORE_SECRET_ACCESS_KEY'],
 };
 const SHAPES = {
   ANTHROPIC_API_KEY: /^sk-ant-[A-Za-z0-9_-]{20,}$/,
   AWS_ACCESS_KEY_ID: /^AKIA[A-Z0-9]{16}$/,
   AWS_SECRET_ACCESS_KEY: /^[A-Za-z0-9/+]{40}$/,
+  REVENUECAT_SECRET_API_KEY: /^sk_[A-Za-z0-9]{20,}$/,
   DELETION_STORE_ENDPOINT: /^https:\/\/[0-9a-f]{32}\.r2\.cloudflarestorage\.com$/,
   DELETION_STORE_BUCKET: /^(?=.*staging)(?!.*prod)[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/,
   DELETION_STORE_ACCESS_KEY_ID: /^[0-9a-f]{32}$/,
@@ -77,13 +81,13 @@ async function main() {
   const staging = await api('GET', ref);
   if (cmd === 'status' || !cmd) {
     for (const n of [...GROUPS.anthropic, ...GROUPS.aws, 'AWS_REGION', 'GOOGLE_WEB_RISK_API_KEY', ...GROUPS['deletion-record'],
-      'DELETION_STORE_REGION', 'DELETION_RECORD_KEY']) {
+      'DELETION_STORE_REGION', 'DELETION_RECORD_KEY', ...GROUPS.revenuecat]) {
       const s = staging.find((x) => x.name === n);
       console.log(`${n}: ${s ? `set (updated ${s.updated_at || 'unknown'})` : 'NOT SET'}`);
     }
     return;
   }
-  if (cmd !== 'set' || !GROUPS[group]) throw new Error('usage: status | set anthropic | set aws | set deletion-record');
+  if (cmd !== 'set' || !GROUPS[group]) throw new Error('usage: status | set anthropic | set aws | set revenuecat | set deletion-record');
   const prod = await api('GET', PROD_REF); // digests only: used to refuse a production credential
   const out = [];
   for (const name of GROUPS[group]) {
