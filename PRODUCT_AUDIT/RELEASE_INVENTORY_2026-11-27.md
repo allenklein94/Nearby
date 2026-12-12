@@ -37,6 +37,7 @@ session, never before it (each tolerates the missing server piece, but the new b
 | create-sponsored-checkout | v4 | `_shared/contentClassifier` | with screen-business-content at 0372 | |
 | delete-account | v9 | 0375, 0400, 0402, 0403, 0405 | HELD; after 0405 (Batch 8), never earlier: new code calls functions from 0375 + 0402 and carries 0405's rules | old live code works on every version (verified source recovery 2026-10-28) |
 | export-data | v10 | 0457 `export_personal_data` | right AFTER 0457 (Round 6) | repo version = rewritten for 0457 (reads its key via `_shared/supabaseKeys.ts`); live v10 = the recovered 15-table bundle until then |
+| mirror-deletions | new (not deployed) | 0466 `deletion_records_due`, `note_deletion_record`, `deletion_record_ids`, `requeue_deletion_records` | right AFTER 0466, then set DELETION_RECORD_KEY + DELETION_STORE_* secrets, then switch on (`private.deletion_record_settings.function_url`); until switched on rows only queue | not live: nothing calls it; rollback = leave it (no caller) or delete the function; the outside bucket is never deleted by a rollback |
 | generate-courage-message, generate-icebreaker, generate-introduction, generate-strengths | v5/v8/v4/v7 | none | none | need Anthropic credit |
 | get-online-status | v4 | none | none | |
 | moderate-chat-image | v3 | none | none | no app build calls it; recommend disabling, separate approval |

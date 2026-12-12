@@ -135,6 +135,8 @@ select cron.unschedule(jobid) from cron.job where jobname in ('send-deletion-rec
 select cron.schedule('send-deletion-records', '* * * * *', $$select private.dispatch_deletion_records('send');$$);
 select cron.schedule('reconcile-deletion-records', '23 5 * * *', $$select private.dispatch_deletion_records('reconcile');$$);
 select cron.schedule('check-deletion-records', '29 * * * *', 'select private.check_deletion_records();');
+insert into private.monitored_moderation_jobs (jobname, every) values ('check-deletion-records', interval '1 hour')
+  on conflict (jobname) do nothing;
 
 -- the personal data export's inventory: ids of deleted accounts only (a deleted account can't ask for an export)
 insert into private.personal_data_inventory (tbl, decision, reason) values ('private.deletion_record_outbox', 'exclude', 'auth_internal')
