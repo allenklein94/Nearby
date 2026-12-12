@@ -1,6 +1,7 @@
 import { secretKey } from '../_shared/supabaseKeys.ts';
 import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
+import { storeConfigFromEnv, writeAhead } from '../_shared/deletionRecord.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = secretKey()!;
@@ -58,10 +59,26 @@ async function removeDueFiles(admin: any, userId: string | null): Promise<number
 async function deleteEverything(admin: any, userId: string): Promise<{ filesRemoved: number; providers: ProviderOutcome }> {
   await preserveHeldEvidence(admin, userId);
 
+  // Write-ahead (20270466, owner 2026-12-12 evening): with the outside deletion record configured, the account's entry is
+  // written there FIRST. If it can't be written, nothing is deleted and the person is told the deletion failed (never 'done'
+  // with the durable record missing). A partly configured store also stops here.
+  let ahead: { undo: () => Promise<void> } | null = null;
+  try {
+    const config = storeConfigFromEnv((k: string) => Deno.env.get(k));
+    if (config) ahead = await writeAhead({ config, userId });
+  } catch (e) {
+    throw await failed(admin, userId, 'outside_record', String((e as Error)?.message ?? e));
+  }
+  // nothing was deleted after all (the profile delete failed): the account still exists, so its entry is withdrawn
+  const undoAhead = async () => {
+    try { if (ahead) await ahead.undo(); } catch (e) { console.error('withdrawing the write-ahead entry failed:', String(e)); }
+  };
+
   const { error: profileError } = await admin.from('profiles').delete().eq('id', userId);
-  if (profileError) throw await failed(admin, userId, 'profile', profileError.message);
+  if (profileError) { await undoAhead(); throw await failed(admin, userId, 'profile', profileError.message); }
 
   const { error: authDeleteError } = await admin.auth.admin.deleteUser(userId);
+  // the profile is already gone here: the entry stays, so a restore finishes this person's deletion instead of reviving it
   if (authDeleteError) throw await failed(admin, userId, 'auth', authDeleteError.message);
 
   const providers = await deleteAtProviders(admin, userId);

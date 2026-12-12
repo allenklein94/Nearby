@@ -86,6 +86,8 @@ export function storeClient(config, fetchImpl = globalThis.fetch) {
   return {
     _request: request, // signed request, for maintenance + tests only (e.g. a test removing an entry); the record never deletes
     async put(name, text) { await must(await request('PUT', RECORD_PREFIX + name, { body: text }), 'put'); },
+    /** ONLY to undo a write-ahead entry whose deletion then failed (the account still exists). Never used otherwise. */
+    async withdraw(name) { const r = await request('DELETE', RECORD_PREFIX + name); if (r.status !== 404) await must(r, 'withdraw'); },
     async exists(name) {
       const r = await request('HEAD', RECORD_PREFIX + name);
       if (r.status === 404) return false;
@@ -153,4 +155,29 @@ export async function deletedAmong({ store, keys, ids }) {
   const out = [];
   for (const id of ids) if (inStore.has(await entryName(keys, id))) out.push(id);
   return { matched: out, storeEntries: inStore.size };
+}
+
+/** The store settings from the environment, or null when the outside record is not configured (all five or nothing). */
+export function storeConfigFromEnv(get) {
+  const c = { endpoint: get('DELETION_STORE_ENDPOINT'), region: get('DELETION_STORE_REGION') || 'auto', bucket: get('DELETION_STORE_BUCKET'),
+    accessKeyId: get('DELETION_STORE_ACCESS_KEY_ID'), secretAccessKey: get('DELETION_STORE_SECRET_ACCESS_KEY'), key: get('DELETION_RECORD_KEY') };
+  const set = ['endpoint', 'bucket', 'accessKeyId', 'secretAccessKey', 'key'].filter((k) => c[k]);
+  if (set.length === 0) return null;
+  if (set.length < 5) throw new Error('deletion record store is partly configured'); // never silently skip the record
+  return c;
+}
+
+/**
+ * Write-ahead (owner, 2026-12-12 evening): the account's entry is written to the outside record BEFORE anything is deleted,
+ * so losing the whole database right after a deletion can't bring the account back. Returns an undo for the case where the
+ * deletion then fails (the account still exists). Throws when the entry can't be written: the caller deletes nothing.
+ */
+export async function writeAhead({ config, userId, now = new Date(), fetchImpl }) {
+  const keys = await recordKeys(config.key);
+  const store = storeClient(config, fetchImpl);
+  const name = await entryName(keys, userId);
+  const existed = await store.exists(name);
+  if (!existed) await store.put(name, await sealEntry(keys, now.toISOString()));
+  if (!(await store.exists(name))) throw new Error('deletion record entry not readable after writing');
+  return { name, undo: async () => { if (!existed) await store.withdraw(name); } };
 }

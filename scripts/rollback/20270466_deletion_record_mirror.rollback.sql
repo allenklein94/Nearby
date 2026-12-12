@@ -1,6 +1,10 @@
 -- Rollback of 20270466. The outbox (which deletions were already copied outside) is lost; the outside bucket is untouched and
 -- still usable by a restore (reapply-deletions.js --deletions-store). After this, deletions are no longer copied outside:
 -- the gap between backups is open again. Remove the mirror-deletions function afterwards (or leave it: nothing calls it).
+-- failure counts of the write-ahead step go with it (90-day admin counters, no personal data beyond the id)
+delete from private.account_deletion_failures where step = 'outside_record';
+alter table private.account_deletion_failures drop constraint if exists account_deletion_failures_step_check;
+alter table private.account_deletion_failures add constraint account_deletion_failures_step_check check (step in ('preserve', 'profile', 'auth'));
 delete from private.monitored_moderation_jobs where jobname = 'check-deletion-records';
 select cron.unschedule(jobid) from cron.job where jobname in ('send-deletion-records', 'reconcile-deletion-records', 'check-deletion-records');
 drop function if exists private.check_deletion_records();

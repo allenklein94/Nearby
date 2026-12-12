@@ -141,3 +141,10 @@ insert into private.monitored_moderation_jobs (jobname, every) values ('check-de
 -- the personal data export's inventory: ids of deleted accounts only (a deleted account can't ask for an export)
 insert into private.personal_data_inventory (tbl, decision, reason) values ('private.deletion_record_outbox', 'exclude', 'auth_internal')
   on conflict (tbl) do nothing;
+
+-- Write-ahead (owner, 2026-12-12 evening): when the outside record is configured, delete-account writes the account's entry
+-- BEFORE deleting anything; if that write fails nothing is deleted and the failure is counted here (step 'outside_record'),
+-- so a deletion is never reported done while its durable outside record is missing.
+alter table private.account_deletion_failures drop constraint if exists account_deletion_failures_step_check;
+alter table private.account_deletion_failures add constraint account_deletion_failures_step_check
+  check (step in ('preserve', 'profile', 'auth', 'outside_record'));

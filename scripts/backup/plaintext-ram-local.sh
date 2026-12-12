@@ -19,16 +19,19 @@ cleanup() { docker rm -f nearby-ptest-src nearby-restore-ptest >/dev/null 2>&1; 
 trap cleanup EXIT
 cleanup
 
-# persistent-disk scan: prints offending paths (none = clean)
+# persistent-disk scan: every file on every persistent filesystem that changed since the test started (incl. Docker's
+# storage: container layers + logs) is checked for the canary, a raw pg_dump archive (magic PGDMP) or a credential file
+# name. Prints offending paths (none = clean). The source stand-in keeps its data in memory with logging off.
+MARK="$T/.start"; touch "$MARK"; sleep 1
 scan() {
-  local roots="$T /tmp $HOME"
-  { grep -rl --binary-files=text "$CANARY" $roots 2>/dev/null
-    find $roots -type f -size +4c 2>/dev/null | while read -r f; do [ "$(head -c 5 "$f" 2>/dev/null)" = PGDMP ] && echo "$f"; done
-    find $roots \( -name '.env.??????' -o -name '.url.??????' -o -name '.tok.??????' -o -name '.key.??????' -o -name '.passphrase' -o -name '.role' \) 2>/dev/null
-    local up; up=$(docker inspect -f '{{.GraphDriver.Data.UpperDir}}' nearby-restore-ptest 2>/dev/null)
-    [ -n "$up" ] && sudo -n grep -rl --binary-files=text "$CANARY" "$up" 2>/dev/null | sed 's/^/container-layer:/'
-    local lp; lp=$(docker inspect -f '{{.LogPath}}' nearby-restore-ptest 2>/dev/null); [ -n "$lp" ] && sudo -n test -s "$lp" && echo "container-log:$lp"
-  } | grep -v "^$T/src.url$" | grep -v "plaintext-ram-local" | sort -u
+  local f
+  for root in / /workspaces /tmp /var/lib/docker /vscode; do sudo -n find "$root" -xdev -type f -newer "$MARK" 2>/dev/null; done \
+    | grep -v -E "^(/proc|/sys|$T/src.url$|$T/[a-z0-9]+\.log$)" | sort -u > "$T/changed.list"
+  while IFS= read -r f; do
+    case $(basename "$f") in .env.??????|.url.??????|.tok.??????|.key.??????|.passphrase|.role) echo "credential-file:$f"; continue;; esac
+    sudo -n grep -q --binary-files=text "$CANARY" "$f" 2>/dev/null && { echo "canary:$f"; continue; }
+    [ "$(sudo -n head -c 5 "$f" 2>/dev/null)" = PGDMP ] && echo "raw-dump:$f"
+  done < "$T/changed.list"
 }
 clean_disk() { local s; s=$(scan); [ -z "$s" ] && return 0; echo "$s" | sed 's/^/   on disk: /'; return 1; }
 
@@ -36,12 +39,12 @@ clean_disk() { local s; s=$(scan); [ -z "$s" ] && return 0; echo "$s" | sed 's/^
 docker network create --internal nearby-ptest-net >/dev/null
 docker run -d --name nearby-ptest-src --network nearby-ptest-net --log-driver none --tmpfs /var/lib/postgresql/data -e POSTGRES_PASSWORD=postgres $IMG >/dev/null
 for i in $(seq 1 90); do [ "$(docker inspect -f '{{.State.Health.Status}}' nearby-ptest-src)" = healthy ] && break; sleep 2; done
-docker exec -i -e PGPASSWORD=postgres nearby-ptest-src psql -h localhost -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 <<SQL
+docker exec -i -e PGPASSWORD=postgres nearby-ptest-src psql -h localhost -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 -v c="$CANARY" <<'SQL'
 create schema if not exists private;
 create table public.profiles_canary (id int primary key, bio text);
-insert into public.profiles_canary select g, '$CANARY private bio ' || g from generate_series(1, 2000) g;
+insert into public.profiles_canary select g, :'c' || ' private bio ' || g from generate_series(1, 2000) g;
 create table private.secrets_canary (id int primary key, note text);
-insert into private.secrets_canary values (1, '$CANARY private note');
+insert into private.secrets_canary values (1, :'c' || ' private note');
 SQL
 printf 'postgresql://supabase_admin:postgres@nearby-ptest-src:5432/postgres\n' > "$SOURCE_URL_FILE"; chmod 600 "$SOURCE_URL_FILE"
 ok $? "source stand-in with canary ready"
@@ -74,7 +77,7 @@ docker exec nearby-restore-ptest sh -c 'mount | grep -q " /var/lib/postgresql/da
 clean_disk; ok $? "successful backup: nothing unencrypted on disk (incl. the restored copy's layer)"
 
 # storage stand-in (production Storage can't be used here) + passphrase in memory
-S="$BACKUP_RAM/storage-$TS"; mkdir -p "$S/objects/avatars"; echo "$CANARY photo bytes" > "$S/objects/avatars/a.jpg"
+S="$BACKUP_RAM/storage-$TS"; mkdir -p "$S/objects/avatars"; printf '%s photo bytes' "$CANARY" > "$S/objects/avatars/a.jpg"
 printf 'test-passphrase-not-real-123456' > "$BACKUP_RAM/.passphrase"; chmod 600 "$BACKUP_RAM/.passphrase"
 
 # 5. encryption killed before and after the archive is written
