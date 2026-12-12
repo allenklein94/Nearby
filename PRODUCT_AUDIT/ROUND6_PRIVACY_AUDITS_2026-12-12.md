@@ -35,7 +35,7 @@ Nothing here is in production (production is at 0349). No Privacy Policy publish
 ## 3. Personal data export (R6-3: 20270457 + 20270461 + export-data)
 | Check | Result | Where |
 |---|---|---|
-| Large accounts | DEFECT FOUND + FIXED. 0457's one call: 25k sent messages + 20k activity rows = 10 s / 25 MB, 75k + 50k = 34 s / 72 MB; the API role's 8 s statement limit would always refuse such an account. 20270461 reads in pages: same 25 MB account = 139 pages, slowest 93 ms, 1.6 s total | `scripts/replay/export-scale-local.js` (local) |
+| Large accounts | DEFECT FOUND + FIXED. 0457's one call: 25k sent messages + 20k activity rows = 10 s / 25 MB, 75k + 50k = 34 s / 72 MB; the API role's 8 s statement limit would always refuse such an account. 20270461 reads in pages: same 25 MB account = 139 pages, slowest 93 ms, 1.6 s total; 72 MB account = 204 pages, slowest 307 ms, 11 s total | `scripts/replay/export-scale-local.js` (local) |
 | Pagination | 2,000 rows a page (cap 5,000), primary-key order; `more` flag; parity with the one-call export proven section by section | journey `personalDataExportPaged` 7/7 (fails rolled back) |
 | Media | the person's own uploaded files (Storage owner = the person) listed with a 7-day signed link; ID-document images listed WITHOUT a link (deleted after review; a copy in a shared export file is the higher risk) | 0461 + `_shared/personalDataExport.js` |
 | Expired links | links stop after 7 days (stated in the file + `links_expire_at`); a new export gives fresh links; a deleted account's files are deleted, so its links stop at once | builder tests 7/7 |

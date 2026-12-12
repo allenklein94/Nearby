@@ -36,7 +36,26 @@ See the reply of 2026-12-06 / section 4 of `PRIVACY_SAFETY_ROUND5_2026-12-06.md`
 - Real-browser website pass + final staging verification after the last Round 6 commit
 - Full local run (compat 0349 -> last, replay, journeys, Jest, iOS export)
 
+## F. Round 6 status by level (2026-12-12; owner instruction of the same day). Detail: `ROUND6_PRIVACY_AUDITS_2026-12-12.md`
+Levels: BUILT -> TESTED LOCALLY -> VERIFIED ON STAGING -> VERIFIED ON A DEVICE -> DEPLOYED (production). Production = 0349 for all.
+| Item | Built | Tested locally | Staging | Device | Production |
+|---|---|---|---|---|---|
+| 0455 live share max 3 h | yes | 10/10 | 10/10 (2026-12-06) | no (Build 90) | no |
+| 0456 message previews off by default + disappearing always generic | yes | 20/20 | 20/20 | no | no |
+| 0457 export inventory (106 exported / 78 excluded) | yes | 6/6 | DB 6/6; old export-data still deployed | no | no |
+| 0458 event-log purge (periods APPROVED 2026-12-12) | yes | 7/7 | ran 6x, deleted 0 events/notifications | n/a | no (prod preview: 0/0/0) |
+| 0459 D1 ethnicity private / D2 dating answers Dating-only | yes | 8/8 + N6 journey updated | deployed 2026-12-06 | no (Build 90, client floor 90) | no |
+| 0460 retention run log + preview | yes | 7/7 (rollback fails) | NO (needs a new staging token) | n/a | no |
+| 0461 paged export + own files (7-day links) + export-data | yes | journeys 13/13, builder 7/7, scale 72 MB in 11 s | HTTP harness ready; old function 13 pass / 3 expected fails; new NOT verified | no | no |
+| 0462 deleted-account record + restore re-deletion | yes | 4/4 (rollback fails) | NO | n/a | no |
+| delete-account RevenueCat deletion | yes | deno check + guards | NO | n/a | no (needs REVENUECAT_SECRET_API_KEY) |
+| export file deleted from the phone after sharing | yes | 3/3 | n/a | no (Build 90) | no |
+| permission texts, 11 languages | yes | guard 8/8, expo config resolves | n/a | no (Build 90) | no; 10 languages await native review |
+| D3 Dating discoverability | NOT BUILT (owner decision) | - | - | - | - |
+| R6-5 deletion / R6-6 ID / R6-7 backups / R6-8 providers / R6-9 policy / R6-11 legal pack | documented + the fixes above | - | - | - | - |
+
 ## E. Log
+- 2026-12-12: owner decisions D1/D2 (= what 0459 built), periods approved, translations ordered. Built 0460-0462, export-data paged, delete-account RevenueCat, export file cleanup, 11-language permission texts, audits R6-5..R6-9 + legal pack. Final run v624 started 13:49 UTC.
 - 2026-12-06 23:32 UTC: 0455-0458 deployed to STAGING only via deploy.js (staging codes from each committed hash; ledger rows recorded). Journeys on staging: liveTrackingCleared, accountDeletionNotifications, eventLogRetention, messagePreviewPrivacy, planMessagePush, personalDataExport, shareGatheringInChat = 44/44 (log /workspaces/.nearby-verify/r6-staging-journeys.log). Production untouched (0349).
 - 2026-12-06: 0456 corrected (disappearing chats exist: always generic). R6-1 audit doc (D1-D3). R6-4 = 20270458.
 - 2026-12-06: R6-2 switch committed + guard; 20270456 packet + post-deploy rows. R6-3 = 20270457 + export-data rewrite (see row).
