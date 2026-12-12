@@ -117,6 +117,6 @@ describe('wiring guard', () => {
     // Build 88 (20270382 kept): each capped server page is ranked within itself (rankBrowsePage).
     expect(src).toMatch(/return rankDatingCandidates\([\s\S]*?appearancePreferencesOf\(myProfile\),\s*\);/);
     expect(src).toMatch(/age < minAge \|\| age > maxAge/);
-    expect(src).toMatch(/ethnicityPreferences\.includes/);
+    expect(src).toMatch(/fitsEthnicityPreference\(ethnicityPreferences, /); // 20270459: server-judged once live
   });
 });

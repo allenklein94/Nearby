@@ -52,6 +52,7 @@ describe('intent funnel (item 126)', () => {
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sql') && x !== '20270250_interested_to_attending.sql')) {
       let sql = fs.readFileSync(path.join(dir, f), 'utf8');
       if (restatesFunnel.includes(f)) sql = sql.replace(/create or replace view public\.intent_funnel as[\s\S]*?;\n/i, '');
+      sql = require('../qa/exportInventoryRows').withoutExportInventoryRows(sql); // 20270457: the person's own rows, export only
       expect(sql).not.toMatch(/gathering_interested_joins/);
     }
     const files = [...walk(path.join(root, 'src')), ...walk(path.join(root, 'supabase/functions'))]

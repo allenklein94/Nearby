@@ -13,3 +13,12 @@ export const LATER_PUBLIC_PROFILE_COLUMNS = {
   id_verified: '20270350_identity_verified_separate.sql',
   suspended_at: '20270351_account_suspension.sql',
 };
+
+// Public columns a later migration takes back (only through the people views from then on; the person's own through
+// get_my_profile). 20270463 (owner D3, 2026-12-12): dating fields reach only people in Dating.
+export const REVOKED_PUBLIC_PROFILE_COLUMNS = {
+  relationship_intention: '20270463_dating_privacy.sql',
+  connection_goal: '20270463_dating_privacy.sql',
+};
+// The columns readable directly at every database version from 20270348 on.
+export const ALWAYS_PUBLIC_PROFILE_COLUMNS = PUBLIC_PROFILE_COLUMNS.filter((c) => !(c in REVOKED_PUBLIC_PROFILE_COLUMNS));

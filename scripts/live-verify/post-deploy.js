@@ -657,6 +657,11 @@ const STEPS = {
     manual: ['order: after 20270461', 'read-only: trigger zz_record_deleted_account on auth.users; cron purge-deleted-account-records scheduled; private.deleted_accounts has no anon/authenticated grant',
       'staging: delete a labelled test account through delete-account -> its id is in private.deleted_accounts (only id + time)',
       'rollback: scripts/rollback/20270462 (the record is lost)'] },
+  20270463: { journeys: ['datingPrivacy', 'sensitiveProfileFields', 'profileColumnPrivacy', 'datingConsent', 'profileAntiScraping'],
+    manual: ['order: after 20270462; client floor build 90 (wants_me)', 'read-only: count(*) from profiles where basics ?| array[\'diet\', \'cultural_background\'] = 0; profile_basics_visible all empty; authenticated has no select on profiles.relationship_intention / connection_goal',
+      'signed-in API as a NON-Dating test account: dating_candidates_visible_to_me + browse_dating_candidates = 0 rows; people_visible_to_me of a Dating test person = relationship_intention, connection_goal "Date", gender_identity, interested_in_genders all null',
+      'phone (build 90): Profile shows "Show on my profile" under Diet, "Show on my Dating profile" under Cultural Values and under I\'m interested in dating; Dating Browse + Crossed Paths still show mutual matches',
+      'rollback: scripts/rollback/20270463 (diet + cultural values back into basics; the new switches lost)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };

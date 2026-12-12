@@ -44,7 +44,9 @@ test('every other on/off control is a ToggleRow', () => {
 // 25 = main's 24 + Settings' crossed-paths switch (trust branch), converted when main was merged into staging (2026-11-22).
 // 27 = + Profile's two sharing switches (20270439 orientation, 20270440 birthday; owner 2026-11-28).
 // 26 = Settings' Dark Mode switch replaced by the System / Light / Dark picker (F5, owner 2026-12-04; AppearancePicker).
-test('26 rows use ToggleRow', () => {
+// 26 + 3 privacy switches from Rounds 5-6 (0440/0456/0459) + 3 from 0463 (diet, cultural values, interested-in) = 32
+// (one shared switch row everywhere)
+test('32 rows use ToggleRow', () => {
   const n = sources.reduce((acc, f) => acc + (fs.readFileSync(f, 'utf8').match(/<ToggleRow\b/g) ?? []).length, 0);
-  expect(n).toBe(26);
+  expect(n).toBe(32);
 });

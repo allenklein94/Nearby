@@ -42,13 +42,13 @@ d('journey: Dating profiles and dating fields reach only people in Dating, and o
   update profiles set onboarding_motivations = array['Go on dates'], photo_verified = true, profile_hidden = false, wide_area = '${AREA}'
    where id in (v_a, v_b, v_e);
   update profiles set onboarding_motivations = array['Make friends'], photo_verified = true, profile_hidden = false where id in (v_c, v_d);
-  update profiles set gender_identity = array['Man'], interested_in_genders = array['Women'] where id = v_b;
-  update profiles set gender_identity = array['Woman'], interested_in_genders = array['Women'] where id = v_e;
+  update profiles set gender_identity = array['Man'], interested_in_genders = array['Woman'] where id = v_b;
+  update profiles set gender_identity = array['Woman'], interested_in_genders = array['Woman'] where id = v_e;
   insert into matches (user_a, user_b) values (least(v_a, v_b), greatest(v_a, v_b));
   insert into friendships (user_a, user_b, requested_by, status) values (least(v_a, v_c), greatest(v_a, v_c), v_c, 'accepted');
   insert into notices (from_user, to_user) values (v_d, v_a), (v_e, v_a);
   ${as('aSaves', 'v_a', `update profiles set relationship_intention = array['Long-term relationship'], connection_goal = 'Date',
-      gender_identity = array['Woman'], interested_in_genders = array['Men'],
+      gender_identity = array['Woman'], interested_in_genders = array['Man'],
       basics = '{"diet":"Vegan","cultural_background":"Family comes first","hair_color":"Brown"}' where id = v_a`)}
   log := log || jsonb_build_array(jsonb_build_object('step', 'stored', 'ok', true, 'data',
     (select jsonb_build_object('basics', basics, 'private', private_basics) from profiles where id = v_a)));
@@ -113,15 +113,15 @@ d('journey: Dating profiles and dating fields reach only people in Dating, and o
     expect(s.bMatch.data.dating).toMatchObject({ basics: { hair_color: 'Brown' }, identity: ['Woman'], interested: null, show_me: null });
   });
   test('mutual matching still works on the server: wants_me', () => {
-    expect(s.bMatch.data.dating.wants_me).toBe(true); // A wants Men; B is a Man
+    expect(s.bMatch.data.dating.wants_me).toBe(true); // A wants a Man; B is one
     expect(s.eDating.data.dating.wants_me).toBe(false); // E is a Woman
     expect(s.eDating.data.browse).toBe(1);
   });
   test('shown answers: cultural values + interested-in to Dating viewers; diet to anyone who may read the profile', () => {
     expect(s.aShows.data).toBe('ok');
     expect(s.bShown.data.dating.basics).toEqual({ hair_color: 'Brown', diet: 'Vegan', cultural_background: 'Family comes first' });
-    expect(s.bShown.data.dating.interested).toEqual(['Men']);
-    expect(s.bShown.data.people.interested).toEqual(['Men']);
+    expect(s.bShown.data.dating.interested).toEqual(['Man']);
+    expect(s.bShown.data.people.interested).toEqual(['Man']);
     expect(s.cShown.data.people.basics).toEqual({ hair_color: 'Brown', diet: 'Vegan' });
     expect(s.cShown.data.people.interested).toBeNull();
     expect(s.cShown.data.dating).toBeNull();

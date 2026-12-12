@@ -48,7 +48,7 @@ describe('renew-test-otp: production and token gates', () => {
   test('dry run never writes', async () => {
     const calls = [];
     jest.spyOn(console, 'log').mockImplementation(() => {});
-    await main(['renew', '--until=2026-12-09'], env(), fetcher(403, calls));
+    await main(['renew', `--until=${new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)}`], env(), fetcher(403, calls)); // always 3 days ahead
     expect(calls.map((c) => c[1])).toEqual(['GET', 'GET']);
   });
   test('the ordinary staging token or the account token is refused', async () => {

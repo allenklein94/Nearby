@@ -42,7 +42,7 @@ describe('Verified Business: where it may appear (decision A, LOCKED)', () => {
         for (const e of fs.readdirSync(p, { withFileTypes: true })) {
           const f = path.join(p, e.name);
           if (e.isDirectory()) walk(f);
-          else if (/\.(sql|ts|js)$/.test(e.name) && /business_verification/.test(fs.readFileSync(f, 'utf8'))) hits.push(path.relative(ROOT, f));
+          else if (/\.(sql|ts|js)$/.test(e.name) && /business_verification/.test(require('../qa/exportInventoryRows').withoutExportInventoryRows(fs.readFileSync(f, 'utf8')))) hits.push(path.relative(ROOT, f));
         }
       };
       walk(path.join(ROOT, d));

@@ -128,8 +128,8 @@ d('journey: Dating discovery shows and counts only people who chose Dating', () 
       'height_inches', 'photo_verified', 'relationship_intention', 'gender_identity', 'interested_in_genders', 'show_me', 'wide_area', 'dating_opted_in'];
     // N6 (20270348): the view returns the age, never the birthdate.
     const n6 = base.map((c) => (c === 'birthdate' ? 'age' : c));
-    // 20270459 appends fits_ethnicity_preference (a server-judged yes/no; the value itself stays private).
-    expect([base, [...base, 'id_verified'], n6, [...n6, 'id_verified'], [...n6, 'id_verified', 'fits_ethnicity_preference']]).toContainEqual(s.columns.data);
+    // 20270459 appends fits_ethnicity_preference, 20270463 wants_me (server-judged yes/no answers; the values stay private).
+    expect([base, [...base, 'id_verified'], n6, [...n6, 'id_verified'], [...n6, 'id_verified', 'fits_ethnicity_preference'], [...n6, 'id_verified', 'fits_ethnicity_preference', 'wants_me']]).toContainEqual(s.columns.data);
   });
 
   test('client: cards and both counts built from these rows contain only the opted-in person', () => {

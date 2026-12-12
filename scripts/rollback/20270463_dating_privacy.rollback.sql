@@ -20,7 +20,6 @@ update public.profiles set dating_basics_visible = array_remove(array_remove(dat
 alter table public.profiles drop constraint if exists profiles_dating_basics_visible_keys;
 alter table public.profiles add constraint profiles_dating_basics_visible_keys
   check (dating_basics_visible <@ array['religion', 'drinking', 'smoking', 'cannabis', 'family_plans', 'relationship_type']::text[]);
-alter table public.profiles drop column if exists profile_basics_visible;
 
 create or replace function private.shown_basics(p_id uuid, p_basics jsonb, p_private jsonb, p_visible text[], p_motivations text[])
 returns jsonb language sql stable security definer set search_path = public as $$
@@ -159,7 +158,7 @@ begin
 end;
 $function$;
 
-revoke all on public.dating_candidates_visible_to_me from public, anon;
+revoke all on public.dating_candidates_visible_to_me from public, anon, authenticated;
 grant select on public.dating_candidates_visible_to_me to authenticated;
 revoke all on function public.browse_dating_candidates(text[], integer, integer) from public, anon;
 grant execute on function public.browse_dating_candidates(text[], integer, integer) to authenticated, service_role;
@@ -169,3 +168,5 @@ grant select (relationship_intention, connection_goal) on public.profiles to aut
 drop function if exists private.shown_answers(uuid, jsonb, jsonb, text[], text[], text[]);
 drop function if exists private.both_in_dating(text[]);
 drop function if exists private.wants_viewer(text[], text[]);
+-- last: the views no longer read it
+alter table public.profiles drop column if exists profile_basics_visible;

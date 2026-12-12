@@ -2,7 +2,7 @@
 -- Round 6 D3 + diet + cultural values (owner decisions 2026-12-12). Server-enforced; extends 20270459 (same rules, same switches).
 -- D3 Dating discoverability:
 --   * Dating rows (dating_candidates_visible_to_me, browse_dating_candidates; Crossed Paths + Browse) only when the VIEWER is
---     in Dating too (private.viewer_in_dating()). An account that never joined Dating, or left it, gets no Dating card from any
+--     in Dating too (private.viewer_in_dating()); admins keep their existing moderation read of the view (not Browse). An account that never joined Dating, or left it, gets no Dating card from any
 --     API call; leaving Dating removes the person from new Dating discovery at once (no separate pause exists: leaving =
 --     changing "What are you looking for?" away from Dating). Blocks still hide both ways in every view (unchanged).
 --   * General people view (people_visible_to_me: ViewProfile, Friends, gatherings): relationship_intention and
@@ -179,7 +179,7 @@ SELECT id,
     private.fits_my_ethnicity_preference(ethnicity) AS fits_ethnicity_preference,
     private.wants_viewer(gender_identity, interested_in_genders) AS wants_me
    FROM profiles p
-  WHERE ((auth.uid() IS NOT NULL) AND (id <> auth.uid()) AND is_dating_discoverable(onboarding_motivations) AND private.viewer_in_dating() AND (((photo_verified = true) AND (profile_hidden = false)) OR check_is_admin(auth.uid())) AND (NOT viewer_blocked_either_way(id)) AND person_discoverable(id));
+  WHERE ((auth.uid() IS NOT NULL) AND (id <> auth.uid()) AND is_dating_discoverable(onboarding_motivations) AND (private.viewer_in_dating() OR check_is_admin(auth.uid())) AND (((photo_verified = true) AND (profile_hidden = false)) OR check_is_admin(auth.uid())) AND (NOT viewer_blocked_either_way(id)) AND person_discoverable(id));
 
 
 revoke all on private.people_rows, private.dating_candidate_rows from public, anon, authenticated;

@@ -7,7 +7,7 @@
 // (profileColumnPrivacy, appVersionCompatibility), not here (no writes).
 // Run: npx jest -c jest.live.config.js src/qa/profileColumnPrivacySignedIn.live.js   (skips when no account is given)
 const { createClient } = require('@supabase/supabase-js');
-const { PUBLIC_PROFILE_COLUMNS } = require('../constants/publicProfileColumns');
+const { ALWAYS_PUBLIC_PROFILE_COLUMNS: PUBLIC_PROFILE_COLUMNS } = require('../constants/publicProfileColumns');
 
 const URL = 'https://enmosvippabmuqslzrox.supabase.co';
 const KEY = 'sb_publishable_NU_9KSD7wft-FDSHclDHuw_6vsUDrZW'; // the app's own publishable key (src/services/supabase.js)

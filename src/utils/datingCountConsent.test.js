@@ -89,7 +89,7 @@ describe('every Dating card source reads the server opt-in view (cards, not only
     const fn = body('getBrowseMatches');
     expect(fn).toMatch(/browseDatingCandidates\(/);
     expect(fn).not.toMatch(/\.from\(/);
-    expect(fn).toMatch(/DATING_CANDIDATE_COLUMNS[,)]/);
+    expect(fn).toMatch(/DATING_CANDIDATE_COLUMNS[,)}]/);
     expect(fn).toMatch(/rankBrowsePage\(myProfile, page, excluded\)/);
     expect(prox).toMatch(/function browseEligibility\(myProfile\) \{[\s\S]*?isDatingOptedIn\(/);
     const browse = src('services/datingBrowse.js');
@@ -101,7 +101,7 @@ describe('every Dating card source reads the server opt-in view (cards, not only
     expect(fn).toMatch(/\.from\('dating_candidates_visible_to_me'\)/);
     expect(fn).not.toMatch(/\.from\('people_visible_to_me'\)|\.from\('profiles'\)\s*\n\s*\.select\('id, display_name/);
     // Both reads share ONE column list (it carries the server's verdict, dating_opted_in).
-    expect(fn).toMatch(/DATING_CANDIDATE_COLUMNS[,)]/);
+    expect(fn).toMatch(/DATING_CANDIDATE_COLUMNS[,)}]/);
     expect(prox).toMatch(/const DATING_CANDIDATE_COLUMNS = '[^']*, dating_opted_in';/);
     expect(fn).toMatch(name === 'getNearbyMatches' ? /isDatingOptedIn\(/ : /browseEligibility\(myProfile\)/);
   });

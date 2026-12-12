@@ -18,7 +18,7 @@
 // Known and unchanged: profiles' row rule is not block-filtered, so a blocked person's PUBLIC columns still read by id
 // (CLAUDE.md known residual); the views do filter blocks.
 const { runJourney, stepMap, hasToken, actorDeclares, actorsSql , profileReadGrant } = require('./journeyHarness');
-const { PUBLIC_PROFILE_COLUMNS, LATER_PUBLIC_PROFILE_COLUMNS } = require('../constants/publicProfileColumns');
+const { PUBLIC_PROFILE_COLUMNS, LATER_PUBLIC_PROFILE_COLUMNS, REVOKED_PUBLIC_PROFILE_COLUMNS, ALWAYS_PUBLIC_PROFILE_COLUMNS } = require('../constants/publicProfileColumns');
 
 const d = hasToken ? describe : describe.skip;
 
@@ -75,7 +75,8 @@ d('journey: another person reads only public profile columns (N6)', () => {
     onboarding_motivations = array['Make new friends'], timezone = 'Europe/Paris', wide_area = '12.3,45.6',
     cuisine_preferences = array['japanese'], is_admin = true where id = v_b;
   update profiles set profile_hidden = true where id = v_c;
-  update profiles set onboarding_motivations = array['Go on dates'] where id in (v_d, v_e);
+  update profiles set onboarding_motivations = array['Go on dates'] where id in (v_d, v_e, v_a);  -- the viewer is in Dating too (20270463)
+  ${rec('d3', `exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'profile_basics_visible')`)}
   update profiles set gender = 'male', gender_hidden = false, gender_identity = array['Man'], interested_in_genders = array['Women'],
     ethnicity = 'Journey-H', ethnicity_hidden = true where id = v_e;
   update profiles set cuisine_preferences = array['thai'], venue_preferences = array['quiet'] where id in (v_f, v_d);
@@ -97,7 +98,7 @@ d('journey: another person reads only public profile columns (N6)', () => {
 
   -- ===== Another person's row, read directly =====
   ${user('other_star', 'v_a', `select to_jsonb(p) into v_row from profiles p where id = v_b`, `v_row ? 'birthdate'`)}
-  ${user('other_public', 'v_a', `select count(*) into v_n from (select ${PUBLIC_PROFILE_COLUMNS.join(', ')} from profiles where id = v_b) x`, 'v_n')}
+  ${user('other_public', 'v_a', `select count(*) into v_n from (select ${ALWAYS_PUBLIC_PROFILE_COLUMNS.join(', ')} from profiles where id = v_b) x`, 'v_n')}
   ${tryPrivateColumns('other_private_readable', 'v_a', 'v_b')}
   ${user('embed_private', 'v_a', `select count(*) into v_n from (select f.user_a, p.birthdate from friendships f join profiles p on p.id = f.user_b where f.user_a = v_a) x`, 'v_n')}
   ${user('blocked_public_direct', 'v_a', `select count(*) into v_n from profiles where id = v_d`, 'v_n')}
@@ -199,7 +200,9 @@ d('journey: another person reads only public profile columns (N6)', () => {
     if (n6()) {
       expect(data('table_select')).toBe(false);
       const granted = data('granted_columns').filter((c) => !later.includes(c));
-      expect(granted).toEqual([...PUBLIC_PROFILE_COLUMNS].sort());
+      const expected = data('d3') ? ALWAYS_PUBLIC_PROFILE_COLUMNS : PUBLIC_PROFILE_COLUMNS;
+      expect(granted).toEqual([...expected].sort());
+      if (data('d3')) for (const c of Object.keys(REVOKED_PUBLIC_PROFILE_COLUMNS)) expect(granted).not.toContain(c);
     } else {
       expect(data('table_select')).toBe(true);
     }
