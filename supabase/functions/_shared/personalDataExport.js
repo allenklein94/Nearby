@@ -11,22 +11,44 @@ async function call(rpc, name, args) {
   return data;
 }
 
-export async function buildPersonalDataExport({ userId, rpc, signUrls, now = () => new Date() }) {
-  const manifest = await call(rpc, 'export_personal_data_manifest', { p_user: userId });
-  const pageSize = manifest.page_size || 2000;
-  const out = { exported_at: manifest.exported_at, format: manifest.format };
-  for (const key of manifest.sections || []) {
-    const rows = [];
+// Indent a JSON value the way JSON.stringify(out, null, 2) does at depth `depth`.
+function jsonAt(value, depth) {
+  return JSON.stringify(value, null, 2).replace(/\n/g, '\n' + '  '.repeat(depth));
+}
+
+// The export as text chunks, written section by section and page by page (Round 6, 2026-12-12). FOUND: assembling a large
+// account's whole file in memory (72 MB file: about 308 MB peak in Deno) exceeds Supabase's 256 MB edge-function memory limit;
+// streaming keeps memory at about one page. The text is byte-identical to JSON.stringify(<whole export>, null, 2) and ends with
+// "complete": true, so a cut-off file is recognisable (the app refuses it). Any failure throws: the caller aborts the stream.
+// The manifest is read first by the caller (prepare), so a failure there still answers with an error status.
+export async function prepareExport({ userId, rpc }) {
+  return call(rpc, 'export_personal_data_manifest', { p_user: userId });
+}
+
+export async function* streamPersonalDataExport({ userId, rpc, signUrls, now = () => new Date(), manifest = null }) {
+  const m = manifest || await prepareExport({ userId, rpc });
+  const pageSize = m.page_size || 2000;
+  // a key whose value is undefined is left out, as JSON.stringify does
+  const head = [['exported_at', m.exported_at], ['format', m.format]].filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `\n  ${JSON.stringify(k)}: ${jsonAt(v, 1)}`);
+  let first = head.length === 0;
+  yield `{${head.join(',')}`;
+  for (const key of m.sections || []) {
+    yield `${first ? '' : ','}\n  ${JSON.stringify(key)}: [`;
+    first = false;
+    let written = 0;
     for (let page = 0, offset = 0; ; page += 1) {
       if (page >= MAX_PAGES_PER_SECTION) throw new Error(`section ${key}: too many pages`);
       const p = await call(rpc, 'export_personal_data_page', { p_user: userId, p_key: key, p_offset: offset, p_limit: pageSize });
       if (!Array.isArray(p.rows)) throw new Error(`section ${key}: unreadable page`);
-      rows.push(...p.rows);
+      let chunk = '';
+      for (const row of p.rows) { chunk += (written ? ',' : '') + '\n    ' + jsonAt(row, 2); written += 1; }
+      if (chunk) yield chunk;
       if (!p.more) break;
       if (p.rows.length === 0) throw new Error(`section ${key}: empty page marked more`);
       offset += p.rows.length;
     }
-    out[key] = rows;
+    yield written ? '\n  ]' : ']';
   }
   const files = await call(rpc, 'export_personal_files', { p_user: userId });
   const expires = new Date(now().getTime() + LINK_SECONDS * 1000).toISOString();
@@ -44,12 +66,22 @@ export async function buildPersonalDataExport({ userId, rpc, signUrls, now = () 
       }
     }
   }
-  out.files = {
+  const filesPart = {
     links_expire_at: expires,
     note: 'Each link downloads one of your files and stops working after 7 days. Ask for a new export to get fresh links.',
     items: files.map((f) => ({ bucket: f.bucket, path: f.path, bytes: f.bytes, created_at: f.created_at,
       download_url: f.link ? urls.get(`${f.bucket}/${f.path}`) || null : null })),
   };
-  out.not_included = manifest.not_included;
-  return out;
+  const tail = [['files', filesPart], ['not_included', m.not_included], ['complete', true]].filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `\n  ${JSON.stringify(k)}: ${jsonAt(v, 1)}`);
+  yield `${first ? '' : ','}${tail.join(',')}\n}`;
 }
+
+// The same export as one object (Jest and small callers). Built from the stream, so the two can never differ.
+export async function buildPersonalDataExport(opts) {
+  let text = '';
+  for await (const c of streamPersonalDataExport(opts)) text += c;
+  return JSON.parse(text);
+}
+
+export const EXPORT_COMPLETE_TAIL = '"complete": true\n}';

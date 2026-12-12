@@ -3,6 +3,13 @@ import * as Sharing from 'expo-sharing';
 import { supabase, functionUrl } from './supabase';
 import { functionFetch } from './functionFetch';
 
+// The server streams the file and ends it with "complete": true (export-data, 2026-12-12). A download cut off by a failure
+// mid-stream (or a dropped connection) lacks it: never saved or shared as if it were the whole export.
+export const EXPORT_COMPLETE_TAIL = '"complete": true\n}';
+export function isCompleteExport(text) {
+  return typeof text === 'string' && text.trimEnd().endsWith(EXPORT_COMPLETE_TAIL);
+}
+
 export async function requestDataExport() {
   const { data: sessionData } = await supabase.auth.getSession();
   const token = sessionData?.session?.access_token;
@@ -17,7 +24,10 @@ export async function requestDataExport() {
     throw new Error('Could not generate your data export. Please try again.');
   }
 
-  const jsonText = await response.text();
+  const jsonText = await response.text().catch(() => null);
+  if (!isCompleteExport(jsonText)) {
+    throw new Error('Could not generate your data export. Please try again.');
+  }
   const fileUri = FileSystem.documentDirectory + `nearby-data-export-${Date.now()}.json`;
   await FileSystem.writeAsStringAsync(fileUri, jsonText);
 
