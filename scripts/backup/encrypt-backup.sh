@@ -10,6 +10,7 @@ DUMP=$1; SDIR=$2
 OUT=$(dirname "$DUMP"); PASS="$OUT/.passphrase"; TS=$(basename "$DUMP" .dump | sed 's/^prod-//')
 umask 077
 [ -f "$PASS" ] && [ "$(stat -c %a "$PASS")" = 600 ] || { echo "missing $PASS (run set-backup-passphrase.py first)"; exit 2; }
+# a killed run leaves these two: plaintext-guard.sh sweep removes them
 STAGE=$(mktemp -d "$OUT/.stage.XXXXXX"); CHK=$(mktemp -d "$OUT/.check.XXXXXX")
 trap 'rm -rf "$STAGE" "$CHK"' EXIT
 mkdir -p "$STAGE/nearby-backup-$TS"
@@ -28,3 +29,9 @@ echo "PASS: $ENC decrypts and every file matches ($(wc -l < "$OUT/.inner.sha256"
 printf '{"ts":"%s","encrypted_at":"%s","file":"%s","sha256":"%s"}\n' "$TS" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(basename "$ENC")" \
   "$(sha256sum "$ENC" | cut -d' ' -f1)" > "$OUT/encrypted-$TS.json"; chmod 600 "$OUT/encrypted-$TS.json"  # read by the backup gate
 rm -f "$OUT/.inner.sha256"
+# 2026-12-12 (owner): the archive is proven, so no unencrypted copy stays behind: the dump, the Storage folder and the
+# passphrase copy are shredded here (before: by hand, and once missed). KEEP_PLAINTEXT=1 only for a local dry run.
+if [ -z "${KEEP_PLAINTEXT:-}" ]; then
+  shred -u -n 1 -z "$DUMP"; find "$SDIR" -type f -exec shred -u -n 1 -z {} +; rm -rf "$SDIR"; shred -u -n 1 -z "$PASS"
+  echo "plaintext removed: $(basename "$DUMP"), $(basename "$SDIR")/, .passphrase (the restored copy goes with the next sweep)"
+fi

@@ -13,7 +13,10 @@ TS=$(date -u +%Y%m%dT%H%M%SZ)
 umask 077; mkdir -p "$OUT"; chmod 700 "$OUT"
 DIR="$OUT/storage-$TS"; mkdir -p "$DIR"
 TOKF=$(mktemp "$OUT/.tok.XXXXXX"); KEYF=$(mktemp "$OUT/.key.XXXXXX")
-cleanup() { rc=$?; shred -u "$KEYF" "$TOKF" 2>/dev/null || rm -f "$KEYF" "$TOKF"; echo "cleanup: temporary key copy removed"; exit $rc; }
+cleanup() { rc=$?; shred -u "$KEYF" "$TOKF" 2>/dev/null || rm -f "$KEYF" "$TOKF"; echo "cleanup: temporary key copy removed"
+  # 2026-12-12: a failed Storage backup leaves no unencrypted files (a killed one: plaintext-guard.sh sweep)
+  if [ "$rc" != 0 ] && [ -d "$DIR" ]; then find "$DIR" -type f -exec shred -u -n 1 -z {} + 2>/dev/null; rm -rf "$DIR"; echo "cleanup: partial Storage copy removed"; fi
+  exit $rc; }
 trap cleanup EXIT
 python3 -I -c "import re,sys;print(re.search(r'sbp_[A-Za-z0-9]+',open(sys.argv[1]).read()).group(0))" /workspaces/Nearby/.claude/mcp.json > "$TOKF"
 api() { curl -sS -f -H "Authorization: Bearer $(cat "$TOKF")" -H 'Content-Type: application/json' "$@"; }

@@ -16,6 +16,7 @@ set -u
 MODE=${1:-check}; MIN=${2:-5}; V=/workspaces/.nearby-verify; REPO=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 free_gb() { df -BG --output=avail /workspaces | tail -1 | tr -dc 0-9; }
 if [ "$MODE" = clean ] || [ "$MODE" = deep ]; then
+  bash "$REPO/scripts/backup/plaintext-guard.sh" sweep  # 2026-12-12: unencrypted backup leftovers (killed runs)
   rm -rf "$REPO/supabase/functions/node_modules"
   for w in "$V"/wt*; do [ -d "$w" ] || continue
     [ -z "$(git -C "$w" status --porcelain 2>/dev/null)" ] || continue

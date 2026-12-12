@@ -28,7 +28,15 @@ NET=nearby-restore-internal
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 umask 077
 mkdir -p "$OUT"; chmod 700 "$OUT"
-ENVF=$(mktemp "$OUT/.env.XXXXXX"); trap 'rm -f "$ENVF"' EXIT
+GUARD="$REPO/scripts/backup/plaintext-guard.sh"   # 2026-12-12: no unencrypted leftovers, also after a killed run
+OUT="$OUT" bash "$GUARD" sweep; OUT="$OUT" bash "$GUARD" lock $$ || exit 3
+DUMP_CREATED=
+ENVF=$(mktemp "$OUT/.env.XXXXXX")
+on_exit() { rc=$?; rm -f "$ENVF"; OUT="$OUT" bash "$GUARD" unlock
+  # a run that collected a dump and then failed leaves no unencrypted copy behind (a killed run: the next sweep does it)
+  if [ "$rc" != 0 ] && [ -n "$DUMP_CREATED" ] && [ -f "$DUMP_CREATED" ]; then shred -u -n 1 -z "$DUMP_CREATED"; echo "removed the unverified dump"; fi
+  exit $rc; }
+trap on_exit EXIT
 if [ -z "${RESTORE_ONLY:-}" ]; then   # restore-only never contacts the source, so it needs no connection (2026-11-27)
   [ -f "$URL_FILE" ] || { echo "missing $URL_FILE (create it yourself, mode 0600)"; exit 2; }
   perm=$(stat -c %a "$URL_FILE"); [ "$perm" = 600 ] || { echo "$URL_FILE must be mode 600 (is $perm)"; exit 2; }
@@ -36,6 +44,7 @@ if [ -z "${RESTORE_ONLY:-}" ]; then   # restore-only never contacts the source, 
 fi
 NETFLAG=${SOURCE_NETWORK:+--network $SOURCE_NETWORK}
 DUMP="$OUT/prod-$TS.dump"
+[ -n "${RESTORE_ONLY:-}" ] || DUMP_CREATED=$DUMP
 
 # Every source read happens in ONE read-only repeatable-read snapshot, opened once (2026-11-26: production's temporary
 # login role has a 5-minute password, and fingerprints taken at another moment than the dump can differ because cron
