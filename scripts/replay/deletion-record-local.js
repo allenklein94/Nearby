@@ -200,7 +200,7 @@ async function rpcFor(db) {
   ok(g.status === 1 && closed3(), 'review refused without a real written reason');
   g = node('scripts/backup/restore-gate.js', ['review', `--reason=${reason}`], g3);
   const code = (g.stdout.match(/Approval code for exactly this restore and reason: (\w+)/) || [])[1];
-  ok(g.status === 0 && /FOR THE OWNER TO DECIDE/.test(g.stdout) && /come back, with its private data/.test(g.stdout) && code && closed3(),
+  ok(g.status === 0 && /FOR THE OWNER TO DECIDE/.test(g.stdout) && /comes? back, with its private data/.test(g.stdout) && code && closed3(),
     'review prints what the owner approves (source, count, risk, reason) + a code; nothing opens');
   g = node('scripts/backup/restore-gate.js', ['open', '--reviewed', `--reason=${reason}`], { ...g3, NEARBY_RESTORE_APPROVAL: '0000000000000000' });
   ok(g.status === 1 && closed3(), 'reviewed open with a wrong code: refused, still closed');
