@@ -24,6 +24,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { deleteAccount, getDeletionPlanImpact } from '../services/account';
 import { prepareSignOut } from '../services/deviceAccountData';
 import { deletionPlanNotice } from '../utils/accountDeletionPlanNotice';
+import { subscriptionKeepsCharging, providerDeletionNotice } from '../utils/deletionSubscriptionNotice';
+import { getSubscriptionDetails, openSubscriptionManagement } from '../services/purchases';
 import { requestDataExport } from '../services/dataExport';
 import { clearNotificationArea } from '../services/notificationArea';
 import { getMyFriendNearbySharing, setFriendNearbySharing } from '../services/friendNearby';
@@ -554,18 +556,29 @@ export default function SettingsScreen({ navigation, route }) {
   }
 
   async function confirmDeleteAccountFinal() {
-    const notice = deletionPlanNotice(await getDeletionPlanImpact().catch(() => null));
+    const [impact, subscription] = await Promise.all([
+      getDeletionPlanImpact().catch(() => null),
+      getSubscriptionDetails().catch(() => null),
+    ]);
+    const notice = deletionPlanNotice(impact);
+    // Deleting never cancels an App Store / Google Play subscription: say so, with a way to cancel it first
+    const keepsCharging = subscriptionKeepsCharging(subscription);
     Alert.alert(
       t('ui.settings.areYouAbsolutelySure'),
       [
+        keepsCharging && t('ui.settings.deletionSubscriptionActive'),
         notice.endsPlans && t('ui.settings.deletionEndsGroupPlans'),
         notice.paidBooking && t('ui.settings.deletionPaidBooking'),
         t('ui.settings.yourAccountAndAllAssociated'),
       ].filter(Boolean).join('\n\n'),
       [
         { text: t('ui.settings.cancel'), style: 'cancel' },
+        keepsCharging && {
+          text: t('ui.settings.openSubscriptionSettings'),
+          onPress: () => openSubscriptionManagement(subscription?.managementURL || null).catch(() => {}),
+        },
         { text: t('ui.settings.deleteMyAccount'), style: 'destructive', onPress: handleDeleteAccount },
-      ]
+      ].filter(Boolean)
     );
   }
 
@@ -590,6 +603,8 @@ export default function SettingsScreen({ navigation, route }) {
       if (result?.scheduled) {
         const date = result.purgeAt ? new Date(result.purgeAt).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' }) : '';
         Alert.alert(t('ui.settings.deletionScheduledTitle'), t('ui.settings.deletionScheduledBody', { date }));
+      } else if (providerDeletionNotice(result) === 'pending') {
+        Alert.alert(t('ui.settings.deletionProviderPendingTitle'), t('ui.settings.deletionProviderPendingBody'));
       }
     } catch (e) {
       setDeleting(false);

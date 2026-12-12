@@ -36,5 +36,6 @@ export async function deleteAccount() {
   await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   // R6-5a: nothing of the deleted account stays on the phone (device settings like language and theme kept).
   await clearDeviceDataAfterDeletion();
-  return { scheduled: result.scheduled === true, purgeAt: result.purge_at || null };
+  // providerDeletion (20270465): 'done' | 'pending' (purchase record at the subscription provider not yet removed; retried)
+  return { scheduled: result.scheduled === true, purgeAt: result.purge_at || null, providerDeletion: result.providerDeletion ?? null };
 }

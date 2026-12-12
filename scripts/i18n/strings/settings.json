@@ -173,7 +173,11 @@
     "signedOutHere": "You're signed out on this browser",
     "signedOutHereBody": "Nearby couldn't be reached to confirm it. This browser no longer holds your session, and the session ends on its own within an hour.",
     "friendsDisplayStyle": "Friends Display Style",
-    "chooseHowFriendsAreShown": "Choose how people are shown in Friends. Entirely optional — the list stays the default."
+    "chooseHowFriendsAreShown": "Choose how people are shown in Friends. Entirely optional — the list stays the default.",
+    "deletionSubscriptionActive": "You have an active subscription. Deleting your account doesn't cancel it: the App Store or Google Play keeps charging you until you cancel it there. Cancel it first if you don't want to be charged again.",
+    "openSubscriptionSettings": "Manage subscription",
+    "deletionProviderPendingTitle": "Account deleted",
+    "deletionProviderPendingBody": "Your Nearby account and data are deleted. Your purchase record at our subscription provider isn't removed yet; we'll keep trying automatically."
   },
   "es": {
     "enterTheCodeSentTo": "Introduce el código enviado a {newPhoneInput}",
@@ -349,7 +353,11 @@
     "signedOutHere": "Cerraste sesión en este navegador",
     "signedOutHereBody": "No pudimos conectar con Nearby para confirmarlo. Este navegador ya no guarda tu sesión, y la sesión termina sola en menos de una hora.",
     "friendsDisplayStyle": "Estilo de visualización en Amigos",
-    "chooseHowFriendsAreShown": "Elige cómo se muestran las personas en Amigos. Totalmente opcional: la lista sigue siendo la opción predeterminada."
+    "chooseHowFriendsAreShown": "Elige cómo se muestran las personas en Amigos. Totalmente opcional: la lista sigue siendo la opción predeterminada.",
+    "deletionSubscriptionActive": "Tienes una suscripción activa. Eliminar tu cuenta no la cancela: App Store o Google Play te seguirán cobrando hasta que la canceles allí. Cancélala primero si no quieres que te vuelvan a cobrar.",
+    "openSubscriptionSettings": "Gestionar suscripción",
+    "deletionProviderPendingTitle": "Cuenta eliminada",
+    "deletionProviderPendingBody": "Tu cuenta y tus datos de Nearby se eliminaron. Tu registro de compras en nuestro proveedor de suscripciones aún no se ha borrado; seguiremos intentándolo automáticamente."
   },
   "de": {
     "enterTheCodeSentTo": "Gib den Code ein, der an {newPhoneInput} gesendet wurde",
@@ -525,7 +533,11 @@
     "signedOutHere": "Du bist in diesem Browser abgemeldet",
     "signedOutHereBody": "Nearby war nicht erreichbar, um das zu bestätigen. Dieser Browser speichert deine Sitzung nicht mehr, und sie endet von selbst innerhalb einer Stunde.",
     "friendsDisplayStyle": "Anzeigestil für Freunde",
-    "chooseHowFriendsAreShown": "Wähle, wie Leute bei Freunde angezeigt werden. Ganz optional — die Liste bleibt der Standard."
+    "chooseHowFriendsAreShown": "Wähle, wie Leute bei Freunde angezeigt werden. Ganz optional — die Liste bleibt der Standard.",
+    "deletionSubscriptionActive": "Du hast ein aktives Abo. Wenn du dein Konto löschst, wird es nicht gekündigt: Der App Store oder Google Play bucht weiter ab, bis du es dort kündigst. Kündige es zuerst, wenn du nicht erneut belastet werden möchtest.",
+    "openSubscriptionSettings": "Abo verwalten",
+    "deletionProviderPendingTitle": "Konto gelöscht",
+    "deletionProviderPendingBody": "Dein Nearby-Konto und deine Daten sind gelöscht. Dein Kaufdatensatz bei unserem Abo-Anbieter ist noch nicht entfernt; wir versuchen es automatisch weiter."
   },
   "fr": {
     "enterTheCodeSentTo": "Saisissez le code envoyé au {newPhoneInput}",
@@ -701,7 +713,11 @@
     "signedOutHere": "Vous êtes déconnecté sur ce navigateur",
     "signedOutHereBody": "Impossible de joindre Nearby pour le confirmer. Ce navigateur ne conserve plus votre session, et elle se termine d'elle-même en moins d'une heure.",
     "friendsDisplayStyle": "Style d’affichage des Amis",
-    "chooseHowFriendsAreShown": "Choisis comment les personnes s’affichent dans Amis. Entièrement facultatif — la liste reste l’affichage par défaut."
+    "chooseHowFriendsAreShown": "Choisis comment les personnes s’affichent dans Amis. Entièrement facultatif — la liste reste l’affichage par défaut.",
+    "deletionSubscriptionActive": "Tu as un abonnement actif. Supprimer ton compte ne l'annule pas : l'App Store ou Google Play continue de te facturer jusqu'à ce que tu l'annules là-bas. Annule-le d'abord si tu ne veux plus être facturé.",
+    "openSubscriptionSettings": "Gérer l'abonnement",
+    "deletionProviderPendingTitle": "Compte supprimé",
+    "deletionProviderPendingBody": "Ton compte et tes données Nearby sont supprimés. Ton historique d'achats chez notre prestataire d'abonnements n'est pas encore effacé ; nous réessaierons automatiquement."
   },
   "pt": {
     "enterTheCodeSentTo": "Digite o código enviado para {newPhoneInput}",
@@ -877,7 +893,11 @@
     "signedOutHere": "Você saiu neste navegador",
     "signedOutHereBody": "Não foi possível falar com o Nearby para confirmar. Este navegador não guarda mais sua sessão, e ela termina sozinha em até uma hora.",
     "friendsDisplayStyle": "Estilo de exibição em Amigos",
-    "chooseHowFriendsAreShown": "Escolha como as pessoas aparecem em Amigos. Totalmente opcional — a lista continua sendo o padrão."
+    "chooseHowFriendsAreShown": "Escolha como as pessoas aparecem em Amigos. Totalmente opcional — a lista continua sendo o padrão.",
+    "deletionSubscriptionActive": "Você tem uma assinatura ativa. Excluir sua conta não a cancela: a App Store ou o Google Play continuam cobrando até que você a cancele lá. Cancele-a primeiro se não quiser ser cobrado novamente.",
+    "openSubscriptionSettings": "Gerenciar assinatura",
+    "deletionProviderPendingTitle": "Conta excluída",
+    "deletionProviderPendingBody": "Sua conta e seus dados do Nearby foram excluídos. Seu registro de compras no nosso provedor de assinaturas ainda não foi removido; continuaremos tentando automaticamente."
   },
   "ht": {
     "enterTheCodeSentTo": "Antre kòd yo voye bay {newPhoneInput} la",
@@ -1053,7 +1073,11 @@
     "signedOutHere": "Ou dekonekte sou navigatè sa a",
     "signedOutHereBody": "Nou pa t ka jwenn Nearby pou konfime sa. Navigatè sa a pa kenbe sesyon ou ankò, epi sesyon an fini poukont li nan mwens pase inè d tan.",
     "friendsDisplayStyle": "Estil afichaj Zanmi",
-    "chooseHowFriendsAreShown": "Chwazi kijan moun parèt nan Zanmi. Se ou ki deside — lis la rete chwa default la."
+    "chooseHowFriendsAreShown": "Chwazi kijan moun parèt nan Zanmi. Se ou ki deside — lis la rete chwa default la.",
+    "deletionSubscriptionActive": "Ou gen yon abònman ki aktif. Efase kont ou pa anile l: App Store oswa Google Play ap kontinye fè ou peye jiskaske ou anile l la. Anile l anvan si ou pa vle peye ankò.",
+    "openSubscriptionSettings": "Jere abònman",
+    "deletionProviderPendingTitle": "Kont efase",
+    "deletionProviderPendingBody": "Kont Nearby ou ak done ou yo efase. Dosye acha ou nan founisè abònman nou an poko retire; n ap kontinye eseye otomatikman."
   },
   "zh": {
     "enterTheCodeSentTo": "输入发送到 {newPhoneInput} 的验证码",
@@ -1229,7 +1253,11 @@
     "signedOutHere": "你已在此浏览器上退出登录",
     "signedOutHereBody": "无法连接 Nearby 进行确认。此浏览器已不再保存你的会话，该会话将在一小时内自动结束。",
     "friendsDisplayStyle": "朋友显示方式",
-    "chooseHowFriendsAreShown": "选择在“朋友”中如何显示他人。完全可选——默认仍为列表。"
+    "chooseHowFriendsAreShown": "选择在“朋友”中如何显示他人。完全可选——默认仍为列表。",
+    "deletionSubscriptionActive": "你有一个有效的订阅。删除账号不会取消订阅：App Store 或 Google Play 会继续扣费，直到你在那里取消。如果不想再被扣费，请先取消订阅。",
+    "openSubscriptionSettings": "管理订阅",
+    "deletionProviderPendingTitle": "账号已删除",
+    "deletionProviderPendingBody": "你的 Nearby 账号和数据已删除。你在我们订阅服务商处的购买记录尚未删除；我们会自动继续尝试。"
   },
   "vi": {
     "enterTheCodeSentTo": "Nhập mã đã gửi tới {newPhoneInput}",
@@ -1405,7 +1433,11 @@
     "signedOutHere": "Bạn đã đăng xuất trên trình duyệt này",
     "signedOutHereBody": "Không thể kết nối Nearby để xác nhận. Trình duyệt này không còn giữ phiên của bạn, và phiên sẽ tự kết thúc trong vòng một giờ.",
     "friendsDisplayStyle": "Kiểu hiển thị Bạn bè",
-    "chooseHowFriendsAreShown": "Chọn cách hiển thị mọi người trong Bạn bè. Hoàn toàn tùy chọn — danh sách vẫn là mặc định."
+    "chooseHowFriendsAreShown": "Chọn cách hiển thị mọi người trong Bạn bè. Hoàn toàn tùy chọn — danh sách vẫn là mặc định.",
+    "deletionSubscriptionActive": "Bạn đang có một gói đăng ký còn hiệu lực. Xóa tài khoản không hủy gói này: App Store hoặc Google Play vẫn tiếp tục tính phí cho đến khi bạn hủy ở đó. Hãy hủy trước nếu bạn không muốn bị tính phí nữa.",
+    "openSubscriptionSettings": "Quản lý gói đăng ký",
+    "deletionProviderPendingTitle": "Đã xóa tài khoản",
+    "deletionProviderPendingBody": "Tài khoản và dữ liệu Nearby của bạn đã bị xóa. Hồ sơ mua hàng của bạn tại nhà cung cấp gói đăng ký của chúng tôi chưa được xóa; chúng tôi sẽ tự động tiếp tục thử."
   },
   "tl": {
     "enterTheCodeSentTo": "Ilagay ang code na ipinadala sa {newPhoneInput}",
@@ -1581,7 +1613,11 @@
     "signedOutHere": "Naka-sign out ka na sa browser na ito",
     "signedOutHereBody": "Hindi maabot ang Nearby para kumpirmahin ito. Hindi na hawak ng browser na ito ang session mo, at kusa itong matatapos sa loob ng isang oras.",
     "friendsDisplayStyle": "Display Style ng Friends",
-    "chooseHowFriendsAreShown": "Piliin kung paano ipinapakita ang mga tao sa Friends. Opsyonal lang — listahan pa rin ang default."
+    "chooseHowFriendsAreShown": "Piliin kung paano ipinapakita ang mga tao sa Friends. Opsyonal lang — listahan pa rin ang default.",
+    "deletionSubscriptionActive": "May aktibo kang subscription. Hindi ito makakansela kapag binura mo ang account mo: patuloy kang sisingilin ng App Store o Google Play hanggang kanselahin mo ito roon. Kanselahin mo muna kung ayaw mo nang masingil ulit.",
+    "openSubscriptionSettings": "Pamahalaan ang subscription",
+    "deletionProviderPendingTitle": "Nabura na ang account",
+    "deletionProviderPendingBody": "Nabura na ang Nearby account at data mo. Hindi pa naaalis ang record ng mga binili mo sa aming subscription provider; patuloy naming susubukan nang awtomatiko."
   },
   "ru": {
     "enterTheCodeSentTo": "Введите код, отправленный на {newPhoneInput}",
@@ -1757,7 +1793,11 @@
     "signedOutHere": "Вы вышли из аккаунта в этом браузере",
     "signedOutHereBody": "Не удалось связаться с Nearby, чтобы подтвердить выход. Этот браузер больше не хранит ваш сеанс, и он завершится сам в течение часа.",
     "friendsDisplayStyle": "Вид раздела «Друзья»",
-    "chooseHowFriendsAreShown": "Выберите, как показывать людей в разделе «Друзья». Полностью по желанию — по умолчанию остаётся список."
+    "chooseHowFriendsAreShown": "Выберите, как показывать людей в разделе «Друзья». Полностью по желанию — по умолчанию остаётся список.",
+    "deletionSubscriptionActive": "У тебя есть активная подписка. Удаление аккаунта её не отменяет: App Store или Google Play будут продолжать списывать оплату, пока ты не отменишь её там. Сначала отмени её, если не хочешь, чтобы с тебя снова списали деньги.",
+    "openSubscriptionSettings": "Управлять подпиской",
+    "deletionProviderPendingTitle": "Аккаунт удалён",
+    "deletionProviderPendingBody": "Твой аккаунт Nearby и данные удалены. Запись о твоих покупках у нашего поставщика подписок ещё не удалена; мы будем автоматически пробовать снова."
   },
   "ko": {
     "enterTheCodeSentTo": "{newPhoneInput}(으)로 보낸 코드를 입력하세요",
@@ -1933,6 +1973,10 @@
     "signedOutHere": "이 브라우저에서 로그아웃되었습니다",
     "signedOutHereBody": "Nearby에 연결해 확인하지 못했습니다. 이 브라우저에는 더 이상 세션이 저장되어 있지 않으며, 세션은 1시간 이내에 자동으로 종료됩니다.",
     "friendsDisplayStyle": "친구 표시 방식",
-    "chooseHowFriendsAreShown": "친구에서 사람들이 표시되는 방식을 선택하세요. 완전히 선택 사항이며, 기본값은 목록이에요."
+    "chooseHowFriendsAreShown": "친구에서 사람들이 표시되는 방식을 선택하세요. 완전히 선택 사항이며, 기본값은 목록이에요.",
+    "deletionSubscriptionActive": "활성 구독이 있습니다. 계정을 삭제해도 구독은 취소되지 않습니다. App Store 또는 Google Play에서 취소할 때까지 계속 요금이 청구됩니다. 다시 청구되지 않으려면 먼저 구독을 취소하세요.",
+    "openSubscriptionSettings": "구독 관리",
+    "deletionProviderPendingTitle": "계정이 삭제되었습니다",
+    "deletionProviderPendingBody": "Nearby 계정과 데이터가 삭제되었습니다. 구독 제공업체에 있는 구매 기록은 아직 삭제되지 않았으며, 자동으로 계속 시도합니다."
   }
 }

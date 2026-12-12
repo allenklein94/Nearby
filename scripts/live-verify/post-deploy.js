@@ -667,6 +667,12 @@ const STEPS = {
       'read-only AFTER: that count = 0; private.account_seen_markers has no anon/authenticated grant; get/save_my_seen_markers executable by authenticated only',
       'phone (build 90): sign out of A, sign in as B on the same phone: no A notification arrives, A\'s plans/location/drafts absent; sign back in as A: no Completed or match celebration replays',
       'rollback: scripts/rollback/20270464 (the markers are lost; a phone can again stay registered to several accounts)'] },
+  20270465: { journeys: ['providerDeletionRetries'],
+    manual: ['order: after 20270464; deploy delete-account from the same commit right after (before it, failures are logged only)',
+      'read-only AFTER: private.provider_deletion_pending has no anon/authenticated grant; note_provider_deletion + provider_deletions_due executable by service_role only; cron check-provider-deletions listed in monitored_moderation_jobs',
+      'staging (needs REVENUECAT_SECRET_API_KEY on staging: owner decision): delete a test account with a wrong key set = response providerDeletion "pending" + one row; restore the key, run the hourly job = row gone',
+      'phone (build 90): with an active test subscription, Delete Account shows the "doesn\'t cancel it" line + Manage subscription; without one, no line',
+      'rollback: scripts/rollback/20270465 (list pending retries first: they must then be deleted by hand in RevenueCat)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };

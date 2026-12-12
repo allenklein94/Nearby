@@ -55,7 +55,7 @@ async function removeDueFiles(admin: any, userId: string | null): Promise<number
 // ID verification files aren't here: deleting the profile queues them for the hourly id-document-retention job (20270400).
 // Deploy this version only AFTER 20270400 is live (before it, nothing would delete those files).
 // deno-lint-ignore no-explicit-any
-async function deleteEverything(admin: any, userId: string): Promise<number> {
+async function deleteEverything(admin: any, userId: string): Promise<{ filesRemoved: number; providers: ProviderOutcome }> {
   await preserveHeldEvidence(admin, userId);
 
   const { error: profileError } = await admin.from('profiles').delete().eq('id', userId);
@@ -64,25 +64,46 @@ async function deleteEverything(admin: any, userId: string): Promise<number> {
   const { error: authDeleteError } = await admin.auth.admin.deleteUser(userId);
   if (authDeleteError) throw await failed(admin, userId, 'auth', authDeleteError.message);
 
-  await deleteAtProviders(userId);
-  return await removeDueFiles(admin, userId);
+  const providers = await deleteAtProviders(admin, userId);
+  return { filesRemoved: await removeDueFiles(admin, userId), providers };
 }
 
 // Outside services that hold the account id (Round 6 R6-5, 2026-12-12). RevenueCat (in-app subscriptions) is configured with the
 // Nearby account id as its customer id, so the customer record is deleted there too. Never blocks the deletion: Nearby's own
-// data is already gone; a failure is logged (no personal data in the line) for a manual retry from the RevenueCat dashboard.
-// Not configured (no REVENUECAT_SECRET_API_KEY) = skipped. Purchase records Apple keeps are Apple's, outside this.
-async function deleteAtProviders(userId: string): Promise<void> {
+// data is already gone. A failure is never reported as done (20270465): it is recorded (id + status only), retried by the
+// hourly job, an admin alert opens after 48 hours, and the app is told 'pending'. 200 or 404 (already gone) = done.
+// Not configured (no REVENUECAT_SECRET_API_KEY) = 'not_configured'. Deleting the customer never cancels an Apple or Google
+// subscription (RevenueCat docs); the app tells the person to cancel in the store first. Apple's own purchase records are Apple's.
+type ProviderOutcome = 'done' | 'pending' | 'not_configured';
+async function deleteAtProviders(admin: any, userId: string): Promise<ProviderOutcome> {
   const key = Deno.env.get('REVENUECAT_SECRET_API_KEY');
-  if (!key) { console.log('provider deletion: RevenueCat not configured, skipped'); return; }
+  if (!key) { console.log('provider deletion: RevenueCat not configured, skipped'); return 'not_configured'; }
+  let status: number | null = null;
   try {
     const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, {
       method: 'DELETE', headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok && res.status !== 404) console.error('provider deletion: RevenueCat answered', res.status, '(retry by hand)');
+    status = res.status;
   } catch (e) {
-    console.error('provider deletion: RevenueCat unreachable (retry by hand):', String(e).slice(0, 120));
+    console.error('provider deletion: RevenueCat unreachable (will retry):', String(e).slice(0, 120));
   }
+  const ok = status !== null && (status === 404 || (status >= 200 && status < 300));
+  if (!ok && status !== null) console.error('provider deletion: RevenueCat answered', status, '(will retry)');
+  const { error } = await admin.rpc('note_provider_deletion', { p_user: userId, p_provider: 'revenuecat', p_ok: ok, p_status: status });
+  if (error && error.code !== 'PGRST202') console.error('provider deletion record failed:', error.message);
+  // before 20270465 is live there is no record: a failure is still reported as pending, never as done
+  return ok ? 'done' : 'pending';
+}
+
+// The hourly job: every recorded failure older than 50 minutes is tried again (at most 50 a run).
+async function retryProviderDeletions(admin: any): Promise<number> {
+  const { data, error } = await admin.rpc('provider_deletions_due');
+  if (error) { if (error.code !== 'PGRST202') console.error('provider retries read failed:', error.message); return 0; }
+  let done = 0;
+  for (const row of (data ?? []) as { user_id: string; provider: string }[]) {
+    if (row.provider === 'revenuecat' && (await deleteAtProviders(admin, row.user_id)) === 'done') done += 1;
+  }
+  return done;
 }
 
 // The claims of a token getUser() has already verified (session_id + aal; 20270375 decides with them).
@@ -137,7 +158,8 @@ serve(async (req) => {
       }
       // files still waiting: a removal that failed earlier, or a held file whose retention has passed
       const filesRemoved = await removeDueFiles(admin, null);
-      return json({ ok: true, deleted: done, filesRemoved });
+      const providerRetriesDone = await retryProviderDeletions(admin);
+      return json({ ok: true, deleted: done, filesRemoved, providerRetriesDone });
     }
 
     const supabaseAuth = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -165,8 +187,9 @@ serve(async (req) => {
       return json({ ok: true, scheduled: true, purge_at: decision.purge_at });
     }
 
-    const filesRemoved = await deleteEverything(admin, userId);
-    return new Response(JSON.stringify({ ok: true, filesRemoved }), {
+    const { filesRemoved, providers } = await deleteEverything(admin, userId);
+    // providerDeletion: 'done' | 'pending' (recorded, retried, the app says so) | 'not_configured'
+    return new Response(JSON.stringify({ ok: true, filesRemoved, providerDeletion: providers }), {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
