@@ -653,6 +653,10 @@ const STEPS = {
     manual: ['order: after 20270460; THEN deploy export-data from the same commit (before 20270461 the new export-data answers 500)',
       'staging first: node scripts/replay/export-data-staging-api.js (signed-in test account; real download inspected: every section, own files with working links, no other person\'s data, no secrets; another account\'s token gets only its own; no token = 401)',
       'rollback: redeploy export-data from 20270457\'s commit, then scripts/rollback/20270461'] },
+  20270462: { journeys: ['deletedAccountRecord', 'personalDataExport'],
+    manual: ['order: after 20270461', 'read-only: trigger zz_record_deleted_account on auth.users; cron purge-deleted-account-records scheduled; private.deleted_accounts has no anon/authenticated grant',
+      'staging: delete a labelled test account through delete-account -> its id is in private.deleted_accounts (only id + time)',
+      'rollback: scripts/rollback/20270462 (the record is lost)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };
