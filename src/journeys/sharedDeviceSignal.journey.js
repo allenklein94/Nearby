@@ -184,10 +184,11 @@ d('journey: shared device notification token (20270376)', () => {
       'z_kept', exists (select 1 from private.suspended_device_keys where former_account_id = v_z))`)}
 
   -- ===== activation backfill: the tokens already registered =====
-  delete from private.device_sightings where user_id = v_o;
+  -- v_d registered token 8 last, so v_d holds it (20270464: a phone's token belongs to one account; earlier holders lose it)
+  delete from private.device_sightings where user_id = v_d;
   v_out := to_jsonb(private.backfill_device_sightings());
   ${rec('backfill', `jsonb_build_object('n', v_out,
-      'o', exists (select 1 from private.device_sightings where user_id = v_o and token_key = ${keyOf(8)}))`)}
+      'o', exists (select 1 from private.device_sightings where user_id = v_d and token_key = ${keyOf(8)}))`)}
   -- ===== option 3 at the owner's N = 4: households, unrelated signals, late and early corroboration =====
   update private.account_signal_settings set shared_device_min_accounts = 4;
   -- four adults on one phone: nothing

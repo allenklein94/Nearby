@@ -12,15 +12,18 @@ import { supabase } from './supabase';
 import { formDrafts } from './formDrafts';
 import { BUSINESS_WEB_LINK_KEY } from '../utils/businessWebLink';
 import { clearDashboardTab } from '../utils/webDashboardTab';
+import { prepareSignOut as defaultPrepare } from './deviceAccountData';
 
 export async function signOutOfWebsite({
   auth = supabase.auth,
   drafts = formDrafts,
   win = typeof window !== 'undefined' ? window : null,
+  prepare = (userId) => defaultPrepare({ client: supabase, userId }), // Round 6: seen markers kept, push token off
 } = {}) {
   let userId = null;
   try { userId = (await auth.getSession())?.data?.session?.user?.id || null; } catch { /* signed out already */ }
   const removedDrafts = userId ? await drafts.clearUser(userId) : 0;
+  if (userId) { try { await prepare(userId); } catch { /* never blocks signing out */ } }
   try { win?.sessionStorage?.removeItem(BUSINESS_WEB_LINK_KEY); } catch { /* private mode */ }
   clearDashboardTab(win); // F2: the next person to sign in on this browser starts on Home
   let serverConfirmed = true;

@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { deleteAccount, getDeletionPlanImpact } from '../services/account';
+import { prepareSignOut } from '../services/deviceAccountData';
 import { deletionPlanNotice } from '../utils/accountDeletionPlanNotice';
 import { requestDataExport } from '../services/dataExport';
 import { clearNotificationArea } from '../services/notificationArea';
@@ -531,6 +532,10 @@ export default function SettingsScreen({ navigation, route }) {
     // feedback instead; the actual sign-out mechanism is unchanged.
     setSigningOut(true);
     try {
+      // Round 6: this account's "already shown" markers to the server + this phone's push token off the account, then the
+      // SIGNED_OUT listener (AuthContext) clears everything account-specific from the phone.
+      const { data } = await supabase.auth.getSession();
+      await prepareSignOut({ client: supabase, userId: data?.session?.user?.id });
       await supabase.auth.signOut();
     } finally {
       setSigningOut(false);

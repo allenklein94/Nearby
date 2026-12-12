@@ -1,7 +1,13 @@
 // R6-5a (Round 6, 2026-12-12): after an account is DELETED, nothing Nearby stored on the phone for that person stays behind
 // (last known location, calendar choices, onboarding answers, drafts, saved searches, seen markers, hidden chats, ...).
 // Only device settings that describe the phone, never the person, are kept (an allowlist: a new key is cleared unless it is
-// added here on purpose). Ordinary sign-out is unchanged (drafts + saved searches only). Storage is injectable for tests.
+// added here on purpose). Storage is injectable for tests.
+// Ordinary sign-out (owner, 2026-12-12, Round 6): the same clearing runs at every sign-out, so the next person on this phone
+// sees nothing of the previous account (location, calendar choices, drafts, onboarding answers, hidden chats, pending links,
+// cached choices). Device settings stay. The once-only "already shown" markers (Completed, a match celebration, a progress
+// glow, ...) are kept by ACCOUNT: saved to the server before signing out (20270464, save_my_seen_markers) and restored at
+// that account's next sign-in, so nothing replays. If the save can't reach the server (offline, an older server), they are
+// parked under that account's id (ids only, never content) and uploaded at its next sign-in.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const DEVICE_SETTING_KEYS = Object.freeze([
@@ -27,6 +33,133 @@ export async function clearDeviceDataAfterDeletion(storage = AsyncStorage) {
     const remove = keys.filter((k) => !isDeviceSettingKey(k));
     if (remove.length) await storage.multiRemove(remove);
     return remove.length;
+  } catch {
+    return 0;
+  }
+}
+
+// ---- "already shown" markers, kept per account (20270464) ----
+export const SEEN_MARKER_KEYS = Object.freeze([
+  'nearby.friendsPlanningSeen.v1', 'nearby.noticedActivitySeen.v1', 'nearby.completionMomentPlayed.v1',
+  'nearby.plansThisMonthSeen.v1', 'home_weather_shift_seen',
+]);
+export const SEEN_MARKER_PREFIXES = Object.freeze([
+  'nearby-seen-match-ids-', 'nearby-confidence-mode-dismissed-', 'visit_confirmed_shown:', 'biz_offer_progress_shown:',
+  'biz_opportunity_arrived:', 'business_dashboard_welcome_seen_', 'business_category_suggestion_dismissed_',
+  'dining_prompt_dismissed_',
+]);
+export const PENDING_MARKERS_PREFIX = 'nearby.pendingSeenMarkers:';
+const SERVER_KEY = /^[A-Za-z0-9._:-]{1,160}$/; // the server's own check (save_my_seen_markers)
+
+export function isSeenMarkerKey(key) {
+  return SEEN_MARKER_KEYS.includes(key) || SEEN_MARKER_PREFIXES.some((p) => key.startsWith(p));
+}
+
+async function collectSeenMarkers(storage) {
+  const keys = ((await storage.getAllKeys()) || []).filter((k) => isSeenMarkerKey(k) && SERVER_KEY.test(k));
+  if (!keys.length) return {};
+  const pairs = await storage.multiGet(keys);
+  const out = {};
+  for (const [k, v] of pairs || []) if (typeof v === 'string') out[k] = v;
+  return out;
+}
+
+const parse = (v) => { try { return JSON.parse(v); } catch { return undefined; } };
+const union = (a, b) => [...a, ...b.filter((x) => !a.some((y) => JSON.stringify(y) === JSON.stringify(x)))];
+// Two stored values of one marker: lists are joined (nothing shown before is forgotten), objects joined field by field
+// (their lists joined), anything else = the phone's own value.
+export function mergeMarkerValue(local, remote) {
+  if (local == null) return remote;
+  if (remote == null) return local;
+  const a = parse(local);
+  const b = parse(remote);
+  if (Array.isArray(a) && Array.isArray(b)) return JSON.stringify(union(a, b));
+  if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+    const m = { ...b, ...a };
+    for (const k of Object.keys(m)) if (Array.isArray(a[k]) && Array.isArray(b[k])) m[k] = union(a[k], b[k]);
+    return JSON.stringify(m);
+  }
+  return local;
+}
+export function mergeMarkers(local = {}, remote = {}) {
+  const out = { ...remote };
+  for (const [k, v] of Object.entries(local)) out[k] = mergeMarkerValue(v, remote[k]);
+  return out;
+}
+
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+let savedFor = null; // the account whose markers reached the server in prepareSignOut
+const deletedAccounts = new Set(); // deleted here: nothing of theirs is parked
+
+// Account deletion calls this before signing out, so the SIGNED_OUT clearing never parks the deleted account's markers.
+export function markAccountDeleted(userId) {
+  if (userId) deletedAccounts.add(userId);
+}
+
+// Before signing out, while still signed in: the markers to the server, and this phone's push token off the account (so the
+// phone stops getting that account's notifications; 20270464 also moves the token when the next account registers it).
+// Never throws and never blocks sign-out for long.
+export async function prepareSignOut({ client, userId, storage = AsyncStorage, timeoutMs = 4000 } = {}) {
+  if (!client || !userId) return { markersSaved: false };
+  let markersSaved = false;
+  try {
+    const markers = await collectSeenMarkers(storage);
+    const { error } = await withTimeout(client.rpc('save_my_seen_markers', { p_markers: markers }), timeoutMs);
+    markersSaved = !error;
+  } catch { /* offline: parked at SIGNED_OUT */ }
+  savedFor = markersSaved ? userId : null;
+  try {
+    await withTimeout(client.from('profiles').update({ expo_push_token: null }).eq('id', userId), timeoutMs);
+  } catch { /* the next account's registration removes it (20270464) */ }
+  return { markersSaved };
+}
+
+// At SIGNED_OUT (every path: Settings, the website, an expired session). Never throws.
+export async function clearDeviceDataAfterSignOut(previousUserId, storage = AsyncStorage) {
+  try {
+    if (previousUserId && deletedAccounts.has(previousUserId)) {
+      await storage.removeItem(PENDING_MARKERS_PREFIX + previousUserId);
+    } else if (previousUserId && savedFor !== previousUserId) {
+      const markers = await collectSeenMarkers(storage);
+      if (Object.keys(markers).length) {
+        const key = PENDING_MARKERS_PREFIX + previousUserId;
+        const parked = parse(await storage.getItem(key)) || {};
+        await storage.setItem(key, JSON.stringify(mergeMarkers(markers, parked)));
+      }
+    }
+    savedFor = null;
+    const keys = (await storage.getAllKeys()) || [];
+    const remove = keys.filter((k) => !isDeviceSettingKey(k) && !k.startsWith(PENDING_MARKERS_PREFIX));
+    if (remove.length) await storage.multiRemove(remove);
+    return remove.length;
+  } catch {
+    return 0;
+  }
+}
+
+// At sign-in, before the signed-in screens read their markers: the account's markers from the server (+ any parked on this
+// phone) back into storage; parked ones are uploaded and then removed. A failure = the phone starts without markers.
+export async function restoreSeenMarkers({ client, userId, storage = AsyncStorage, timeoutMs = 3000 } = {}) {
+  if (!client || !userId) return 0;
+  try {
+    const pendingKey = PENDING_MARKERS_PREFIX + userId;
+    const parked = parse(await storage.getItem(pendingKey)) || {};
+    let remote = {};
+    try {
+      const { data, error } = await withTimeout(client.rpc('get_my_seen_markers'), timeoutMs);
+      if (!error && data && typeof data === 'object') remote = data;
+    } catch { /* offline: parked + phone markers only */ }
+    const local = await collectSeenMarkers(storage);
+    const merged = mergeMarkers(mergeMarkers(local, parked), remote);
+    const pairs = Object.entries(merged).filter(([k, v]) => isSeenMarkerKey(k) && typeof v === 'string');
+    if (pairs.length) await storage.multiSet(pairs);
+    if (Object.keys(parked).length) {
+      try {
+        const { error } = await withTimeout(client.rpc('save_my_seen_markers', { p_markers: merged }), timeoutMs);
+        if (!error) await storage.removeItem(pendingKey);
+      } catch { /* stays parked for the next sign-in */ }
+    }
+    return pairs.length;
   } catch {
     return 0;
   }

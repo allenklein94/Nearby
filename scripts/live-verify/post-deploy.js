@@ -662,6 +662,11 @@ const STEPS = {
       'signed-in API as a NON-Dating test account: dating_candidates_visible_to_me + browse_dating_candidates = 0 rows; people_visible_to_me of a Dating test person = relationship_intention, connection_goal "Date", gender_identity, interested_in_genders all null',
       'phone (build 90): Profile shows "Show on my profile" under Diet, "Show on my Dating profile" under Cultural Values and under I\'m interested in dating; Dating Browse + Crossed Paths still show mutual matches',
       'rollback: scripts/rollback/20270463 (diet + cultural values back into basics; the new switches lost)'] },
+  20270464: { journeys: ['accountDeviceHandoff', 'sharedDeviceSignal', 'pushTokenPrivacy', 'personalDataExport'],
+    manual: ['order: after 20270463; publish its Privacy Policy sentence first (release-gate privacy)', 'read-only BEFORE: select count(*) from (select expo_push_token from private.push_tokens group by 1 having count(*) > 1) x (= phones registered to several accounts; the migration keeps only the latest account each)',
+      'read-only AFTER: that count = 0; private.account_seen_markers has no anon/authenticated grant; get/save_my_seen_markers executable by authenticated only',
+      'phone (build 90): sign out of A, sign in as B on the same phone: no A notification arrives, A\'s plans/location/drafts absent; sign back in as A: no Completed or match celebration replays',
+      'rollback: scripts/rollback/20270464 (the markers are lost; a phone can again stay registered to several accounts)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };

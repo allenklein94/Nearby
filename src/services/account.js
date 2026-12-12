@@ -1,6 +1,6 @@
 import { supabase, functionUrl } from './supabase';
 import { functionFetch } from './functionFetch';
-import { clearDeviceDataAfterDeletion } from './deviceAccountData';
+import { clearDeviceDataAfterDeletion, markAccountDeleted } from './deviceAccountData';
 
 // Calls the delete-account Edge Function, which permanently removes the
 // user's profile, uploaded photo, and all associated app data (cascaded
@@ -32,6 +32,7 @@ export async function deleteAccount() {
 
   // 20270375 D2: a deletion from a recently signed-in device may be scheduled (its sessions are already ended server-side);
   // the caller tells the person the date. Signing out locally either way.
+  markAccountDeleted(sessionData?.session?.user?.id); // the sign-out clearing parks nothing of a deleted account
   await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   // R6-5a: nothing of the deleted account stays on the phone (device settings like language and theme kept).
   await clearDeviceDataAfterDeletion();
