@@ -649,6 +649,10 @@ const STEPS = {
     manual: ['order: right after 20270459 (or together with 20270458)', 'read-only BEFORE: select private.preview_event_log_purge() (= what the first run deletes; prod 2026-12-12: 0 / 0 / 0 of 1 event)',
       'AFTER the next 04:29 UTC run: select deleted from private.retention_job_runs order by id desc limit 1 = the BEFORE preview; preview now 0',
       'rollback: scripts/rollback/20270460 (run log dropped; 0458 purge body restored)'] },
+  20270461: { journeys: ['personalDataExportPaged', 'personalDataExport'],
+    manual: ['order: after 20270460; THEN deploy export-data from the same commit (before 20270461 the new export-data answers 500)',
+      'staging first: node scripts/replay/export-data-staging-api.js (signed-in test account; real download inspected: every section, own files with working links, no other person\'s data, no secrets; another account\'s token gets only its own; no token = 401)',
+      'rollback: redeploy export-data from 20270457\'s commit, then scripts/rollback/20270461'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };
