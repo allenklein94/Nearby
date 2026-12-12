@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Nearby utilise votre position pour découvrir des personnes, des lieux et des activités à proximité, calculer des distances et définir des points de rendez-vous. Votre position exacte n'est pas partagée automatiquement avec les autres utilisateurs.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby utilise votre position en arrière-plan pour les fonctionnalités que vous avez activées, comme Chemins Croisés et le partage de position en direct, même lorsque vous n'utilisez pas l'app. Lorsque vous choisissez de partager votre position en direct, les personnes que vous avez sélectionnées peuvent la voir.",
+    "NSLocationAlwaysUsageDescription": "Nearby utilise votre position en arrière-plan pour les fonctionnalités que vous avez activées, comme Chemins Croisés et le partage de position en direct, même lorsque vous n'utilisez pas l'app. Lorsque vous choisissez de partager votre position en direct, les personnes que vous avez sélectionnées peuvent la voir.",
+    "NSCameraUsageDescription": "Nearby utilise votre appareil photo pour prendre des photos et des vidéos pour votre profil, vos stories, votre entreprise et la vérification d'identité.",
+    "NSPhotoLibraryUsageDescription": "Nearby accède à votre photothèque lorsque vous choisissez des photos ou des vidéos à partager dans votre profil, vos discussions, vos stories, vos rencontres, les souvenirs de rencontres ou votre entreprise.",
+    "NSMicrophoneUsageDescription": "Nearby utilise votre micro lorsque vous enregistrez des messages vocaux, une présentation vocale ou une vidéo.",
+    "NSContactsUsageDescription": "Nearby peut consulter vos contacts pour voir si certains de vos amis utilisent déjà l'app, afin que vous puissiez vous connecter avec eux. Nous n'enregistrons jamais vos contacts ; nous comparons uniquement les numéros de téléphone de manière sécurisée.",
+    "NSCalendarsUsageDescription": "Nearby consulte les événements des calendriers que vous choisissez de partager pour suggérer des occasions et des projets, et vous permet de vérifier et d'enregistrer des activités prévues dans votre calendrier. Vous décidez quels événements sont enregistrés.",
+    "NSCalendarsFullAccessUsageDescription": "Nearby consulte les événements des calendriers que vous choisissez de partager pour suggérer des occasions et des projets, et vous permet de vérifier et d'enregistrer des activités prévues dans votre calendrier. Vous décidez quels événements sont enregistrés."
+  }
+}

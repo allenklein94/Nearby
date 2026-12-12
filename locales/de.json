@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Nearby nutzt deinen Standort, um Menschen, Orte und Aktivitäten in deiner Nähe zu finden, Entfernungen zu berechnen und Treffpunkte festzulegen. Dein genauer Standort wird nicht automatisch mit anderen Nutzern geteilt.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby nutzt deinen Standort im Hintergrund für Funktionen, die du aktiviert hast, wie Gekreuzte Wege und das Teilen deines Live-Standorts, auch wenn du die App gerade nicht verwendest. Wenn du deinen Live-Standort teilst, können die von dir ausgewählten Personen ihn sehen.",
+    "NSLocationAlwaysUsageDescription": "Nearby nutzt deinen Standort im Hintergrund für Funktionen, die du aktiviert hast, wie Gekreuzte Wege und das Teilen deines Live-Standorts, auch wenn du die App gerade nicht verwendest. Wenn du deinen Live-Standort teilst, können die von dir ausgewählten Personen ihn sehen.",
+    "NSCameraUsageDescription": "Nearby nutzt deine Kamera, um Fotos und Videos für dein Profil, deine Storys, dein Unternehmen und die Identitätsprüfung aufzunehmen.",
+    "NSPhotoLibraryUsageDescription": "Nearby greift auf deine Fotomediathek zu, wenn du Fotos oder Videos auswählst, um sie in deinem Profil, in Chats, Storys, Treffen, Erinnerungen an Treffen oder für dein Unternehmen zu teilen.",
+    "NSMicrophoneUsageDescription": "Nearby nutzt dein Mikrofon, wenn du Sprachnachrichten, eine Sprachvorstellung oder ein Video aufnimmst.",
+    "NSContactsUsageDescription": "Nearby kann deine Kontakte prüfen, um zu sehen, ob Freunde von dir die App bereits nutzen, damit du dich mit ihnen verbinden kannst. Wir speichern deine Kontakte nie, sondern gleichen nur Telefonnummern sicher ab.",
+    "NSCalendarsUsageDescription": "Nearby sieht sich Termine in den Kalendern an, die du freigibst, um Anlässe und Pläne vorzuschlagen, und lässt dich geplante Aktivitäten prüfen und in deinem Kalender speichern. Du entscheidest, welche Termine gespeichert werden.",
+    "NSCalendarsFullAccessUsageDescription": "Nearby sieht sich Termine in den Kalendern an, die du freigibst, um Anlässe und Pläne vorzuschlagen, und lässt dich geplante Aktivitäten prüfen und in deinem Kalender speichern. Du entscheidest, welche Termine gespeichert werden."
+  }
+}

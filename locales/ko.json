@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Nearby는 위치 정보를 사용해 주변의 사람, 장소, 활동을 찾고 거리를 계산하며 만날 장소를 정합니다. 정확한 위치는 다른 사용자에게 자동으로 공유되지 않습니다.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby는 앱을 사용하지 않을 때에도 '스쳐 지나간 인연'이나 실시간 위치 공유처럼 사용자가 켠 기능을 위해 백그라운드에서 위치 정보를 사용합니다. 실시간 위치를 공유하기로 선택하면 선택한 사람들이 위치를 볼 수 있습니다.",
+    "NSLocationAlwaysUsageDescription": "Nearby는 앱을 사용하지 않을 때에도 '스쳐 지나간 인연'이나 실시간 위치 공유처럼 사용자가 켠 기능을 위해 백그라운드에서 위치 정보를 사용합니다. 실시간 위치를 공유하기로 선택하면 선택한 사람들이 위치를 볼 수 있습니다.",
+    "NSCameraUsageDescription": "Nearby는 프로필, 스토리, 비즈니스 및 신원 확인에 사용할 사진과 동영상을 촬영하기 위해 카메라를 사용합니다.",
+    "NSPhotoLibraryUsageDescription": "프로필, 채팅, 스토리, 모임, 모임 추억 또는 비즈니스에 공유할 사진이나 동영상을 선택하면 Nearby가 사진 보관함에 접근합니다.",
+    "NSMicrophoneUsageDescription": "음성 메시지, 음성 소개 또는 동영상을 녹음할 때 Nearby가 마이크를 사용합니다.",
+    "NSContactsUsageDescription": "Nearby는 연락처를 확인해 이미 앱을 사용 중인 친구가 있는지 찾아 연결할 수 있도록 돕습니다. 연락처는 절대 저장하지 않으며 전화번호만 안전하게 비교합니다.",
+    "NSCalendarsUsageDescription": "Nearby는 공유하기로 선택한 캘린더의 일정을 확인해 기념일과 계획을 제안하고, 계획한 활동을 검토해 캘린더에 저장할 수 있게 합니다. 어떤 일정을 저장할지는 사용자가 결정합니다.",
+    "NSCalendarsFullAccessUsageDescription": "Nearby는 공유하기로 선택한 캘린더의 일정을 확인해 기념일과 계획을 제안하고, 계획한 활동을 검토해 캘린더에 저장할 수 있게 합니다. 어떤 일정을 저장할지는 사용자가 결정합니다."
+  }
+}

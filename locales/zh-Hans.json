@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Nearby 使用你的位置来发现附近的人、地点和活动，计算距离并设定见面地点。你的精确位置不会自动分享给其他用户。",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby 会在后台使用你的位置，用于你开启的功能，例如“擦肩而过”和实时位置分享，即使你没有在使用此应用。当你选择分享实时位置时，你所选择的人可以看到它。",
+    "NSLocationAlwaysUsageDescription": "Nearby 会在后台使用你的位置，用于你开启的功能，例如“擦肩而过”和实时位置分享，即使你没有在使用此应用。当你选择分享实时位置时，你所选择的人可以看到它。",
+    "NSCameraUsageDescription": "Nearby 使用你的相机为你的个人资料、动态、你的商家以及身份验证拍摄照片和视频。",
+    "NSPhotoLibraryUsageDescription": "当你选择要在个人资料、聊天、动态、聚会、聚会回忆或你的商家中分享的照片或视频时，Nearby 会访问你的照片图库。",
+    "NSMicrophoneUsageDescription": "当你录制语音消息、语音介绍或视频时，Nearby 会使用你的麦克风。",
+    "NSContactsUsageDescription": "Nearby 可以查看你的通讯录，看看是否有朋友已经在使用此应用，方便你与他们建立联系。我们从不保存你的通讯录，只会安全地比对电话号码。",
+    "NSCalendarsUsageDescription": "Nearby 会查看你选择分享的日历中的事件，以推荐场合和计划，并让你查看已计划的活动并将其保存到你的日历中。由你决定保存哪些事件。",
+    "NSCalendarsFullAccessUsageDescription": "Nearby 会查看你选择分享的日历中的事件，以推荐场合和计划，并让你查看已计划的活动并将其保存到你的日历中。由你决定保存哪些事件。"
+  }
+}

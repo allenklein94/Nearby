@@ -39,4 +39,25 @@ describe('native permission declarations', () => {
     expect(app.ios.infoPlist.NSPhotoLibraryUsageDescription).toMatch(/gathering memories/);
     expect(app.ios.infoPlist.NSMicrophoneUsageDescription).toMatch(/voice introduction/);
   });
+  // Round 6 (owner 2026-12-12): the same prompts in every app language, machine-authored, awaiting native review.
+  test('every app language has every permission text (iOS locale files, same keys as English)', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const english = ['NSLocationWhenInUseUsageDescription', 'NSLocationAlwaysAndWhenInUseUsageDescription', 'NSLocationAlwaysUsageDescription',
+      'NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription', 'NSMicrophoneUsageDescription', 'NSContactsUsageDescription',
+      'NSCalendarsUsageDescription', 'NSCalendarsFullAccessUsageDescription'].sort();
+    const langs = /SUPPORTED_LANGUAGES = \[([^\]]+)\]/.exec(fs.readFileSync(path.join(__dirname, '../context/LanguageContext.js'), 'utf8'))[1]
+      .match(/'([a-z]+)'/g).map((k) => k.slice(1, -1)).filter((l) => l !== 'en');
+    const fileFor = { zh: 'zh-Hans' };
+    expect(app.ios.infoPlist.CFBundleAllowMixedLocalizations).toBe(true);
+    for (const l of [...langs, 'fil']) {
+      const name = fileFor[l] || l;
+      expect(app.locales[name]).toBe(`./locales/${name}.json`);
+      const j = JSON.parse(fs.readFileSync(path.join(__dirname, '../../locales', `${name}.json`), 'utf8'));
+      expect(Object.keys(j)).toEqual(['ios']);
+      expect(Object.keys(j.ios).sort()).toEqual(english);
+      Object.values(j.ios).forEach((v) => { expect(v.length).toBeGreaterThan(20); expect(v).not.toMatch(/Nearby uses|Nearby can check/); });
+      expect(j.ios.NSLocationAlwaysUsageDescription).toBe(j.ios.NSLocationAlwaysAndWhenInUseUsageDescription);
+    }
+  });
 });

@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Nearby usa tu ubicación para descubrir personas, lugares y actividades cercanas, calcular distancias y fijar puntos de encuentro. Tu ubicación exacta no se comparte automáticamente con otros usuarios.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby usa tu ubicación en segundo plano para las funciones que activaste, como Caminos Cruzados y compartir tu ubicación en tiempo real, incluso cuando no estás usando la app. Cuando eliges compartir tu ubicación en tiempo real, las personas que seleccionaste pueden verla.",
+    "NSLocationAlwaysUsageDescription": "Nearby usa tu ubicación en segundo plano para las funciones que activaste, como Caminos Cruzados y compartir tu ubicación en tiempo real, incluso cuando no estás usando la app. Cuando eliges compartir tu ubicación en tiempo real, las personas que seleccionaste pueden verla.",
+    "NSCameraUsageDescription": "Nearby usa tu cámara para tomar fotos y videos para tu perfil, tus historias, tu negocio y la verificación de identidad.",
+    "NSPhotoLibraryUsageDescription": "Nearby accede a tu fototeca cuando eliges fotos o videos para compartir en tu perfil, chats, historias, encuentros, recuerdos de encuentros o tu negocio.",
+    "NSMicrophoneUsageDescription": "Nearby usa tu micrófono cuando grabas mensajes de voz, una presentación de voz o un video.",
+    "NSContactsUsageDescription": "Nearby puede revisar tus contactos para ver si alguno de tus amigos ya usa la app, para que puedas conectar con ellos. Nunca guardamos tus contactos; solo comparamos números de teléfono de forma segura.",
+    "NSCalendarsUsageDescription": "Nearby revisa los eventos de los calendarios que eliges compartir para sugerir ocasiones y planes, y te permite revisar y guardar actividades planificadas en tu calendario. Tú decides qué eventos se guardan.",
+    "NSCalendarsFullAccessUsageDescription": "Nearby revisa los eventos de los calendarios que eliges compartir para sugerir ocasiones y planes, y te permite revisar y guardar actividades planificadas en tu calendario. Tú decides qué eventos se guardan."
+  }
+}

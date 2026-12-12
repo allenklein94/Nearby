@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Ginagamit ng Nearby ang iyong lokasyon para makahanap ng mga tao, lugar at aktibidad na malapit, kalkulahin ang layo at magtakda ng mga tagpuan. Hindi awtomatikong ibinabahagi sa ibang user ang eksaktong lokasyon mo.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Ginagamit ng Nearby ang iyong lokasyon sa background para sa mga feature na in-on mo, gaya ng Nagkrus na Landas at pagbabahagi ng live na lokasyon, kahit hindi mo ginagamit ang app. Kapag pinili mong ibahagi ang live na lokasyon mo, makikita ito ng mga taong pinili mo.",
+    "NSLocationAlwaysUsageDescription": "Ginagamit ng Nearby ang iyong lokasyon sa background para sa mga feature na in-on mo, gaya ng Nagkrus na Landas at pagbabahagi ng live na lokasyon, kahit hindi mo ginagamit ang app. Kapag pinili mong ibahagi ang live na lokasyon mo, makikita ito ng mga taong pinili mo.",
+    "NSCameraUsageDescription": "Ginagamit ng Nearby ang iyong camera para kumuha ng mga larawan at video para sa iyong profile, mga story, iyong negosyo at pag-verify ng pagkakakilanlan.",
+    "NSPhotoLibraryUsageDescription": "Binubuksan ng Nearby ang iyong photo library kapag pumili ka ng mga larawan o video na ibabahagi sa iyong profile, mga chat, mga story, mga gathering, mga alaala ng gathering o sa iyong negosyo.",
+    "NSMicrophoneUsageDescription": "Ginagamit ng Nearby ang iyong mikropono kapag nagre-record ka ng mga voice message, voice introduction o video.",
+    "NSContactsUsageDescription": "Maaaring tingnan ng Nearby ang iyong mga contact para malaman kung may mga kaibigan kang gumagamit na ng app, para makakonekta ka sa kanila. Hindi namin kailanman iniimbak ang iyong mga contact; inihahambing lang namin nang ligtas ang mga numero ng telepono.",
+    "NSCalendarsUsageDescription": "Tinitingnan ng Nearby ang mga event sa mga kalendaryong pinili mong ibahagi para magmungkahi ng mga okasyon at plano, at hinahayaan kang suriin at i-save ang mga nakaplanong aktibidad sa iyong kalendaryo. Ikaw ang magpapasya kung aling mga event ang ise-save.",
+    "NSCalendarsFullAccessUsageDescription": "Tinitingnan ng Nearby ang mga event sa mga kalendaryong pinili mong ibahagi para magmungkahi ng mga okasyon at plano, at hinahayaan kang suriin at i-save ang mga nakaplanong aktibidad sa iyong kalendaryo. Ikaw ang magpapasya kung aling mga event ang ise-save."
+  }
+}

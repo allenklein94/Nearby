@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "O Nearby usa sua localização para descobrir pessoas, lugares e atividades por perto, calcular distâncias e definir pontos de encontro. Sua localização exata não é compartilhada automaticamente com outros usuários.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "O Nearby usa sua localização em segundo plano para recursos que você ativou, como Caminhos Cruzados e o compartilhamento de localização em tempo real, mesmo quando você não está usando o app. Quando você escolhe compartilhar sua localização em tempo real, as pessoas que você selecionou podem vê-la.",
+    "NSLocationAlwaysUsageDescription": "O Nearby usa sua localização em segundo plano para recursos que você ativou, como Caminhos Cruzados e o compartilhamento de localização em tempo real, mesmo quando você não está usando o app. Quando você escolhe compartilhar sua localização em tempo real, as pessoas que você selecionou podem vê-la.",
+    "NSCameraUsageDescription": "O Nearby usa sua câmera para tirar fotos e vídeos para seu perfil, seus stories, sua empresa e a verificação de identidade.",
+    "NSPhotoLibraryUsageDescription": "O Nearby acessa sua biblioteca de fotos quando você escolhe fotos ou vídeos para compartilhar no seu perfil, em chats, stories, encontros, lembranças de encontros ou na sua empresa.",
+    "NSMicrophoneUsageDescription": "O Nearby usa seu microfone quando você grava mensagens de voz, uma apresentação em áudio ou um vídeo.",
+    "NSContactsUsageDescription": "O Nearby pode verificar seus contatos para ver se algum amigo seu já usa o app, para que você possa se conectar com ele. Nunca armazenamos seus contatos; apenas comparamos números de telefone com segurança.",
+    "NSCalendarsUsageDescription": "O Nearby consulta os eventos dos calendários que você escolhe compartilhar para sugerir ocasiões e planos, e permite que você revise e salve atividades planejadas no seu calendário. Você decide quais eventos são salvos.",
+    "NSCalendarsFullAccessUsageDescription": "O Nearby consulta os eventos dos calendários que você escolhe compartilhar para sugerir ocasiões e planos, e permite que você revise e salve atividades planejadas no seu calendário. Você decide quais eventos são salvos."
+  }
+}

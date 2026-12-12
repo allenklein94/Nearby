@@ -29,7 +29,8 @@
           "location",
           "location"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "web": {
@@ -103,6 +104,19 @@
       "stripePublishableKey": "",
       "turnstileSiteKey": "0x4AAAAAAFsh5P6dQBgjPrup",
       "turnstileHost": "https://allenklein94.github.io"
+    },
+    "locales": {
+      "es": "./locales/es.json",
+      "de": "./locales/de.json",
+      "fr": "./locales/fr.json",
+      "pt": "./locales/pt.json",
+      "ht": "./locales/ht.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "vi": "./locales/vi.json",
+      "tl": "./locales/tl.json",
+      "fil": "./locales/fil.json",
+      "ru": "./locales/ru.json",
+      "ko": "./locales/ko.json"
     }
   }
 }

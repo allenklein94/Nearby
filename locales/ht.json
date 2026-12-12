@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Nearby itilize kote ou ye a pou jwenn moun, kote ak aktivite ki tou pre, kalkile distans epi fikse pwen rankont. Kote egzak ou ye a pa pataje otomatikman ak lòt itilizatè.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby itilize kote ou ye a an awyèplan pou fonksyon ou aktive, tankou Chemen Kwaze ak pataje pozisyon an dirèk, menm lè ou pa itilize app la. Lè ou chwazi pataje pozisyon ou an dirèk, moun ou chwazi yo ka wè l.",
+    "NSLocationAlwaysUsageDescription": "Nearby itilize kote ou ye a an awyèplan pou fonksyon ou aktive, tankou Chemen Kwaze ak pataje pozisyon an dirèk, menm lè ou pa itilize app la. Lè ou chwazi pataje pozisyon ou an dirèk, moun ou chwazi yo ka wè l.",
+    "NSCameraUsageDescription": "Nearby itilize kamera ou pou pran foto ak videyo pou pwofil ou, istwa ou, biznis ou ak verifikasyon idantite.",
+    "NSPhotoLibraryUsageDescription": "Nearby ap gade nan bibliyotèk foto ou lè ou chwazi foto oswa videyo pou pataje nan pwofil ou, chat, istwa, rankont, souvni rankont oswa biznis ou.",
+    "NSMicrophoneUsageDescription": "Nearby itilize mikwo ou lè ou anrejistre mesaj vokal, yon prezantasyon vokal oswa yon videyo.",
+    "NSContactsUsageDescription": "Nearby ka tcheke kontak ou yo pou wè si gen zanmi ou ki deja itilize app la, pou ou ka konekte ak yo. Nou pa janm sere kontak ou yo, nou sèlman konpare nimewo telefòn yon fason ki an sekirite.",
+    "NSCalendarsUsageDescription": "Nearby gade evènman ki nan kalandriye ou chwazi pataje yo pou sijere okazyon ak plan, epi li pèmèt ou revize ak sere aktivite ou planifye nan kalandriye ou. Se ou ki deside ki evènman ki sere.",
+    "NSCalendarsFullAccessUsageDescription": "Nearby gade evènman ki nan kalandriye ou chwazi pataje yo pou sijere okazyon ak plan, epi li pèmèt ou revize ak sere aktivite ou planifye nan kalandriye ou. Se ou ki deside ki evènman ki sere."
+  }
+}

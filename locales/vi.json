@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Nearby dùng vị trí của bạn để khám phá người, địa điểm và hoạt động ở gần, tính khoảng cách và đặt điểm hẹn. Vị trí chính xác của bạn không được tự động chia sẻ với người dùng khác.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Nearby dùng vị trí của bạn ở chế độ nền cho các tính năng bạn đã bật, như Đường Đời Giao Nhau và chia sẻ vị trí trực tiếp, kể cả khi bạn không đang dùng ứng dụng. Khi bạn chọn chia sẻ vị trí trực tiếp, những người bạn đã chọn có thể xem vị trí đó.",
+    "NSLocationAlwaysUsageDescription": "Nearby dùng vị trí của bạn ở chế độ nền cho các tính năng bạn đã bật, như Đường Đời Giao Nhau và chia sẻ vị trí trực tiếp, kể cả khi bạn không đang dùng ứng dụng. Khi bạn chọn chia sẻ vị trí trực tiếp, những người bạn đã chọn có thể xem vị trí đó.",
+    "NSCameraUsageDescription": "Nearby dùng máy ảnh của bạn để chụp ảnh và quay video cho hồ sơ, tin, doanh nghiệp của bạn và việc xác minh danh tính.",
+    "NSPhotoLibraryUsageDescription": "Nearby truy cập thư viện ảnh của bạn khi bạn chọn ảnh hoặc video để chia sẻ trong hồ sơ, cuộc trò chuyện, tin, buổi tụ họp, kỷ niệm buổi tụ họp hoặc doanh nghiệp của bạn.",
+    "NSMicrophoneUsageDescription": "Nearby dùng micrô của bạn khi bạn ghi tin nhắn thoại, lời giới thiệu bằng giọng nói hoặc video.",
+    "NSContactsUsageDescription": "Nearby có thể kiểm tra danh bạ của bạn để xem bạn bè nào đã dùng ứng dụng, để bạn có thể kết nối với họ. Chúng tôi không bao giờ lưu danh bạ của bạn, chỉ đối chiếu số điện thoại một cách an toàn.",
+    "NSCalendarsUsageDescription": "Nearby xem các sự kiện trong những lịch bạn chọn chia sẻ để gợi ý dịp và kế hoạch, đồng thời cho phép bạn xem lại và lưu các hoạt động đã lên kế hoạch vào lịch của bạn. Bạn quyết định sự kiện nào được lưu.",
+    "NSCalendarsFullAccessUsageDescription": "Nearby xem các sự kiện trong những lịch bạn chọn chia sẻ để gợi ý dịp và kế hoạch, đồng thời cho phép bạn xem lại và lưu các hoạt động đã lên kế hoạch vào lịch của bạn. Bạn quyết định sự kiện nào được lưu."
+  }
+}
