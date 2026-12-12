@@ -45,7 +45,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE } from '../constants/functionalIcons';
 import { PRIMARY_BUTTON } from '../constants/buttonStates';
 import { sharingSwitchValue } from '../utils/sharingSwitches';
-import { isSensitiveBasic, datingBasicsVisibleFrom, toggledDatingBasics } from '../constants/sensitiveBasics';
+import { datingBasicsVisibleFrom, profileBasicsVisibleFrom, datingToggleKeys, toggledDisplayKeys, PROFILE_DISPLAY_KEYS } from '../constants/sensitiveBasics';
 const MAX_VOICE_INTRO_SECONDS = 30;
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -173,6 +173,7 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
   // 20270459 (owner D1 + D2): null = the server doesn't have the column yet (switch left out)
   const [ethnicityVisible, setEthnicityVisible] = useState(null);
   const [datingBasicsVisible, setDatingBasicsVisible] = useState(null);
+  const [profileBasicsVisible, setProfileBasicsVisible] = useState(null); // 20270463: diet on the general profile
   const [birthdaySharing, setBirthdaySharing] = useState(null);
   // Phase F (CLAUDE.md, Sep 3 2026 master plan) -- height promoted out
   // of the free-text basics.height field into a real first-class column,
@@ -326,6 +327,7 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
       setOrientationVisible(sharingSwitchValue(data, 'sexual_orientation_visible'));
       setEthnicityVisible(sharingSwitchValue(data, 'ethnicity_visible'));
       setDatingBasicsVisible(datingBasicsVisibleFrom(data));
+      setProfileBasicsVisible(profileBasicsVisibleFrom(data));
       setBirthdaySharing(sharingSwitchValue(data, 'share_birthday_with_connections'));
       const heightPair = totalInchesToFeetInches(data.height_inches);
       setHeightFeet(heightPair.feet);
@@ -422,13 +424,29 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
   // Show one dating answer on my Dating profile (D2); saved at once, like the other privacy switches.
   async function toggleDatingBasic(key, show) {
     const before = datingBasicsVisible;
-    const next = toggledDatingBasics(before, key, show);
+    const next = toggledDisplayKeys(before, key, show, datingToggleKeys(profileBasicsVisible));
     setDatingBasicsVisible(next);
     const { error } = await supabase.from('profiles').update({ dating_basics_visible: next }).eq('id', userId);
     if (error) {
       setDatingBasicsVisible(before);
       presentRecoverableError(Alert, { what: 'complete that', error: error, onRetry: () => toggleDatingBasic(key, show) });
     }
+  }
+
+  // Show one private answer (diet) on my general profile (20270463); never to businesses.
+  async function toggleProfileBasic(key, show) {
+    const before = profileBasicsVisible;
+    const next = toggledDisplayKeys(before, key, show, PROFILE_DISPLAY_KEYS);
+    setProfileBasicsVisible(next);
+    const { error } = await supabase.from('profiles').update({ profile_basics_visible: next }).eq('id', userId);
+    if (error) {
+      setProfileBasicsVisible(before);
+      presentRecoverableError(Alert, { what: 'complete that', error: error, onRetry: () => toggleProfileBasic(key, show) });
+    }
+  }
+
+  function datingSwitchShown(key) {
+    return datingBasicsVisible !== null && datingToggleKeys(profileBasicsVisible).includes(key);
   }
 
   function toggleGenderIdentity(option) {
@@ -1307,6 +1325,14 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
             })}
           </View>
           <Text style={styles.helperText}>{t('ui.profile.selectAllThatApplyMatching')}</Text>
+          {datingSwitchShown('interested_in_genders') && interestedInGenders.length > 0 && (
+            <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={datingBasicsVisible.includes('interested_in_genders')} onValueChange={(v) => toggleDatingBasic('interested_in_genders', v)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={`${t('ui.profile.showOnDatingProfile')}: ${t('ui.profile.imInterestedInDating')}`}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>{t('ui.profile.showOnDatingProfile')}</Text>
+                <Text style={styles.helperText}>{t('ui.profile.datingPreferencePrivateHint')}</Text>
+              </View>
+            </ToggleRow>
+          )}
 
           <ToggleRow style={[styles.settingRow, { marginTop: spacing.md }]} value={genderHidden} onValueChange={(v) => toggleHiddenPref('gender_hidden', v, setGenderHidden)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={t('ui.profile.hideMyGenderA11y')}>
             <View style={{ flex: 1 }}>
@@ -1430,6 +1456,14 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
                 autoFocus
                 accessibilityLabel={basicsLabel(field, language)}
               />
+              {datingSwitchShown(field.key) && !!basics[field.key] && (
+                <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={datingBasicsVisible.includes(field.key)} onValueChange={(v) => toggleDatingBasic(field.key, v)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={`${t('ui.profile.showOnDatingProfile')}: ${basicsLabel(field, language)}`}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>{t('ui.profile.showOnDatingProfile')}</Text>
+                    <Text style={styles.helperText}>{t('ui.profile.datingAnswerPrivateHint')}</Text>
+                  </View>
+                </ToggleRow>
+              )}
             </AccordionField>
           ))}
         </View>
@@ -1462,7 +1496,15 @@ export default function ProfileScreen({ navigation, route, mode = 'summary' }) {
                   );
                 })}
               </View>
-              {datingBasicsVisible !== null && isSensitiveBasic(field.key) && !!basics[field.key] && (
+              {profileBasicsVisible !== null && PROFILE_DISPLAY_KEYS.includes(field.key) && !!basics[field.key] && (
+                <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={profileBasicsVisible.includes(field.key)} onValueChange={(v) => toggleProfileBasic(field.key, v)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={`${t('ui.profile.showOnMyProfile')}: ${basicsLabel(field, language)}`}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>{t('ui.profile.showOnMyProfile')}</Text>
+                    <Text style={styles.helperText}>{t('ui.profile.profileAnswerPrivateHint')}</Text>
+                  </View>
+                </ToggleRow>
+              )}
+              {datingSwitchShown(field.key) && !!basics[field.key] && (
                 <ToggleRow style={[styles.settingRow, { marginTop: spacing.sm }]} value={datingBasicsVisible.includes(field.key)} onValueChange={(v) => toggleDatingBasic(field.key, v)} trackColor={{ true: colors.primaryBorder, false: colors.border }} accessibilityLabel={`${t('ui.profile.showOnDatingProfile')}: ${basicsLabel(field, language)}`}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.label}>{t('ui.profile.showOnDatingProfile')}</Text>

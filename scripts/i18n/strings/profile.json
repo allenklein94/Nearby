@@ -155,7 +155,10 @@
     "discardChanges": "Discard changes",
     "keepEditing": "Keep editing",
     "interested": "Interested",
-    "interestedA11y": "{interested} gatherings you marked Interested"
+    "interestedA11y": "{interested} gatherings you marked Interested",
+    "showOnMyProfile": "Show on my profile",
+    "profileAnswerPrivateHint": "Off unless you turn it on. Friends and people at your gatherings would see it; businesses never do.",
+    "datingPreferencePrivateHint": "Off unless you turn it on. Matching still uses it either way; only people in Dating would see it."
   },
   "es": {
     "yourProfileIsComplete": "Tu perfil está completo al {percent}%",
@@ -313,7 +316,10 @@
     "discardChanges": "Descartar cambios",
     "keepEditing": "Seguir editando",
     "interested": "Me interesa",
-    "interestedA11y": "{interested} encuentros que marcaste como Me interesa"
+    "interestedA11y": "{interested} encuentros que marcaste como Me interesa",
+    "showOnMyProfile": "Mostrar en mi perfil",
+    "profileAnswerPrivateHint": "Desactivado a menos que lo actives. Lo verían tus amigos y la gente de tus reuniones; los negocios nunca.",
+    "datingPreferencePrivateHint": "Desactivado a menos que lo actives. Se usa para coincidir de todos modos; solo lo verían personas en Citas."
   },
   "de": {
     "yourProfileIsComplete": "Dein Profil ist zu {percent} % vollständig",
@@ -471,7 +477,10 @@
     "discardChanges": "Änderungen verwerfen",
     "keepEditing": "Weiter bearbeiten",
     "interested": "Interessiert",
-    "interestedA11y": "{interested} Treffen, die du als interessiert markiert hast"
+    "interestedA11y": "{interested} Treffen, die du als interessiert markiert hast",
+    "showOnMyProfile": "In meinem Profil zeigen",
+    "profileAnswerPrivateHint": "Aus, bis du es einschaltest. Freunde und Leute bei deinen Treffen würden es sehen, Unternehmen nie.",
+    "datingPreferencePrivateHint": "Aus, bis du es einschaltest. Für Matches wird es trotzdem genutzt; nur Leute im Dating würden es sehen."
   },
   "fr": {
     "yourProfileIsComplete": "Votre profil est complet à {percent} %",
@@ -629,7 +638,10 @@
     "discardChanges": "Abandonner les modifications",
     "keepEditing": "Continuer à modifier",
     "interested": "Intéressé",
-    "interestedA11y": "{interested} rencontres marquées Intéressé"
+    "interestedA11y": "{interested} rencontres marquées Intéressé",
+    "showOnMyProfile": "Afficher sur mon profil",
+    "profileAnswerPrivateHint": "Désactivé sauf si tu l'actives. Tes amis et les personnes de tes sorties le verraient ; les commerces jamais.",
+    "datingPreferencePrivateHint": "Désactivé sauf si tu l'actives. Il sert quand même pour les correspondances ; seules les personnes dans Rencontres le verraient."
   },
   "pt": {
     "yourProfileIsComplete": "Seu perfil está {percent}% completo",
@@ -787,7 +799,10 @@
     "discardChanges": "Descartar alterações",
     "keepEditing": "Continuar editando",
     "interested": "Interessado",
-    "interestedA11y": "{interested} encontros que você marcou como Interessado"
+    "interestedA11y": "{interested} encontros que você marcou como Interessado",
+    "showOnMyProfile": "Mostrar no meu perfil",
+    "profileAnswerPrivateHint": "Desativado a menos que você ative. Amigos e pessoas dos seus encontros veriam; empresas nunca.",
+    "datingPreferencePrivateHint": "Desativado a menos que você ative. Ainda é usado para combinar; só pessoas no Namoro veriam."
   },
   "ht": {
     "yourProfileIsComplete": "Pwofil ou fini a {percent}%",
@@ -945,7 +960,10 @@
     "discardChanges": "Abandone chanjman yo",
     "keepEditing": "Kontinye modifye",
     "interested": "Enterese",
-    "interestedA11y": "{interested} rasanbleman ou make Enterese"
+    "interestedA11y": "{interested} rasanbleman ou make Enterese",
+    "showOnMyProfile": "Montre sou pwofil mwen",
+    "profileAnswerPrivateHint": "Fèmen sof si ou limen l. Zanmi ou ak moun nan rasanbleman ou yo ta wè l; biznis yo pa janm wè l.",
+    "datingPreferencePrivateHint": "Fèmen sof si ou limen l. Yo itilize l pou matche kanmenm; se sèlman moun nan Rankont ki ta wè l."
   },
   "zh": {
     "yourProfileIsComplete": "你的资料已完成 {percent}%",
@@ -1103,7 +1121,10 @@
     "discardChanges": "放弃更改",
     "keepEditing": "继续编辑",
     "interested": "感兴趣",
-    "interestedA11y": "你标记为感兴趣的 {interested} 个聚会"
+    "interestedA11y": "你标记为感兴趣的 {interested} 个聚会",
+    "showOnMyProfile": "在我的个人资料中显示",
+    "profileAnswerPrivateHint": "默认关闭，除非你打开。朋友和你聚会中的人会看到；商家永远看不到。",
+    "datingPreferencePrivateHint": "默认关闭，除非你打开。匹配时仍会使用；只有约会中的人会看到。"
   },
   "vi": {
     "yourProfileIsComplete": "Hồ sơ của bạn đã hoàn thành {percent}%",
@@ -1261,7 +1282,10 @@
     "discardChanges": "Bỏ thay đổi",
     "keepEditing": "Tiếp tục chỉnh sửa",
     "interested": "Quan tâm",
-    "interestedA11y": "{interested} buổi gặp mặt bạn đã đánh dấu Quan tâm"
+    "interestedA11y": "{interested} buổi gặp mặt bạn đã đánh dấu Quan tâm",
+    "showOnMyProfile": "Hiển thị trên hồ sơ của tôi",
+    "profileAnswerPrivateHint": "Tắt trừ khi bạn bật. Bạn bè và người trong các buổi gặp của bạn sẽ thấy; doanh nghiệp thì không bao giờ.",
+    "datingPreferencePrivateHint": "Tắt trừ khi bạn bật. Vẫn được dùng để ghép đôi; chỉ người trong Hẹn hò mới thấy."
   },
   "tl": {
     "yourProfileIsComplete": "{percent}% kumpleto na ang profile mo",
@@ -1419,7 +1443,10 @@
     "discardChanges": "Itapon ang mga pagbabago",
     "keepEditing": "Ituloy ang pag-edit",
     "interested": "Interesado",
-    "interestedA11y": "{interested} na pagtitipon na minarkahan mong Interesado"
+    "interestedA11y": "{interested} na pagtitipon na minarkahan mong Interesado",
+    "showOnMyProfile": "Ipakita sa aking profile",
+    "profileAnswerPrivateHint": "Naka-off maliban kung i-on mo. Makikita ito ng mga kaibigan at ng mga tao sa iyong mga pagtitipon; hindi kailanman ng mga negosyo.",
+    "datingPreferencePrivateHint": "Naka-off maliban kung i-on mo. Ginagamit pa rin ito sa pagtutugma; ang mga nasa Dating lang ang makakakita."
   },
   "ru": {
     "yourProfileIsComplete": "Ваш профиль заполнен на {percent}%",
@@ -1577,7 +1604,10 @@
     "discardChanges": "Отменить изменения",
     "keepEditing": "Продолжить редактирование",
     "interested": "Интересно",
-    "interestedA11y": "{interested} встреч, отмеченных «Интересно»"
+    "interestedA11y": "{interested} встреч, отмеченных «Интересно»",
+    "showOnMyProfile": "Показывать в моём профиле",
+    "profileAnswerPrivateHint": "Выключено, пока вы не включите. Увидят друзья и люди на ваших встречах; компании — никогда.",
+    "datingPreferencePrivateHint": "Выключено, пока вы не включите. Для подбора используется в любом случае; увидят только люди в Знакомствах."
   },
   "ko": {
     "yourProfileIsComplete": "프로필이 {percent}% 완성됐어요",
@@ -1735,6 +1765,9 @@
     "discardChanges": "변경 사항 삭제",
     "keepEditing": "계속 편집",
     "interested": "관심 있음",
-    "interestedA11y": "관심 있음으로 표시한 모임 {interested}개"
+    "interestedA11y": "관심 있음으로 표시한 모임 {interested}개",
+    "showOnMyProfile": "내 프로필에 표시",
+    "profileAnswerPrivateHint": "켜기 전까지는 꺼져 있습니다. 친구와 모임 사람들이 볼 수 있으며, 업체는 절대 볼 수 없습니다.",
+    "datingPreferencePrivateHint": "켜기 전까지는 꺼져 있습니다. 매칭에는 계속 사용되며, 데이팅 중인 사람만 볼 수 있습니다."
   }
 }

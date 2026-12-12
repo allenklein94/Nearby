@@ -209,7 +209,19 @@ export async function stopBackgroundPresenceReporting() {
   }
 }
 
-function passesGenderMatch(myProfile, theirProfile) {
+// 20270463: their gender preference is private; the server sends wants_me (do their preferences include me). When it is a
+// boolean it decides that direction; my own direction still uses my preferences and the identity they show.
+export const WANTS_ME_COLUMN = 'wants_me';
+
+export function passesGenderMatch(myProfile, theirProfile) {
+  if (typeof theirProfile?.[WANTS_ME_COLUMN] === 'boolean') {
+    if (!theirProfile[WANTS_ME_COLUMN]) return false;
+    const mine = myProfile?.interested_in_genders ?? [];
+    const theirs = theirProfile?.gender_identity ?? [];
+    if ((myProfile?.gender_identity ?? []).length > 0 && mine.length > 0 && theirs.length > 0) return theirs.some((g) => mine.includes(g));
+    const showMe = myProfile?.show_me ?? 'Everyone';
+    return showMe === 'Everyone' || theirProfile?.discovery_gender === showMe;
+  }
   const myIdentity = myProfile?.gender_identity ?? [];
   const myInterestedIn = myProfile?.interested_in_genders ?? [];
   const theirIdentity = theirProfile?.gender_identity ?? [];
@@ -311,7 +323,7 @@ export async function getNearbyMatches() {
   const { data: profiles, error: profilesError } = await readWithOptionalColumns((cols) => selectPeople((columns) => supabase
     .from('dating_candidates_visible_to_me')
     .select(columns)
-    .in('id', otherUserIds), cols), `${DATING_CANDIDATE_COLUMNS}, ${FITS_ETHNICITY_COLUMN}`, [FITS_ETHNICITY_COLUMN]);
+    .in('id', otherUserIds), cols), `${DATING_CANDIDATE_COLUMNS}, ${FITS_ETHNICITY_COLUMN}, ${WANTS_ME_COLUMN}`, [FITS_ETHNICITY_COLUMN, WANTS_ME_COLUMN]);
 
   if (profilesError) {
     console.error('getNearbyMatches profiles error', profilesError);

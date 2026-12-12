@@ -40,6 +40,7 @@ test('ethnicity preference: server answer wins; older database keeps the old com
 test('Profile: Show my ethnicity + Show on my Dating profile, each only when the server has its column', () => {
   expect(PROFILE).toMatch(/ethnicityVisible !== null \?/);
   expect(PROFILE).toMatch(/update\(\{ ethnicity_visible: value, ethnicity_hidden: !value \}\)/);
-  expect(PROFILE).toMatch(/datingBasicsVisible !== null && isSensitiveBasic\(field\.key\) && !!basics\[field\.key\]/);
+  expect(PROFILE).toMatch(/datingSwitchShown\(field\.key\) && !!basics\[field\.key\]/);
+  expect(PROFILE).toMatch(/return datingBasicsVisible !== null && datingToggleKeys\(profileBasicsVisible\)\.includes\(key\)/);
   expect(PROFILE).toMatch(/update\(\{ dating_basics_visible: next \}\)/);
 });
