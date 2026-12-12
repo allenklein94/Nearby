@@ -32,6 +32,7 @@ const CLIENT_FLOOR = {
   20270409: { build: 88, why: 'Trending yes/no from the server; build 87 ranks on the raw count' },
   20270422: { build: 88, why: 'offer read receipts move; build 87 business Performance prints a literal placeholder' },
   20270430: { build: 88, why: 'visit confirmation split; build 87 shows the customer\'s own tap as "Visit confirmed"' },
+  20270459: { build: 90, why: 'ethnicity private by default; builds <= 89 filter Dating by the now-hidden value and show fewer people' },
 };
 
 // Migrations whose processing the current Privacy Policy doesn't describe (PRODUCT_AUDIT/PRIVACY_LEGAL_REVIEW_2026-11-27.md

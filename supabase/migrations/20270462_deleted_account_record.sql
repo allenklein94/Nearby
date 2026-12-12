@@ -1,3 +1,4 @@
+-- release-gate: privacy
 -- Deletions survive a backup restore (owner, 2026-12-12, Round 6 R6-7: "backup retention, encryption, access and restoration
 -- safeguards"; R6-5 deletion re-audit).
 -- Found (code reading, 20270375 + delete-account): a SCHEDULED deletion keeps private.account_deletion_requests (user id, 12
