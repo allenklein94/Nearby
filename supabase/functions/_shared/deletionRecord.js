@@ -84,6 +84,7 @@ export function storeClient(config, fetchImpl = globalThis.fetch) {
   }
   const must = async (res, what) => { if (!res.ok) throw new Error(`${what}: HTTP ${res.status}`); return res; };
   return {
+    _request: request, // signed request, for maintenance + tests only (e.g. a test removing an entry); the record never deletes
     async put(name, text) { await must(await request('PUT', RECORD_PREFIX + name, { body: text }), 'put'); },
     async exists(name) {
       const r = await request('HEAD', RECORD_PREFIX + name);

@@ -7,7 +7,8 @@
 --     graphql_public): every data API, Storage and GraphQL request is refused, whatever the app or website sends;
 --   * every sign-in account is banned (Auth refuses sign-in and token refresh), with each account's own previous ban saved.
 -- It opens only through private.restore_release(): after reapply-deletions.js recorded a reconciliation against an OUTSIDE
--- record (private.restore_note_reconciled) and every account that record matched is really gone from auth.users. Then the
+-- record that is complete up to now (the outside store or the live database; a ledger file alone is not enough, it misses
+-- deletions after it was written) (private.restore_note_reconciled) and every account that record matched is really gone from auth.users. Then the
 -- saved privileges and bans are put back exactly. An interrupted restore leaves it closed. A second "close" never
 -- overwrites the saved state (so it can't save the closed state as the "previous" one).
 
@@ -89,6 +90,11 @@ begin
   if g.reconciled_at is null then
     if p_without_record is null or p_without_record !~ '^I accept that deleted accounts may come back: .{10,}' then
       raise exception 'not reconciled with the outside deletion record: refusing to open (see reapply-deletions.js)';
+    end if;
+  elsif g.record_source !~ '(outside store|live database)' then
+    -- a ledger file covers deletions only up to the moment it was written: the gap this gate exists to close
+    if p_without_record is null or p_without_record !~ '^I accept that deleted accounts may come back: .{10,}' then
+      raise exception 'reconciled only with a ledger file, which misses deletions made after it was written: reconcile with --deletions-store (or the live database) to open';
     end if;
   end if;
   select count(*) into left_ from auth.users u where u.id = any(g.matched);
