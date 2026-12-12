@@ -41,6 +41,8 @@ docker run -d --name nearby-ptest-src --network nearby-ptest-net --log-driver no
 for i in $(seq 1 90); do [ "$(docker inspect -f '{{.State.Health.Status}}' nearby-ptest-src)" = healthy ] && break; sleep 2; done
 docker exec -i -e PGPASSWORD=postgres nearby-ptest-src psql -h localhost -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 -v c="$CANARY" <<'SQL'
 create schema if not exists private;
+create extension if not exists pg_cron;
+select cron.schedule('ptest-job', '0 3 * * *', 'select 1');
 create table public.profiles_canary (id int primary key, bio text);
 insert into public.profiles_canary select g, :'c' || ' private bio ' || g from generate_series(1, 2000) g;
 create table private.secrets_canary (id int primary key, note text);

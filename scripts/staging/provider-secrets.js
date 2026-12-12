@@ -4,6 +4,11 @@
 //   node scripts/staging/provider-secrets.js set anthropic     prompts (hidden) for ANTHROPIC_API_KEY
 //   node scripts/staging/provider-secrets.js set aws           prompts (hidden) for AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY,
 //                                                              AWS_REGION from NEARBY_STAGING_AWS_REGION (default us-east-1)
+//   node scripts/staging/provider-secrets.js set deletion-record   (20270466, owner 2026-12-12 evening) prompts for the STAGING R2
+//                                                              bucket: endpoint, bucket (must contain "staging"), access key id,
+//                                                              secret; GENERATES DELETION_RECORD_KEY and shows it ONCE in this
+//                                                              terminal for the password manager; proves the bucket works
+//                                                              (write, read, remove one test entry) before saving anything.
 // Safeguards:
 //   - the project ref comes from the gitignored .claude/staging.json and must be the staging ref below; production's ref is refused;
 //   - a value whose sha256 equals production's stored digest for the same secret is REFUSED (never reuse production credentials);
@@ -22,11 +27,16 @@ const ROOT = path.resolve(__dirname, '../..');
 const GROUPS = {
   anthropic: ['ANTHROPIC_API_KEY'],
   aws: ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'],
+  'deletion-record': ['DELETION_STORE_ENDPOINT', 'DELETION_STORE_BUCKET', 'DELETION_STORE_ACCESS_KEY_ID', 'DELETION_STORE_SECRET_ACCESS_KEY'],
 };
 const SHAPES = {
   ANTHROPIC_API_KEY: /^sk-ant-[A-Za-z0-9_-]{20,}$/,
   AWS_ACCESS_KEY_ID: /^AKIA[A-Z0-9]{16}$/,
   AWS_SECRET_ACCESS_KEY: /^[A-Za-z0-9/+]{40}$/,
+  DELETION_STORE_ENDPOINT: /^https:\/\/[0-9a-f]{32}\.r2\.cloudflarestorage\.com$/,
+  DELETION_STORE_BUCKET: /^(?=.*staging)(?!.*prod)[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/,
+  DELETION_STORE_ACCESS_KEY_ID: /^[0-9a-f]{32}$/,
+  DELETION_STORE_SECRET_ACCESS_KEY: /^[0-9a-f]{64}$/,
 };
 
 function findRepoFile(rel) {
@@ -66,13 +76,14 @@ async function main() {
   const ref = stagingRef();
   const staging = await api('GET', ref);
   if (cmd === 'status' || !cmd) {
-    for (const n of [...GROUPS.anthropic, ...GROUPS.aws, 'AWS_REGION', 'GOOGLE_WEB_RISK_API_KEY']) {
+    for (const n of [...GROUPS.anthropic, ...GROUPS.aws, 'AWS_REGION', 'GOOGLE_WEB_RISK_API_KEY', ...GROUPS['deletion-record'],
+      'DELETION_STORE_REGION', 'DELETION_RECORD_KEY']) {
       const s = staging.find((x) => x.name === n);
       console.log(`${n}: ${s ? `set (updated ${s.updated_at || 'unknown'})` : 'NOT SET'}`);
     }
     return;
   }
-  if (cmd !== 'set' || !GROUPS[group]) throw new Error('usage: status | set anthropic | set aws');
+  if (cmd !== 'set' || !GROUPS[group]) throw new Error('usage: status | set anthropic | set aws | set deletion-record');
   const prod = await api('GET', PROD_REF); // digests only: used to refuse a production credential
   const out = [];
   for (const name of GROUPS[group]) {
@@ -84,6 +95,23 @@ async function main() {
     out.push({ name, value: v });
   }
   if (group === 'aws') out.push({ name: 'AWS_REGION', value: process.env.NEARBY_STAGING_AWS_REGION || 'us-east-1' });
+  if (group === 'deletion-record') {
+    const v = Object.fromEntries(out.map((o) => [o.name, o.value]));
+    const key = crypto.randomBytes(32).toString('base64');
+    const rec = await import(path.join(ROOT, 'supabase/functions/_shared/deletionRecord.js'));
+    const config = { endpoint: v.DELETION_STORE_ENDPOINT, region: 'auto', bucket: v.DELETION_STORE_BUCKET,
+      accessKeyId: v.DELETION_STORE_ACCESS_KEY_ID, secretAccessKey: v.DELETION_STORE_SECRET_ACCESS_KEY, key };
+    const probe = await rec.writeAhead({ config, userId: crypto.randomUUID() }); // write + read back
+    await probe.undo();                                                            // remove: the bucket keeps no test entry
+    console.log('bucket check passed: wrote, read back and removed one test entry.');
+    out.push({ name: 'DELETION_STORE_REGION', value: 'auto' }, { name: 'DELETION_RECORD_KEY', value: key });
+    await api('POST', ref, out);
+    console.log(`staging: set ${out.map((o) => o.name).join(', ')} (values not shown).`);
+    console.log('\nSTAGING deletion record key (shown once; save it in your password manager as "Nearby STAGING deletion record key";');
+    console.log('a restore after losing everything needs it; production gets its own, different key):\n');
+    console.log(`  ${key}\n`);
+    return;
+  }
   await api('POST', ref, out);
   console.log(`staging: set ${out.map((o) => o.name).join(', ')} (values not shown). Next: the outage plan.`);
 }

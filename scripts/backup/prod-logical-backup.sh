@@ -41,7 +41,8 @@ DUMP_CREATED=
 ENVF=$(mktemp "$W/.env.XXXXXX")
 on_exit() { rc=$?; rm -f "$ENVF"; OUT="$OUT" bash "$GUARD" unlock
   # a failed run removes its whole RAM folder (a killed one: memory only, gone at restart, swept otherwise)
-  if [ "$rc" != 0 ] && [ -n "$DUMP_CREATED" ]; then docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$W"; echo "removed the unverified run (memory only)"; fi
+  # KEEP_FAILED_RUN=1: local debugging only (the folder is memory either way; a restart or the sweep clears it)
+  if [ "$rc" != 0 ] && [ -n "$DUMP_CREATED" ] && [ -z "${KEEP_FAILED_RUN:-}" ]; then docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$W"; echo "removed the unverified run (memory only)"; fi
   exit $rc; }
 trap on_exit EXIT
 if [ -z "${RESTORE_ONLY:-}" ]; then   # restore-only never contacts the source, so it needs no connection (2026-11-27)
@@ -63,6 +64,7 @@ CRONQ="select format('select cron.schedule(%L, %L, %L);', jobname, schedule, com
 EXTQ="select format('create schema if not exists %I; create extension if not exists %I with schema %I;', n.nspname, e.extname, n.nspname) from pg_extension e join pg_namespace n on n.oid = e.extnamespace where e.extname in ('pg_trgm', 'btree_gist') and n.nspname not in ('public', 'private', 'auth', 'storage')"
 EXTPUBQ="select format('create extension if not exists %I with schema public;', e.extname) from pg_extension e join pg_namespace n on n.oid = e.extnamespace where n.nspname = 'public' and e.extname in ('pg_trgm', 'btree_gist')"
 PUBQ="select exists (select 1 from pg_namespace n, aclexplode(coalesce(n.nspacl, acldefault('n', n.nspowner))) a where n.nspname = 'public' and a.grantee = 0 and a.privilege_type = 'USAGE')"
+export SRC_ROLE=${SRC_ROLE:-}   # empty = connect as the URL's own user (local runs); avoids an unbound variable in the heredoc below
 B=$(basename "$DUMP" .dump); SRCSQL="$W/source-$TS.psql"
 cat > "$SRCSQL" <<PSQL
 \\set ON_ERROR_STOP 1
