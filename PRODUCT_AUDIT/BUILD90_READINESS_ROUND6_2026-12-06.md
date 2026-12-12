@@ -123,6 +123,7 @@ calls no database, network or storage (mutation fails it). No assertion elsewher
    subscription line appear.
 
 ## E. Log
+- 2026-12-12 20:47 UTC (v627): full Jest 680 suites, 9,287/9,288: the one failure = `edgeFunctionKeys` guard not naming the new staged `mirror-deletions`; named (036bc5558), guard 68/68 incl. its no-JWT-secret + shared-key checks. From-scratch replay through 0466: 590/590; ALL journeys 173/173 suites, 1,792/1,792.
 - 2026-12-12 20:4x UTC: owner paste (backup + deletion record + staging + freeze). Found G1, G2 (51/51), stale-test review already committed before a restart; added section G (store options, token steps, RevenueCat plan, freeze). deno.lock v4 rewrite from a deno check reverted. Full Jest + full journeys with 0466 re-run (v627).
 - 2026-12-12 19:30-19:45 UTC: v625 resumed after a codespace restart (Jest had died mid-run). Compat 0349 -> 0465 exit 0,
   replay 589/589, journeys 1786/1786; changed journeys rerun at a960c3d7d 33/33 (datingPrivacy incl. the match case,
