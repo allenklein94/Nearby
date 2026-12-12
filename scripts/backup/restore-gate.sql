@@ -80,22 +80,26 @@ language sql stable set search_path = '' as $$
     from private.restore_gate g), jsonb_build_object('closed', false, 'installed', false));
 $$;
 
--- p_without_record: ONLY when the outside record is truly lost; the exact sentence names the risk and is kept as the note
-create or replace function private.restore_release(p_without_record text default null) returns text
+-- Opening (owner, 2026-12-12 evening: no typed sentence opens a copy). Two ways, both only once every matched account is gone:
+--  * restore_release(): reconciled with a record complete up to now (the outside store, or the live database being replaced).
+--  * restore_release_reviewed(code, reason): ONLY when no complete record exists (the outside store itself is lost). Still
+--    needs a reconciliation with every source that does exist (the newest ledger file, or reapply-deletions.js
+--    --no-outside-record, which records that none exists), a written reason (>= 40 characters) and the owner's approval code
+--    for THIS restore: sha256 of closed_at|record_source|matched count|reason, printed by `restore-gate.js review` for the
+--    owner, never by the opener. The reason, source and code are kept as the release note.
+-- Until then the copy stays closed to the API and to sign-in; emergency recovery work happens in isolation, through a direct
+-- superuser connection only. (A superuser can always change grants by hand: this gate prevents accidental opening, it is
+-- not a defence against a deliberate operator.)
+drop function if exists private.restore_release(text);
+
+create or replace function private.restore_open_now(note text) returns text
 language plpgsql set search_path = '' as $$
 declare g record; left_ integer; p record; n_ban integer;
 begin
   select * into g from private.restore_gate where released_at is null;
   if not found then raise exception 'restore gate is not closed'; end if;
   if g.reconciled_at is null then
-    if p_without_record is null or p_without_record !~ '^I accept that deleted accounts may come back: .{10,}' then
-      raise exception 'not reconciled with the outside deletion record: refusing to open (see reapply-deletions.js)';
-    end if;
-  elsif g.record_source !~ '(outside store|live database)' then
-    -- a ledger file covers deletions only up to the moment it was written: the gap this gate exists to close
-    if p_without_record is null or p_without_record !~ '^I accept that deleted accounts may come back: .{10,}' then
-      raise exception 'reconciled only with a ledger file, which misses deletions made after it was written: reconcile with --deletions-store (or the live database) to open';
-    end if;
+    raise exception 'not reconciled with the deletion record: refusing to open (see reapply-deletions.js)';
   end if;
   select count(*) into left_ from auth.users u where u.id = any(g.matched);
   if left_ > 0 then raise exception '% account(s) matched by the deletion record still exist: run the deletion job first', left_; end if;
@@ -105,10 +109,51 @@ begin
   end loop;
   update auth.users u set banned_until = b.banned_until from private.restore_saved_bans b where b.user_id = u.id;
   get diagnostics n_ban = row_count;
-  update private.restore_gate set released_at = now(), release_note = p_without_record;
+  update private.restore_gate set released_at = now(), release_note = note;
   delete from private.restore_saved_privileges; delete from private.restore_saved_bans;
   return format('open: privileges restored, %s account(s) back to their own ban state', n_ban);
 end;
 $$;
+
+create or replace function private.restore_release() returns text
+language plpgsql set search_path = '' as $$
+declare g record;
+begin
+  select * into g from private.restore_gate where released_at is null;
+  if not found then raise exception 'restore gate is not closed'; end if;
+  if g.reconciled_at is null then
+    raise exception 'not reconciled with the deletion record: refusing to open (see reapply-deletions.js)';
+  end if;
+  if g.record_source !~ '(outside store|live database)' then
+    -- a ledger file covers deletions only up to the moment it was written: the gap this gate exists to close
+    raise exception 'reconciled only with %, which can miss deletions made after it: reconcile with --deletions-store (or the live database), or use the reviewed procedure (restore-gate.js review)', g.record_source;
+  end if;
+  return private.restore_open_now(null);
+end;
+$$;
+
+create or replace function private.restore_review_code(p_reason text) returns text
+language sql stable set search_path = '' as $$
+  select left(encode(sha256(convert_to(g.closed_at::text || '|' || coalesce(g.record_source, '') || '|' || cardinality(g.matched)::text
+    || '|' || coalesce(p_reason, ''), 'UTF8')), 'hex'), 16)
+  from private.restore_gate g where g.released_at is null;
+$$;
+
+create or replace function private.restore_release_reviewed(p_code text, p_reason text) returns text
+language plpgsql set search_path = '' as $$
+declare g record;
+begin
+  select * into g from private.restore_gate where released_at is null;
+  if not found then raise exception 'restore gate is not closed'; end if;
+  if g.reconciled_at is null then
+    raise exception 'not reconciled: reconcile with every source that exists first (newest ledger file, or --no-outside-record)';
+  end if;
+  if length(coalesce(btrim(p_reason), '')) < 40 then raise exception 'a reviewed opening needs a written reason (at least 40 characters)'; end if;
+  if p_code is null or p_code <> private.restore_review_code(p_reason) then
+    raise exception 'approval code does not match this restore and reason: ask the owner (restore-gate.js review prints what they approve)';
+  end if;
+  return private.restore_open_now(format('REVIEWED (owner code %s): source=%s; matched=%s; reason=%s', p_code, g.record_source, cardinality(g.matched), p_reason));
+end;
+$$;
 revoke all on function private.restore_close(), private.restore_note_reconciled(text, uuid[]), private.restore_status(),
-  private.restore_release(text) from public;
+  private.restore_open_now(text), private.restore_release(), private.restore_review_code(text), private.restore_release_reviewed(text, text) from public;

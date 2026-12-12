@@ -20,12 +20,12 @@ trap cleanup EXIT
 cleanup
 
 # persistent-disk scan: every file on every persistent filesystem that changed since the test started (incl. Docker's
-# storage: container layers + logs) is checked for the canary, a raw pg_dump archive (magic PGDMP) or a credential file
+# storage: container layers + logs; all the places this user, Docker or the sudo commands used here can write) is checked for the canary, a raw pg_dump archive (magic PGDMP) or a credential file
 # name. Prints offending paths (none = clean). The source stand-in keeps its data in memory with logging off.
 MARK="$T/.start"; touch "$MARK"; sleep 1
 scan() {
   local f
-  for root in / /workspaces /tmp /var/lib/docker /vscode; do sudo -n find "$root" -xdev -type f -newer "$MARK" 2>/dev/null; done \
+  for root in /home /root /var/tmp /workspaces /tmp /var/lib/docker /vscode; do sudo -n find "$root" -xdev -type f -newer "$MARK" 2>/dev/null; done \
     | grep -v -E "^(/proc|/sys|$T/src.url$|$T/[a-z0-9]+\.log$)" | sort -u > "$T/changed.list"
   while IFS= read -r f; do
     case $(basename "$f") in .env.??????|.url.??????|.tok.??????|.key.??????|.passphrase|.role) echo "credential-file:$f"; continue;; esac

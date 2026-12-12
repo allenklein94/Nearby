@@ -6,7 +6,7 @@
 // Scenarios: older backup (taken before 20270466), deletions after it, a failed send retried, reconciliation of an entry
 // lost by the store, complete loss of the live database (the restore never reads it), the store unreachable at restore,
 // an interrupted restore (closed twice), the gate refusing to open early, a backup older than the deletion tables
-// (--delete-now), the escape hatch, and minimum information in the store.
+// (--delete-now), the reviewed procedure (no typed sentence), total loss with no record, write-ahead, minimum information.
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -182,19 +182,73 @@ async function rpcFor(db) {
   g = node('scripts/backup/restore-gate.js', ['open'], g2);
   ok(g.status === 0 && present('restored2', B) === '0' && present('restored2', C) === '0' && present('restored2', K) === '3', 'old backup: opens with B and C gone, K kept');
 
-  // escape hatch: only with the exact sentence, and it is kept
+  // no typed sentence opens a copy (owner, 2026-12-12 evening); only the reviewed procedure, with the owner's code for this restore
   restore('restored3');
   const g3 = { NEARBY_RESTORED_DB_URL: urlFor('restored3') };
   node('scripts/backup/restore-gate.js', ['close'], g3);
   psql('restored3', "select private.restore_note_reconciled('ledger file', '{}')");
+  const closed3 = () => psql('restored3', "select (private.restore_status()->>'closed')") === 'true';
   g = node('scripts/backup/restore-gate.js', ['open'], g3);
-  ok(g.status === 1 && /ledger file/.test(g.stderr), 'reconciled with a ledger file only (misses later deletions): refused');
-  g = node('scripts/backup/restore-gate.js', ['open', '--without-record=please'], g3);
-  ok(g.status === 1, 'opening without a record: refused unless the exact risk sentence is given');
+  ok(g.status === 1 && /ledger file/.test(g.stderr) && closed3(), 'reconciled with a ledger file only (misses later deletions): normal open refused');
   g = node('scripts/backup/restore-gate.js', ['open', '--without-record=I accept that deleted accounts may come back: local test of the escape hatch'], g3);
-  ok(g.status === 0 && psql('restored3', 'select release_note from private.restore_gate').startsWith('I accept'), 'with the sentence: opens, and the sentence is kept as the record');
+  ok(g.status === 1 && closed3(), 'the old typed-sentence opener is gone: refused, copy stays closed');
+  let sneak = spawnSync('docker', ['exec', '-i', '-e', 'PGPASSWORD=postgres', E.DB, 'psql', '-h', 'localhost', '-U', 'supabase_admin', '-d', 'restored3',
+    '-XAt', '-c', "select private.restore_release('I accept that deleted accounts may come back: directly in SQL')"], { encoding: 'utf8' });
+  ok(sneak.status !== 0 && closed3(), 'the old sentence argument no longer exists in the database either');
+  const reason = 'Outside store bucket deleted by mistake on 2027-01-05; newest ledger export from 2027-01-04 used.';
+  g = node('scripts/backup/restore-gate.js', ['review', '--reason=too short'], g3);
+  ok(g.status === 1 && closed3(), 'review refused without a real written reason');
+  g = node('scripts/backup/restore-gate.js', ['review', `--reason=${reason}`], g3);
+  const code = (g.stdout.match(/Approval code for exactly this restore and reason: (\w+)/) || [])[1];
+  ok(g.status === 0 && /FOR THE OWNER TO DECIDE/.test(g.stdout) && /come back, with its private data/.test(g.stdout) && code && closed3(),
+    'review prints what the owner approves (source, count, risk, reason) + a code; nothing opens');
+  g = node('scripts/backup/restore-gate.js', ['open', '--reviewed', `--reason=${reason}`], { ...g3, NEARBY_RESTORE_APPROVAL: '0000000000000000' });
+  ok(g.status === 1 && closed3(), 'reviewed open with a wrong code: refused, still closed');
+  g = node('scripts/backup/restore-gate.js', ['open', '--reviewed', '--reason=Some other reason that is long enough to pass the length rule.'], { ...g3, NEARBY_RESTORE_APPROVAL: code });
+  ok(g.status === 1 && closed3(), 'reviewed open: the code is bound to its reason (another reason refused)');
+  g = node('scripts/backup/restore-gate.js', ['open', '--reviewed', `--reason=${reason}`], { ...g3, NEARBY_RESTORE_APPROVAL: code });
+  ok(g.status === 0 && !closed3() && psql('restored3', 'select release_note from private.restore_gate').startsWith(`REVIEWED (owner code ${code})`),
+    'reviewed open with the owner code: opens, and the code + source + reason are kept as the record');
 
-  for (const db of ['restored', 'restored2', 'restored3']) psql('postgres', `drop database if exists ${db}`);
+  // complete loss with NO outside source at all: --no-outside-record, then only the reviewed procedure
+  restore('restored4');
+  const g4 = { NEARBY_RESTORED_DB_URL: urlFor('restored4') };
+  rd = node('scripts/backup/reapply-deletions.js', ['--no-outside-record', '--backup-taken-at=2020-01-01T00:00:00Z'], g4);
+  const ap4 = (rd.stdout.match(/--approval=(\S+)/) || [])[1];
+  rd = node('scripts/backup/reapply-deletions.js', ['--no-outside-record', '--backup-taken-at=2020-01-01T00:00:00Z', '--apply', `--approval=${ap4}`], g4);
+  ok(rd.status === 5, '--no-outside-record refused in a copy not closed by the gate');
+  node('scripts/backup/restore-gate.js', ['close'], g4);
+  const closed4 = () => psql('restored4', "select (private.restore_status()->>'closed')") === 'true';
+  rd = node('scripts/backup/reapply-deletions.js', ['--no-outside-record', '--backup-taken-at=2020-01-01T00:00:00Z', '--apply', `--approval=${ap4}`], g4);
+  ok(rd.status === 0 && psql('restored4', "select record_source from private.restore_gate") === 'no outside record available', 'no source at all: recorded honestly as "no outside record available"');
+  g = node('scripts/backup/restore-gate.js', ['open'], g4);
+  ok(g.status === 1 && closed4(), 'no outside record: normal open refused (B and C would come back)');
+  ok(present('restored4', B) !== '0' && closed4(), 'meanwhile B is in the copy but unreachable: API closed, sign-in blocked');
+  const r4 = 'Total loss: Supabase project and outside deletion store both lost; no ledger export exists for this period.';
+  g = node('scripts/backup/restore-gate.js', ['review', `--reason=${r4}`], g4);
+  const code4 = (g.stdout.match(/Approval code for exactly this restore and reason: (\w+)/) || [])[1];
+  ok(code4 && code4 !== code && closed4(), 'each restore gets its own code (a code for another restore does not carry over)');
+  g = node('scripts/backup/restore-gate.js', ['open', '--reviewed', `--reason=${r4}`], { ...g4, NEARBY_RESTORE_APPROVAL: code });
+  ok(g.status === 1 && closed4(), 'the earlier restore\'s code is refused here');
+
+  // write-ahead (delete-account): the entry exists BEFORE anything is deleted; an unreachable store = nothing deleted
+  const cfg = { ...storeCfg, key: E.DELETION_RECORD_KEY };
+  const W1 = uuid();
+  let threw = false;
+  try { await rec.writeAhead({ config: { ...cfg, endpoint: 'http://127.0.0.1:9/s3' }, userId: W1 }); } catch { threw = true; }
+  ok(threw, 'write-ahead with the store unreachable: throws (delete-account then deletes nothing and reports the failure)');
+  const ah = await rec.writeAhead({ config: cfg, userId: W1 });
+  ok(await store.exists(await rec.entryName(keys, W1)), 'write-ahead: the entry is in the outside store before any deletion step');
+  await ah.undo();
+  ok(!(await store.exists(await rec.entryName(keys, W1))), 'deletion failed before anything was deleted: the entry is withdrawn');
+  const W2 = uuid(); await store.put(await rec.entryName(keys, W2), await rec.sealEntry(keys, new Date().toISOString()));
+  const ah2 = await rec.writeAhead({ config: cfg, userId: W2 }); await ah2.undo();
+  ok(await store.exists(await rec.entryName(keys, W2)), 'an entry that existed before (earlier deletion attempt) is never withdrawn');
+  let partial = false;
+  try { rec.storeConfigFromEnv((k) => ({ DELETION_RECORD_KEY: E.DELETION_RECORD_KEY, DELETION_STORE_BUCKET: 'x' }[k])); } catch { partial = true; }
+  ok(partial && rec.storeConfigFromEnv(() => undefined) === null, 'partly configured store: refused (never silently skipped); nothing configured: write-ahead off');
+
+  for (const db of ['restored', 'restored2', 'restored3', 'restored4']) psql('postgres', `drop database if exists ${db}`);
   execFileSync('docker', ['exec', E.DB, 'rm', '-f', '/tmp/older-backup.dump']);
   console.log(`deletion-record: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

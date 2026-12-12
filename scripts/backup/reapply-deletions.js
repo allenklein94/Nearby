@@ -8,6 +8,9 @@
 //   --deletions-store                (20270466: the outside record, kept up to date at every deletion; needs DELETION_RECORD_KEY
 //                                     + DELETION_STORE_ENDPOINT/_REGION/_BUCKET/_ACCESS_KEY_ID/_SECRET_ACCESS_KEY; matches every
 //                                     account of the restored copy, whatever the backup's date; an unreadable store = refused)
+//   --no-outside-record              (owner, 2026-12-12 evening) ONLY when none of the above exists: records honestly that no
+//                                     outside source was available. Only inside a closed copy; such a reconciliation can open
+//                                     the copy only through restore-gate.js's REVIEWED procedure (owner approval code), never the normal open.
 // Both may be given; the lists are combined with whatever the restored copy holds.
 //
 //   NEARBY_RESTORED_DB_URL=... node scripts/backup/reapply-deletions.js --backup-taken-at=<ISO> --deletions-from-url=...
@@ -60,7 +63,9 @@ async function readLedger(url) {
   }
   const c = new Client({ connectionString: url });
   await c.connect();
-  const sources = [fromUrl && 'live database', fromFile && 'ledger file', fromStore && 'outside store'].filter(Boolean);
+  const noRecord = process.argv.includes('--no-outside-record');
+  const sources = [fromUrl && 'live database', fromFile && 'ledger file', fromStore && 'outside store',
+    noRecord && 'no outside record available'].filter(Boolean);
   try {
     if (fromStore) {
       // the outside store: hash every account id of the restored copy, keep those the record holds (a failure throws)
@@ -100,6 +105,9 @@ async function readLedger(url) {
     if (!process.argv.includes('--apply')) { await c.query('rollback'); console.log(`dry run. To delete them again: --apply --approval=${approval} (add --delete-now for a backup older than the deletion queue)`); return; }
     if (arg('approval') !== approval) { await c.query('rollback'); console.error(`approval mismatch: expected ${approval}`); process.exit(3); }
     const gateInstalled = (await c.query("select to_regprocedure('private.restore_note_reconciled(text, uuid[])') is not null as g")).rows[0].g;
+    if (noRecord && !(gateInstalled && (await c.query('select (private.restore_status()->>\'closed\')::boolean as x')).rows[0].x)) {
+      await c.query('rollback'); console.error('--no-outside-record runs only in a restored copy closed by restore-gate.js close'); process.exit(5);
+    }
     if (process.argv.includes('--delete-now')) {
       // only inside a CLOSED restored copy (never the live database): the database steps delete-account takes for an
       // account (profile, then the sign-in account; owned rows go with them by cascade). Its Storage files: a Storage

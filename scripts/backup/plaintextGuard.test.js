@@ -49,14 +49,22 @@ test('a just-made file between hand-run steps is kept until the grace period end
   expect(run(d, 'sweep', { GRACE_MIN: '0' }).out).toMatch(/removed 1, kept 0/);
 });
 
-test('the backup scripts wire it: sweep + lock at start, a failed run removes its own dump / Storage copy, encryption shreds the plaintext', () => {
+test('the backup scripts wire it: every plaintext piece lives in the RAM-only folder; the archive only gets its name after the proof', () => {
   const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
   const logical = read('scripts/backup/prod-logical-backup.sh');
   expect(logical).toMatch(/bash "\$GUARD" sweep; OUT="\$OUT" bash "\$GUARD" lock \$\$/);
-  expect(logical).toMatch(/"\$rc" != 0 \] && \[ -n "\$DUMP_CREATED" \].*shred -u/);
-  expect(read('scripts/backup/prod-storage-backup.sh')).toMatch(/"\$rc" != 0 \] && \[ -d "\$DIR" \].*shred -u/);
+  expect(logical).toMatch(/RAM=\$\(OUT="\$OUT" bash "\$GUARD" ram\)/);
+  expect(logical).toMatch(/DUMP="\$W\/prod-\$TS\.dump"/);                       // the dump in memory
+  expect(logical).toMatch(/--tmpfs \/var\/lib\/postgresql\/data/);                // the restored copy in memory
+  expect(logical).toMatch(/--log-driver none/);
+  expect(logical).not.toMatch(/docker cp "\$DUMP"/);
+  expect(logical).toMatch(/"\$rc" != 0 \] && \[ -n "\$DUMP_CREATED" \].*rm -rf "\$W"/);
+  for (const f of ['prod-storage-backup.sh', 'prod-backup-via-login-role.sh']) expect(read(`scripts/backup/${f}`)).toMatch(/plaintext-guard\.sh" ram\)/);
+  expect(read('scripts/backup/prod-storage-backup.sh')).toMatch(/DIR="\$RAM\/storage-\$TS"/);
   const enc = read('scripts/backup/encrypt-backup.sh');
-  expect(enc.indexOf('shred -u -n 1 -z "$DUMP"')).toBeGreaterThan(enc.indexOf('PASS: $ENC decrypts'));
-  expect(enc).toMatch(/shred -u -n 1 -z "\$PASS"/);
+  expect(enc).toMatch(/PART="\$ENC\.partial"/);
+  expect(enc.indexOf('mv "$PART" "$ENC"')).toBeGreaterThan(enc.indexOf('FAIL: decrypted contents differ'));
+  expect(enc.indexOf('rm -rf "$W" "$SDIR"; rm -f "$PASS"')).toBeGreaterThan(enc.indexOf('PASS: $ENC decrypts'));
+  expect(read('scripts/backup/set-backup-passphrase.py')).toMatch(/'ram'\]/);
   expect(read('scripts/dev/workspace-cleanup.sh')).toMatch(/plaintext-guard\.sh" sweep/);
 });
