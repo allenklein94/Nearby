@@ -80,6 +80,13 @@ describe('organic code never touches the sponsored system', () => {
     'src/utils/reportReasons.js', 'src/utils/reportReasons.test.js', // "Report this ad"'s reason code (sponsored_content) + its parity check; no sponsored data or rendering
   ].map((p) => path.join(root, p));
   const pattern = /sponsored_|get_sponsored|record_sponsored|SponsoredCard|SponsoredSpotlight|services\/sponsored|constants\/sponsored|show_sponsored_places/;
+  // the sign-out memory reset only clears the sponsored session (no sponsored data or rendering)
+  allowed.push(path.join(root, 'src/services/accountMemory.js'));
+  it('the sign-out memory reset imports only the session reset', () => {
+    const src = fs.readFileSync(path.join(root, 'src/services/accountMemory.js'), 'utf8');
+    expect(src.match(/import \{([^}]*)\} from '\.\/sponsored'/)[1].trim()).toBe('resetSponsoredSession');
+    expect(src.match(/sponsored/gi).length).toBe(4);
+  });
   it('no other source file references it', () => {
     const offenders = walk(path.join(root, 'src')).filter((f) => !allowed.includes(f) && pattern.test(fs.readFileSync(f, 'utf8')));
     expect(offenders.map((f) => path.relative(root, f))).toEqual([]);

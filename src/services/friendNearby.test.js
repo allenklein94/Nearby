@@ -94,9 +94,11 @@ describe('guards', () => {
     const settings = read('screens/SettingsScreen.js');
     expect(settings).toMatch(/onValueChange=\{toggleFriendNearby\}/);
     expect((settings.match(/toggleFriendNearby/g) ?? []).length).toBe(2); // defined once, used only by the Switch
+    // the sign-out memory reset may import ONLY the reset (never the switch)
+    expect(read('services/accountMemory.js').match(/import \{([^}]*)\} from '\.\/friendNearby'/)[1].trim()).toBe('resetFriendNearbyState');
     // never from onboarding, friends, dating, gatherings or a permission grant
     for (const s of sources) {
-      if (!['screens/HomeScreen.js', 'screens/SettingsScreen.js', 'services/friendNearby.js', 'services/userLocation.js'].includes(s.rel)) {
+      if (!['screens/HomeScreen.js', 'screens/SettingsScreen.js', 'services/friendNearby.js', 'services/userLocation.js', 'services/accountMemory.js'].includes(s.rel)) {
         expect([s.rel, /services\/friendNearby'|friendNearby'\)/.test(s.text)]).toEqual([s.rel, false]);
       }
     }

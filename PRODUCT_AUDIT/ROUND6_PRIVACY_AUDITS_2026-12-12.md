@@ -301,14 +301,21 @@ The nine quotes above are from the UNPUBLISHED draft. "Today" = what the publish
 Publish-now candidates (true today, no deploy needed): rows 4 (backups, once adopted), 7, and row 8's subscription sentence.
 Everything else is published with its migration (deploy.js's `release-gate: privacy` refuses otherwise).
 
-## 9. D3: who can discover people who use Dating (BUILT as 20270463, owner decision 2026-12-12; tested locally, journey datingPrivacy 10/10, 9/10 fail rolled back)
-Current behaviour (code, at 0459): the Dating rows require the PERSON SHOWN to be in Dating, verified, visible, not blocked
-and discoverable; they do NOT require the VIEWER to be in Dating. The app only shows Dating to people in Dating, but an
-account that never joined Dating can call `browse_dating_candidates` through the API and receive Dating cards (photo, bio,
-age, gender identity, who they want to see, height, interests), capped by 0382's served-profile limits. The general people
-view also shows `relationship_intention`, `connection_goal`, and a Dating person's gender identity / genders they want to see
-to every viewer. Privacy implication: someone who never joined Dating can learn who is dating and whom they want to meet.
-Recommended (one migration + journey, about 0459's size): (a) Dating rows only when the viewer is in Dating too
-(`private.viewer_in_dating()`, already built); (b) in the general people view, those Dating-only fields only to Dating
-viewers or accepted friends/matches. Effects: leaving Dating hides Dating cards at once; Friends unchanged. Old builds: a
-non-Dating account's app never asks, so no visible change. **Needs the owner's yes before it is built.**
+## 9. D3: who can discover people who use Dating (owner APPROVED 2026-12-12; BUILT as 20270463, tested locally; staging + device + production: NOT yet)
+Before 0463 (code at 0459): the Dating rows required the PERSON SHOWN to be in Dating but not the VIEWER, so an account that
+never joined Dating could call `browse_dating_candidates` directly and receive Dating cards; the general people view showed
+relationship intention, connection goal, gender identity and genders wanted to every viewer.
+As built (owner's rules, all in the database, so a modified client gets the same answer):
+| Owner rule | 0463 | Journey `datingPrivacy` case |
+|---|---|---|
+| Only people in Dating discover Dating profiles | Dating rows need `private.viewer_in_dating()`; admins keep only the moderation read | "people not in Dating get no Dating rows, by any path" |
+| Joining Dating doesn't show every sensitive field | lifestyle answers + cultural values only when the person switches each on for Dating | "shown answers ..." |
+| Accepted friends get nothing extra | intention / identity / "Date" goal only when BOTH are in Dating; friendship ignored | same case ("friendship grants nothing extra") |
+| Matching preferences private unless shown | interested-in only with its own Dating switch on (default off); show_me never sent; matching via the server's yes/no `wants_me` | "a Dating viewer ...", "mutual matching still works" |
+| Leaving / pausing removes from new discovery at once | no separate pause exists: leaving = changing "What are you looking for?"; takes effect on the next read, as viewer and as person shown | "leaving Dating takes effect at once" |
+| Blocks override everything | every view filters blocks both ways | "a block hides everything, both ways" |
+| Existing matches keep chat + general profile | chat + general profile kept; Dating fields follow the rule | "an existing match keeps its chat ..." |
+| Direct API reads | profiles column grants removed for intention + goal | "direct profiles reads give nothing dating-related" |
+Accounts covered: non-Dating, Dating, left Dating, existing match, accepted friend, stranger, blocked (both ways). Rolled back,
+9 of the first 10 cases fail (run before the 11th case, the match one, was added). Needs Build 90 as the floor (builds <= 89
+read the hidden preference columns for their gender check).

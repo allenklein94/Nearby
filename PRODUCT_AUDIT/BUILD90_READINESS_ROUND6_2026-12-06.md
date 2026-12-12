@@ -62,6 +62,15 @@ Levels: BUILT -> TESTED LOCALLY -> VERIFIED ON STAGING -> VERIFIED ON A DEVICE -
 | R6-5 deletion / R6-6 ID / R6-7 backups / R6-8 providers / R6-9 policy / R6-11 legal pack | documented + the fixes above | - | - | - | - |
 
 ## E. Log
+- 2026-12-12 19:30-19:45 UTC: v625 resumed after a codespace restart (Jest had died mid-run). Compat 0349 -> 0465 exit 0,
+  replay 589/589, journeys 1786/1786; changed journeys rerun at a960c3d7d 33/33 (datingPrivacy incl. the match case,
+  accountDeviceHandoff, providerDeletionRetries, export). Jest found 7 stale tests in 5 suites, no behaviour defect:
+  4 guards flagged the new sign-out memory reset (`accountMemory.js`) -> each now allows it only while it imports just the
+  reset function; the export test's fixture predated the "complete" marker (fixed + new case: an incomplete file is refused
+  and never written; mutation caught); the Discover session test's pattern predated the sign-out block. iOS export clean.
+  Audit doc section 9 (D3) brought up to date (approved + built; friends get nothing extra); legal L8 = 35 days approved.
+  Full Jest after the fixes: 679/679 suites, 9,278/9,278 tests (19:38 UTC).
+  Staging Management token still 401 (checked 19:3x UTC).
 - 2026-12-12 19:05 UTC: final run v625 started at 1b082dc59 (compat 0349 -> 0465, replay, journeys, Jest, iOS export).
 - 2026-12-12 ~18:30-19:30 UTC: 0465 + app; export streaming; backup restore fix + proof; sign-out gaps; staging dump shredded;
   production dump found (not touched); policy reconciliation §8b; legal L13-L16. Codespace restarted ~18:40 (containers revived).

@@ -97,10 +97,12 @@ describe('host familiarity: one source, one rule', () => {
       for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
         const p = `${dir}/${f.name}`;
         if (f.isDirectory()) walk(p);
-        else if (/\.js$/.test(f.name) && !/\.test\.js$/.test(f.name) && /hostFamiliarity|familiarHosts|get_my_familiar_hosts/.test(read(p))) readers.push(p);
+        else if (/\.js$/.test(f.name) && !/\.test\.js$/.test(f.name) && p !== 'src/services/accountMemory.js' && /hostFamiliarity|familiarHosts|get_my_familiar_hosts/.test(read(p))) readers.push(p);
       }
     };
     walk('src');
+    // the sign-out memory reset clears the cache and reads nothing
+    expect(read('src/services/accountMemory.js').match(/import \{([^}]*)\} from '\.\/familiarHosts'/)[1].trim()).toBe('resetFamiliarHostsCache');
     expect(readers.sort()).toEqual([
       'src/hooks/usePersonalization.js', 'src/journeys/blockedAttendeePrivacy.journey.js', 'src/journeys/hostFamiliarity.journey.js', 'src/screens/DiscoverHubScreen.js', 'src/screens/HomeScreen.js',
       'src/services/familiarHosts.js', 'src/services/gatherings.js', 'src/services/homeDashboard.js', 'src/services/homeRecommendations.js',

@@ -224,7 +224,7 @@ describe('Discover typed-ask session persistence', () => {
     await store.save(OTHER, live);
     await store.clearAll();
     expect(storage.map.size).toBe(0);
-    expect(read('../context/AuthContext.js')).toMatch(/event === 'SIGNED_OUT'\) discoverSession\.clearAll\(\)/);
+    expect(read('../context/AuthContext.js')).toMatch(/event === 'SIGNED_OUT'\) \{?\s*discoverSession\.clearAll\(\)/);
     // the screen restores per signed-in user, never across accounts
     expect(DISCOVER).toMatch(/discoverSession\.load\(myUserId\)/);
     expect(DISCOVER).toMatch(/discoverSession\.save\(myUserId, intentSearch\)/);

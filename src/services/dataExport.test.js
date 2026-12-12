@@ -4,13 +4,21 @@ const mockDelete = jest.fn(() => Promise.resolve());
 const mockWrite = jest.fn(() => Promise.resolve());
 let mockAvailable = true;
 let mockShareFails = false;
+let mockBody = '{\n  "a": 1,\n  "complete": true\n}\n';
+const COMPLETE = mockBody;
 jest.mock('expo-file-system/legacy', () => ({ documentDirectory: 'file:///docs/', writeAsStringAsync: (...a) => mockWrite(...a), deleteAsync: (...a) => mockDelete(...a) }));
 jest.mock('expo-sharing', () => ({ isAvailableAsync: () => Promise.resolve(mockAvailable), shareAsync: () => (mockShareFails ? Promise.reject(new Error('x')) : Promise.resolve()) }));
 jest.mock('./supabase', () => ({ supabase: { auth: { getSession: () => Promise.resolve({ data: { session: { access_token: 't' } } }) } }, functionUrl: (n) => n }));
-jest.mock('./functionFetch', () => ({ functionFetch: () => Promise.resolve({ ok: true, text: () => Promise.resolve('{"a":1}') }) }));
+jest.mock('./functionFetch', () => ({ functionFetch: () => Promise.resolve({ ok: true, text: () => Promise.resolve(mockBody) }) }));
 const { requestDataExport } = require('./dataExport');
 
-beforeEach(() => { mockDelete.mockClear(); mockAvailable = true; mockShareFails = false; });
+beforeEach(() => { mockDelete.mockClear(); mockAvailable = true; mockShareFails = false; mockBody = COMPLETE; mockWrite.mockClear(); });
+
+test('a file without the complete marker is refused and never written to the phone', async () => {
+  mockBody = '{\n  "a": 1,\n';
+  await expect(requestDataExport()).rejects.toThrow('Could not generate your data export');
+  expect(mockWrite).not.toHaveBeenCalled();
+});
 
 test('deleted after a successful share', async () => {
   await requestDataExport();
