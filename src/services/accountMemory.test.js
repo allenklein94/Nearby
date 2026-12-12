@@ -40,3 +40,13 @@ test('each registered reset exists in its module source', () => {
     expect(typeof fn).toBe('function');
   }
 });
+test('the reset module reads and writes nothing: only reset imports, no database or network call (keeps the 4 guards\' exemptions safe)', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'accountMemory.js'), 'utf8');
+  const imports = [...src.matchAll(/^import (.*) from '([^']+)';$/gm)];
+  expect(src.match(/^import /gm).length).toBe(imports.length);           // no other import form
+  for (const [, what, from] of imports) {
+    expect(from).toMatch(/^\.\/\w+$/);
+    expect(what).toMatch(/^\{ reset\w+ \}$/);                             // exactly one name, a reset
+  }
+  expect(src).not.toMatch(/require\(|supabase|\.rpc\(|\.from\(|fetch\(|AsyncStorage|SecureStore|get_my_/);
+});
