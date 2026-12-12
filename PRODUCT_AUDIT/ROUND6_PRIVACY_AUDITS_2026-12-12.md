@@ -36,6 +36,8 @@ Nothing here is in production (production is at 0349). No Privacy Policy publish
 | Check | Result | Where |
 |---|---|---|
 | Large accounts | DEFECT FOUND + FIXED. 0457's one call: 25k sent messages + 20k activity rows = 10 s / 25 MB, 75k + 50k = 34 s / 72 MB; the API role's 8 s statement limit would always refuse such an account. 20270461 reads in pages: same 25 MB account = 139 pages, slowest 93 ms, 1.6 s total; 72 MB account = 204 pages, slowest 307 ms, 11 s total | `scripts/replay/export-scale-local.js` (local) |
+| Why the 8 s limit no longer applies | The limit is PER DATABASE STATEMENT. The old export was one statement (34 s for the 72 MB account). Paged, each page is its own statement: slowest 307 ms; 11 s is the total of 204 statements. Resolved, not moved, for the database | `export-scale-local.js` |
+| Edge-function memory (found 2026-12-12) | DEFECT FOUND + FIXED. The work had moved into export-data, which built the whole file in memory: 72 MB file = 308 MB peak in Deno vs Supabase's 256 MB edge limit (supabase.com/docs/guides/functions/limits, read 2026-12-12: 256 MB memory, 2 s CPU, 150 s wall on Free). Now streamed page by page: 109 MB peak, flat (a 300 MB file also 110 MB). Text byte-identical to the old output + a final `"complete": true`; a failure after the first byte aborts the stream; the app refuses any file without the marker. Remaining ceiling = 2 s CPU: ~0.74 s for 72 MB, so roughly 150-200 MB of export (far beyond realistic accounts; an async export job would be the fix if ever needed) | builder tests 11/11, Deno measurement (scratch script), journeys 13/13 |
 | Pagination | 2,000 rows a page (cap 5,000), primary-key order; `more` flag; parity with the one-call export proven section by section | journey `personalDataExportPaged` 7/7 (fails rolled back) |
 | Media | the person's own uploaded files (Storage owner = the person) listed with a 7-day signed link; ID-document images listed WITHOUT a link (deleted after review; a copy in a shared export file is the higher risk) | 0461 + `_shared/personalDataExport.js` |
 | Expired links | links stop after 7 days (stated in the file + `links_expire_at`); a new export gives fresh links; a deleted account's files are deleted, so its links stop at once | builder tests 7/7 |
@@ -180,6 +182,27 @@ Management API token (the saved one is rejected since about 2026-12-07). Do not 
 - Partial failure: a failed step records the failure and leaves the account for the next hourly run (existing,
   `account_deletion_record_failure`); files left after a failure are retried by the job.
 
+### 5b. Deletion at providers + subscriptions (2026-12-12)
+- RevenueCat docs (api-v1, Delete Customer, read 2026-12-12): a 200 means the deletion was QUEUED; "after a 200, treat a 404 as
+  confirmation". FOUND: delete-account counted 200 as done and, on failure, only logged it and told the person it succeeded.
+  Now (20270465 + delete-account): failures and unconfirmed 200s are recorded (id + provider + status), re-asked hourly until a
+  404 confirms, an admin alert after 48 h; the app says "pending" plainly, never "done". Journey 5/5 (fails rolled back).
+- Store subscriptions: RevenueCat's docs say nothing either way; deleting a RevenueCat customer can't cancel an App Store /
+  Google Play subscription (only the person can, in the store). The deletion warning now says so when an active, renewing
+  subscription is found, with "Manage subscription" (the store page). Unreadable status = no line (never a false claim).
+- Not verifiable here: a real RevenueCat deletion (needs REVENUECAT_SECRET_API_KEY on staging: owner decision) and the
+  warning with a sandbox subscription on an iPhone (Build 90).
+
+### 5c. Ordinary sign-out (20270464 + client, 2026-12-12)
+Gaps found by code reading after 0464, all FIXED in the app (tests 24/24): (1) a sign-out interrupted by a crash or closed app
+was never finished (no event at the next launch): the phone now records whose data it holds and clears anyone else's at
+launch and at every sign-in, before screens read it; (2) a scheduled date check-in reminder naming the match stayed
+scheduled: all scheduled + shown notifications cancelled, badge 0; (3) background location (Crossed Paths / live share) kept
+running: stopped; an active live share is ended while still signed in; (4) in-memory caches (learned interests, "How was
+it?", familiar hosts, nearby friend, learned trips, sponsored) survived a quick account switch: one registry reset at
+sign-out and sign-in, with a guard that fails on an unregistered cache. Kept: language, appearance, sound switch, public
+caches; once-only markers per account (server, else parked by id). NOT device-verified (Build 90).
+
 ## 6. ID documents (R6-6)
 - PRODUCTION today (read-only, 2026-12-12): **0 ID submissions, 0 files** in `id-verification`. Nothing to delete.
 - Lifecycle 20270400 (staged, own approval): approved -> images deleted 7 days after the decision; rejected -> 30 days;
@@ -201,10 +224,30 @@ Management API token (the saved one is rejected since about 2026-12-07). Do not 
   isolation and verified (row fingerprints, Storage checksums) at the time. Unencrypted copies were shredded.
 - FOUND: `backups/staging-20261130T014853Z/` holds an UNENCRYPTED staging dump (labelled test accounts only, no production
   data). Proposed: shred it (owner action O4; nothing in it is needed).
-- Proposed schedule (owner to approve; counsel L7): keep each encrypted production backup 35 days, except the latest one
+- FOUND 2026-12-12: an UNENCRYPTED PRODUCTION dump from the 2026-11-25 backup-script dry run,
+  `catchup/backup-dryrun/prod-20261125T123511Z.dump` (full data: auth.users, profiles, messages; 306 tables; mode 600) + a
+  60-byte `.env` beside it holding the temporary role's connection string (role deleted 2026-11-27). Missed by the
+  2026-11-27 cleanup. Covered by the later encrypted, restore-verified backups (2026-11-27/28). NOT removed: awaits owner approval.
+- Staging dump SHREDDED 2026-12-12 (owner approved): confirmed test-only first (5 sign-in accounts, 4 `@staging.nearby.invalid`,
+  phones in the reserved 561-555-01xx range), sha256 matched its record; the rollout it protected was verified 2026-12-02,
+  so no replacement was needed. Sweep of /workspaces, /tmp, home: no other dumps with data (rules.sql = rate-limit settings only).
+- Schedule APPROVED (owner 2026-12-12): 35 days standard. Longer (up to 12 months) only with a documented operational or legal
+  reason, a set expiry date, encryption and restricted access. Current encrypted backups expire 2027-01-01 / 2027-01-02.
+- (superseded wording) Proposed schedule (owner to approve; counsel L7): keep each encrypted production backup 35 days, except the latest one
   taken before each production deploy batch, kept until the next batch is verified, never longer than 12 months; the owner's
   downloaded copies follow the same dates. Access: only the owner (passphrase) + this workspace's file owner.
-- Restore respects deletions: **FIXED** by 20270462. Procedure (to add to the backup runbook): 1) restore into an isolated
+- Restore respects deletions: **0462 ALONE WAS NOT ENOUGH (found 2026-12-12)**. Its record lives in the same database, so
+  restoring an older backup also restores the older copy of the record, which lacks every deletion made after the backup.
+  The journey passed only because it restored accounts without restoring the record. FIXED in `reapply-deletions.js`: the
+  deletion list must come from OUTSIDE the restored database (`--deletions-from-url` = the live database being replaced,
+  and/or `--deletions-file` = a ledger exported with `--export-ledger`, ids + times only, mode 600, to encrypt); without one
+  it refuses (exit 4). Real local proof `scripts/replay/restore-deletion-local.sh` 13/13: account with private bio + activity
+  -> backup -> deleted -> old backup restored into a fresh database (account + private data back, record lacks it) -> refused
+  without an outside record -> listed with the live record or the ledger file alone -> normal deletion steps -> sign-in,
+  profile and private rows gone, dry run 0. RESIDUAL (owner decision): if the live database is wholly lost, deletions made
+  after the newest ledger export can't be known. Options: export the ledger with every backup (no cost; recommended now) and,
+  for no gap at all, append each deletion to a store outside this database (a separate service = paid/new: owner decision).
+- (earlier wording) Restore respects deletions: **FIXED** by 20270462. Procedure (to add to the backup runbook): 1) restore into an isolated
   database, never serving traffic; 2) if the backup predates 20270462 or misses rows, copy `private.deleted_accounts` rows
   newer than the backup from the current database; 3) `scripts/backup/reapply-deletions.js --backup-taken-at=...` (dry run,
   then the printed approval) queues each through the normal deletion path; 4) run the ID-document, retention and file-cleanup
@@ -238,7 +281,27 @@ Each sentence is published with the migration that makes it true (release gate),
    confirm in the consolidated review).
 The consolidated review page (2026-12-06) is the single place counsel reads; these 9 items are added to the legal package.
 
-## 9. D3: who can discover people who use Dating (explanation for the owner; nothing changed)
+
+### 8b. Reconciliation: accurate TODAY vs accurate only AFTER a deploy (owner 2026-12-12; checked against main's published
+`docs/privacy.html`, "Last updated October 23, 2026", and production at 0349)
+The nine quotes above are from the UNPUBLISHED draft. "Today" = what the published policy says vs what production does now.
+| # | Topic | Published policy today | True of production today? | Replacement sentence becomes true after |
+|---|---|---|---|---|
+| 1 | Ethnicity, religion, lifestyle answers, diet, cultural values | Lists only pronouns, gender identity, sexual orientation, interests as optional fields | INCOMPLETE: the other answers are collected and shown to signed-in viewers of a visible profile, and the policy doesn't say so | 0459 (ethnicity private; lifestyle answers Dating-only) + 0463 (diet private unless shown; cultural values Dating-only if shown) + client floor Build 90 |
+| 2 | What a message notification contains | "a device token used solely to deliver notifications about new matches and messages" | INCOMPLETE: today the notification carries the sender's name and the start of the text through Expo/Apple, undisclosed | 0456 (generic by default; previews only if turned on; disappearing chats never) |
+| 3 | Copy of your data | Rights to access on request ("contact us") | TRUE (incomplete: the in-app export exists but isn't mentioned) | 0457 + 0461 + the streamed export-data (2026-12-12) |
+| 4 | Retention | Crossed-paths periods; messages while active; deletion except legal/safety | INCOMPLETE: Nearby's own encrypted backups (2026-11-27/28) are not mentioned | Backups 35 days: can publish NOW once the schedule is adopted (no migration; owner approved 2026-12-12). Event logs 180 / 90 / 7 days: after 0458 + 0460. Deleted-account id 13 months: after 0462 |
+| 5 | Live location share (date check-in) | Not mentioned (only Crossed Paths + gathering points) | INCOMPLETE: the share exists today and its last position is kept until account deletion | 0453 + 0455 (max 3 h, cleared when it ends) |
+| 6 | ID verification photos | "permanently deleted if you delete your account" | TRUE (incomplete: kept until then) | 0400 (7 / 30 / 60-day limits) |
+| 7 | Service providers | Supabase, AWS, Brevo, Twilio, PostHog, Sentry, Apple, RevenueCat, Google Maps | INACCURATE BY OMISSION today: Expo (push delivery, live), GitHub Pages (website, live), Cloudflare Turnstile (sign-in check, in Build 87+), Anthropic (AI features, whenever funded), GIPHY (chat GIFs) | Publish NOW. Google Web Risk with 0373; Stripe / Resend only when live |
+| 8 | Deletion at providers + subscriptions | "we delete your profile information, photo(s), and associated data" | INACCURATE for RevenueCat today: production's delete-account doesn't delete the RevenueCat customer | "Deleting your account doesn't cancel an App Store or Google Play subscription; cancel it there" can publish NOW (true whatever is deployed). "We also delete your subscription record at RevenueCat (we retry until it is confirmed)": after delete-account redeploy + 0465 |
+| 9 | Sexual orientation | Optional, "share ... on your profile, entirely at your discretion" | TRUE today (shown if filled in) | 0439: "private unless you choose to show it" |
+| 10 (new) | Who sees Dating information | Not mentioned | INCOMPLETE: today any signed-in account can read Dating rows and dating fields | 0463 + client floor Build 90: "Only people who use Dating can see Dating profiles; your gender preference is private unless you show it" |
+| 11 (new) | Signing out on a shared phone | Not mentioned | Today (Build 87/89): most account data stays on the phone after sign-out | Build 90 as the only build in use + 0464 (one account per phone for notifications) |
+Publish-now candidates (true today, no deploy needed): rows 4 (backups, once adopted), 7, and row 8's subscription sentence.
+Everything else is published with its migration (deploy.js's `release-gate: privacy` refuses otherwise).
+
+## 9. D3: who can discover people who use Dating (BUILT as 20270463, owner decision 2026-12-12; tested locally, journey datingPrivacy 10/10, 9/10 fail rolled back)
 Current behaviour (code, at 0459): the Dating rows require the PERSON SHOWN to be in Dating, verified, visible, not blocked
 and discoverable; they do NOT require the VIEWER to be in Dating. The app only shows Dating to people in Dating, but an
 account that never joined Dating can call `browse_dating_candidates` through the API and receive Dating cards (photo, bio,
