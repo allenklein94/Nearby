@@ -29,7 +29,8 @@ describe('account deletion never implies a store subscription is cancelled (Roun
   test('delete-account records a failed provider deletion and never returns done for it', () => {
     const f = fs.readFileSync(path.join(__dirname, '../../supabase/functions/delete-account/index.ts'), 'utf8');
     expect(f).toMatch(/note_provider_deletion/);
-    expect(f).toMatch(/return ok \? 'done' : 'pending'/);
+    expect(f).toMatch(/const confirmed = status === 404;/);
+    expect(f).toMatch(/return confirmed \? 'done' : accepted \? 'requested' : 'pending'/);
     expect(f).not.toMatch(/retry by hand/);
   });
 });

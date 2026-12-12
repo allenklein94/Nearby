@@ -2,10 +2,10 @@
 -- delete-account removes the person's customer record at RevenueCat (in-app subscriptions; its customer id = the Nearby
 -- account id). FOUND: a failure there was only logged and the person was told their deletion succeeded, with no retry.
 -- Now a failure is recorded here (account id + provider + HTTP status, nothing else), retried by the hourly deletion job
--- (the same delete-account call that runs scheduled deletions, 20270375), removed when the provider confirms (200, or 404 =
--- already gone), and an admin alert opens through 20270443's job monitor if one is still failing after 48 hours. The app is
--- told 'pending' and says so. Deleting the RevenueCat customer never cancels an Apple or Google subscription (RevenueCat
--- docs); the app tells the person to cancel in the store before deleting.
+-- (the same delete-account call that runs scheduled deletions, 20270375), removed only when the provider confirms
+-- (RevenueCat: a 200 means queued, a later 404 confirms the customer is gone; a 200 stays here with last_status 200), and an admin alert opens through 20270443's job monitor if one is still failing after 48 hours. The app is
+-- told 'pending' and says so. Deleting the RevenueCat customer can't cancel an App Store / Google Play subscription (only the
+-- person can, in the store); the app tells the person to cancel there before deleting.
 -- Rollback: scripts/rollback/20270465_provider_deletion_retries.rollback.sql (pending retries are lost: list them first).
 
 create table if not exists private.provider_deletion_pending (

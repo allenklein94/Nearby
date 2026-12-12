@@ -71,10 +71,11 @@ async function deleteEverything(admin: any, userId: string): Promise<{ filesRemo
 // Outside services that hold the account id (Round 6 R6-5, 2026-12-12). RevenueCat (in-app subscriptions) is configured with the
 // Nearby account id as its customer id, so the customer record is deleted there too. Never blocks the deletion: Nearby's own
 // data is already gone. A failure is never reported as done (20270465): it is recorded (id + status only), retried by the
-// hourly job, an admin alert opens after 48 hours, and the app is told 'pending'. 200 or 404 (already gone) = done.
-// Not configured (no REVENUECAT_SECRET_API_KEY) = 'not_configured'. Deleting the customer never cancels an Apple or Google
-// subscription (RevenueCat docs); the app tells the person to cancel in the store first. Apple's own purchase records are Apple's.
-type ProviderOutcome = 'done' | 'pending' | 'not_configured';
+// hourly job, an admin alert opens after 48 hours, and the app is told 'pending'. Only RevenueCat's 404 confirms (a 200 = queued).
+// Not configured (no REVENUECAT_SECRET_API_KEY) = 'not_configured'. Deleting the customer can't cancel an App Store / Google Play
+// subscription: only the person can cancel it in the store (RevenueCat's docs don't say either way), so the app tells the person
+// to cancel there first. Apple's and Google's own purchase records are theirs.
+type ProviderOutcome = 'done' | 'requested' | 'pending' | 'not_configured';
 async function deleteAtProviders(admin: any, userId: string): Promise<ProviderOutcome> {
   const key = Deno.env.get('REVENUECAT_SECRET_API_KEY');
   if (!key) { console.log('provider deletion: RevenueCat not configured, skipped'); return 'not_configured'; }
@@ -87,12 +88,16 @@ async function deleteAtProviders(admin: any, userId: string): Promise<ProviderOu
   } catch (e) {
     console.error('provider deletion: RevenueCat unreachable (will retry):', String(e).slice(0, 120));
   }
-  const ok = status !== null && (status === 404 || (status >= 200 && status < 300));
-  if (!ok && status !== null) console.error('provider deletion: RevenueCat answered', status, '(will retry)');
-  const { error } = await admin.rpc('note_provider_deletion', { p_user: userId, p_provider: 'revenuecat', p_ok: ok, p_status: status });
+  // RevenueCat docs (api-v1 Delete Customer): a 200 means the deletion was QUEUED; "after a 200, treat a 404 as confirmation
+  // that the customer no longer exists". So only a 404 counts as done; a 200 stays on record ('requested') and the hourly job
+  // asks again until the 404 arrives; anything else is a failure ('pending').
+  const confirmed = status === 404;
+  const accepted = status !== null && status >= 200 && status < 300;
+  if (!confirmed && !accepted && status !== null) console.error('provider deletion: RevenueCat answered', status, '(will retry)');
+  const { error } = await admin.rpc('note_provider_deletion', { p_user: userId, p_provider: 'revenuecat', p_ok: confirmed, p_status: status });
   if (error && error.code !== 'PGRST202') console.error('provider deletion record failed:', error.message);
   // before 20270465 is live there is no record: a failure is still reported as pending, never as done
-  return ok ? 'done' : 'pending';
+  return confirmed ? 'done' : accepted ? 'requested' : 'pending';
 }
 
 // The hourly job: every recorded failure older than 50 minutes is tried again (at most 50 a run).
@@ -188,7 +193,8 @@ serve(async (req) => {
     }
 
     const { filesRemoved, providers } = await deleteEverything(admin, userId);
-    // providerDeletion: 'done' | 'pending' (recorded, retried, the app says so) | 'not_configured'
+    // providerDeletion: 'done' (confirmed) | 'requested' (accepted by RevenueCat, confirmation checked hourly) |
+    // 'pending' (failed: recorded, retried, the app says so) | 'not_configured'
     return new Response(JSON.stringify({ ok: true, filesRemoved, providerDeletion: providers }), {
       headers: { 'Content-Type': 'application/json' },
     });
