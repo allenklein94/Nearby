@@ -8,7 +8,8 @@
 // Then, over HTTP: A's export (saved to EXPORT_OUT, default /workspaces/.nearby-verify/r6/export-A.json, mode 600) is
 // inspected: format, every section present, A's own rows, none of B's private rows, no secret values, A's file with a working
 // 7-day link (downloaded and compared byte for byte), no link for B's file; B's export = B's own only; no token / a forged
-// token = 401; a client cannot call the database functions directly. Everything created is removed at the end (also on failure).
+// token = 401; a client cannot call the database functions directly. Added 2026-12-12 (final verification): the completion marker,
+// link expiry (own exp, tampered link, expired link), a large account (LARGE_ROWS messages, default 75k) and an interrupted download. Everything created is removed at the end (also on failure).
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -20,6 +21,8 @@ const { ref } = stagingRef({ file: cfgFile });
 const cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
 if (!cfg.url.includes(ref)) { console.error('staging.json url does not match the staging ref'); process.exit(2); }
 const { Client } = require(process.env.NEARBY_PG_MODULE || '/workspaces/.nearby-verify/pgmod/node_modules/pg');
+const LARGE = Number(process.env.LARGE_ROWS || 75000); // 75k = the local worst case (72 MB before paging)
+const EXPORT_TAIL = '"complete": true\n}';
 const OUT = process.env.EXPORT_OUT || '/workspaces/.nearby-verify/r6/export-A.json';
 
 let passes = 0; let failures = 0;
@@ -115,6 +118,43 @@ async function db() {
       const missing = (x.sections || []).length ? null : Object.keys(x).length;
       check(missing === null || missing > 100, 'every section is present', missing);
     }
+    check(a.text.trimEnd().endsWith(EXPORT_TAIL) && x.complete === true, 'the file ends with the completion marker ("complete": true)');
+    // link expiry: the 7-day link carries its own expiry, Storage refuses a tampered link and an expired one
+    if (paged) {
+      const mine = (x.files?.items || []).find((f) => f.path === files.A);
+      const linkTok = mine?.download_url && new URL(mine.download_url).searchParams.get('token');
+      const exp = linkTok && JSON.parse(Buffer.from(linkTok.split('.')[1], 'base64url').toString()).exp;
+      check(exp && Math.abs(exp * 1000 - Date.parse(x.files.links_expire_at)) < 120000, 'the link\'s own expiry = links_expire_at (7 days)', { exp, at: x.files?.links_expire_at });
+      if (linkTok) {
+        const bad = new URL(mine.download_url); bad.searchParams.set('token', `${linkTok.slice(0, -4)}AAAA`);
+        check(!(await fetch(bad)).ok, 'a tampered link is refused');
+      }
+      const short = await fetch(`${cfg.url}/storage/v1/object/sign/profile-photos/${files.A}`, { method: 'POST', headers: { ...svc, 'content-type': 'application/json' }, body: JSON.stringify({ expiresIn: 2 }) }).then((r) => r.json());
+      await new Promise((r) => setTimeout(r, 4000));
+      check(short.signedURL && !(await fetch(`${cfg.url}/storage/v1${short.signedURL}`)).ok, 'a link past its expiry is refused by Storage (2-second link, tried after 4 s)', short);
+    }
+    // large account: LARGE_ROWS of A's own messages, read in pages, streamed, complete
+    await c.query('begin');
+    await c.query(`insert into messages (match_id, sender_id, body) select $1, $2, $3 || '-BULK-' || g || '-' || repeat('x', 200) from generate_series(1, $4::int) g`, [m.id, U.A, tag, LARGE]);
+    await c.query('commit');
+    const t0 = Date.now();
+    const big = await exportAs(tok.A);
+    const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    const bulk = (big.text.match(new RegExp(`${tag}-BULK-`, 'g')) || []).length;
+    console.log(`  (large account: ${LARGE} extra messages, HTTP ${big.status}, ${(big.text.length / 1048576).toFixed(1)} MB in ${secs} s)`);
+    check(big.status === 200 && big.body?.complete === true && big.text.trimEnd().endsWith(EXPORT_TAIL), 'large account: HTTP 200, valid JSON, completion marker present', { status: big.status, len: big.text.length });
+    check(bulk === LARGE, `large account: every one of the ${LARGE} messages is in the file, once`, bulk);
+    check(!big.text.includes(`${tag}-B-WROTE`) && !big.text.includes(`${tag}-SECRET`), 'large account: still none of B\'s private rows and no secrets');
+    // interrupted download: the client stops reading part-way; the partial text has no marker; a new export is whole
+    const ctl = new AbortController();
+    const res = await fetch(`${cfg.url}/functions/v1/export-data`, { method: 'POST', signal: ctl.signal, headers: { apikey: cfg.publishableKey, Authorization: `Bearer ${tok.A}`, ...appHeaders } });
+    const reader = res.body.getReader(); let part = ''; const dec = new TextDecoder();
+    while (part.length < 200000) { const { value, done } = await reader.read(); if (done) break; part += dec.decode(value, { stream: true }); }
+    ctl.abort();
+    let parsed = true; try { JSON.parse(part); } catch { parsed = false; }
+    check(res.status === 200 && part.length >= 200000 && !parsed && !part.includes(EXPORT_TAIL), 'interrupted download: the partial file is not valid JSON and has no completion marker (the app refuses it)', { status: res.status, len: part.length });
+    const again = await exportAs(tok.A);
+    check(again.status === 200 && again.body?.complete === true && (again.text.match(new RegExp(`${tag}-BULK-`, 'g')) || []).length === LARGE, 'after an interrupted download, a new export is whole and complete');
     const b = await exportAs(tok.B);
     const sb = b.text;
     check(b.status === 200 && sb.includes(`${tag}-B-CONTACT`) && !sb.includes(`${tag}-A-CONTACT`), 'B\'s export: B\'s own data only', b.status);
@@ -134,8 +174,8 @@ async function db() {
       await fetch(`${cfg.url}/storage/v1/object/profile-photos`, { method: 'DELETE', headers: { ...svc, 'content-type': 'application/json' }, body: JSON.stringify({ prefixes: [files[k]] }) }).catch(() => {});
     }
     for (const id of Object.values(U)) await authAdmin('DELETE', `/admin/users/${id}`).catch((e) => console.log(`  cleanup: ${e.message}`));
-    const { rows: [left] } = await c.query(`select (select count(*) from auth.users where email like $1) users, (select count(*) from profiles where bio like $2) profiles, (select count(*) from emergency_contacts where name like $2) contacts`, [`%${tag}%`, `${tag}%`]);
-    check(Number(left.users) + Number(left.profiles) + Number(left.contacts) === 0, 'cleanup: no test account, profile or row left', left);
+    const { rows: [left] } = await c.query(`select (select count(*) from auth.users where email like $1) users, (select count(*) from profiles where bio like $2) profiles, (select count(*) from emergency_contacts where name like $2) contacts, (select count(*) from messages where body like $2) msgs`, [`%${tag}%`, `${tag}%`]);
+    check(Number(left.users) + Number(left.profiles) + Number(left.contacts) + Number(left.msgs) === 0, 'cleanup: no test account, profile, message or row left', left);
     await c.end();
     console.log(`\n${passes} passed, ${failures} failed`);
     process.exit(failures ? 1 : 0);
