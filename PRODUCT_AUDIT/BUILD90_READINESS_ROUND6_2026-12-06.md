@@ -61,7 +61,69 @@ Levels: BUILT -> TESTED LOCALLY -> VERIFIED ON STAGING -> VERIFIED ON A DEVICE -
 | R6-5a phone data cleared after account deletion (allowlist) | yes | guard 4/4 | n/a | no (Build 90) | no |
 | R6-5 deletion / R6-6 ID / R6-7 backups / R6-8 providers / R6-9 policy / R6-11 legal pack | documented + the fixes above | - | - | - | - |
 
+## G. Round 6 follow-up (owner paste, 2026-12-12 evening) + BUILD 90 SCOPE FREEZE
+
+**Scope freeze (owner, 2026-12-12):** Build 90 = `post-b89/website-fixes` at the commit the owner approves. Nothing new is added
+unless a material security, privacy or functionality defect is found. No broad audits. Still separate approvals: production
+deploy, merge into main, website publish, Privacy Policy publication (stays unpublished pending counsel), spending, Build 90.
+
+| # | Item | Status |
+|---|---|---|
+| G1 | Remove the 2026-11-25 plaintext production dump + its connection string | DONE (owner approved; record = audit doc section 7: encrypted 11-27/11-28 backups present + sha256 match; temporary DB role gone; never in Git; no other local copy). Residual exposure NOT checkable from here: GitHub's storage of this codespace disk (ends when the codespace is deleted), any copy downloaded by the owner. Safeguard `scripts/backup/plaintext-guard.sh` (4 tests). |
+| G2 | Deletion record OUTSIDE the database (gap between backups) | DONE LOCALLY: 20270466 outbox + trigger (every deletion path) + `mirror-deletions` (retry 1/5/15/60 min, daily reconciliation, admin alert after 1 h unsent / 36 h unreconciled) + restore gate (restored copy closed to the API and sign-in until reconciled with the outside record). Stored: keyed hash of the id as the name, encrypted deletion time as the content, nothing else. Local proof `deletion-record-local.sh` 51/51 (twice; covers full loss = reconcile from the store alone, older backup, deletions after the backup, store unreachable, no record named, interrupted restore); journeys 72/72. OFF until the owner picks the store (G2a). One deliberate escape hatch: the gate opens without a record only when the operator types an exact risk sentence, kept as the record (for the case where the outside store itself is lost). |
+| G2a | Where the outside record lives | AWAITING OWNER (new service = separate approval). See options below. |
+| G3 | Staging access | AWAITING OWNER: `.claude/staging-access-token` (Nov 30) answers 401 on staging AND production (checked 2026-12-12 20:4x UTC): dead. Steps below. |
+| G4 | Seven stale tests | REVIEWED: reflect approved behaviour, nothing unrelated weakened (verdict below). |
+| G5 | Real staging data export (large account, authorization, interrupted download, link expiry, completion marker) | AWAITING STAGING ACCESS (G3). Locally: memory 308 -> 110 MB, slowest page 0.3 s, ~11 s over 204 pages; incomplete file refused (Jest). |
+| G6 | RevenueCat deletion + retry | Test method below; AWAITING OWNER (separate RevenueCat project). |
+| G7 | Staging migrations 0460-0466, sign-in renewal | AWAITING STAGING ACCESS, then the usual per-migration staging codes. 0466 on staging stays OFF (no store) unless G2a is done first. |
+
+### G2a. Options for the outside deletion record (recommendation: A)
+- **A. Cloudflare R2 (recommended).** A different company from Supabase, so losing the Supabase project doesn't lose it. The
+  domain already runs on this Cloudflare account. Usage is tiny (one ~100-byte object per deleted account), inside the free
+  allowance; Cloudflare asks for a payment method to turn R2 on. One private bucket + an API token limited to that bucket.
+- **B. AWS S3.** Same independence; costs cents a month; an AWS account is already planned for staging moderation (keep
+  production and staging separate users/buckets).
+- **C. Supabase Storage in the production project.** No new service, but NOT independent: it disappears with the project.
+  Protects only against restoring an old backup, not against losing the project. Not enough on its own.
+After the choice (each its own approval): bucket + bucket-only key; secret `DELETION_RECORD_KEY` (32 random bytes, also kept in
+the password manager: a restore after total loss needs it); 0466 deployed in number order + `mirror-deletions` deployed; switch
+on (`private.deletion_record_settings.function_url`); one real deletion on staging seen in the bucket.
+
+### G3. Staging token: two different tokens, not a moved path
+- `.claude/staging-access-token` = the ordinary staging-only token (migrations through `deploy.js --target=staging`, journeys,
+  API tests). Dead now.
+- `.claude/staging-auth-token` = a short-lived token that may change Auth settings, used only by `renew-test-otp.js`, revoked
+  after each renewal (absent since 2026-12-02).
+- For this round, recommended: ONE temporary token covering both, saved at `.claude/staging-access-token`, revoked at the end
+  (`renew-test-otp.js` is pointed at it with `NEARBY_STAGING_AUTH_TOKEN_FILE`). Project `nearby-staging` only (never "all
+  projects"); permissions: Database read + write, Edge Functions read + write, Secrets read + write, Auth config read + write,
+  Project admin read + write (Supabase refuses Auth config writes without it), Analytics/logs read; expiry 7 days.
+- Before any change, Claude checks: staging 200, production 401/403. At the end: owner deletes it, Claude checks 401 on both
+  and shreds the file.
+
+### G4. Stale-test verdict
+dataExport: stronger (a file without the completion marker is refused and never written). discoverSession: the pattern now
+allows a `{` after `SIGNED_OUT` (sign-out does several resets) and still requires `discoverSession.clearAll()`. friendNearby,
+hostFamiliarity, sponsoredPlacementGuard: each "only these files may touch X" guard admits exactly one more file, the sign-out
+reset module, pinned to one named reset import; `accountMemory.test.js` proves that module imports only `{ resetX }` names and
+calls no database, network or storage (mutation fails it). No assertion elsewhere was removed or loosened.
+
+### G6. RevenueCat: safest test (never production customers or subscriptions)
+1. Retry logic without RevenueCat: already proven (journey providerDeletionRetries 5/5: failure, unconfirmed 200, 404 confirms,
+   48 h alert).
+2. Real API: a SEPARATE RevenueCat project "Nearby Staging" (free plan) holding only the staging app
+   (`com.allenklein.nearby.staging`), App Store sandbox purchases only (sandbox tester, no money). Its secret key set on
+   staging only (needs a `revenuecat` slot in `provider-secrets.js`, which must refuse production's key: one-line change,
+   built when approved). Production's RevenueCat project and key are never used.
+3. Steps: a fresh staging test account opens the paywall (creates the customer) -> deletes the account -> RevenueCat answers
+   200 (queued) -> recorded pending -> the hourly re-check gets 404 -> confirmed. Retry: run once with a wrong key (401
+   recorded, account still told "pending"), restore the key, the next hourly run confirms.
+4. Subscription warning: sandbox subscription on the staging iPhone build (Build 90), then delete: the warning + Manage
+   subscription line appear.
+
 ## E. Log
+- 2026-12-12 20:4x UTC: owner paste (backup + deletion record + staging + freeze). Found G1, G2 (51/51), stale-test review already committed before a restart; added section G (store options, token steps, RevenueCat plan, freeze). deno.lock v4 rewrite from a deno check reverted. Full Jest + full journeys with 0466 re-run (v627).
 - 2026-12-12 19:30-19:45 UTC: v625 resumed after a codespace restart (Jest had died mid-run). Compat 0349 -> 0465 exit 0,
   replay 589/589, journeys 1786/1786; changed journeys rerun at a960c3d7d 33/33 (datingPrivacy incl. the match case,
   accountDeviceHandoff, providerDeletionRetries, export). Jest found 7 stale tests in 5 suites, no behaviour defect:
