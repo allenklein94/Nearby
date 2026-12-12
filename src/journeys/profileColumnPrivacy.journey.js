@@ -71,7 +71,7 @@ d('journey: another person reads only public profile columns (N6)', () => {
   -- v_b: visible, not in Dating, hides gender; v_c: hidden profile; v_d: friend in Dating, blocked by v_a;
   -- v_e: in Dating, gender shown; v_f: accepted friend with dining answers.
   update profiles set birthdate = date '1990-06-15', gender = 'female', gender_hidden = true, ethnicity = 'Journey-E',
-    ethnicity_hidden = false, sexual_orientation = 'Journey-O', gender_identity = array['Woman'], interested_in_genders = array['Men'],
+    ethnicity_hidden = false, ethnicity_visible = true, sexual_orientation = 'Journey-O', gender_identity = array['Woman'], interested_in_genders = array['Men'],
     onboarding_motivations = array['Make new friends'], timezone = 'Europe/Paris', wide_area = '12.3,45.6',
     cuisine_preferences = array['japanese'], is_admin = true where id = v_b;
   update profiles set profile_hidden = true where id = v_c;

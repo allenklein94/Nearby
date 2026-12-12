@@ -48,7 +48,14 @@ d('journey: internal event logs are kept only for their retention period', () =>
     'notifications', (select jsonb_agg(extract(day from now() - created_at)::int order by created_at)
                from domain_event_notifications where notification_type like 'elr_probe%'),
     'outbox', (select jsonb_agg(body order by body) from push_outbox where title = 'ELR'),
-    'job', (select schedule from cron.job where jobname = 'purge-event-logs'))));`);
+    'job', (select schedule from cron.job where jobname = 'purge-event-logs'),
+    'runLog', (select deleted from private.retention_job_runs order by id desc limit 1))));
+  set local role authenticated;
+  begin perform private.preview_event_log_purge(); v_out := to_jsonb('ok'::text);
+  exception when others then v_out := to_jsonb(sqlstate); end;
+  reset role;
+  log := log || jsonb_build_array(jsonb_build_object('step', 'clientPreview', 'ok', true, 'data', v_out));
+  log := log || jsonb_build_array(jsonb_build_object('step', 'previewAfter', 'ok', true, 'data', private.preview_event_log_purge()));`);
     s = stepMap(log);
   }, 90000);
 
@@ -64,6 +71,14 @@ d('journey: internal event logs are kept only for their retention period', () =>
   test('only never-delivered pending outbox rows older than 7 days go; other statuses keep their own rules', () => {
     expect(s.after.data.outbox).toEqual(['failed-20d', 'pending-new', 'queued-5d']);
     expect(s.purge.data.push_outbox_pending).toBeGreaterThanOrEqual(1);
+  });
+  test('every run records what it deleted (20270460); the record matches the run', () => {
+    expect(s.after.data.runLog).toEqual(s.purge.data);
+  });
+  test('the preview is service-only and shows nothing left to delete right after a run', () => {
+    expect(s.clientPreview.data).toBe('42501');
+    expect(s.previewAfter.data.domain_events).toBe(0);
+    expect(s.previewAfter.data.push_outbox_pending).toBe(0);
   });
   test('the daily job is scheduled', () => {
     expect(s.after.data.job).toBe('29 4 * * *');

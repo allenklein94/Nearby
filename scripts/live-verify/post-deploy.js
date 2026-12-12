@@ -645,6 +645,10 @@ const STEPS = {
       'signed-in API as a non-Dating test account: profiles?select=basics,ethnicity on a Dating test person = no dating answer, ethnicity refused/null',
       'phone (build 90): Profile shows "Show my ethnicity" + "Show on my Dating profile" under each dating answer; Dating Browse still honours an ethnicity preference',
       'rollback: scripts/rollback/20270459 (answers merged back into basics; visibility choices lost)'] },
+  20270460: { journeys: ['eventLogRetention'],
+    manual: ['order: right after 20270459 (or together with 20270458)', 'read-only BEFORE: select private.preview_event_log_purge() (= what the first run deletes; prod 2026-12-12: 0 / 0 / 0 of 1 event)',
+      'AFTER the next 04:29 UTC run: select deleted from private.retention_job_runs order by id desc limit 1 = the BEFORE preview; preview now 0',
+      'rollback: scripts/rollback/20270460 (run log dropped; 0458 purge body restored)'] },
   20270432: { journeys: ['requestFunnel', 'intentFunnel'],
     manual: ['order: right after 20270431', 'read-only: request_journey / routing_candidate_outcomes / intent_funnel still have no anon/authenticated grant; completed outcomes only where visit_confirmed_at is set', 'rollback: scripts/rollback/20270432 (first of the three)'] },
 };
