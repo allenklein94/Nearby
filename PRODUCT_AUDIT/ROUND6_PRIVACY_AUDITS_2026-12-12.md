@@ -159,7 +159,7 @@ Management API token (the saved one is rejected since about 2026-12-07). Do not 
   Storage, retried by the hourly job; ID images by 0400's job. Already-issued signed links: profile photos 15 min; export
   links 7 days but their files are deleted with the account, so they stop at once.
 - Phone: **FIXED** the export JSON stayed in the app's documents folder forever; now deleted after the share sheet
-  (`dataExport.test.js` 3/3). Other local data: AsyncStorage keys are cleared at sign-out (existing behaviour, not re-tested).
+  (`dataExport.test.js` 3/3). Other local data: saved Discover sessions and form drafts are cleared at sign-out / deletion (code: `discoverSession.clearAll`, `formDrafts.clearUser`); other on-device keys (seen markers, display preferences) stay until the app is removed: NOT audited key by key (open item R6-5a).
 - Outside services (what holds the person's data and what deletion does):
   | Service | Holds | On account deletion |
   |---|---|---|
