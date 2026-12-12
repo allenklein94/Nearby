@@ -78,6 +78,12 @@ d('journey: Dating profiles and dating fields reach only people in Dating, and o
 
   ${as('bLeaves', 'v_b', `update profiles set onboarding_motivations = array['Make friends'] where id = v_b`)}
   ${SEES('bAfterLeaving', 'v_b')}
+  -- an existing match keeps its conversation and the general profile after one of them leaves Dating
+  ${as('bMessagesAfterLeaving', 'v_b', `insert into messages (match_id, sender_id, body)
+      values ((select id from matches where user_a = least(v_a, v_b) and user_b = greatest(v_a, v_b)), v_b, 'Still here')`)}
+  ${as('aReadsMatchChat', 'v_a', `perform 1`, `(select count(*) from messages m join matches x on x.id = m.match_id
+      where x.user_a = least(v_a, v_b) and x.user_b = greatest(v_a, v_b) and m.body = 'Still here')`)}
+  ${as('bSeesMatchProfile', 'v_b', `perform 1`, `(select display_name from people_visible_to_me where id = v_a)`)}
   ${as('aLeaves', 'v_a', `update profiles set onboarding_motivations = array['Make friends'] where id = v_a`)}
   ${SEES('eAfterALeft', 'v_e')}
   ${as('aRejoins', 'v_a', `update profiles set onboarding_motivations = array['Go on dates'] where id = v_a`)}
@@ -141,6 +147,11 @@ d('journey: Dating profiles and dating fields reach only people in Dating, and o
     expect(s.bAfterLeaving.data.people.identity).toBeNull();
     expect(s.eAfterALeft.data.dating).toBeNull();
     expect(s.eAfterALeft.data.browse).toBe(0);
+  });
+  test('an existing match keeps its chat and general profile after leaving Dating (only the Dating fields go)', () => {
+    expect(s.bMessagesAfterLeaving.data).toBe('ok');
+    expect(s.aReadsMatchChat.data).toBe(1);
+    expect(s.bSeesMatchProfile.data).toMatch(/^Journey /);
   });
   test('a block hides everything, both ways', () => {
     expect(s.eAfterBlock.data).toEqual({ people: null, dating: null, browse: 0 });
