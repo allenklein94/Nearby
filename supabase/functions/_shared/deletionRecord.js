@@ -54,8 +54,12 @@ export async function openEntry(keys, text) {
 
 // ---- S3-compatible client (Signature V4, path-style URLs: works for R2, S3, Supabase Storage S3 and MinIO) ----
 async function sha256Hex(data) { return hex(await subtle().digest('SHA-256', typeof data === 'string' ? enc.encode(data) : data)); }
-const uriEncode = (s, keepSlash) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
-  .replace(keepSlash ? /%2F/g : /$^/, '/');
+// (2026-12-13: the old form replaced the EMPTY string with '/' when keepSlash was false, so an empty query value such as
+// '?lifecycle=' was signed as 'lifecycle=/'. Every call the mirror makes uses non-empty values: unaffected.)
+const uriEncode = (s, keepSlash) => {
+  const e = encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return keepSlash ? e.replace(/%2F/g, '/') : e;
+};
 
 /** config: { endpoint, region, bucket, accessKeyId, secretAccessKey } (endpoint like https://<account>.r2.cloudflarestorage.com) */
 export function storeClient(config, fetchImpl = globalThis.fetch) {

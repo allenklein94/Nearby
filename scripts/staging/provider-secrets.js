@@ -91,7 +91,10 @@ async function main() {
   const prod = await api('GET', PROD_REF); // digests only: used to refuse a production credential
   const out = [];
   for (const name of GROUPS[group]) {
-    const v = process.env[`NEARBY_STAGING_${name}`] || await hidden(`${name} (staging-only, input hidden): `);
+    // strip bracketed-paste markers, control characters, spaces and quotes a paste can carry (2026-12-13)
+    const v = String(process.env[`NEARBY_STAGING_${name}`] || await hidden(`${name} (staging-only, input hidden): `))
+      .replace(/\x1b\[20[01]~/g, '').replace(/[\x00-\x1f\x7f\s"']/g, '')
+      .replace(name === 'DELETION_STORE_ENDPOINT' ? /\/(nearby-staging-deletion-records)?\/*$/ : /$^/, '');
     if (!v) throw new Error(`${name}: empty, nothing changed`);
     if (!SHAPES[name].test(v)) throw new Error(`${name}: does not look like a ${name} (shape check), nothing changed`);
     const p = prod.find((x) => x.name === name);
