@@ -77,6 +77,11 @@ d('journey: watchdog covers every scheduled job (20270471)', () => {
   select jobid into v_j from cron.job where jobname = 'purge-event-logs';
   perform cron.alter_job(v_j, active := true);
   delete from cron.job_run_details where jobid = v_j;
+  -- the test database keeps every job switched off, so the earlier checks in this journey already (correctly) opened an
+  -- incident for this inactive job; start this case from a clean slate for it
+  delete from private.alert_email_outbox where body like '%(job:purge-event-logs,%';
+  delete from private.screening_service_failures where source = 'job:purge-event-logs';
+  delete from private.screening_outages where provider = 'job:purge-event-logs';
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
   values (v_j, -920020, 'succeeded', now() - interval '25 hours', now() - interval '25 hours');
   perform private.check_moderation_jobs();
