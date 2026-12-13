@@ -40,22 +40,31 @@ Permissions (every one READ; nothing marked Edit/Write):
 Account Resources: include only the Nearby account. TTL: 90 days (renew by repeating this step). Do NOT add
 "API Tokens", "Billing", "Memberships" or any Edit permission.
 
-Save it without it touching chat or shell history (type in the codespace terminal, paste at the hidden prompt):
+Save it without it touching chat, shell history or logs (codespace terminal; paste at the hidden prompt):
 
 ```
-( read -rs -p 'Cloudflare read-only token: ' t; echo; printf '%s' "$t" > /workspaces/Nearby/.claude/cloudflare-readonly-token; chmod 600 /workspaces/Nearby/.claude/cloudflare-readonly-token; unset t )
+( umask 077; f=/workspaces/Nearby/.claude/cloudflare-readonly-token; cd /workspaces/Nearby && git check-ignore -q "$f" && ! git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { echo "STOP: not gitignored"; exit 1; }; install -m 600 /dev/null "$f"; read -rs -p 'Cloudflare read-only token: ' t; echo; printf '%s' "$t" > "$f"; unset t; stat -c 'saved, mode %a' "$f" )
 ```
 
-(`chmod 600` is explicit because files in /workspaces default to world-readable despite umask.) Keep a copy in
-Bitwarden as "Nearby Cloudflare read-only (Claude)". Then tell Claude; it runs `/mcp` reconnect +
-`node scripts/infra/cloudflare-readonly-check.js` and reports.
+Why each part: `umask 077` + `install -m 600` make the file owner-only BEFORE the token is written (tested
+2026-12-13: mode 600 at creation; files in /workspaces otherwise default to world-readable); the git checks stop if
+the path is not ignored or already tracked; `read -s` keeps the token off the screen and out of shell history;
+`printf` is a shell builtin, so the token never appears in a process list. Keep a copy in Bitwarden as
+"Nearby Cloudflare read-only (Claude)", then tell Claude.
+
+Claude cannot read the token itself (2026-12-13, tested): `.claude/settings.local.json` (now mode 600) denies
+Read/Edit/Write of the file and any Bash command naming it. Only the connect-time helper (prints the header to
+Claude Code on stdout, nothing to stderr but a missing-file/mode error) and `cloudflare-readonly-check.js` (never
+prints it, redacts it from errors) read it. Residual: Claude Code's own `--debug` logging is outside our control;
+do not run Claude Code with `--debug` while this server is configured.
 
 ## 3. Access policy (all providers)
 
 | Kind of work | Credential Claude holds | Approval |
 |---|---|---|
 | Read-only checks (config, permissions, isolation, usage, logs) | standing read-only tokens | none, routine |
-| Staging configuration change | owner issues a short-TTL token scoped to the staging resource, revoked after | owner asks for that change |
+| Routine staging work | a STANDING staging credential, only where the provider itself isolates staging from production (separate project/key/IAM user), so the credential cannot reach production | none, routine |
+| Staging change where the provider can't isolate staging (Cloudflare: one account; an API token with R2 Edit reaches the production bucket too) | owner issues a short-TTL task token, revoked after; staging R2 objects use the existing bucket-scoped staging S3 key | owner asks for that change |
 | Production configuration change, deployment | owner issues a task token, or the existing gated scripts (`deploy.js`) | explicit, per change |
 | Credential creation/rotation, billing, plan changes | none: owner does it in the dashboard | owner |
 | Destructive operations (delete bucket/zone/records/data) | none | owner, explicit, per item |
@@ -74,6 +83,18 @@ logs or command lines. A token found to have more permission than listed is repo
 | GitHub | MCP `https://api.githubcopilot.com/mcp/`, `/readonly`, toolsets | Not needed: the `gh` CLI is already authenticated here and covers it. |
 | Expo / EAS | MCP `https://mcp.expo.dev/mcp`, OAuth; can START builds and SUBMIT to stores; no read-only mode found | Do not install: it would bypass the standing rule that builds and submissions are run by the owner. Read-only `eas build:list` etc. via the CLI stays. |
 | Bitwarden | — | No integration: secrets go from Bitwarden to a hidden prompt, never through Claude. |
+
+## 4b. Provider plan (owner, 2026-12-13)
+
+| Provider | Plan | Priority |
+|---|---|---|
+| Cloudflare | Finish the read-only integration (section 2) | High, now |
+| Supabase | Staging-only MCP (`project_ref=hxsioiiulubavhogzipo`), staging-scoped token; standing | High, after Cloudflare |
+| RevenueCat | Staging project key with restricted permissions; standing | High, after Cloudflare |
+| AWS | Staging-only IAM user, restricted policy; standing | High, after Cloudflare |
+| Anthropic | Billing + admin stay manual | Kept |
+| GitHub | `gh` as is | Done |
+| Expo / EAS | Builds + submissions stay the owner's | Kept |
 
 ## 5. Status
 
