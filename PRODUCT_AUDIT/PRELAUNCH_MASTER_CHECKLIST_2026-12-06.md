@@ -75,7 +75,15 @@ approval.
 | Native-language review (all machine-authored strings, incl. today's block sentence) | OPEN |
 | App Store age-rating items AR1-AR6 | OPEN (tracked separately) |
 | Build 90 | NOT STARTED: OWNER approval; contents = this branch at approval |
+| Subscription deletion: RevenueCat customer deletion (staging project, API-created customer) AND the subscription warning after a sandbox purchase (production TestFlight build, sandbox tester, no money) | REQUIRED BEFORE LAUNCH (owner 2026-12-13); not started |
 
 ## G. Never claimed
 
 Nothing above is production-verified unless marked LIVE. Staging passes are evidence, not production approval.
+
+## H. Launch day (owner 2026-12-13)
+
+| Step | Status |
+|---|---|
+| Reopen production registration: Auth `disable_signup` true -> false (closed 2026-11-28). Only after every pre-launch gate above is met (incl. 0367 phone-only sign-up hook live + switched on and verified, 0436-0440 live, M1-M13, B5 applied), with its own approval; then one real new phone sign-up on a real phone, the signup-closed check expecting OPEN, and the B5 script's expected value changed back | OPEN (do not reopen before) |
+
