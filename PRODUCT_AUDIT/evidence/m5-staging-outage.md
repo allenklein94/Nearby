@@ -48,7 +48,7 @@ already did; a run hung past three intervals still counts as missed. Journey `al
 | Watchdog 14:45 run | incident **62 CLOSED automatically 14:45:03**. PASS |
 | Recovery email | outbox row 15 `screening_outage:62:recovered:support@thisisnearby.com`, SENT 14:46:01 (attempt 1). PASS |
 | Duplicates | incident 62 has exactly 2 emails: one open (row 13), one recovered (row 15). Row 14 does not exist (sequence gap, no email). PASS |
-| Recovery email in the inbox | owner to confirm |
+| Recovery email in the inbox | **CONFIRMED by the owner**: "[Nearby alert] The scheduled moderation job \"screen-gathering-memories\" is working again", from Nearby Staging to support, 9:46 AM EST, body names incident 62 (job_missed, 14:45 UTC). PASS |
 | Stuck in-progress run still detected | proven locally (journey `stuck`: last finished 10 min ago + running 9 min on a 1-minute job = `job_missed`; a 1-second-old run = healthy). Not forced on staging (would need a job made to hang) |
 
 Repeat cycle: job paused 14:46:27 UTC; expected open at the 15:00 run, resume right after, recovery at the 15:15 run (results below).
