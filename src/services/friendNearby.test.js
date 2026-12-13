@@ -127,6 +127,7 @@ describe('guards', () => {
     for (const f of fs.readdirSync(migDir)) {
       if (f === '20270296_friend_nearby.sql' || f === '20270297_friend_nearby_shared_tags.sql') continue; // item 40 extends the read
       if (f === '20270457_personal_data_export.sql') continue; // Round 6: the person's OWN friend-nearby rows in their data export (no push, event or analytics)
+      if (f === '20270471_watchdog_full_coverage.sql') continue; // watchdog counts fixes past their limit (a number, no person, no push/event/analytics)
       expect([f, /friend_nearby|get_nearby_friends/.test(fs.readFileSync(path.join(migDir, f), 'utf8'))]).toEqual([f, false]);
     }
     expect(read('services/friendNearby.js').replace(/\/\/.*$/gm, '')).not.toMatch(/recordBehaviorEvent|trackEvent|analytics/i);
