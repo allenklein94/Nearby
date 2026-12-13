@@ -86,7 +86,10 @@ approval.
 | R2 production `nearby-deletion-records-prod` | PASS: r2.dev off, no custom domain, enabled whole-bucket delete after 400 days (34,560,000 s), no bucket lock, no CORS, 0 objects |
 | R2 staging `nearby-staging-deletion-records` | PASS: same settings (400-day rule too), 13 objects / 1,495 bytes |
 | DNS thisisnearby.com | Zone active; apex A/AAAA = GitHub Pages, www CNAME allenklein94.github.io, business proxied (302 to /business/ keeping the query), MX + SPF = Cloudflare Email Routing, DMARC p=none, Resend SPF/MX/DKIM on mail. No CAA record (optional) |
-| HTTPS on thisisnearby.com | FINDING: certificate error today (GitHub Pages serves *.github.io; the Pages site has no custom domain yet). Expected until the custom-domain cutover (`post-tier1/custom-domain`, own approval); until then every thisisnearby.com link, incl. the business redirect, fails |
+| HTTPS on thisisnearby.com | FINDING: certificate error today (Pages site has no custom domain). Cutover PREPARED 2026-12-13: branch `cutover/thisisnearby-2026-12-13` (docs-only, not merged), local proof 31/31 assets + 8/8 pages + headless render; packet `DOMAIN_CUTOVER_APPROVAL_PACKET_2026-12-13.md`. AWAITING OWNER approval to merge |
+| Supabase staging connection | DONE 2026-12-13: MCP `supabase-staging`, read-only, staging token (production 403) |
+| RevenueCat staging | OWNER: walkthrough in `INFRA_AUTOMATION_2026-12-13.md` 6a |
+| AWS staging | after RevenueCat |
 | Turnstile | PASS: widget "Nearby Production", managed mode, hostnames allenklein94.github.io, thisisnearby.com, www.thisisnearby.com |
 
 ## G. Never claimed
