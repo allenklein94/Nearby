@@ -6,6 +6,9 @@
 //                                                              AWS_REGION from NEARBY_STAGING_AWS_REGION (default us-east-1)
 //   node scripts/staging/provider-secrets.js set revenuecat    (owner 2026-12-12 night) the secret key of the SEPARATE RevenueCat
 //                                                              staging project; production's key is refused by its digest
+//   node scripts/staging/provider-secrets.js rotate-record-key   (2026-12-13) new DELETION_RECORD_KEY only, refused once mirroring is on
+//                                                              or any record was sent; shown once. verify-record-key = hidden
+//                                                              prompt, compares the Bitwarden copy to staging by digest only.
 //   node scripts/staging/provider-secrets.js set deletion-record   (20270466, owner 2026-12-12 evening) prompts for the STAGING R2
 //                                                              bucket: endpoint, bucket (must contain "staging"), access key id,
 //                                                              secret; GENERATES DELETION_RECORD_KEY and shows it ONCE in this
@@ -85,6 +88,38 @@ async function main() {
       const s = staging.find((x) => x.name === n);
       console.log(`${n}: ${s ? `set (updated ${s.updated_at || 'unknown'})` : 'NOT SET'}`);
     }
+    return;
+  }
+  if (cmd === 'rotate-record-key' || cmd === 'verify-record-key') {
+    // (2026-12-13) The staging DELETION_RECORD_KEY was exposed in a screenshot before any record used it. Rotation is
+    // refused once anything may depend on the current key: mirroring switched on, or any outbox row already sent.
+    // Supabase returns each secret as the sha256 of its value, so both commands compare digests, never values.
+    const current = staging.find((x) => x.name === 'DELETION_RECORD_KEY');
+    if (!current) throw new Error('DELETION_RECORD_KEY is not set on staging: run "set deletion-record" first');
+    if (cmd === 'verify-record-key') {
+      const v = String(await hidden('Staging deletion record key from Bitwarden (input hidden): ')).replace(/[\x00-\x1f\x7f\s"']/g, '');
+      console.log(sha(v) === current.value ? 'MATCH: the Bitwarden copy is the key staging uses.' : 'NO MATCH: the Bitwarden copy differs from the key staging uses.');
+      return;
+    }
+    for (const n of GROUPS['deletion-record']) if (!staging.find((x) => x.name === n)) throw new Error(`${n} is not set on staging: nothing changed`);
+    const q = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ query: 'select (select function_url from private.deletion_record_settings) as url, (select count(*) from private.deletion_record_outbox where sent_at is not null)::int as sent' }),
+    });
+    if (!q.ok) throw new Error(`staging state check: HTTP ${q.status}, nothing changed`);
+    const [st] = await q.json();
+    if (st.url) throw new Error('REFUSED: mirroring is switched on, so records may depend on the current key. Nothing changed.');
+    if (st.sent > 0) throw new Error(`REFUSED: ${st.sent} record(s) were already sent with the current key. Nothing changed.`);
+    const key = crypto.randomBytes(32).toString('base64');
+    if (sha(key) === current.value) throw new Error('generated the same key (impossible in practice): nothing changed');
+    await api('POST', ref, [{ name: 'DELETION_RECORD_KEY', value: key }]);
+    const after = (await api('GET', ref)).find((x) => x.name === 'DELETION_RECORD_KEY');
+    const confirmed = after && after.value === sha(key);
+    console.log(`staging: mirroring off, 0 records sent; DELETION_RECORD_KEY replaced (${confirmed ? 'confirmed by digest' : 'NOT confirmed: tell Claude'}).`);
+    console.log('No other secret changed. The previous (exposed) key no longer decrypts or names anything staging will write.');
+    console.log('\nNEW staging deletion record key (shown once). Replace the Bitwarden note "Nearby STAGING deletion record key" with it.');
+    console.log('Do not screenshot, copy into chat or paste anywhere else:\n');
+    console.log(`  ${key}\n`);
     return;
   }
   if (cmd !== 'set' || !GROUPS[group]) throw new Error('usage: status | set anthropic | set aws | set revenuecat | set deletion-record');
