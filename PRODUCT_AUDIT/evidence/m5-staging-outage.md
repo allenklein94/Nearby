@@ -53,6 +53,25 @@ already did; a run hung past three intervals still counts as missed. Journey `al
 
 Repeat cycle: job paused 14:46:27 UTC; expected open at the 15:00 run, resume right after, recovery at the 15:15 run (results below).
 
+### Repeat cycle result (read-only check 2026-12-13 21:3x UTC): **PASS, M5-7 CLOSED**
+
+| Step | Result |
+|---|---|
+| Job paused | no runs from 14:47 to 15:25 (last 14:46:00, first back 15:26:00) |
+| Watchdog 15:00 run | incident **63** opened 15:00:01 (`job:screen-gathering-memories`, `job_missed`). PASS |
+| Open email | outbox row 16 `screening_outage:63:open:support@thisisnearby.com`, SENT 15:01:00. PASS |
+| Still down at the 15:15 run | the job was resumed late (~15:25, not right after 15:00), so 15:15 saw it still missing: failure_count 2 on the SAME incident 63, no new incident, no second email. Duplicate prevention PASS (stronger than planned) |
+| Watchdog 15:30 run | incident 63 CLOSED automatically 15:30:01. PASS |
+| Recovery email | outbox row 17 `screening_outage:63:recovered:...`, SENT 15:31:00. Exactly 2 emails for incident 63. PASS |
+| Job afterwards | active, runs every minute (21:26 UTC: 10 runs in the last 10 minutes, last success 21:26:00) |
+| Inbox receipt of incident 63's two emails | NOT confirmed (owner confirmed incident 62's failure + recovery emails only) |
+
+Observation: the job stayed paused ~39 min instead of ~14 because resuming depended on the session; the repeat procedure now
+needs a self-restoring pause (see `scripts/staging/pause-job-safely`, added below when built).
+
+M5-7 on staging: detection, incident, failure email (inbox confirmed for 62), dedupe, automatic recovery, recovery email
+(inbox confirmed for 62), fresh repeat cycle: all PASS. Stuck in-progress run: proven LOCALLY only (journey `stuck`), never forced on staging.
+
 
 ## 0468 infrastructure alerts by email, staging (owner approved 2026-12-13)
 
