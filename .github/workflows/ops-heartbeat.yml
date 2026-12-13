@@ -1,0 +1,29 @@
+# External heartbeat (20270470; owner 2026-12-13). Independent of Supabase: if pg_cron or the database stops, the in-database
+# watchdog can't alert anyone; this run then fails and GitHub emails the account that owns the workflow's schedule.
+# INACTIVE until the owner approves: scheduled workflows run only from the default branch (main), and need repository
+# secrets HEARTBEAT_URL_STAGING + HEARTBEAT_TOKEN_STAGING (and later _PROD). A target without both secrets is skipped.
+# Note: GitHub pauses scheduled workflows in a repository with no activity for 60 days (re-enable in the Actions tab).
+name: ops-heartbeat
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [STAGING, PROD]
+    steps:
+      - name: Check ${{ matrix.target }}
+        env:
+          URL: ${{ secrets[format('HEARTBEAT_URL_{0}', matrix.target)] }}
+          TOKEN: ${{ secrets[format('HEARTBEAT_TOKEN_{0}', matrix.target)] }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$TOKEN" ]; then echo "not configured: skipped"; exit 0; fi
+          code=$(curl -s -o body.json -w '%{http_code}' --max-time 30 -H "x-heartbeat-token: $TOKEN" "$URL" || echo 000)
+          cat body.json 2>/dev/null; echo
+          if [ "$code" != "200" ]; then echo "::error::heartbeat $code"; exit 1; fi

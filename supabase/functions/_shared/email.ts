@@ -5,7 +5,7 @@ export function emailConfigured(): boolean {
   return !!(Deno.env.get('RESEND_API_KEY') && Deno.env.get('EMAIL_FROM'));
 }
 
-export async function sendEmail(to: string, subject: string, text: string): Promise<{ sent: boolean; reason?: string }> {
+export async function sendEmail(to: string, subject: string, text: string): Promise<{ sent: boolean; reason?: string; id?: string }> {
   const key = Deno.env.get('RESEND_API_KEY');
   const from = Deno.env.get('EMAIL_FROM');
   if (!key || !from) return { sent: false, reason: 'email_not_configured' };
@@ -24,5 +24,8 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
     return { sent: false, reason: 'provider_unreachable' };
   }
   if (!res.ok) return { sent: false, reason: `provider_error_${res.status}` };
-  return { sent: true };
+  // Resend's message id (20270470): accepted is not delivered; the id lets a later delivery/bounce event find this email.
+  let id: string | undefined;
+  try { const j = await res.json(); if (typeof j?.id === 'string') id = j.id.slice(0, 100); } catch (_e) { /* body optional */ }
+  return { sent: true, id };
 }

@@ -332,7 +332,11 @@ serve(async (req)=>{
       let sent = 0;
       for (const row of due ?? []) {
         const r = await sendEmail(row.email, row.subject, row.body);
-        await admin.rpc('note_alert_email', { id_param: row.id, sent_param: r.sent, error_param: r.sent ? null : (r.reason ?? 'unknown') });
+        const note = { id_param: row.id, sent_param: r.sent, error_param: r.sent ? null : (r.reason ?? 'unknown') };
+        // provider_id_param exists from 20270470; on an older database record the result without it, never leave the row
+        // 'sending' (that would send the same email again on the next claim).
+        const { error: noteError } = await admin.rpc('note_alert_email', { ...note, provider_id_param: r.id ?? null });
+        if (noteError) await admin.rpc('note_alert_email', note);
         if (r.sent) sent += 1;
       }
       return new Response(JSON.stringify({ ok: true, claimed: (due ?? []).length, sent }), { headers: { 'Content-Type': 'application/json' } });

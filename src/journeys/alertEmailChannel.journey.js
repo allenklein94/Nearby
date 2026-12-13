@@ -87,7 +87,7 @@ d('journey: infrastructure alert email channel (20270468)', () => {
     'auth_read', has_table_privilege('authenticated', 'private.alert_email_outbox', 'select'),
     'auth_recipients', has_table_privilege('authenticated', 'private.alert_email_recipients', 'select'),
     'auth_claim', has_function_privilege('authenticated', 'public.claim_alert_emails(integer)', 'execute'),
-    'anon_note', has_function_privilege('anon', 'public.note_alert_email(bigint, boolean, text)', 'execute'),
+    'anon_note', (select bool_or(has_function_privilege('anon', p.oid, 'execute')) from pg_proc p where p.proname = 'note_alert_email'),  -- 3 args (0468) or 4 (0470)
     'service_claim', has_function_privilege('service_role', 'public.claim_alert_emails(integer)', 'execute'),
     'scheduled', exists (select 1 from cron.job where jobname = 'send-alert-emails'))));
 `);

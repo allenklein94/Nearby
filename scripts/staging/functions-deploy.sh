@@ -10,9 +10,9 @@ REF=${NEARBY_STAGING_REF:-}
 [ "$REF" != enmosvippabmuqslzrox ] || { echo "NEARBY_STAGING_REF is PRODUCTION: refused"; exit 1; }
 cd "$(dirname "$0")/../.."
 if [ $# -gt 0 ]; then FNS=("$@"); else mapfile -t FNS < <(ls -d supabase/functions/*/ | xargs -n1 basename | grep -v '^_'); fi
-# The 5 functions production runs with verify_jwt OFF (no signed-in caller: Stripe / RevenueCat webhooks, the public web
+# The functions run with verify_jwt OFF (no signed-in caller: Stripe / RevenueCat / Resend webhooks, the ops heartbeat, the public web
 # application form, the cron re-sweep; each checks its caller itself). Every other function keeps the CLI default (on).
-NO_VERIFY_JWT=" stripe-connect-webhook sponsored-stripe-webhook revenuecat-webhook submit-business-application resweep-business-content "
+NO_VERIFY_JWT=" stripe-connect-webhook sponsored-stripe-webhook revenuecat-webhook submit-business-application resweep-business-content resend-webhook ops-heartbeat "
 SUPABASE_BIN=${SUPABASE_BIN:-npx supabase}
 for f in "${FNS[@]}"; do
   [ -f "supabase/functions/$f/index.ts" ] || { echo "no function $f"; exit 1; }

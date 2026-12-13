@@ -19,13 +19,25 @@ const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
 async function main() {
   if (!ref || !['status', 'add', 'disable'].includes(cmd)) throw new Error('usage: status|add <email> [note]|disable <email> --target=staging|prod');
   if (cmd === 'status') {
-    const [r] = await runSqlOnRef(ref, `select
+    const BASE = `select
       (select count(*) from profiles p where p.is_admin and exists (select 1 from private.push_tokens t where t.user_id = p.id)) admins_with_push,
       (select coalesce(json_agg(email order by email), '[]') from private.alert_email_recipients where enabled) recipients,
       (select count(*) from private.alert_email_outbox where status in ('queued','sending')) email_backlog,
       (select count(*) from private.alert_email_outbox where status = 'failed') email_failed,
       (select count(*) from private.screening_outages where unnotified_alerts > 0) incidents_nobody_told,
-      (select function_url is not null from private.alert_email_settings) delivery_on`);
+      (select function_url is not null from private.alert_email_settings) delivery_on`;
+    const DELIVERY = `select
+      (select count(*) from profiles p where p.is_admin and exists (select 1 from private.push_tokens t where t.user_id = p.id)) admins_with_push,
+      (select coalesce(json_agg(email order by email), '[]') from private.alert_email_recipients where enabled) recipients,
+      (select count(*) from private.alert_email_outbox where status in ('queued','sending')) email_backlog,
+      (select count(*) from private.alert_email_outbox where status = 'failed') email_failed,
+      (select count(*) from private.screening_outages where unnotified_alerts > 0) incidents_nobody_told,
+      (select function_url is not null from private.alert_email_settings) delivery_on,
+      (select count(*) from private.alert_email_outbox where delivery_event = 'delivered') email_delivered,
+      (select count(*) from private.alert_email_outbox where delivery_event in ('bounced','complained')) email_bounced,
+      (select count(*) from private.alert_email_outbox where status = 'sent' and delivery_event is null) email_accepted_unconfirmed`;
+    // delivery columns exist from 20270470; before it, report without them
+    const [r] = await runSqlOnRef(ref, DELIVERY).catch(() => runSqlOnRef(ref, BASE));
     r.recipients = (r.recipients || []).map(mask);
     console.log(JSON.stringify(r));
     if (!(Number(r.admins_with_push) > 0 && r.recipients.length > 0 && r.delivery_on)) {
