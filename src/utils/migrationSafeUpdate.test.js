@@ -20,6 +20,33 @@ function unqualifiedUpdates(sql) {
   return out;
 }
 
+// DELETE without WHERE is refused the same way. Reviewed exceptions: one-time reloads at migration time, and functions no
+// API role can execute (run by cron or by direct SQL only; checked live on staging 2026-12-13: 1,212 functions scanned).
+const ALLOWED_DELETES = new Set([
+  '20270233_taxonomy_code_dependencies.sql: category_code_dependencies', // sync_category_code_dependencies: direct SQL only
+  '20270258_notification_preferences_central.sql: public.notification_type_groups', // one-time reload
+  '20270259_business_owner_notification_preferences.sql: public.notification_type_groups', // one-time reload
+  '20270375_account_takeover_protection.sql: private.account_recovery_marker', // purge job: cron only, no API grant
+  '20270403_deletion_hardening.sql: private.account_recovery_marker', // same purge job, replaced body
+]);
+
+function unqualifiedDeletes(sql) {
+  const out = [];
+  const text = sql.replace(/--[^\n]*/g, '');
+  for (const m of text.matchAll(/\bdelete\s+from\s+(?:only\s+)?([\w.]+)([^;]*);/gi)) if (!/\bwhere\b/i.test(m[2])) out.push(m[1]);
+  return out;
+}
+
+test('every DELETE in a migration has a WHERE clause, except the reviewed ones', () => {
+  expect(unqualifiedDeletes('delete from private.x;')).toEqual(['private.x']);
+  expect(unqualifiedDeletes('delete from private.x where id = 1;')).toEqual([]);
+  const found = [];
+  for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith('.sql')).sort()) {
+    for (const t of unqualifiedDeletes(fs.readFileSync(path.join(DIR, f), 'utf8'))) found.push(`${f}: ${t}`);
+  }
+  expect(found.filter((x) => !ALLOWED_DELETES.has(x))).toEqual([]);
+});
+
 test('the detector sees a missing WHERE and accepts a present one', () => {
   expect(unqualifiedUpdates('update private.s set a = now();')).toEqual(['private.s']);
   expect(unqualifiedUpdates('update private.s set a = now() where singleton;')).toEqual([]);

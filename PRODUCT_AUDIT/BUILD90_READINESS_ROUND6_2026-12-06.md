@@ -178,3 +178,27 @@ Still separate approvals: anything billable (R2 checkout), production, main, web
 - 2026-12-06: R6-2 switch committed + guard; 20270456 packet + post-deploy rows. R6-3 = 20270457 + export-data rewrite (see row).
 - 2026-12-06: 20270455 live share max 3 h (insert capped, end never extended for any role, one-off shorten) DONE LOCALLY: journey liveTrackingCleared 10/10, rolled back 10/10 fail, re-applied 10/10; packet + post-deploy entry; Jest 670/9,206. Staging: deployed 2026-12-06 23:31 UTC, journey 10/10 there.
 - 2026-12-06: R6-10 permission strings applied (see row); `expo config` resolved output checked.
+
+## 2026-12-13: deletion record mirroring switched on (STAGING ONLY, owner approved)
+
+- R2 (owner): bucket-only token checked (staging 200, three other buckets 403), write/read/delete test passed, six staging
+  secrets set, lifecycle rule = whole bucket, delete after 400 days (seen in the Cloudflare dashboard; not readable from here).
+- The first `DELETION_RECORD_KEY` was exposed in a screenshot. Before anything used it (mirroring off, 0 sent) it was replaced
+  by the owner with `provider-secrets.js rotate-record-key` (01:52:30 UTC, the only secret changed); Bitwarden copy = staging
+  by digest (`verify-record-key` MATCH). No record was ever written with the exposed key.
+- Switch-on 01:58:21 UTC (`function_url` = staging's mirror-deletions): 12/12 sent on the first attempt, no errors.
+- DEFECT FOUND: the reconciliation returned 500 ('requeue_deletion_records: UPDATE requires a WHERE clause'; pg-safeupdate is
+  loaded for API sessions, not in local replays). FIXED by **20270467** (`where singleton`), deployed to staging 02:05:39 UTC
+  via deploy.js (ledger row, approval ref = owner chat 2026-12-13). Rollback + re-apply tested in a rolled-back transaction:
+  rollback restores 0466's body, re-apply identical. **0466 and 0467 must be deployed to production together (0467 right after
+  0466, same session, before switch-on), each still with its own production approval.**
+- After the fix: reconcile 200 {known 12, missing 0}; `last_reconciled_at` 02:05:57 UTC; `check_deletion_records()` raises nothing.
+- Recovery test (controlled test id 00000000-0000-4000-8000-00000d0e0467, not an account): recorded as sent but never uploaded
+  -> reconcile {known 13, missing 1}, row re-queued ('missing from the outside record') -> re-sent at the next minute ->
+  reconcile {13, 0}; two more reconciliations: no row changed, no send call. Test row then removed from the database;
+  its bucket entry stays (the mirror never deletes) until the 400-day rule: **bucket = 13 objects (12 real + 1 test)**.
+- Same-bug scan: 1,212 plpgsql/sql functions on staging; only two other bare UPDATE/DELETE, both never run through the API
+  (`sync_category_code_dependencies` = direct SQL; `purge_account_security_events` = cron, no API grant). Guard
+  `src/utils/migrationSafeUpdate.test.js`: every migration UPDATE/DELETE needs a WHERE, except reviewed one-time/cron cases.
+- Not verified from here: the R2 object count + lifecycle rule (owner: Cloudflare dashboard); scheduled 05:23 UTC reconcile
+  and hourly check runs (checked once the next runs exist).
