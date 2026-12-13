@@ -130,16 +130,17 @@ d('journey: alerting hardening (20270470)', () => {
     returning id into v_id;
   perform public.claim_alert_emails(5);
   perform public.note_alert_email(v_id, true, null, 're_journey_1');
-  log := log || jsonb_build_array(jsonb_build_object('step', 'events', 'ok', true, 'data', jsonb_build_object(
-    'stored_id', (select provider_message_id from private.alert_email_outbox where id = v_id),
-    'delivered', public.record_alert_email_event('re_journey_1', 'delivered', now()),
-    'after_delivered', (select delivery_event from private.alert_email_outbox where id = v_id),
-    'bounced', public.record_alert_email_event('re_journey_1', 'bounced', now()),
-    'late_delivered', public.record_alert_email_event('re_journey_1', 'delivered', now()),
-    'final', (select delivery_event from private.alert_email_outbox where id = v_id),
-    'recipient_bounce', (select last_bounce_at is not null from private.alert_email_recipients where email = 'ops@example.com'),
-    'unknown_id', public.record_alert_email_event('re_not_ours', 'bounced', now()),
-    'bad_event', public.record_alert_email_event('re_journey_1', 'opened', now()))));
+  -- (one statement per call: a single statement sees one snapshot and would miss the calls' own updates)
+  v_hb := jsonb_build_object('stored_id', (select provider_message_id from private.alert_email_outbox where id = v_id));
+  v_hb := v_hb || jsonb_build_object('delivered', public.record_alert_email_event('re_journey_1', 'delivered', now()));
+  v_hb := v_hb || jsonb_build_object('after_delivered', (select delivery_event from private.alert_email_outbox where id = v_id));
+  v_hb := v_hb || jsonb_build_object('bounced', public.record_alert_email_event('re_journey_1', 'bounced', now()));
+  v_hb := v_hb || jsonb_build_object('late_delivered', public.record_alert_email_event('re_journey_1', 'delivered', now()));
+  v_hb := v_hb || jsonb_build_object('final', (select delivery_event from private.alert_email_outbox where id = v_id));
+  v_hb := v_hb || jsonb_build_object('recipient_bounce', (select last_bounce_at is not null from private.alert_email_recipients where email = 'ops@example.com'));
+  v_hb := v_hb || jsonb_build_object('unknown_id', public.record_alert_email_event('re_not_ours', 'bounced', now()));
+  v_hb := v_hb || jsonb_build_object('bad_event', public.record_alert_email_event('re_journey_1', 'opened', now()));
+  log := log || jsonb_build_array(jsonb_build_object('step', 'events', 'ok', true, 'data', v_hb));
 
   -- 6. heartbeat: ages + counts only
   v_hb := public.ops_heartbeat();
