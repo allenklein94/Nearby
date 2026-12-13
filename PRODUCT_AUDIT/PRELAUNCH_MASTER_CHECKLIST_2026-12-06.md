@@ -102,6 +102,26 @@ approval.
 | Inbox receipt of the staging emails | - | - | owner to confirm at support@thisisnearby.com | - |
 Staging now keeps support@thisisnearby.com as its alert recipient with delivery on (staging's open Anthropic incident reminds daily 04:00 UTC); remove with `scripts/ops/alert-recipients.js disable`.
 
+## K. Deferred until Anthropic is funded (owner 2026-12-13: no credit purchase now; these stay OPEN, never PASS or waived)
+
+Staging has no Anthropic key and production's organization has no credit, so every check below is SETUP-BLOCKED:
+
+| Blocked check | Why it needs Anthropic | Gate |
+|---|---|---|
+| M5-1 baseline (public text + business offer screened `approved`) | text + offer screening call Anthropic (the memory-photo half needs AWS only) | M5 |
+| M5-2 Anthropic outage (held text/note, chat delivered then queued, ONE admin alert) + M5-3 recovery | the outage is simulated by swapping a working staging key for a revoked one: needs a working key first | M5 |
+| Website saves on staging: send an offer, post availability, save screened profile text, B1/B3 Host a Gathering, AI assistant | each goes through `screen-business-content` / screening before it saves (fails closed today) | W-series, B1, B3 |
+| 0372 + 0373 verified on staging (offer + public-text screening bound to the saved text) | screening | M1 |
+| 0414 real two-business identical-image upload | logo/offer-photo screening via `screen-business-content` | 0414 deploy gate |
+| 0415 availability/decline notes saved with a screening result | screening | 0415 |
+| 0420 automatic screening retry against a real temporary failure | needs a real screening run | 0420 |
+| Offer experience end to end (request -> hand-written offer -> accept -> booking) + idea "210" demo | hand-written offers are screened | offer checklist |
+| Intent extractor, Tell Nearby extraction, "Read this for me", "See it in plain language", create-assistant | AI functions | device sessions |
+| 0448 group-plan chat after-delivery screening + 0449 guest-page host text | `screen-user-content` uses Anthropic | M11, M12 |
+| M6 production funding + low-balance alert + spend limit | the owner's purchase | M6 (launch) |
+
+Not blocked by this: everything AWS-only (M5-4/5/6, memory photos 0444, logo quarantine 0446), email/alerting (J), Supabase/RevenueCat staging access, domain cutover preparation.
+
 ## G. Never claimed
 
 Nothing above is production-verified unless marked LIVE. Staging passes are evidence, not production approval.
