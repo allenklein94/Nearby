@@ -18,6 +18,30 @@ reminder; recovery alert once it is active and has run cleanly. Journey `moderat
 resumed recovers once). Local verification: see the readiness section of `PRELAUNCH_MASTER_CHECKLIST_2026-12-06.md` (J).
 M5-7 must be RE-RUN on staging after 0469 is deployed there (needs its own staging approval).
 
+## M5-7 re-run with 0469 on staging (2026-12-13): **open PASS, inbox PASS, recovery FAIL -> defect, fix folded into 0470 (staged)**
+
+Read-only checks at 14:32 UTC (staging ledger: 0468, 0469 recorded).
+
+| Step | Result |
+|---|---|
+| `screen-gathering-memories` paused | no runs 14:05-14:16 (last 14:04, next 14:17) |
+| Watchdog 14:15 run | incident **62** opened 14:15:00 (`job:screen-gathering-memories`, first + last kind `job_missed`, failure_count 1). PASS |
+| Alert email | outbox row 13, `support@thisisnearby.com`, subject `[Nearby alert] The scheduled moderation job "screen-gathering-memories" is failing`, dedupe key `screening_outage:62:open:...`, SENT 14:16:00 (attempt 1). PASS |
+| Actual inbox delivery | **CONFIRMED by the owner** (2026-12-13: received the email with that exact subject; only open incident on that job = 62). PASS |
+| Duplicates | one open email for incident 62, no second row. PASS (so far) |
+| Job resumed | active again, clean runs every minute from 14:17 |
+| Automatic close at the 14:30 watchdog run | **FAIL**: run succeeded, incident 62 still open (`recovered_at` null), no recovery email |
+
+Cause (function read live on staging): `check_moderation_jobs()` judges each job by its NEWEST `cron.job_run_details` row. The
+every-minute job starts in the same second as the */15 watchdog (14:30:00.307 vs 14:30:00.304), so that newest row is the run
+still in progress: neither `succeeded` nor `failed`, so the watchdog records nothing. The incident never closes, and a
+failing every-minute job would never be flagged either. Staged 0470 had the same read. **Fix (commit 738969702):** 0470's
+`check_moderation_jobs()` reads only finished runs (`status in ('succeeded','failed')`), as its `check_watchdog_alive()`
+already did; a run hung past three intervals still counts as missed. Journey `alertingHardening` gains case `in_progress`
+(clean finished run + newer running row = recovered; two failures + newer running row = failed). Local result: see v638.
+Next: 0470 on staging (own approval) closes incident 62 at the next watchdog run; then confirm one recovery email, no
+duplicates, and re-run pause -> open -> resume -> recover once more.
+
 ## 0468 infrastructure alerts by email, staging (owner approved 2026-12-13)
 
 | Item | Result |
