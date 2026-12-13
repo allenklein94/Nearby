@@ -37,3 +37,8 @@ M5-7 must be RE-RUN on staging after 0469 is deployed there (needs its own stagi
 | Inbox receipt | NOT VERIFIED by Claude (no mailbox access): owner to confirm the `[Nearby alert] ...` emails at support@thisisnearby.com (expected: 2 open + 2 recovered, 13:58-14:01 UTC). |
 
 Cleanup: see the end of this file.
+
+## Cleanup (2026-12-13 ~14:01 UTC, by recorded ids)
+Removed: alert emails 1-12 for incidents 60/61 (10 rows), their 4 admin pushes, 3 failure rows + incidents 60, 61 (provider
+`m5-email-test`), recipients delivered@resend.dev + m5-retry@example.invalid. Kept on purpose: support@thisisnearby.com as
+staging's alert recipient, delivery on. Staging's pre-existing Anthropic incident (id 1) untouched.
