@@ -36,13 +36,24 @@ function redeploy, no production setting.
 | Edge function CORS | production answers `*`; Build 90's allow list already includes thisisnearby.com + www + github.io | nothing |
 | Email | production has no Resend secrets / `BUSINESS_WEB_URL` (checked: names only); staging links use its own setting | later, own approval |
 | Stripe fallbacks | test mode; fall back to the old business URL, which redirects | later redeploy, own approval |
-| Share links in builds 87/89/90 | `allenklein94.github.io/Nearby/...` | GitHub redirects project-site URLs to the custom domain; VERIFY query strings right after (below) |
+| Share links in builds 87/89/90 | `allenklein94.github.io/Nearby/...` | Relies on GitHub redirecting project-site URLs to the custom domain WITH path + query. GitHub's docs do NOT state this (read 2026-12-13). Proven only by step 3 below, or beforehand by the optional rehearsal |
 
 ## Known risk during the switch
 
 Once `docs/CNAME` is live, GitHub redirects `allenklein94.github.io/Nearby/*` to thisisnearby.com. Until the certificate
 is issued, those redirected links can also show a certificate error (minutes, up to ~1 h). Today only the owner's
 accounts use the app, so do it at a quiet time and watch.
+
+## Optional rehearsal (removes the one unproven assumption before touching the real site)
+
+A throwaway public repo `nearby-pages-rehearsal` with Pages on, `CNAME` = `rehearsal.thisisnearby.com`, one page that
+prints its own URL, plus a Cloudflare DNS record `rehearsal` CNAME `allenklein94.github.io` (DNS only). Then check
+`allenklein94.github.io/nearby-pages-rehearsal/x.html?g=1` -> `rehearsal.thisisnearby.com/x.html?g=1` and how long the
+certificate takes. Delete repo + record after. Needs the owner (new repo + one DNS write; Claude's Cloudflare token
+is read-only). Without it, step 3 below is the proof and a failure there = immediate rollback.
+
+GitHub's docs also say extra A/AAAA records on `@` "may prevent the HTTPS certificate from generating": today the apex
+has only GitHub's 4 A + 4 AAAA (checked).
 
 ## Approval
 

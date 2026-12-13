@@ -121,13 +121,17 @@ logs or command lines. A token found to have more permission than listed is repo
 | Account Analytics: Read | R2 object counts (GraphQL) | needed for counts (Cloudflare's analytics-token example; not stated for the R2 dataset) |
 | Turnstile: Read | widget + hostnames | needed (List Widgets accepts Turnstile Sites Read OR Account Settings Read) |
 | Zone: Read, DNS: Read | zone status, records | needed |
-| Account Settings: Read | the check script: NOT needed (Turnstile covers widgets). The Cloudflare MCP server: REQUIRED (it refuses to connect: "Insufficient scope: required user:read account:read") | keep while the MCP is wanted |
-| (missing) User Details: Read | the MCP's "user:read" | only if the MCP connection is wanted |
+| Account Settings: Read | the check script: NOT needed (Turnstile covers widgets) | removable at rotation (script only) |
 
-  Decision for the owner (no change made): (a) keep the token as is and use the check script only (recommended; the MCP
-  stays disconnected, members readable is the known cost); (b) add User Details: Read so the MCP connects; (c) at the
-  2027 rotation, create without Account Settings: Read (script only, no MCP) and re-run the scope probe, which also
-  shows whether the Workers list came from it.
+  Correction (same day, docs read): the MCP's "Insufficient scope: required user:read account:read" is an OAUTH scope
+  challenge ("OAuth connections start with baseline user:read and account:read scopes"); Cloudflare documents no
+  token-permission mapping for it, and for API tokens says only "the permissions you need" + (account tokens) "Account
+  Resources : Read". Most likely cause: Claude Code connected before the token file existed and fell back to OAuth.
+  First step = restart Claude Code (or /mcp -> reconnect); no token change is indicated by the evidence.
+
+  Decision for the owner (no change made now): keep the token as is (members readable is the known cost). Retry the MCP
+  after a restart; only if it still fails with the token sent, look at the permission it names. At the 2027 rotation,
+  optionally create it without Account Settings: Read and re-run the scope probe (shows whether the Workers list came from it).
 - Nothing in production was changed by this setup.
 
 ## 6. Staging integrations (owner 2026-12-13: one provider at a time; standing access where the provider isolates staging)
