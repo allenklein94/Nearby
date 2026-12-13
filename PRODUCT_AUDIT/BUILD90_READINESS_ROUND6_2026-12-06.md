@@ -45,7 +45,7 @@ Levels: BUILT -> TESTED LOCALLY -> VERIFIED ON STAGING -> VERIFIED ON A DEVICE -
 | 0457 export inventory (106 exported / 78 excluded) | yes | 6/6 | DB 6/6; old export-data still deployed | no | no |
 | 0458 event-log purge (periods APPROVED 2026-12-12) | yes | 7/7 | ran 6x, deleted 0 events/notifications | n/a | no (prod preview: 0/0/0) |
 | 0459 D1 ethnicity private / D2 dating answers Dating-only | yes | 8/8 + N6 journey updated | deployed 2026-12-06 | no (Build 90, client floor 90) | no |
-| 0460 retention run log + preview | yes | 7/7 (rollback fails) | NO (needs a new staging token) | n/a | no |
+| 0460 retention run log + preview | yes | 7/7 (rollback fails) | deployed 2026-12-12 23:54 UTC; journeys pass (2026-12-13, below) | n/a | no |
 | 0461 paged export + own files (7-day links) + export-data | yes | journeys 13/13, builder 7/7, scale 72 MB in 11 s | HTTP harness ready; old function 13 pass / 3 expected fails; new NOT verified | no | no |
 | 0462 deleted-account record + restore re-deletion | yes | 4/4 (rollback fails) | NO | n/a | no |
 | delete-account RevenueCat deletion | yes | deno check + guards | NO | n/a | no (needs REVENUECAT_SECRET_API_KEY) |
@@ -137,6 +137,12 @@ Still separate approvals: anything billable (R2 checkout), production, main, web
 | G8d | R2 pricing (Cloudflare docs, read 2026-12-12) | Free each month: 10 GB-month Standard storage, 1 M Class A (writes, lists), 10 M Class B (reads); egress free; deletes free; no minimum on Standard. Beyond: $4.50 / M Class A, $0.36 / M Class B, storage $0.0185/GB-month for subscriptions started from 2027-01-01. This use: about 100 bytes + 3 requests per deleted account + one daily list: inside the free tier for any foreseeable size. NOT confirmed by the docs: whether R2 checkout asks for a card; the owner sees it on the checkout screen before anything is billable. Recommended bucket settings: private (no public access, no r2.dev URL), lifecycle rule deleting objects after 400 days (the database record is 13 months), NO bucket lock (it would block the withdraw of an entry whose deletion failed). |
 
 ## E. Log
+- 2026-12-13 02:3x UTC: staging journeys for 0460-0467 (`eventLogRetention`, `personalDataExportPaged`, `personalDataExport`,
+  `deletedAccountRecord`, `datingPrivacy`, `sensitiveProfileFields`, `profileColumnPrivacy`, `datingConsent`,
+  `profileAntiScraping`, `accountDeviceHandoff`, `sharedDeviceSignal`, `pushTokenPrivacy`, `providerDeletionRetries`,
+  `deletionRecordMirror`): 14/14 suites, 112/112 tests, rolled back, mirroring on (log /workspaces/.nearby-verify/v633).
+  Staging ledger: 0455-0467 all recorded. Test sign-in code already renewed: 1 number, valid to 2026-12-25 23:59 UTC
+  (`renew-test-otp.js status`, combined token; production refused it, 403). Full local run after 0467 started (v634).
 - 2026-12-13 ~01:2x UTC: Messages switch VERIFIED ON STAGING through the real API, 13/13 (`message-mute-staging-api.js`,
   log /workspaces/.nearby-verify/v632/mute.out): Messages on = 1 push queued per message; B turns Messages off with its
   own sign-in (stored muted) = 2 more messages queue NOTHING (the outbox is the only path to send-push, so nothing can be
@@ -202,5 +208,14 @@ Still separate approvals: anything billable (R2 checkout), production, main, web
   `src/utils/migrationSafeUpdate.test.js`: every migration UPDATE/DELETE needs a WHERE, except reviewed one-time/cron cases.
 - Hourly check: the 02:29 UTC run (first since switch-on) SUCCEEDED (it raises if any record is unsent after 1 h or the last
   reconciliation is > 36 h old); 12/12 sent, 0 unsent, `last_reconciled_at` 02:10:37 UTC.
-- Not verified from here: the R2 object count + lifecycle rule (owner: Cloudflare dashboard; expect 13 objects); the first
-  scheduled reconcile (05:23 UTC).
+- Cloudflare (owner, checked in the dashboard 2026-12-13): staging bucket holds exactly 13 objects, names are hashed, public
+  access disabled, Standard storage, 400-day delete rule present. PASSED (owner-verified; not readable from here).
+- Synthetic test entry vs a future restore (code + staging data, 2026-12-13 02:3x UTC): it cannot interfere. Restore
+  (`reapply-deletions.js --deletions-store` -> `deletedAmong`) hashes only the ids of accounts that EXIST in the restored copy
+  and acts on those found in the bucket; an extra bucket entry is never read back as an id (names are keyed hashes, one-way)
+  and nothing in the restored copy hashes to it: the test id 00000000-0000-4000-8000-00000d0e0467 was never an account
+  (staging: 0 auth.users, 0 profiles, 0 deleted_accounts, 0 outbox rows; production never had it). Daily reconciliation only
+  checks database -> bucket (`deletion_record_ids`, 12 rows), so the extra entry is never counted missing or re-queued; and
+  `requeue_deletion_records` only queues ids present in `private.deleted_accounts`. Only visible effect: the restore dry run
+  prints 13 bucket entries for 12 deletions on staging. Staging bucket only; production gets its own bucket and keys.
+- First scheduled reconcile (05:23 UTC): pending, watched.
