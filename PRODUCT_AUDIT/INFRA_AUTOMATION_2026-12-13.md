@@ -190,3 +190,35 @@ neither can change anything production uses.
 | Planned job maintenance created alert noise or was silently left paused | - | `scripts/ops/job-maintenance.js` (<= 24 h, logged, auto-expiry) | built (0470) |
 | Read-only checks (Cloudflare, migration status, release status, alert channels) | Claude | already scripted; run at session start | in use |
 | TestFlight / App Store status | owner | App Store Connect API key with a read-only role | proposal (owner creates; Expo token stays owner-only) |
+
+## DNS changes through a short-lived task token (owner, 2026-12-13)
+
+Read-only token unchanged. DNS changes go ONLY through `scripts/infra/cloudflare-dns.js` (tests `cloudflareDns.test.js`).
+
+**What the token can and cannot be limited to.** Cloudflare scopes tokens per zone, not per record: a DNS Edit token for
+thisisnearby.com can technically edit every record in that zone (apex, www, mail, Resend DKIM). The credential limits are
+the zone, the expiry and (optionally) an IP filter. The record-level limits are the script's:
+- names allow-list in code (today only `rehearsal.thisisnearby.com`; apex/www/any other name refused; adding a name is a
+  reviewed code change, never a flag);
+- refuses a token that has no expiry or expires more than 48 h ahead;
+- `plan` = full backup of every record (outside Git, mode 600) + the proposed change + an approval code bound to that
+  change AND the exact current zone; `apply` refuses without that code or if anything in the zone changed since;
+- after applying, every record of every other name must be identical to the backup and the target must match, else the
+  target is restored at once and the run fails; `rollback <backup> <name>` with its own code;
+- append-only audit table `PRODUCT_AUDIT/evidence/dns-changes.md` (time, action, name, change, code, backup, result; never the token);
+- Claude is denied reading or writing the token file (settings.local.json deny rules, 2026-12-13).
+Approval is procedural, as with deploy.js: the owner approves the printed change in chat; Claude passes the code. A token
+holder could bypass the script with direct API calls; the short expiry bounds that.
+
+**Owner: create the token (Cloudflare dashboard, ~2 min, free)**
+My Profile > API Tokens > Create Token > Create Custom Token:
+- Name: `nearby-dns-task-YYYYMMDD`
+- Permissions: `Zone` / `DNS` / `Edit`, and `Zone` / `Zone` / `Read`. Nothing else (no Account permissions, no Workers,
+  no R2, no Turnstile, no API Tokens).
+- Zone Resources: Include / Specific zone / `thisisnearby.com`.
+- Client IP Address Filtering: leave empty (the codespace has no fixed address).
+- TTL: start = now, **end = tomorrow** (the script refuses more than 48 h).
+Continue > Create > copy the token, then in a codespace terminal (the value is typed at a hidden prompt, never shown):
+`! read -rs T && umask 077 && printf %s "$T" > /workspaces/Nearby/.claude/cloudflare-dns-task-token && unset T && chmod 600 /workspaces/Nearby/.claude/cloudflare-dns-task-token`
+After the task: delete the token in Cloudflare (My Profile > API Tokens > ... > Delete) and
+`! shred -u /workspaces/Nearby/.claude/cloudflare-dns-task-token`. A new task = a new token.
