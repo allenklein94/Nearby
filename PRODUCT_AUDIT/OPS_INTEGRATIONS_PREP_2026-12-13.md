@@ -26,6 +26,19 @@ reach staging infrastructure. That does not meet the requirement.
   webhook may exist on the shared account **only while production sends nothing**. Hard gate added to the production
   email step: "no staging webhook on the production Resend account" (checked in the Resend dashboard, Webhooks list).
 
+### Separate staging Resend account: steps (owner; $0, nothing bought)
+1. Sign up at resend.com with a DIFFERENT login (e.g. a `+staging` alias of your email), plan Free. Stop if any screen
+   asks for a card or shows a price: tell Claude instead.
+2. Domains > Add domain `staging-mail.thisisnearby.com`. Resend shows 3-4 DNS records (DKIM TXT, SPF MX + TXT under `send.`).
+   **These are records in the production zone `thisisnearby.com`: adding them needs your separate DNS approval.** They are
+   new names only (nothing existing changes); Claude checks with the read-only Cloudflare token that nothing else moved.
+3. After "Verified": API Keys > Create (Sending access, this domain only) -> staging's RESEND_API_KEY via
+   `! node scripts/staging/provider-secrets.js` (Claude adds a `resend` slot first if it doesn't exist) and EMAIL_FROM
+   `Nearby Staging <alerts@staging-mail.thisisnearby.com>`.
+4. Webhook on THIS account only (setup below). Then on the production account: delete the old staging API key and confirm
+   no webhook points at staging. From then on production's account never sees staging, and the reverse.
+Claude then: one staging alert email end to end (sent, delivery event recorded), and production's account shows no staging traffic.
+
 ### Setup (owner, ~10 min, on whichever account staging ends up using; no cost)
 1. Resend > Webhooks > Add endpoint: URL `https://hxsioiiulubavhogzipo.supabase.co/functions/v1/resend-webhook`.
    Events: `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained` (the four the function stores;
@@ -50,10 +63,18 @@ nothing; AWS charges only when screening runs (Rekognition/Comprehend per call, 
 The key is not set on staging yet, so nothing can call AWS from staging.
 
 ## 3. RevenueCat staging integration
-Already written: `BUILD90_READINESS_ROUND6_2026-12-06.md` G6 (separate RevenueCat project, sandbox only, never
-production customers). Claude-side work that exists: `delete-account` RevenueCat deletion + the hourly retry (0465,
-journey 5/5). What still needs the owner: the separate project + its secret API key -> `provider-secrets.js set revenuecat`.
-Then Claude: a sandbox test customer, delete-account, confirm RevenueCat answers 404 for that customer, retry state closed.
+Already planned: `BUILD90_READINESS_ROUND6_2026-12-06.md` G6 (separate project, sandbox only, never production customers).
+Correction to G6 step 3 (2026-12-13): staging builds have in-app purchases switched OFF (`SERVICES.inAppPurchases`;
+`purchases.js` never configures RevenueCat there), so the staging app cannot create a RevenueCat customer. Changing that is
+app code (Build 90 scope freeze), so the deletion test creates its sandbox customer server-side instead:
+1. Owner (free, nothing bought): RevenueCat > New project "Nearby Staging" > add an App Store app with bundle id
+   `com.allenklein.nearby.staging` (no App Store Connect key needed for this test) > API keys > Secret key (v1) ->
+   `! node scripts/staging/provider-secrets.js set revenuecat` (refuses production's key by digest).
+2. Claude: a disposable staging test account; GET `/v1/subscribers/<its id>` with the staging secret key (creates the
+   customer); delete-account -> RevenueCat DELETE answers 200 -> recorded pending -> the hourly re-check gets 404 ->
+   confirmed. Retry path: one run with a wrong key (401 recorded, still "pending"), restore, next run confirms.
+3. Stays OPEN: the subscription warning with a real sandbox subscription (G6 step 4) needs a staging app with purchases on,
+   i.e. an app change after Build 90.
 
 ## 4. Watchdog blind spots (review 2026-12-13, after M5-7 passed)
 
