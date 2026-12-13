@@ -98,6 +98,10 @@ logs or command lines. A token found to have more permission than listed is repo
 
 ## 5. Status
 
-- Cloudflare: configured, WAITING for the owner's read-only token (section 2). R2 production/staging NOT yet
-  verified by this route (staging bucket scope was checked 2026-12-13 with its S3 key via `scripts/staging/r2-scope-check.js`).
+- Cloudflare: token saved by the owner 2026-12-13 (mode 600, expires 2027-12-13). Check run the same day: R2 both
+  buckets, 400-day rule, privacy, Turnstile, DNS all PASS (results in the master checklist, section I). The script
+  now also probes, by GET only, areas the token should NOT reach: Workers Scripts and account Members were READABLE
+  (API Tokens, Billing, D1, Access, Pages refused). Per section 3 the token is not used again until the owner trims
+  it to the section 2 list. The MCP server connected before the token existed: restart Claude Code (or /mcp ->
+  reconnect `cloudflare-readonly`) to load it.
 - Nothing in production was changed by this setup.

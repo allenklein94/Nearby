@@ -32,7 +32,7 @@ Production is at 0349. Public sign-up is closed and stays closed until this list
 | Purpose strings accurate (camera, photos, location, microphone) | OPEN: proposals in the round-5 record, OWNER approval, Build 90 |
 | Bluetooth permission removed | DONE on the branch (Build 90) |
 | Round 6: 0455-0465 (live share 3 h, message previews, export, retention, dating/diet/values privacy, sign-out, provider deletion) | STAGING (journeys pass 2026-12-13); production after the chain, each its own approval |
-| Deletion record outside the database: 0466 + 0467 (deploy TOGETHER) + `mirror-deletions` + production R2 bucket/keys | STAGING ON and verified 2026-12-13; production bucket, keys and approvals = OWNER |
+| Deletion record outside the database: 0466 + 0467 (deploy TOGETHER) + `mirror-deletions` + production R2 bucket/keys | STAGING ON and verified 2026-12-13; production bucket VERIFIED read-only 2026-12-13 (exists, private, 400-day whole-bucket delete rule, no lock, no CORS, 0 objects); production keys + 0466/0467 deploy approvals = OWNER |
 
 ## C. Moderation + storage (owner gates M1-M13)
 
@@ -76,6 +76,18 @@ approval.
 | App Store age-rating items AR1-AR6 | OPEN (tracked separately) |
 | Build 90 | NOT STARTED: OWNER approval; contents = this branch at approval |
 | Subscription deletion: RevenueCat customer deletion (staging project, API-created customer) AND the subscription warning after a sandbox purchase (production TestFlight build, sandbox tester, no money) | REQUIRED BEFORE LAUNCH (owner 2026-12-13); not started |
+
+## I. Infrastructure (Cloudflare read-only check, 2026-12-13, `scripts/infra/cloudflare-readonly-check.js`)
+
+| Item | Status |
+|---|---|
+| Read-only token works | PASS (active; expires 2027-12-13, the doc suggested 90 days) |
+| Token scope | FINDING: reads of Workers Scripts and account Members also succeed (not on the listed permissions); API Tokens, Billing, D1, Access, Pages refused. Writes never tested. OWNER: open the token in the dashboard, remove anything beyond section 2 of `INFRA_AUTOMATION_2026-12-13.md`; token not used again until then |
+| R2 production `nearby-deletion-records-prod` | PASS: r2.dev off, no custom domain, enabled whole-bucket delete after 400 days (34,560,000 s), no bucket lock, no CORS, 0 objects |
+| R2 staging `nearby-staging-deletion-records` | PASS: same settings (400-day rule too), 13 objects / 1,495 bytes |
+| DNS thisisnearby.com | Zone active; apex A/AAAA = GitHub Pages, www CNAME allenklein94.github.io, business proxied (302 to /business/ keeping the query), MX + SPF = Cloudflare Email Routing, DMARC p=none, Resend SPF/MX/DKIM on mail. No CAA record (optional) |
+| HTTPS on thisisnearby.com | FINDING: certificate error today (GitHub Pages serves *.github.io; the Pages site has no custom domain yet). Expected until the custom-domain cutover (`post-tier1/custom-domain`, own approval); until then every thisisnearby.com link, incl. the business redirect, fails |
+| Turnstile | PASS: widget "Nearby Production", managed mode, hostnames allenklein94.github.io, thisisnearby.com, www.thisisnearby.com |
 
 ## G. Never claimed
 

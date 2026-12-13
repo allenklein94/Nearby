@@ -138,6 +138,23 @@ const errText = (res) => redact((res.body.errors || []).map((e) => `${e.code}: $
     w ? pass(`Turnstile widget "${w.name}" (mode ${w.mode}) hostnames: ${(w.domains || []).join(', ')}`) : fail('Turnstile widget for the app site key not found');
   }
 
+  // Scope probe: GET-only reads of areas the token was NOT given. Refused = expected. Readable = the token has
+  // more than the listed permissions (report it; it is not proof of write access, and nothing is ever written).
+  const outOfScope = [
+    ['/user/tokens', 'API Tokens: Read'],
+    [`${A}/workers/scripts`, 'Workers Scripts'],
+    [`${A}/d1/database`, 'D1'],
+    [`${A}/members`, 'Memberships'],
+    [`${A}/billing/profile`, 'Billing'],
+    [`${A}/access/apps`, 'Access: Apps'],
+    [`${A}/pages/projects`, 'Cloudflare Pages'],
+  ];
+  for (const [p, label] of outOfScope) {
+    const res = await get(p);
+    if (res.ok) fail(`scope: token can read ${label} (not in the listed permissions)`);
+    else pass(`scope: ${label} refused (HTTP ${res.status})`);
+  }
+
   console.log(failed ? `\nRESULT: ${failed} check(s) failed` : '\nRESULT: all checks passed (read-only; nothing was changed)');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.log(`FAIL  ${redact(e.message)}`); process.exit(1); });
