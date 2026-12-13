@@ -158,3 +158,21 @@ logs or command lines. A token found to have more permission than listed is repo
 5. Tell Claude. Claude then: confirms the read-only key sees ONLY the staging project (`GET /v2/projects`), registers the
    RevenueCat MCP with it (header helper, same pattern), and runs G6 (staging customer created by the API -> staging account
    deleted -> RevenueCat 404 confirms -> retry path), recording the result here and in the master checklist.
+
+### 6b. AWS (after RevenueCat; owner steps)
+
+Isolation is weaker than Supabase/RevenueCat: AWS separates by IAM user, not by project, and production's moderation runs
+in the same AWS account. That is acceptable here because both users below can only call stateless "detect" APIs or read:
+neither can change anything production uses.
+
+1. **Staging moderation user** (exists only on paper so far): IAM -> Users -> Create `nearby-staging-moderation`, no console
+   access, inline policy = `scripts/staging/aws-moderation-iam-policy.json` (3 detect actions, us-east-1). Access key ->
+   `cd /workspaces/.nearby-verify/wt-p3 && node scripts/staging/provider-secrets.js set aws` (hidden prompt; refuses
+   production's key by digest). This unblocks M5-4/5/6 (Rekognition + Comprehend outage and recovery).
+2. **Claude read-only user** `nearby-claude-readonly`: no console access, AWS managed policies `CloudWatchReadOnlyAccess` +
+   `AWSBudgetsReadOnlyAccess`, plus inline `iam:GetUser`, `iam:ListUserPolicies`, `iam:GetUserPolicy`,
+   `iam:ListAttachedUserPolicies` on `arn:aws:iam::*:user/nearby-*` (lets Claude confirm the moderation users' policies
+   never widen). Save its key pair at a hidden prompt into `/workspaces/Nearby/.claude/aws-readonly` (Claude provides the
+   exact command when you get there; same pattern as above).
+3. **Cost:** detect calls cost cents for a test run; Comprehend toxicity has no free tier. Add Billing -> Budgets: $5/month
+   alert (owner approval needed for any spend; the M5 run is about 20 calls).
