@@ -23,10 +23,11 @@ const PROPOSED = Object.freeze({
   mailer_notifications_password_changed_enabled: true, // the account's email is told when its password changes (template already set)
 });
 
-// Sign-in settings this change must leave exactly as they are (read 2026-10-30).
+// Sign-in settings this change must leave exactly as they are (read 2026-10-30; disable_signup re-read 2026-12-13: public
+// sign-up was closed in Auth on 2026-11-28, so the expected value is true; verify would otherwise report a false failure).
 const UNTOUCHED = Object.freeze({
   external_phone_enabled: true, sms_provider: 'twilio_verify', sms_otp_length: 6, sms_autoconfirm: false,
-  external_email_enabled: true, mailer_autoconfirm: false, disable_signup: false, security_captcha_enabled: false,
+  external_email_enabled: true, mailer_autoconfirm: false, disable_signup: true, security_captcha_enabled: false,
 });
 
 const approvalCode = () => `b5:${crypto.createHash('sha256').update(JSON.stringify(PROPOSED)).digest('hex')}`;
