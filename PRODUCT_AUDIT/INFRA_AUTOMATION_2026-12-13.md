@@ -98,10 +98,59 @@ logs or command lines. A token found to have more permission than listed is repo
 
 ## 5. Status
 
-- Cloudflare: token saved by the owner 2026-12-13 (mode 600, expires 2027-12-13). Check run the same day: R2 both
-  buckets, 400-day rule, privacy, Turnstile, DNS all PASS (results in the master checklist, section I). The script
-  now also probes, by GET only, areas the token should NOT reach: Workers Scripts and account Members were READABLE
-  (API Tokens, Billing, D1, Access, Pages refused). Per section 3 the token is not used again until the owner trims
-  it to the section 2 list. The MCP server connected before the token existed: restart Claude Code (or /mcp ->
-  reconnect `cloudflare-readonly`) to load it.
+- Cloudflare: token saved by the owner 2026-12-13 with exactly the six permissions of section 2 (owner verified the
+  token summary). Check run the same day: R2 both buckets, 400-day rule, privacy, Turnstile, DNS all PASS (master
+  checklist section I). Expiry: **2027-12-13, one year, the owner's deliberate choice** (replaces the 90-day suggestion).
+  **Rotation deadline: 2027-11-29** (two weeks early): owner creates the replacement with the same steps, Claude runs the
+  check against it, then the old token is deleted. Recorded in the master checklist.
+- Scope investigation (2026-12-13; Cloudflare API reference read the same day; GET-only probes, counts only):
+
+| Extra read | Cause | Evidence |
+|---|---|---|
+| Account members list (1 member) | **Account Settings: Read**. Documented: List Members accepts "SCIM Provisioning, Account Settings Write, Account Settings Read"; the permission covers "account resources, account membership, and account level features". | Docs + probe |
+| Workers script list, old + current endpoint (0 items; the account has no Workers) | **Not documented.** List Workers accepts only Workers permissions (Workers Scripts Read/Write, Workers Tail Read, Admin/Editor/Content/Metadata variants); none of our six is listed. Workers subdomain + KV are REFUSED, so it is the list only. | Docs + probe |
+
+  Which of our six permissions answers the Workers list can only be shown by a token WITHOUT one of them (Cloudflare
+  publishes no implied-permission map); not tested, the owner asked for no token change. Risk today: none to
+  read (0 Workers); the check now FAILS if a Worker ever appears, so this cannot widen silently.
+- Minimum permissions actually needed:
+
+| Permission | Needed for | Verdict |
+|---|---|---|
+| Workers R2 Storage: Read | bucket list + lifecycle, domains, lock, CORS | needed |
+| Account Analytics: Read | R2 object counts (GraphQL) | needed for counts (Cloudflare's analytics-token example; not stated for the R2 dataset) |
+| Turnstile: Read | widget + hostnames | needed (List Widgets accepts Turnstile Sites Read OR Account Settings Read) |
+| Zone: Read, DNS: Read | zone status, records | needed |
+| Account Settings: Read | the check script: NOT needed (Turnstile covers widgets). The Cloudflare MCP server: REQUIRED (it refuses to connect: "Insufficient scope: required user:read account:read") | keep while the MCP is wanted |
+| (missing) User Details: Read | the MCP's "user:read" | only if the MCP connection is wanted |
+
+  Decision for the owner (no change made): (a) keep the token as is and use the check script only (recommended; the MCP
+  stays disconnected, members readable is the known cost); (b) add User Details: Read so the MCP connects; (c) at the
+  2027 rotation, create without Account Settings: Read (script only, no MCP) and re-run the scope probe, which also
+  shows whether the Workers list came from it.
 - Nothing in production was changed by this setup.
+
+## 6. Staging integrations (owner 2026-12-13: one provider at a time; standing access where the provider isolates staging)
+
+| Provider | State | Isolation proof |
+|---|---|---|
+| Supabase | DONE 2026-12-13: MCP `supabase-staging` registered (local scope), `project_ref=hxsioiiulubavhogzipo&read_only=true&features=database,debugging,docs,development`, header from the existing staging token via `~/.claude/helpers/supabase-staging-mcp-headers.sh` (mode 600 check). Connected. Read-only on purpose: staging WRITES keep going through the scripts (`deploy.js --target=staging`, `reconcile.js`) so the staging ledger and the one-job lock stay true. No new credential. | token: staging 200, production 403 (2026-12-13) |
+| RevenueCat | NEXT: walkthrough below | v2 keys belong to one project |
+| AWS | after RevenueCat (section 6b) | separate staging IAM user |
+
+### 6a. RevenueCat (owner steps; Free plan, no charge)
+
+1. RevenueCat dashboard -> project picker -> **Create new project** "Nearby Staging". Do NOT touch the production project.
+2. In it, **Apps -> + New -> App Store**, name "Nearby Staging", bundle ID `com.allenklein.nearby.staging`. Skip App Store
+   Connect credentials (not needed for the customer API test).
+3. **Project settings -> API keys -> + New secret API key**, version **V2**, name `nearby-staging-delete-account`.
+   Permissions: Customer information -> **Read & write**; everything else **No access**. Copy it, then in the codespace
+   terminal: `cd /workspaces/.nearby-verify/wt-p3 && node scripts/staging/provider-secrets.js set revenuecat` and paste at the
+   hidden prompt (refuses production's key by digest). Keep a Bitwarden copy "Nearby RevenueCat staging delete key".
+4. Second key, V2, name `nearby-claude-staging-readonly`: every section **Read only** (none write). Save it at the hidden prompt:
+   ```
+   ( umask 077; f=/workspaces/Nearby/.claude/revenuecat-staging-readonly-token; cd /workspaces/Nearby && git check-ignore -q "$f" && ! git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { echo "STOP: not gitignored"; exit 1; }; install -m 600 /dev/null "$f"; read -rs -p 'RevenueCat staging read-only key: ' t; echo; printf '%s' "$t" > "$f"; unset t; stat -c 'saved, mode %a' "$f" )
+   ```
+5. Tell Claude. Claude then: confirms the read-only key sees ONLY the staging project (`GET /v2/projects`), registers the
+   RevenueCat MCP with it (header helper, same pattern), and runs G6 (staging customer created by the API -> staging account
+   deleted -> RevenueCat 404 confirms -> retry path), recording the result here and in the master checklist.

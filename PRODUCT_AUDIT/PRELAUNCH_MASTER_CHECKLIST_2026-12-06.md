@@ -81,8 +81,8 @@ approval.
 
 | Item | Status |
 |---|---|
-| Read-only token works | PASS (active; expires 2027-12-13, the doc suggested 90 days) |
-| Token scope | FINDING: reads of Workers Scripts and account Members also succeed (not on the listed permissions); API Tokens, Billing, D1, Access, Pages refused. Writes never tested. OWNER: open the token in the dashboard, remove anything beyond section 2 of `INFRA_AUTOMATION_2026-12-13.md`; token not used again until then |
+| Read-only token works | PASS (active; expires 2027-12-13 = owner's deliberate one-year choice; **rotate by 2027-11-29**) |
+| Token scope | EXPLAINED (2026-12-13): token has exactly the six listed permissions; members readable = Account Settings: Read (documented); Workers list readable but empty = undocumented, list only (subdomain + KV refused), check FAILS if a Worker appears. No token change. Cloudflare MCP needs Account Settings: Read + User Details: Read (owner decision, `INFRA_AUTOMATION_2026-12-13.md` section 5) |
 | R2 production `nearby-deletion-records-prod` | PASS: r2.dev off, no custom domain, enabled whole-bucket delete after 400 days (34,560,000 s), no bucket lock, no CORS, 0 objects |
 | R2 staging `nearby-staging-deletion-records` | PASS: same settings (400-day rule too), 13 objects / 1,495 bytes |
 | DNS thisisnearby.com | Zone active; apex A/AAAA = GitHub Pages, www CNAME allenklein94.github.io, business proxied (302 to /business/ keeping the query), MX + SPF = Cloudflare Email Routing, DMARC p=none, Resend SPF/MX/DKIM on mail. No CAA record (optional) |
