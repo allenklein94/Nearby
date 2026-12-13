@@ -66,8 +66,13 @@ Repeat cycle: job paused 14:46:27 UTC; expected open at the 15:00 run, resume ri
 | Job afterwards | active, runs every minute (21:26 UTC: 10 runs in the last 10 minutes, last success 21:26:00) |
 | Inbox receipt of incident 63's two emails | NOT confirmed (owner confirmed incident 62's failure + recovery emails only) |
 
-Observation: the job stayed paused ~39 min instead of ~14 because resuming depended on the session; the repeat procedure now
-needs a self-restoring pause (see `scripts/staging/pause-job-safely`, added below when built).
+Who resumed it: NOT the session. A one-shot safety job `m5-7-safety-resume` (jobid 96, `25 15 13 12 *`,
+`cron.alter_job(<screen-gathering-memories>, active := true)`) created with the pause ran once at 15:25:00 and switched the
+job back on; the session never came back to do it. So the self-restoring pause worked when the session didn't (that is why the
+job was down ~39 min, not ~14). Its yearly schedule would have fired again on 2027-12-13, so it was removed after the check
+(`cron.unschedule(96)`, 2026-12-13 ~21:40 UTC, via the Management API under the staging lock): 0 left, 67 jobs on staging,
+`screen-gathering-memories` active. Rule for future pauses: always create the safety job together with the pause, and remove
+it once the job is confirmed running.
 
 M5-7 on staging: detection, incident, failure email (inbox confirmed for 62), dedupe, automatic recovery, recovery email
 (inbox confirmed for 62), fresh repeat cycle: all PASS. Stuck in-progress run: proven LOCALLY only (journey `stuck`), never forced on staging.
