@@ -46,17 +46,18 @@ Levels: BUILT -> TESTED LOCALLY -> VERIFIED ON STAGING -> VERIFIED ON A DEVICE -
 | 0458 event-log purge (periods APPROVED 2026-12-12) | yes | 7/7 | ran 6x, deleted 0 events/notifications | n/a | no (prod preview: 0/0/0) |
 | 0459 D1 ethnicity private / D2 dating answers Dating-only | yes | 8/8 + N6 journey updated | deployed 2026-12-06 | no (Build 90, client floor 90) | no |
 | 0460 retention run log + preview | yes | 7/7 (rollback fails) | deployed 2026-12-12 23:54 UTC; journeys pass (2026-12-13, below) | n/a | no |
-| 0461 paged export + own files (7-day links) + export-data | yes | journeys 13/13, builder 7/7, scale 72 MB in 11 s | HTTP harness ready; old function 13 pass / 3 expected fails; new NOT verified | no | no |
-| 0462 deleted-account record + restore re-deletion | yes | 4/4 (rollback fails) | NO | n/a | no |
+| 0461 paged export + own files (7-day links) + export-data | yes | journeys 13/13, builder 7/7, scale 72 MB in 11 s | deployed; journeys pass; export-data HTTP 31/31 (G5) | no | no |
+| 0462 deleted-account record + restore re-deletion | yes | 4/4 (rollback fails) | deployed; journeys pass | n/a | no |
 | delete-account RevenueCat deletion | yes | deno check + guards | NO | n/a | no (needs REVENUECAT_SECRET_API_KEY) |
 | export file deleted from the phone after sharing | yes | 3/3 | n/a | no (Build 90) | no |
 | permission texts, 11 languages | yes | guard 8/8, expo config resolves | n/a | no (Build 90) | no; 10 languages await native review |
-| 0463 D3 Dating only for Dating users; diet private (+ Show on my profile); cultural values private (+ Dating) | yes | datingPrivacy 11 cases (incl. match chat after leaving), 9/10 fail rolled back; rollback 0 diff | no | no (Build 90, floor 90) | no |
-| 0464 sign-out: one account per phone for pushes; seen markers per account | yes | accountDeviceHandoff 4/4, rollback 0 diff | no | no | no |
+| 0463 D3 Dating only for Dating users; diet private (+ Show on my profile); cultural values private (+ Dating) | yes | datingPrivacy 11 cases (incl. match chat after leaving), 9/10 fail rolled back; rollback 0 diff | deployed; journeys pass | no (Build 90, floor 90) | no |
+| 0464 sign-out: one account per phone for pushes; seen markers per account | yes | accountDeviceHandoff 4/4, rollback 0 diff | deployed; journeys pass | no | no |
 | Sign-out gaps (2026-12-12): interrupted sign-out finished at launch/sign-in; notifications, badge, background location, live share, memory caches | yes (app) | 24/24 | n/a | no (Build 90) | no |
-| 0465 provider deletion: only RevenueCat's 404 confirms; retried hourly; alert 48 h; app says pending; subscription warning + Manage subscription | yes | providerDeletionRetries 5/5 (fails rolled back), rollback exact, deno clean | no (needs REVENUECAT key on staging) | no | no |
-| Export streamed (256 MB edge memory limit found: 308 MB -> 109 MB) + app refuses incomplete file | yes | builder 11/11, journeys 13/13, Deno measurement | NOT verified (staging token) | no | no |
+| 0465 provider deletion: only RevenueCat's 404 confirms; retried hourly; alert 48 h; app says pending; subscription warning + Manage subscription | yes | providerDeletionRetries 5/5 (fails rolled back), rollback exact, deno clean | deployed; journey passes; real RevenueCat call NOT verified (needs REVENUECAT key on staging) | no | no |
+| Export streamed (256 MB edge memory limit found: 308 MB -> 109 MB) + app refuses incomplete file | yes | builder 11/11, journeys 13/13, Deno measurement | 75k-message export 44.8 MB in 20.9 s, 31/31 (G5) | no | no |
 | Backup restore: deletion record from outside the restored DB; script refuses otherwise | yes | real restore proof 13/13 | n/a | n/a | n/a |
+| 0466 + 0467 deletion record outside the database (R2) | yes | 51/51 local proof | mirroring ON 2026-12-13: 12/12 sent, reconcile 12/0, recovery + repeat runs, hourly check passes, bucket 13 objects (owner) | n/a | no (deploy 0466+0467 together) |
 | Unencrypted dumps | staging dump shredded (approved); PRODUCTION dump from 2026-11-25 found, awaiting owner | - | - | - | - |
 | R6-5a phone data cleared after account deletion (allowlist) | yes | guard 4/4 | n/a | no (Build 90) | no |
 | R6-5 deletion / R6-6 ID / R6-7 backups / R6-8 providers / R6-9 policy / R6-11 legal pack | documented + the fixes above | - | - | - | - |
