@@ -137,6 +137,11 @@ Still separate approvals: anything billable (R2 checkout), production, main, web
 | G8d | R2 pricing (Cloudflare docs, read 2026-12-12) | Free each month: 10 GB-month Standard storage, 1 M Class A (writes, lists), 10 M Class B (reads); egress free; deletes free; no minimum on Standard. Beyond: $4.50 / M Class A, $0.36 / M Class B, storage $0.0185/GB-month for subscriptions started from 2027-01-01. This use: about 100 bytes + 3 requests per deleted account + one daily list: inside the free tier for any foreseeable size. NOT confirmed by the docs: whether R2 checkout asks for a card; the owner sees it on the checkout screen before anything is billable. Recommended bucket settings: private (no public access, no r2.dev URL), lifecycle rule deleting objects after 400 days (the database record is 13 months), NO bucket lock (it would block the withdraw of an entry whose deletion failed). |
 
 ## E. Log
+- 2026-12-13 ~01:2x UTC: Messages switch VERIFIED ON STAGING through the real API, 13/13 (`message-mute-staging-api.js`,
+  log /workspaces/.nearby-verify/v632/mute.out): Messages on = 1 push queued per message; B turns Messages off with its
+  own sign-in (stored muted) = 2 more messages queue NOTHING (the outbox is the only path to send-push, so nothing can be
+  delivered); back on = pushes again; A's call never changes B's switch; cleanup 0 left. Not checked: arrival/absence on a
+  real phone (Build 90 device test).
 - 2026-12-13 00:3x-01:0x UTC (owner approved deploying export-data, delete-account, mirror-deletions to nearby-staging only):
   deployed 2026-12-12 23:59 UTC by explicit ref hxsioiiulubavhogzipo (staging: export-data v7, delete-account v7,
   mirror-deletions v1; source unchanged since ee424f7d9, 20:58 UTC). Production re-checked after: export-data v10 and
