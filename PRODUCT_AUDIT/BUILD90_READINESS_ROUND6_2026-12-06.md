@@ -200,5 +200,7 @@ Still separate approvals: anything billable (R2 checkout), production, main, web
 - Same-bug scan: 1,212 plpgsql/sql functions on staging; only two other bare UPDATE/DELETE, both never run through the API
   (`sync_category_code_dependencies` = direct SQL; `purge_account_security_events` = cron, no API grant). Guard
   `src/utils/migrationSafeUpdate.test.js`: every migration UPDATE/DELETE needs a WHERE, except reviewed one-time/cron cases.
-- Not verified from here: the R2 object count + lifecycle rule (owner: Cloudflare dashboard); scheduled 05:23 UTC reconcile
-  and hourly check runs (checked once the next runs exist).
+- Hourly check: the 02:29 UTC run (first since switch-on) SUCCEEDED (it raises if any record is unsent after 1 h or the last
+  reconciliation is > 36 h old); 12/12 sent, 0 unsent, `last_reconciled_at` 02:10:37 UTC.
+- Not verified from here: the R2 object count + lifecycle rule (owner: Cloudflare dashboard; expect 13 objects); the first
+  scheduled reconcile (05:23 UTC).
