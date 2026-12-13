@@ -362,3 +362,11 @@ describe('independent outbound audit (owner condition on approval B)', () => {
     expect(P.channelProblems(c).join()).toMatch(/outbound audit: data public\.x\.v/);
   });
 });
+
+describe('unit tests never hold the real staging lock (2026-12-13)', () => {
+  test('this unit test file runs with its own throwaway lock file', () => {
+    const real = require('path').join(require('os').tmpdir(), 'nearby-staging.lock');
+    expect(process.env.NEARBY_STAGING_LOCK_FILE).toMatch(/nearby-staging-unit-/);
+    expect(process.env.NEARBY_STAGING_LOCK_FILE).not.toBe(real);
+  });
+});

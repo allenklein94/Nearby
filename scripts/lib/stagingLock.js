@@ -13,7 +13,8 @@ const path = require('path');
 const HELD = Symbol.for('nearby.stagingLock.held');
 
 function lockFile(env = process.env) {
-  return env.NEARBY_STAGING_LOCK_FILE || path.join(os.tmpdir(), 'nearby-staging.lock');
+  // The lock's place is a machine setting: a caller passing a target-only env object (the staging runner) still honours it.
+  return env.NEARBY_STAGING_LOCK_FILE || process.env.NEARBY_STAGING_LOCK_FILE || path.join(os.tmpdir(), 'nearby-staging.lock');
 }
 
 // A process's start time (Linux /proc, clock ticks since boot): a pid reused by another process after the holder died has a

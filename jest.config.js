@@ -14,4 +14,5 @@ module.exports = {
     '^.+\\.[jt]sx?$': ['babel-jest', { configFile: path.resolve(__dirname, 'jest.babel.config.js') }],
   },
   testPathIgnorePatterns: ['/node_modules/'],
+  setupFilesAfterEnv: [path.resolve(__dirname, 'jest.isolateStagingLock.js')],
 };
