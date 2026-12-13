@@ -71,14 +71,14 @@ d('journey: infrastructure alert email channel (20270468)', () => {
   -- 5. dispatch: off without a URL; only a Supabase send-push URL accepted; dry run reports work when rows are due
   insert into private.alert_email_outbox (email, subject, body, dedupe_key) values ('ops@example.com', 's', 'b', 'journey:due');
   set local app.alert_email_dispatch_dry_run = 'on';
-  update private.alert_email_settings set function_url = null;
+  update private.alert_email_settings set function_url = null where only_row;
   v_n := private.dispatch_alert_emails();
   begin
-    update private.alert_email_settings set function_url = 'https://evil.example.com/functions/v1/send-push';
+    update private.alert_email_settings set function_url = 'https://evil.example.com/functions/v1/send-push' where only_row;
     v_refused := 'accepted';
   exception when check_violation then v_refused := 'refused';
   end;
-  update private.alert_email_settings set function_url = 'https://hxsioiiulubavhogzipo.supabase.co/functions/v1/send-push';
+  update private.alert_email_settings set function_url = 'https://hxsioiiulubavhogzipo.supabase.co/functions/v1/send-push' where only_row;
   log := log || jsonb_build_array(jsonb_build_object('step', 'dispatch', 'ok', true, 'data', jsonb_build_object(
     'off', v_n, 'bad_url', v_refused, 'on', private.dispatch_alert_emails())));
 
