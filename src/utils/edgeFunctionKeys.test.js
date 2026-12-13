@@ -26,7 +26,7 @@ const LIVE = ['admin-sponsored-refund', 'ai-concierge', 'business-ai-assistant',
 // export-data: rewritten for 20270457 (Round 6), reads its key through the helper; the live v10 stays the recovered bundle
 // until it is redeployed after 20270457.
 // In the repo, NOT deployed yet (each deploys only with its migration's own approval): 20270373's screen-user-content.
-const STAGED = ['mirror-deletions', 'publish-business-logo', 'screen-user-content']; // mirror-deletions = 20270466 (not deployed)
+const STAGED = ['mirror-deletions', 'ops-heartbeat', 'publish-business-logo', 'resend-webhook', 'screen-user-content']; // mirror-deletions = 20270466, ops-heartbeat + resend-webhook = 20270470 (not deployed to production)
 
 function loadHelper(env) {
   const code = ts.transpileModule(fs.readFileSync(path.join(FUNCTIONS, '_shared', 'supabaseKeys.ts'), 'utf8'),
