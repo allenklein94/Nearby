@@ -137,10 +137,13 @@ begin
     from private.monitored_moderation_jobs m
     join cron.job c on c.jobname = m.jobname
   loop
+    -- Only FINISHED runs decide (staging M5-7, 2026-12-13): an every-minute job starts in the same second as this check, so
+    -- its newest row is usually still 'starting'/'running'; reading that row recorded nothing, so a recovered job's incident
+    -- never closed and a failing job was never flagged. A run hung past three intervals still counts as missed.
     select status, coalesce(end_time, start_time) as at into v_last
-      from cron.job_run_details where jobid = j.jobid order by start_time desc limit 1;
+      from cron.job_run_details where jobid = j.jobid and status in ('succeeded', 'failed') order by start_time desc limit 1;
     select status = 'failed' into v_prev_failed
-      from cron.job_run_details where jobid = j.jobid order by start_time desc offset 1 limit 1;
+      from cron.job_run_details where jobid = j.jobid and status in ('succeeded', 'failed') order by start_time desc offset 1 limit 1;
     v_bad := null;
     if not j.active then
       v_bad := 'job_missed';  -- switched off: never runs again until someone turns it back on (20270469)

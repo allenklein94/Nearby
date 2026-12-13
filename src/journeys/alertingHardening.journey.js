@@ -84,6 +84,21 @@ d('journey: alerting hardening (20270470)', () => {
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'after_grace', 'ok', true, 'data', jsonb_build_object(
     'stale', ${open('job:journey-hard-stale')})));
+  --    a run still in progress is ignored (staging M5-7): clean finished run + a newer 'running' row = recovered;
+  --    two failed finished runs + a newer 'running' row = failed
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
+    (v_j1, -910014, 'succeeded', now() - interval '30 seconds', now() - interval '29 seconds'),
+    (v_j1, -910015, 'running', now(), null);
+  perform private.check_moderation_jobs();
+  v_n := ${open('job:journey-hard-stale')};
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
+    (v_j1, -910016, 'failed', now() + interval '1 second', now() + interval '1 second'),
+    (v_j1, -910017, 'failed', now() + interval '2 seconds', now() + interval '2 seconds'),
+    (v_j1, -910018, 'running', now() + interval '3 seconds', null);
+  perform private.check_moderation_jobs();
+  log := log || jsonb_build_array(jsonb_build_object('step', 'in_progress', 'ok', true, 'data', jsonb_build_object(
+    'recovered_open', v_n, 'failed_open', ${open('job:journey-hard-stale')},
+    'kind', (select last_kind from private.screening_outages where recovered_at is null and provider = 'job:journey-hard-stale'))));
 
   -- 4. maintenance: bounds, then a paused job stays quiet, a failed run still alerts, expiry resumes
   begin perform private.set_job_maintenance('journey-hard-maint', 1441, 'too long'); v_refused := 'accepted';
@@ -188,6 +203,10 @@ d('journey: alerting hardening (20270470)', () => {
   test('after a gap in the watchdog itself, stale jobs are not flagged for one run; a paused job still is', () => {
     expect(s.grace.data).toEqual({ stale: 0, paused: 1 });
     expect(s.after_grace.data.stale).toBe(1);
+  });
+
+  test('a run still in progress never hides the last finished one: a recovered job closes, a failing job opens', () => {
+    expect(s.in_progress.data).toEqual({ recovered_open: 0, failed_open: 1, kind: 'job_failed' });
   });
 
   test('maintenance windows are bounded, reasoned and only for monitored jobs', () => {
