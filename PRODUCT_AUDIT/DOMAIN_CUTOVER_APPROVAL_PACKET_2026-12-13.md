@@ -82,7 +82,20 @@ R4 Unknown path -> 404 on the custom domain (no redirect loop).
 R5 Cloudflare read-only check afterwards: only the `rehearsal` record added.
 
 ### Results
-(pending owner steps)
+DNS record: applied 2026-12-13 23:36:59 UTC by `scripts/infra/cloudflare-dns.js` (owner code dns:74d35fe186cf0134);
+20/20 existing records identical by id + every field (pre/post backups compared); public resolvers return it.
+Owner set the custom domain ~23:44 UTC. Interim (23:45-23:50 UTC, before the certificate):
+- R1: CNAME resolves; custom domain serves the page over http (200). Pages API needs auth from here (404 unauthenticated).
+- R2: certificate NOT yet issued (GitHub still presents `*.github.io`); http -> https pending Enforce HTTPS.
+- R3: an uncached old address answers 301 to the custom domain keeping path AND query, percent-encoding intact
+  (`/enc….html?g=1&r=a%2Fb&s=%20%26x` -> same path + query; `/business/?n=x&r=<uuid>&b=…` -> same); deep paths and the
+  root too. FINDING: a page already in GitHub's CDN cache keeps answering 200 at the OLD address for up to its
+  `max-age=600` (10 min), and the cache key ignores the query string. For the real cutover: old links work throughout
+  (same content), they move to the new domain within ~10 minutes; verification step 3 must wait 10 minutes or use
+  uncached paths. The redirect target is `http://` until Enforce HTTPS is on (re-check after).
+- R4: missing page on the custom domain = 404, no redirect loop.
+- R5: zone has 21 records = the 20 + `rehearsal` (DNS script status; the read-only connection is a separate open issue).
+Pending: certificate time, https redirect, R3 target becoming https.
 
 ### Cleanup (after the results are recorded)
 1. Settings > Pages > Custom domain: Remove; then Source: None (unpublishes).
