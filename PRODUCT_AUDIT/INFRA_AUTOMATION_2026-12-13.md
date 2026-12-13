@@ -245,9 +245,29 @@ broad); the owner creates an empty repo in one click when a task needs one.
 Rejected alternative: a devcontainer `repositories` grant (lasting; cannot grant Administration, so no delete; owner
 declined it 2026-12-13).
 
-Workflow (to build after owner approval): `scripts/infra/github-pages.js` mirroring `cloudflare-dns.js`: repo allow-list in
+Workflow BUILT (owner chose option B, 2026-12-13): `scripts/infra/github-pages.js` mirroring `cloudflare-dns.js`: repo allow-list in
 code (production `Nearby` needs its own reviewed entry), refuses a token without an expiry or expiring > 48 h, `plan`
 prints the change + an approval code bound to the current Pages state, `apply` refuses without it, verifies after,
 `rollback`, append-only `PRODUCT_AUDIT/evidence/github-changes.md`; repo deletion only with its own code naming the repo.
 Token file `.claude/github-task-token` (gitignored, mode 600, hidden-prompt save, Claude denied reading it like the
 Cloudflare files); owner revokes it after the task.
+
+Built 2026-12-13 (tests `scripts/infra/githubPages.test.js` 18/18 against an in-memory GitHub; mutation checks: removing
+the DNS-first rule, the approval check, the production refusal or the read-back each fails tests). Commands: status, plan,
+apply, rollback, delete-plan, delete. Reads use the codespace token (checked live: status of the rehearsal repo works,
+`allenklein94/Nearby` refused by name). Writes only with the task token: fine-grained (`github_pat_`) and GitHub-reported
+expiry <= 48 h, else refused before any write; token redacted from every error. Enforce HTTPS only once GitHub reports the
+certificate approved for that domain. Disconnecting a domain or turning Pages off is refused while public DNS (dns.google)
+still points the name at github.io or can't be checked. Deletion: separate `ghdel:` code bound to repo id + last push,
+only with Pages off, confirmed by a 404, never offered as reversible. Claude denied Read/Edit/Write/Bash on
+`.claude/github-task-token` (settings.local.json, 2026-12-13).
+
+Rehearsal token (owner): github.com > Settings > Developer settings > Fine-grained tokens > Generate new token. Name
+`nearby-pages-task-YYYYMMDD`; Resource owner allenklein94; Expiration: Custom, tomorrow; Repository access: Only select
+repositories > `nearby-pages-rehearsal`; Repository permissions: Pages Read and write, Administration Read and write
+(deletion at cleanup only), Metadata Read (automatic); nothing else; no Account permissions. Save at a hidden prompt (same
+command shape as the DNS token, file `.claude/github-task-token`). Revoke after cleanup.
+
+Rehearsal cleanup order (owner requirement): 1 Enforce HTTPS (first live test of the script) + checks; 2 remove the
+`rehearsal` DNS record (cloudflare-dns.js, own code) and confirm it is gone publicly; 3 Pages off (github-pages.js, own
+code; it refuses until step 2 is public); 4 delete the repo (ghdel: code); 5 owner revokes both tokens, files shredded.
