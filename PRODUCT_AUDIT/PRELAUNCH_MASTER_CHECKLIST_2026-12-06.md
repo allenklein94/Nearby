@@ -42,7 +42,7 @@ Production is at 0349. Public sign-up is closed and stays closed until this list
 | M2 0388-0390 (stories/covers/moments paused or host-only) | STAGED |
 | M3 0441 + edge functions | STAGED |
 | M4/M13 0442 + Build 89 floor + strict mode; public logo upload = 403 on production | STAGED; OWNER |
-| M5 0443 alerts seen end to end on staging | IN PROGRESS 2026-12-13: M5-7 (stalled job, needs no provider key) running on staging, see section J. M5-1..6 still need staging Anthropic + AWS keys (owner). Finding: staging had NO admin, so its Anthropic 'credentials' incident (open since 2026-11-19) alerted nobody; production has 1 admin with a push token (checked read-only 2026-12-13): alerts reach one phone only (recommend a second admin or an email fallback before launch) |
+| M5 0443 alerts seen end to end on staging | IN PROGRESS. M5-7 (2026-12-13) FAIL: a PAUSED job was never flagged (0443 reads active jobs only) -> fix 20270469 STAGED (local 25/25, rolled back = the 2 new cases fail), needs staging deploy + M5-7 re-run. Email channel 20270468 VERIFIED ON STAGING (open + recovery emails, backup recipient, dedupe, email while push undeliverable, no admin rights; live retry not forceable). M5-1..6 still need staging Anthropic + AWS keys (owner). Production: 1 admin with a push token = alerts reach one phone until 0468 is live with a recipient. Section J |
 | M6 Anthropic funded + alert + spend limit | OPEN: OWNER |
 | M7 0444 memory photos, M8 0445 messages to businesses, M10 0446/0447, M11 0448, M12 0449 + guest pages published | STAGED |
 | M9 only Build 89+ in use | OWNER (App Store Connect) |
@@ -91,6 +91,16 @@ approval.
 | RevenueCat staging | OWNER: walkthrough in `INFRA_AUTOMATION_2026-12-13.md` 6a |
 | AWS staging | after RevenueCat |
 | Turnstile | PASS: widget "Nearby Production", managed mode, hostnames allenklein94.github.io, thisisnearby.com, www.thisisnearby.com |
+
+## J. Alerting (M5-7 + 20270468 + 20270469, 2026-12-13; evidence `evidence/m5-staging-outage.md`)
+
+| Item | Built | Tested locally | Staging | Production |
+|---|---|---|---|---|
+| 0468 alerts by email too (always, no admin rights) + send-push action | yes | v629 23/23 | DEPLOYED 13:55 UTC; end to end PASS (live retry not forceable) | no |
+| 0469 watchdog flags a paused job | yes | v636 25/25; rolled back 2 fail; re-applied 25/25 | NOT deployed (approval) | no |
+| M5-7 paused-job alert | - | - | FAIL on 0443 alone; re-run after 0469 | - |
+| Inbox receipt of the staging emails | - | - | owner to confirm at support@thisisnearby.com | - |
+Staging now keeps support@thisisnearby.com as its alert recipient with delivery on (staging's open Anthropic incident reminds daily 04:00 UTC); remove with `scripts/ops/alert-recipients.js disable`.
 
 ## G. Never claimed
 

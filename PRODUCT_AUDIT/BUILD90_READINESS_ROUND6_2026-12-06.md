@@ -33,6 +33,7 @@ AWAITING PROVIDER ACCESS / AWAITING COUNSEL.
 See the reply of 2026-12-06 / section 4 of `PRIVACY_SAFETY_ROUND5_2026-12-06.md`.
 
 ## D. Before asking for Build 90 approval
+- The approval packet reflects 20270468 + 20270469 and the send-push change (owner 2026-12-13): their own rows in the migration packets (sha256 from the committed files), staging evidence (`evidence/m5-staging-outage.md`), and a FRESH full local run (compat 0349 -> 0469, replay, journeys, Jest, iOS export) at the commit that carries them; earlier runs (v629 and before) do not count for them. Both are server-only (no client change, no build floor): Builds 89 and 90 unaffected; send-push's new action is service-role only (401 for clients, checked on staging).
 - Real-browser website pass + final staging verification after the last Round 6 commit
 - Full local run (compat 0349 -> last, replay, journeys, Jest, iOS export)
 
