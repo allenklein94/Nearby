@@ -102,3 +102,21 @@ Cleanup: see the end of this file.
 Removed: alert emails 1-12 for incidents 60/61 (10 rows), their 4 admin pushes, 3 failure rows + incidents 60, 61 (provider
 `m5-email-test`), recipients delivered@resend.dev + m5-retry@example.invalid. Kept on purpose: support@thisisnearby.com as
 staging's alert recipient, delivery on. Staging's pre-existing Anthropic incident (id 1) untouched.
+
+## Edge functions + ops-heartbeat on staging (2026-12-13, owner approved after M5-7)
+
+| Item | Result |
+|---|---|
+| Deploy (`scripts/staging/functions-deploy.sh`, staging ref only) | send-push v10 (JWT on), resend-webhook v1 + ops-heartbeat v1 (JWT off), from branch head 98cfdf494 |
+| Before secrets | resend-webhook + ops-heartbeat answer 503 `not_configured`; send-push 401 without auth; the staging token gets 403 on production |
+| HEARTBEAT_TOKEN set (owner approved 2026-12-13) | `provider-secrets.js set heartbeat` from the mode-600 token file, 21:39:54 UTC, staging only |
+| No token / wrong token | 401 `unauthorized` (both). PASS |
+| Healthy | 200 `ok: true`, no problems (watchdog last ok 10 min, email worker 0 min, 1 open incident = staging's Anthropic one). PASS |
+| Unhealthy | one synthetic `failed` outbox row (id 18, `heartbeat-test@example.invalid`, never sendable) -> 503 `ok: false`, problems `alert_emails_failed`. PASS |
+| Recovery | row 18 deleted by id -> 200 `ok: true` again. PASS |
+| Outside caller | NOT ACTIVE: `.github/workflows/ops-heartbeat.yml` on branch `ops/heartbeat-workflow` (= main + that file only); needs the owner to add GitHub secrets HEARTBEAT_URL_STAGING + HEARTBEAT_TOKEN_STAGING (Claude's token can't: 403) and approve the merge into main. Until then a stopped database is NOT detected from outside |
+| RESEND_WEBHOOK_SECRET | not set (waits for the separate staging Resend account) |
+
+## Temporary-job cleanup check (2026-12-13 ~21:45 UTC)
+No job named like test/m5/journey/safety/resume/tmp, and every job has a monitoring decision; `screen-gathering-memories`
+active, 60/60 runs succeeded in the last hour; 0 test email rows, 0 test incidents.
