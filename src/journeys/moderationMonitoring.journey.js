@@ -18,7 +18,7 @@ const open = (provider) => `(select count(*) from private.screening_outages wher
 d('journey: moderation monitoring (20270443)', () => {
   let s;
   beforeAll(async () => {
-    const log = await runJourney(`${actorDeclares(['v_a1', 'v_a2', 'v_p'])} v_refused text; v_job1 bigint; v_job2 bigint; v_n integer;`, `
+    const log = await runJourney(`${actorDeclares(['v_a1', 'v_a2', 'v_p'])} v_refused text; v_job1 bigint; v_job2 bigint; v_job3 bigint; v_n integer;`, `
   ${actorsSql({ people: ['v_a1', 'v_a2', 'v_p'] })}
   update profiles set is_admin = true where id in (v_a1, v_a2);
   delete from private.screening_outages;
@@ -147,6 +147,29 @@ d('journey: moderation monitoring (20270443)', () => {
   log := log || jsonb_build_array(jsonb_build_object('step', 'wd_frequent', 'ok', true, 'data', jsonb_build_object(
     'after_one', v_n, 'after_two', ${open('job:journey-mod-minutely')})));
 
+  --   f. a PAUSED job (20270469; staging M5-7): opens at once as missed even with a clean last run; checks stay silent;
+  --      switched back on + a clean run = closed with one recovery alert
+  perform cron.schedule('journey-mod-paused', '0 0 1 1 *', 'select 1');
+  select jobid into v_job3 from cron.job where jobname = 'journey-mod-paused';
+  insert into private.monitored_moderation_jobs (jobname, every) values ('journey-mod-paused', interval '1 minute');
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values (v_job3, -900021, 'succeeded', now(), now());
+  perform private.check_moderation_jobs();
+  v_n := ${open('job:journey-mod-paused')};
+  perform cron.alter_job(v_job3, active := false);
+  perform private.check_moderation_jobs();
+  perform private.check_moderation_jobs();
+  log := log || jsonb_build_array(jsonb_build_object('step', 'wd_paused', 'ok', true, 'data', jsonb_build_object(
+    'before', v_n, 'open', ${open('job:journey-mod-paused')},
+    'kind', (select first_kind from private.screening_outages where recovered_at is null and provider = 'job:journey-mod-paused'),
+    'opened', ${pushes(`and data->>'provider' = 'job:journey-mod-paused' and data->>'phase' = 'open'`)})));
+  perform cron.alter_job(v_job3, active := true);
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
+  values (v_job3, -900022, 'succeeded', now() + interval '1 second', now() + interval '1 second');
+  perform private.check_moderation_jobs();
+  log := log || jsonb_build_array(jsonb_build_object('step', 'wd_resumed', 'ok', true, 'data', jsonb_build_object(
+    'open', ${open('job:journey-mod-paused')},
+    'recovered', ${pushes(`and data->>'provider' = 'job:journey-mod-paused' and data->>'phase' = 'recovered'`)})));
+
   -- 10. no client can report, run the watchdog or read
   perform set_config('request.jwt.claims', json_build_object('sub', v_p, 'role', 'authenticated')::text, true);
   set local role authenticated;
@@ -247,6 +270,18 @@ d('journey: moderation monitoring (20270443)', () => {
 
   test('watchdog: a frequent job needs two failed runs in a row', () => {
     expect(s.wd_frequent.data).toEqual({ after_one: 0, after_two: 1 });
+  });
+
+  test('watchdog: a paused job opens at once as missed, once (20270469)', () => {
+    expect(s.wd_paused.data.before).toBe(0);
+    expect(s.wd_paused.data.open).toBe(1);
+    expect(s.wd_paused.data.kind).toBe('job_missed');
+    expect(s.wd_paused.data.opened.map((p) => p.to).sort()).toEqual(['a1', 'a2']);
+  });
+
+  test('watchdog: switched back on and running cleanly, it closes with one recovery alert', () => {
+    expect(s.wd_resumed.data.open).toBe(0);
+    expect(s.wd_resumed.data.recovered.map((p) => p.to).sort()).toEqual(['a1', 'a2']);
   });
 
   test('clients can neither report, run the watchdog nor read; the watchdog is scheduled', () => {
