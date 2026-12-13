@@ -29,6 +29,10 @@ export async function signWebhook(secret, id, timestamp, body) {
 }
 
 // -> { ok: true } or { ok: false, reason }
+/**
+ * @param {{ secret: string, id: string | null, timestamp: string | null, signatureHeader: string | null, body: string,
+ *   nowSeconds?: number }} args nowSeconds only in tests (default: the clock)
+ */
 export async function verifyWebhook({ secret, id, timestamp, signatureHeader, body, nowSeconds }) {
   if (!secret) return { ok: false, reason: 'not_configured' };
   if (!id || !timestamp || !signatureHeader) return { ok: false, reason: 'missing_headers' };
