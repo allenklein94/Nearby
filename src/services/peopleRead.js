@@ -86,3 +86,23 @@ export async function selectPeople(run, columns, switchReader = readHideSwitches
   const data = Array.isArray(res.data) ? res.data.map(shape) : shape(res.data);
   return { ...res, data };
 }
+
+// 20270463 (Dating privacy) revokes direct SELECT of profiles.relationship_intention, so an embed that names it
+// (matches -> profiles, notices -> profiles) fails as a WHOLE query, not just that column (found 2026-12-13 by the
+// release-compat scan after 0463: Matches and Activity's notices would come back as errors). Embeds now leave it out and
+// this reads it from people_visible_to_me, which returns it only where the viewer may see it (after 0463: both in Dating).
+// Best-effort and never fatal: a failed read = no intentions (the cards just show none), never an error screen.
+export async function readRelationshipIntentions(ids) {
+  const list = [...new Set((ids || []).filter(Boolean))];
+  if (!list.length) return new Map();
+  const { supabase } = require('./supabase');
+  const { data, error } = await supabase.from('people_visible_to_me').select('id, relationship_intention').in('id', list);
+  if (error || !Array.isArray(data)) return new Map();
+  return new Map(data.map((r) => [r.id, r.relationship_intention ?? null]));
+}
+
+// Puts each person's relationship_intention (or null) onto an embedded profile object, in place of the embed column.
+export function withIntention(profile, intentions) {
+  if (!profile || typeof profile !== 'object') return profile;
+  return { ...profile, relationship_intention: intentions.has(profile.id) ? intentions.get(profile.id) : null };
+}

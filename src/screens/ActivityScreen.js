@@ -6,6 +6,8 @@ import { View, Text, FlatList, StyleSheet, SafeAreaView, TouchableOpacity, Image
 import FadeInState from '../components/FadeInState';
 import { useFocusEffect } from '@react-navigation/native';
 import { supabase } from '../services/supabase';
+import { readMyProfile } from '../services/myProfile';
+import { readRelationshipIntentions, withIntention } from '../services/peopleRead';
 import { getSignedPhotoUrl } from '../services/photos';
 import { isPremium } from '../services/purchases';
 import { calculateCompatibility } from '../services/compatibility';
@@ -142,14 +144,14 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
       { data: existingMatches },
       { data: blockedByMe, error: blockErrA },
       { data: blockedMe, error: blockErrB },
-      { data: noticesData },
+      { data: noticesRows },
       sightings,
       businessUpdates,
       businessEcosystemItems,
       reportUpdateItems,
     ] = await Promise.all([
       isPremium().catch(() => false),
-      supabase.from('profiles').select('interests, basics, relationship_intention').eq('id', myId).single(),
+      readMyProfile('interests, basics, relationship_intention'),
       supabase.from('matches').select('user_a, user_b').or(`user_a.eq.${myId},user_b.eq.${myId}`),
       supabase.from('blocks').select('blocked_id').eq('blocker_id', myId),
       supabase.from('blocks').select('blocker_id').eq('blocked_id', myId),
@@ -158,7 +160,7 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
       // 6) — no "load more" UI exists or is demanded today for this feed.
       supabase
         .from('notices')
-        .select('id, from_user, created_at, is_super, profiles!notices_from_user_fkey(display_name, photo_url, interests, basics, relationship_intention)')
+        .select('id, from_user, created_at, is_super, profiles!notices_from_user_fkey(id, display_name, photo_url, interests, basics)')
         .eq('to_user', myId)
         .order('created_at', { ascending: false })
         .limit(200),
@@ -186,6 +188,9 @@ export default function ActivityScreen({ navigation, route, initialSubSection: i
     // Owner 2026-12-06: blocks that couldn't be read = no notices shown (never one from a blocked person) + the notice line.
     const blocksUnknown = !!(blockErrA || blockErrB);
     if (blocksUnknown) failed.push('notices');
+    // relationship_intention is never embedded (20270463: an embed naming it fails as a whole); read where visible.
+    const noticeIntentions = await readRelationshipIntentions((noticesRows ?? []).map((n) => n.from_user));
+    const noticesData = (noticesRows ?? []).map((n) => ({ ...n, profiles: withIntention(n.profiles, noticeIntentions) }));
     const filteredNotices = blocksUnknown ? [] : (noticesData ?? []).filter((n) => !matchedUserIds.has(n.from_user) && !excludedUserIds.has(n.from_user));
 
     const noticeItems = filteredNotices.map((n) => ({

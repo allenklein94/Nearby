@@ -7,6 +7,8 @@ import { View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, Image
 import FadeInState from '../components/FadeInState';
 import { useFocusEffect } from '@react-navigation/native';
 import { supabase } from '../services/supabase';
+import { readMyProfile } from '../services/myProfile';
+import { readRelationshipIntentions, withIntention } from '../services/peopleRead';
 import { getSignedPhotoUrl } from '../services/photos';
 import { getSeenMatchIds, markMatchesSeen } from '../services/matchCelebration';
 import { getPendingCheckIns, respondToCheckIn } from '../services/dateSafety';
@@ -87,15 +89,19 @@ export default function MatchesScreen({ navigation }) {
     const myId = sessionData?.session?.user?.id;
     setMyUserId(myId);
 
-    const { data: mine } = await supabase.from('profiles').select('interests, basics, relationship_intention, favorite_tracks').eq('id', myId).single();
+    // Own row through get_my_profile (private columns); others' relationship_intention through people_visible_to_me,
+    // never in the embed (20270463 makes an embed naming it fail as a whole).
+    const { data: mine } = await readMyProfile('interests, basics, relationship_intention, favorite_tracks');
     setMyProfile(mine);
 
-    const { data, error } = await supabase
+    const { data: rows, error } = await supabase
       .from('matches')
-      .select('id, user_a, user_b, matched_at, source_gathering_id, source_friendship_id, gatherings(title), a:profiles!matches_user_a_fkey(id, display_name, photo_url, interests, basics, relationship_intention), b:profiles!matches_user_b_fkey(id, display_name, photo_url, interests, basics, relationship_intention)')
+      .select('id, user_a, user_b, matched_at, source_gathering_id, source_friendship_id, gatherings(title), a:profiles!matches_user_a_fkey(id, display_name, photo_url, interests, basics), b:profiles!matches_user_b_fkey(id, display_name, photo_url, interests, basics)')
       .order('matched_at', { ascending: false });
 
     if (!error) {
+      const intentions = await readRelationshipIntentions((rows || []).map((m) => (m.user_a === myId ? m.user_b : m.user_a)));
+      const data = (rows || []).map((m) => ({ ...m, a: withIntention(m.a, intentions), b: withIntention(m.b, intentions) }));
       setMatches(data);
 
       const urlEntries = await Promise.all(
