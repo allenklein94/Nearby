@@ -323,6 +323,20 @@ serve(async (req)=>{
       const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       return new Response(JSON.stringify({ ok: true, ...(await checkReceipts(admin)) }), { headers: { 'Content-Type': 'application/json' } });
     }
+    if (payload?.action === 'send_alert_emails') {
+      // Infrastructure alerts by email (20270468): claim due rows, send each through the existing Resend adapter, record the
+      // result. Retries + the 24 h give-up live in the database (claim_alert_emails / note_alert_email).
+      const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const { data: due, error: dueError } = await admin.rpc('claim_alert_emails', { limit_param: 20 });
+      if (dueError) return new Response(JSON.stringify({ error: 'claim failed' }), { status: 500 });
+      let sent = 0;
+      for (const row of due ?? []) {
+        const r = await sendEmail(row.email, row.subject, row.body);
+        await admin.rpc('note_alert_email', { id_param: row.id, sent_param: r.sent, error_param: r.sent ? null : (r.reason ?? 'unknown') });
+        if (r.sent) sent += 1;
+      }
+      return new Response(JSON.stringify({ ok: true, claimed: (due ?? []).length, sent }), { headers: { 'Content-Type': 'application/json' } });
+    }
     const { recipient_id, title, body, data } = payload;
     if (!recipient_id || !title) {
       return new Response(JSON.stringify({

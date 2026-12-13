@@ -42,7 +42,7 @@ Production is at 0349. Public sign-up is closed and stays closed until this list
 | M2 0388-0390 (stories/covers/moments paused or host-only) | STAGED |
 | M3 0441 + edge functions | STAGED |
 | M4/M13 0442 + Build 89 floor + strict mode; public logo upload = 403 on production | STAGED; OWNER |
-| M5 0443 alerts seen end to end on staging | OPEN: staging Anthropic + AWS keys (owner, no spend approved) |
+| M5 0443 alerts seen end to end on staging | IN PROGRESS 2026-12-13: M5-7 (stalled job, needs no provider key) running on staging, see section J. M5-1..6 still need staging Anthropic + AWS keys (owner). Finding: staging had NO admin, so its Anthropic 'credentials' incident (open since 2026-11-19) alerted nobody; production has 1 admin with a push token (checked read-only 2026-12-13): alerts reach one phone only (recommend a second admin or an email fallback before launch) |
 | M6 Anthropic funded + alert + spend limit | OPEN: OWNER |
 | M7 0444 memory photos, M8 0445 messages to businesses, M10 0446/0447, M11 0448, M12 0449 + guest pages published | STAGED |
 | M9 only Build 89+ in use | OWNER (App Store Connect) |
@@ -74,7 +74,7 @@ approval.
 | Tier 1 + session A/B on a current build | OPEN |
 | Native-language review (all machine-authored strings, incl. today's block sentence) | OPEN |
 | App Store age-rating items AR1-AR6 | OPEN (tracked separately) |
-| Build 90 | NOT STARTED: OWNER approval; contents = this branch at approval |
+| Build 90 | NOT STARTED: OWNER approval; contents = this branch at approval. Readiness 2026-12-13 at 4fa82d3a1: Jest 683/683 suites, 9,305 tests |
 | Subscription deletion: RevenueCat customer deletion (staging project, API-created customer) AND the subscription warning after a sandbox purchase (production TestFlight build, sandbox tester, no money) | REQUIRED BEFORE LAUNCH (owner 2026-12-13); not started |
 
 ## I. Infrastructure (Cloudflare read-only check, 2026-12-13, `scripts/infra/cloudflare-readonly-check.js`)
