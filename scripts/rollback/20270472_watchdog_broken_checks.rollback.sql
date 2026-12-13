@@ -1,4 +1,4 @@
--- Rollback of 20270472: restores 20270471's watchdog (a check that errors is skipped silently again) and alert wording.
+-- Rollback of 20270472: restores 20270471's watchdog (a check that errors is skipped silently again) alert wording and single-statement overdue counter.
 -- Lost: "check:" incidents and failure rows (deleted: the restored constraints refuse them).
 delete from private.screening_service_failures where source like 'check:%' or kind = 'check_broken';
 delete from private.screening_outages where provider like 'check:%';
@@ -11,6 +11,45 @@ alter table private.screening_service_failures add constraint screening_service_
                            'job_failed', 'job_missed', 'job_ineffective', 'job_unmonitored']));
 
 -- 20270471's versions, verbatim
+create or replace function private.job_overdue_count(job_param text)
+returns bigint
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $f$
+begin
+  return case job_param
+    when 'delete-expired-disappearing-messages' then
+      (select count(*) from public.messages m join public.matches x on x.id = m.match_id
+        where (x.disappearing_mode = '24h' and m.created_at < now() - interval '24 hours' - interval '15 minutes')
+           or (x.disappearing_mode = 'instant' and m.read_at is not null and m.read_at < now() - interval '15 minutes'))
+    when 'delete-expired-stories' then
+      (select count(*) from public.stories s where s.gathering_id is null and s.expires_at <= now() - interval '3 hours')
+    when 'expire-live-tracking-sessions' then
+      (select count(*) from public.live_tracking_sessions t where t.active and t.expires_at <= now() - interval '20 minutes')
+    when 'purge-stale-presence-reports' then
+      (select count(*) from public.presence_reports p where p.reported_at < now() - interval '1 hour' - interval '40 minutes')
+    when 'purge-expired-sightings' then
+      (select count(*) from public.sightings s where s.expires_at <= now() - interval '40 minutes')
+    when 'purge-friend-nearby' then
+      (select count(*) from public.friend_nearby_fixes f
+        where f.fixed_at < now() - make_interval(mins => (public.friend_nearby_params()->>'max_fix_age_minutes')::int)
+                                 - interval '40 minutes')
+    when 'purge-expired-raw-ask-text' then
+      (select count(*) from public.intent_submissions i where i.raw_text is not null and i.raw_text_expires_at <= now() - interval '3 hours')
+      + (select count(*) from public.intent_outcomes o where o.raw_text is not null and o.raw_text_expires_at <= now() - interval '3 hours')
+      + (select count(*) from public.discover_sessions d where d.cleared_at is null and d.raw_text_expires_at <= now() - interval '3 hours')
+    when 'purge-device-sightings' then
+      (select count(*) from private.device_sightings d where d.last_seen <= now() - interval '90 days' - interval '2 days')
+    when 'request-due-deletions' then
+      (select count(*) from private.account_deletion_requests d
+        where d.status = 'pending' and d.purge_at <= now() - interval '3 hours' and not private.recovery_hold_active(d.user_id))
+    else null end;
+end;
+$f$;
+revoke all on function private.job_overdue_count(text) from public, anon, authenticated;
+
 create or replace function private.check_moderation_jobs()
 returns integer
 language plpgsql

@@ -2,7 +2,8 @@
 -- disappear silently. 20270471 skipped a check that errored. Now a check that cannot run (an error, e.g. after a schema
 -- change, or a job marked for checking with no check defined) has its own incident "check:<job>" (kind check_broken),
 -- distinct from overdue data ("effect:<job>"); deduplicated like every incident (one open, daily reminders); one recovery
--- notice when it runs again; each check isolated; no error text stored or sent.
+-- notice when it runs again; each check isolated (job_overdue_count rewritten one statement per job: 0471's single CASE
+-- meant one broken query failed all nine checks); no error text stored or sent.
 -- Staged after 20270471; no edge function; no client change.
 
 alter table private.screening_service_failures drop constraint if exists screening_service_failures_source_check;
@@ -12,6 +13,47 @@ alter table private.screening_service_failures drop constraint if exists screeni
 alter table private.screening_service_failures add constraint screening_service_failures_kind_check
   check (kind = any (array['credit', 'credentials', 'model', 'rate_limit', 'timeout', 'provider_error', 'bad_reply',
                            'job_failed', 'job_missed', 'job_ineffective', 'job_unmonitored', 'check_broken']));
+
+create or replace function private.job_overdue_count(job_param text)
+returns bigint
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $f$
+begin
+  -- One statement per job (20270472): PL/pgSQL plans each RETURN on its own, the first time that job is checked, so a
+  -- schema change that breaks one job's query breaks only that job's check (0471's single CASE broke all nine at once).
+  if job_param = 'delete-expired-disappearing-messages' then
+    return (select count(*) from public.messages m join public.matches x on x.id = m.match_id
+        where (x.disappearing_mode = '24h' and m.created_at < now() - interval '24 hours' - interval '15 minutes')
+           or (x.disappearing_mode = 'instant' and m.read_at is not null and m.read_at < now() - interval '15 minutes'));
+  elsif job_param = 'delete-expired-stories' then
+    return (select count(*) from public.stories s where s.gathering_id is null and s.expires_at <= now() - interval '3 hours');
+  elsif job_param = 'expire-live-tracking-sessions' then
+    return (select count(*) from public.live_tracking_sessions t where t.active and t.expires_at <= now() - interval '20 minutes');
+  elsif job_param = 'purge-stale-presence-reports' then
+    return (select count(*) from public.presence_reports p where p.reported_at < now() - interval '1 hour' - interval '40 minutes');
+  elsif job_param = 'purge-expired-sightings' then
+    return (select count(*) from public.sightings s where s.expires_at <= now() - interval '40 minutes');
+  elsif job_param = 'purge-friend-nearby' then
+    return (select count(*) from public.friend_nearby_fixes f
+        where f.fixed_at < now() - make_interval(mins => (public.friend_nearby_params()->>'max_fix_age_minutes')::int)
+                                 - interval '40 minutes');
+  elsif job_param = 'purge-expired-raw-ask-text' then
+    return (select count(*) from public.intent_submissions i where i.raw_text is not null and i.raw_text_expires_at <= now() - interval '3 hours')
+      + (select count(*) from public.intent_outcomes o where o.raw_text is not null and o.raw_text_expires_at <= now() - interval '3 hours')
+      + (select count(*) from public.discover_sessions d where d.cleared_at is null and d.raw_text_expires_at <= now() - interval '3 hours');
+  elsif job_param = 'purge-device-sightings' then
+    return (select count(*) from private.device_sightings d where d.last_seen <= now() - interval '90 days' - interval '2 days');
+  elsif job_param = 'request-due-deletions' then
+    return (select count(*) from private.account_deletion_requests d
+        where d.status = 'pending' and d.purge_at <= now() - interval '3 hours' and not private.recovery_hold_active(d.user_id));
+  end if;
+  return null;
+end;
+$f$;
+revoke all on function private.job_overdue_count(text) from public, anon, authenticated;
 
 create or replace function private.check_moderation_jobs()
 returns integer
