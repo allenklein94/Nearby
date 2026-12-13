@@ -55,6 +55,12 @@ is read-only). Without it, step 3 below is the proof and a failure there = immed
 GitHub's docs also say extra A/AAAA records on `@` "may prevent the HTTPS certificate from generating": today the apex
 has only GitHub's 4 A + 4 AAAA (checked).
 
+## Rehearsal status (2026-12-13)
+
+Owner asked for the rehearsal before cutover approval. Claude could not create the repo (the codespace GitHub token is
+refused `createRepository`); the three files (index.html + x.html print their own URL, CNAME = rehearsal.thisisnearby.com)
+are ready. Owner steps + Claude's checks: see the session reply; results to be recorded here.
+
 ## Approval
 
 Approve: "Merge `cutover/thisisnearby-2026-12-13` into main at `095def6eb`" (without the contact change) or

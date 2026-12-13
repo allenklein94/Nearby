@@ -100,6 +100,10 @@ approval.
 | 0469 watchdog flags a paused job | yes | v636 25/25; rolled back 2 fail; re-applied 25/25 | NOT deployed (approval) | no |
 | M5-7 paused-job alert | - | - | FAIL on 0443 alone; re-run after 0469 | - |
 | Inbox receipt of the staging emails | - | - | owner to confirm at support@thisisnearby.com | - |
+| 0470 on staging (watchdog reads finished runs only; found by M5-7) | yes | v638b 38/38; rolled back 13 fail; re-applied 38/38, schema identical | DEPLOYED 14:36:47 UTC; incident 62 closed by itself 14:45, one recovery email, both emails in the owner's inbox | no |
+| 0470 edge functions (send-push update, resend-webhook, ops-heartbeat) | yes; deno check clean (resend-webhook type defect fixed 4527299da) | unit 40/40 | APPROVED for staging after the M5-7 repeat cycle; heartbeat token generated (staging only, mode 600) | no |
+| Watchdog coverage (review 2026-12-13) | - | - | 16 of 69 staging cron jobs monitored. UNMONITORED incl. privacy-promise jobs: delete-expired-disappearing-messages, delete-expired-stories, expire-live-tracking-sessions, purge-stale-presence-reports, purge-expired-sightings, purge-expired-raw-ask-text, request-due-deletions, send-deletion-records, reconcile-deletion-records, id-document-retention, expire-stale-business-requests. PROPOSAL (not built, owner decision): register them in `monitored_moderation_jobs` with their own wording | - |
+| Stuck in-progress run detection | journey case | v638b | locally only, deliberately not forced on staging | - |
 Staging now keeps support@thisisnearby.com as its alert recipient with delivery on (staging's open Anthropic incident reminds daily 04:00 UTC); remove with `scripts/ops/alert-recipients.js disable`.
 
 ## K. Deferred until Anthropic is funded (owner 2026-12-13: no credit purchase now; these stay OPEN, never PASS or waived)
