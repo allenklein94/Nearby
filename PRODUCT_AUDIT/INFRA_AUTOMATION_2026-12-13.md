@@ -176,3 +176,17 @@ neither can change anything production uses.
    exact command when you get there; same pattern as above).
 3. **Cost:** detect calls cost cents for a test run; Comprehend toxicity has no free tier. Add Billing -> Budgets: $5/month
    alert (owner approval needed for any spend; the M5 run is about 20 calls).
+
+## 7. Manual tasks that can move to Claude (2026-12-13; each change of access = owner decision)
+
+| Task today | Who | Safe automation | Status |
+|---|---|---|---|
+| Staging edge function deploys stalled in agent mode (CLI confirmation) | Claude, asked owner | `scripts/staging/functions-deploy.sh` passes `--yes` (the script already refuses production's ref) | DONE 2026-12-13 |
+| Infrastructure alerts reach only an admin's phone | - | 20270468 email channel (staging verified) + 20270470 watchdog/infra job monitoring | 0468 staging; 0470 local |
+| Is Nearby's own alerting alive? (pg_cron / database down) | nobody | `ops-heartbeat` + `.github/workflows/ops-heartbeat.yml` (free; GitHub emails on failure) | built, INACTIVE: owner merges + sets repo secrets |
+| Did the alert email arrive, or only get accepted? | owner inbox | Resend webhook -> `resend-webhook` (signed) -> delivery_event per email | built (0470), owner adds the webhook in Resend (free) |
+| Staging sign-in test code renewal (expires weekly) | owner | standing STAGING-only token with Auth-config write (staging is its own project, per section 3) -> `renew-test-otp.js` run by Claude | proposal: owner widens the staging token's scope |
+| Encrypted production backup needs the owner's passphrase to CREATE | owner | encrypt to a public key (age/GPG recipient); only DECRYPTION needs the owner's private key | proposal |
+| Planned job maintenance created alert noise or was silently left paused | - | `scripts/ops/job-maintenance.js` (<= 24 h, logged, auto-expiry) | built (0470) |
+| Read-only checks (Cloudflare, migration status, release status, alert channels) | Claude | already scripted; run at session start | in use |
+| TestFlight / App Store status | owner | App Store Connect API key with a read-only role | proposal (owner creates; Expo token stays owner-only) |

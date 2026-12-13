@@ -16,7 +16,7 @@ NO_VERIFY_JWT=" stripe-connect-webhook sponsored-stripe-webhook revenuecat-webho
 SUPABASE_BIN=${SUPABASE_BIN:-npx supabase}
 for f in "${FNS[@]}"; do
   [ -f "supabase/functions/$f/index.ts" ] || { echo "no function $f"; exit 1; }
-  flags=(--project-ref "$REF" --use-api)
+  flags=(--project-ref "$REF" --use-api --yes)  # --yes: the CLI asks before any hosted change; the ref was checked above (never production)
   [[ "$NO_VERIFY_JWT" == *" $f "* ]] && flags+=(--no-verify-jwt)
   echo "== $f -> $REF ${flags[*]:2}"
   $SUPABASE_BIN functions deploy "$f" "${flags[@]}"
