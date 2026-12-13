@@ -95,7 +95,8 @@ Owner set the custom domain ~23:44 UTC. Interim (23:45-23:50 UTC, before the cer
   uncached paths. The redirect target is `http://` until Enforce HTTPS is on (re-check after).
 - R4: missing page on the custom domain = 404, no redirect loop.
 - R5: zone has 21 records = the 20 + `rehearsal` (DNS script status; the read-only connection is a separate open issue).
-Pending: certificate time, https redirect, R3 target becoming https.
+- R2 (cont.): certificate issued (Let's Encrypt, CN=rehearsal.thisisnearby.com), valid by 23:45:29 UTC, ~1-2 min after the domain was saved (it failed at 23:44:59); https 200.
+Pending: Enforce HTTPS (owner), then http -> https and the R3 redirect target becoming https.
 
 ### Cleanup (after the results are recorded)
 1. Settings > Pages > Custom domain: Remove; then Source: None (unpublishes).
