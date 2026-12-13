@@ -134,9 +134,17 @@ async function db() {
       check(short.signedURL && !(await fetch(`${cfg.url}/storage/v1${short.signedURL}`)).ok, 'a link past its expiry is refused by Storage (2-second link, tried after 4 s)', short);
     }
     // large account: LARGE_ROWS of A's own messages, read in pages, streamed, complete
-    await c.query('begin');
-    await c.query(`insert into messages (match_id, sender_id, body) select $1, $2, $3 || '-BULK-' || g || '-' || repeat('x', 200) from generate_series(1, $4::int) g`, [m.id, U.A, tag, LARGE]);
+    // The bulk rows are test data, loaded with triggers off (session_replication_role = replica), so the seed queues no
+    // pushes (2026-12-13: a seed through the triggers queued 75,000 pushes to B, whose delivery overloaded staging during the
+    // export). Batches stay under the 30 s statement limit.
+    const pushesBefore = Number((await c.query(`select count(*) n from push_outbox where recipient_id = $1`, [U.B])).rows[0].n);
+    await c.query('begin'); await c.query(`set local session_replication_role = replica`);
+    for (let from = 1; from <= LARGE; from += 5000) {
+      await c.query(`insert into messages (match_id, sender_id, body) select $1, $2, $3 || '-BULK-' || g || '-' || repeat('x', 200) from generate_series($4::int, $5::int) g`, [m.id, U.A, tag, from, Math.min(from + 4999, LARGE)]);
+    }
     await c.query('commit');
+    const pushesAfter = Number((await c.query(`select count(*) n from push_outbox where recipient_id = $1`, [U.B])).rows[0].n);
+    check(pushesAfter === pushesBefore, 'the bulk seed queued no pushes to B', { pushesBefore, pushesAfter });
     const t0 = Date.now();
     const big = await exportAs(tok.A);
     const secs = ((Date.now() - t0) / 1000).toFixed(1);
@@ -173,6 +181,11 @@ async function db() {
     for (const k of Object.keys(files)) {
       await fetch(`${cfg.url}/storage/v1/object/profile-photos`, { method: 'DELETE', headers: { ...svc, 'content-type': 'application/json' }, body: JSON.stringify({ prefixes: [files[k]] }) }).catch(() => {});
     }
+    // bulk rows first, in batches (a single cascade of 75,000 messages can pass the 30 s statement limit)
+    for (let n = 1; n > 0;) {
+      n = (await c.query(`delete from messages where id in (select id from messages where body like $1 limit 10000)`, [`${tag}%`]).catch((e) => { console.log(`  cleanup: ${e.message}`); return { rowCount: 0 }; })).rowCount;
+    }
+    await c.query(`delete from push_outbox where recipient_id = any($1::uuid[])`, [Object.values(U)]).catch((e) => console.log(`  cleanup: ${e.message}`));
     for (const id of Object.values(U)) await authAdmin('DELETE', `/admin/users/${id}`).catch((e) => console.log(`  cleanup: ${e.message}`));
     const { rows: [left] } = await c.query(`select (select count(*) from auth.users where email like $1) users, (select count(*) from profiles where bio like $2) profiles, (select count(*) from emergency_contacts where name like $2) contacts, (select count(*) from messages where body like $2) msgs`, [`%${tag}%`, `${tag}%`]);
     check(Number(left.users) + Number(left.profiles) + Number(left.contacts) + Number(left.msgs) === 0, 'cleanup: no test account, profile, message or row left', left);
