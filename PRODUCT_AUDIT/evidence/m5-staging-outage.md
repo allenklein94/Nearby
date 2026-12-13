@@ -39,8 +39,20 @@ failing every-minute job would never be flagged either. Staged 0470 had the same
 `check_moderation_jobs()` reads only finished runs (`status in ('succeeded','failed')`), as its `check_watchdog_alive()`
 already did; a run hung past three intervals still counts as missed. Journey `alertingHardening` gains case `in_progress`
 (clean finished run + newer running row = recovered; two failures + newer running row = failed). Local result: see v638.
-Next: 0470 on staging (own approval) closes incident 62 at the next watchdog run; then confirm one recovery email, no
-duplicates, and re-run pause -> open -> resume -> recover once more.
+### After 0470 on staging (owner approved 2026-12-13; deployed 14:36:47 UTC via deploy.js, rolled-back check first)
+
+| Step | Result |
+|---|---|
+| Local before deploy (v638 + v638b) | replay 594/594; journeys 38/38 incl. in-progress + stuck-run cases; rolled back = exactly 0470's 13 cases fail; re-applied 38/38, schema identical |
+| Function live on staging | finished-runs read present; anon/authenticated cannot execute; ledger 0470 recorded |
+| Watchdog 14:45 run | incident **62 CLOSED automatically 14:45:03**. PASS |
+| Recovery email | outbox row 15 `screening_outage:62:recovered:support@thisisnearby.com`, SENT 14:46:01 (attempt 1). PASS |
+| Duplicates | incident 62 has exactly 2 emails: one open (row 13), one recovered (row 15). Row 14 does not exist (sequence gap, no email). PASS |
+| Recovery email in the inbox | owner to confirm |
+| Stuck in-progress run still detected | proven locally (journey `stuck`: last finished 10 min ago + running 9 min on a 1-minute job = `job_missed`; a 1-second-old run = healthy). Not forced on staging (would need a job made to hang) |
+
+Repeat cycle: job paused 14:46:27 UTC; expected open at the 15:00 run, resume right after, recovery at the 15:15 run (results below).
+
 
 ## 0468 infrastructure alerts by email, staging (owner approved 2026-12-13)
 
