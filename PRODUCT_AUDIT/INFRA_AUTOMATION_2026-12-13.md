@@ -222,3 +222,32 @@ Continue > Create > copy the token, then in a codespace terminal (the value is t
 `! read -rs T && umask 077 && printf %s "$T" > /workspaces/Nearby/.claude/cloudflare-dns-task-token && unset T && chmod 600 /workspaces/Nearby/.claude/cloudflare-dns-task-token`
 After the task: delete the token in Cloudflare (My Profile > API Tokens > ... > Delete) and
 `! shred -u /workspaces/Nearby/.claude/cloudflare-dns-task-token`. A new task = a new token.
+
+## GitHub access audit (2026-12-13, owner asked why rehearsal steps were manual)
+
+Tested, nothing changed:
+- The only GitHub credential here is the codespace's own `GITHUB_TOKEN` (expires 2026-12-14 11:26 UTC, renewed by Codespaces).
+  It READS any public repo (rehearsal repo + its Pages settings: 200) and WRITES only `allenklein94/Nearby`.
+  `PUT /repos/allenklein94/nearby-pages-rehearsal/pages` (Enforce HTTPS) = 403 "Resource not accessible by integration";
+  the earlier push there = 403. The `permissions` field (admin: true) is the ACCOUNT's rights, not the token's.
+- Already automatable with no new credential: Cloudflare DNS changes (task token + `cloudflare-dns.js`), DNS propagation,
+  certificates, redirects, 404s (public checks), reading any public repo's Pages state, committing/pushing to Nearby
+  (so the cutover merge itself, after approval).
+- Not possible with it: any write to another repo (files, Pages on/off, custom domain, Enforce HTTPS), creating or
+  deleting a repo. Pages API writes on Nearby itself not tested (that is the production site).
+
+Minimum extra permission (proposal, not created): a fine-grained personal access token per task, same pattern as the DNS
+token: Repository access = Only select repositories (the task's repos: today `nearby-pages-rehearsal`; for the cutover,
+`Nearby`); permissions: Pages read/write (on/off, custom domain, Enforce HTTPS), Contents read/write (only for a repo other
+than Nearby), Administration read/write ONLY when the task deletes a repo, Metadata read (automatic); expiry tomorrow.
+Not covered on purpose: creating repos (a fine-grained token needs "All repositories" + Administration for that: too
+broad); the owner creates an empty repo in one click when a task needs one.
+Rejected alternative: a devcontainer `repositories` grant (lasting; cannot grant Administration, so no delete; owner
+declined it 2026-12-13).
+
+Workflow (to build after owner approval): `scripts/infra/github-pages.js` mirroring `cloudflare-dns.js`: repo allow-list in
+code (production `Nearby` needs its own reviewed entry), refuses a token without an expiry or expiring > 48 h, `plan`
+prints the change + an approval code bound to the current Pages state, `apply` refuses without it, verifies after,
+`rollback`, append-only `PRODUCT_AUDIT/evidence/github-changes.md`; repo deletion only with its own code naming the repo.
+Token file `.claude/github-task-token` (gitignored, mode 600, hidden-prompt save, Claude denied reading it like the
+Cloudflare files); owner revokes it after the task.
