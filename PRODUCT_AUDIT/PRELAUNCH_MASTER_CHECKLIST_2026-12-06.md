@@ -31,6 +31,8 @@ Production is at 0349. Public sign-up is closed and stays closed until this list
 | PostHog per-person deletion, backup retention statement, event-log retention | OPEN (flags F4, F8, F9) |
 | Purpose strings accurate (camera, photos, location, microphone) | OPEN: proposals in the round-5 record, OWNER approval, Build 90 |
 | Bluetooth permission removed | DONE on the branch (Build 90) |
+| Round 6: 0455-0465 (live share 3 h, message previews, export, retention, dating/diet/values privacy, sign-out, provider deletion) | STAGING (journeys pass 2026-12-13); production after the chain, each its own approval |
+| Deletion record outside the database: 0466 + 0467 (deploy TOGETHER) + `mirror-deletions` + production R2 bucket/keys | STAGING ON and verified 2026-12-13; production bucket, keys and approvals = OWNER |
 
 ## C. Moderation + storage (owner gates M1-M13)
 
@@ -67,7 +69,7 @@ approval.
 
 | Item | Status |
 |---|---|
-| Staging sign-in code renewal (expires 2026-12-09) | OWNER: save the dedicated token, then Claude runs the script |
+| Staging sign-in code renewal | DONE: valid to 2026-12-25 23:59 UTC (checked 2026-12-13); renew again before then |
 | iPhone checks: Set as Main Photo, Dating Browse, Manage Subscription | OWNER, one at a time (`IPHONE_CHECKS_2026-12-05.md`) |
 | Tier 1 + session A/B on a current build | OPEN |
 | Native-language review (all machine-authored strings, incl. today's block sentence) | OPEN |
