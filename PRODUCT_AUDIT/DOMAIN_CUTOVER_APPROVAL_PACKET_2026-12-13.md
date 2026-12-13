@@ -57,9 +57,40 @@ has only GitHub's 4 A + 4 AAAA (checked).
 
 ## Rehearsal status (2026-12-13)
 
-Owner asked for the rehearsal before cutover approval. Claude could not create the repo (the codespace GitHub token is
-refused `createRepository`); the three files (index.html + x.html print their own URL, CNAME = rehearsal.thisisnearby.com)
-are ready. Owner steps + Claude's checks: see the session reply; results to be recorded here.
+Repo `allenklein94/nearby-pages-rehearsal` created by the owner (public, README only). Claude's push was refused (HTTP 403):
+the codespace's GitHub token covers only `allenklein94/Nearby`, whatever the account's own rights. Widening it (a
+devcontainer repository grant) was declined by the owner, so the owner does the browser steps below. Synthetic files only.
+`rehearsal.thisisnearby.com` does not exist yet (NXDOMAIN, 2026-12-13); apex unchanged (GitHub's 4 A records only).
+
+### Owner steps (about 5 minutes, in this order)
+1. Repo > Add file > Create new file. Name `x.html`. Content (one line):
+   `<!doctype html><title>x</title><p>Synthetic rehearsal page. URL: <code id=u></code><script>u.textContent=location.href</script>`
+   > Commit changes. (No index.html needed; the README serves as the home page. No CNAME file: step 4 makes it.)
+2. Repo > Settings > Pages > Build and deployment: Source "Deploy from a branch", Branch `main`, folder `/ (root)` > Save.
+3. Cloudflare > thisisnearby.com > DNS > Add record: Type CNAME, Name `rehearsal`, Target `allenklein94.github.io`,
+   Proxy status **DNS only** (grey cloud), TTL Auto > Save. Touch no other record.
+4. Back in Settings > Pages > Custom domain: `rehearsal.thisisnearby.com` > Save. Wait for "DNS check successful".
+   Tell Claude "rehearsal steps done". (Enforce HTTPS: Claude says when the certificate is ready; then tick it, step 5.)
+
+### Claude's checks (read-only; results recorded below)
+R1 Pages API: `cname = rehearsal.thisisnearby.com`, build OK; certificate state over time (time from step 4 to `approved`).
+R2 `https://rehearsal.thisisnearby.com/x.html` 200 with a valid certificate; `http://` -> https once Enforce HTTPS is on.
+R3 THE cutover question: `https://allenklein94.github.io/nearby-pages-rehearsal/x.html?g=1&r=a%2Fb` -> 301 to
+   `https://rehearsal.thisisnearby.com/x.html?g=1&r=a%2Fb` (path AND query kept, encoding intact); plus a deeper path
+   and no-query variants, and the repo root.
+R4 Unknown path -> 404 on the custom domain (no redirect loop).
+R5 Cloudflare read-only check afterwards: only the `rehearsal` record added.
+
+### Results
+(pending owner steps)
+
+### Cleanup (after the results are recorded)
+1. Settings > Pages > Custom domain: Remove; then Source: None (unpublishes).
+2. Cloudflare DNS: delete the `rehearsal` CNAME record (only that one).
+3. Delete the repo: Settings > General > Danger Zone > Delete this repository (type the name).
+Claude then confirms: `rehearsal.thisisnearby.com` NXDOMAIN, repo 404, apex records unchanged.
+A dangling CNAME to github.io is a takeover risk only if the domain were unverified; thisisnearby.com is a verified
+domain on the account (protects subdomains), but the record still goes, so nothing points at GitHub needlessly.
 
 ## Approval
 
