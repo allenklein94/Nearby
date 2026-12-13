@@ -99,6 +99,22 @@ d('journey: alerting hardening (20270470)', () => {
   log := log || jsonb_build_array(jsonb_build_object('step', 'in_progress', 'ok', true, 'data', jsonb_build_object(
     'recovered_open', v_n, 'failed_open', ${open('job:journey-hard-stale')},
     'kind', (select last_kind from private.screening_outages where recovered_at is null and provider = 'job:journey-hard-stale'))));
+  --    a run STUCK in progress (pg_cron starts no new run meanwhile): last finished run 10 min ago, running since 9 min ago
+  --    on a 1-minute job = missed; a run in progress for 1 min after a clean run = healthy
+  perform cron.schedule('journey-hard-stuck', '0 0 1 1 *', 'select 1');
+  perform cron.schedule('journey-hard-busy', '0 0 1 1 *', 'select 1');
+  insert into private.monitored_moderation_jobs (jobname, every) values
+    ('journey-hard-stuck', interval '1 minute'), ('journey-hard-busy', interval '1 minute');
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
+    ((select jobid from cron.job where jobname = 'journey-hard-stuck'), -910030, 'succeeded', now() - interval '10 minutes', now() - interval '10 minutes'),
+    ((select jobid from cron.job where jobname = 'journey-hard-stuck'), -910031, 'running', now() - interval '9 minutes', null),
+    ((select jobid from cron.job where jobname = 'journey-hard-busy'), -910032, 'succeeded', now() - interval '61 seconds', now() - interval '60 seconds'),
+    ((select jobid from cron.job where jobname = 'journey-hard-busy'), -910033, 'running', now() - interval '1 second', null);
+  perform private.check_moderation_jobs();
+  log := log || jsonb_build_array(jsonb_build_object('step', 'stuck', 'ok', true, 'data', jsonb_build_object(
+    'stuck_open', ${open('job:journey-hard-stuck')},
+    'stuck_kind', (select last_kind from private.screening_outages where recovered_at is null and provider = 'job:journey-hard-stuck'),
+    'busy_open', ${open('job:journey-hard-busy')})));
 
   -- 4. maintenance: bounds, then a paused job stays quiet, a failed run still alerts, expiry resumes
   begin perform private.set_job_maintenance('journey-hard-maint', 1441, 'too long'); v_refused := 'accepted';
@@ -207,6 +223,10 @@ d('journey: alerting hardening (20270470)', () => {
 
   test('a run still in progress never hides the last finished one: a recovered job closes, a failing job opens', () => {
     expect(s.in_progress.data).toEqual({ recovered_open: 0, failed_open: 1, kind: 'job_failed' });
+  });
+
+  test('a run stuck in progress is still caught as missed; a normal run in progress is not', () => {
+    expect(s.stuck.data).toEqual({ stuck_open: 1, stuck_kind: 'job_missed', busy_open: 0 });
   });
 
   test('maintenance windows are bounded, reasoned and only for monitored jobs', () => {
