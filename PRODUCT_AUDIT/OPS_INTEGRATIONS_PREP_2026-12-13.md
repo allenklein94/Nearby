@@ -88,6 +88,7 @@ app code (Build 90 scope freeze), so the deletion test creates its sandbox custo
 | W6 | Stuck in-progress run | Proven locally only (journey `stuck`) | Kept as a local-only result; not forced on staging |
 | W7 | Maintenance windows silence `job_missed` for up to 24 h | A forgotten window hides a real stop for a day | Accepted (owner script, logged, capped) |
 | W8 | A pause during testing depends on someone resuming it | M5-7: the session never came back; the one-shot safety job resumed it 39 min later | Rule: every test pause creates its safety job at the same time; the safety job is removed once the job is confirmed running (done for M5-7) |
+| W9 | A did-it-work check that errors is skipped silently (0471: exception -> skip) | A check broken by a later schema change looks healthy | Found 2026-12-13; all 9 run cleanly on staging today. PROPOSAL (not built, Build 90 freeze applies to server too? owner decides): count an erroring check as an `effect:<job>` failure |
 
 ## 5. GitHub Pages rehearsal repo
 Claude cannot create the repo: the codespace's GitHub token is limited to `allenklein94/Nearby` (create refused

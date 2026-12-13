@@ -120,3 +120,13 @@ staging's alert recipient, delivery on. Staging's pre-existing Anthropic inciden
 ## Temporary-job cleanup check (2026-12-13 ~21:45 UTC)
 No job named like test/m5/journey/safety/resume/tmp, and every job has a monitoring decision; `screen-gathering-memories`
 active, 60/60 runs succeeded in the last hour; 0 test email rows, 0 test incidents.
+
+## 20270471 on staging: first scheduled watchdog run (2026-12-13)
+
+| Item | Result |
+|---|---|
+| Prediction before deploy | no new incident (all jobs active; monthly invoices 12 days old vs 32-day limit; purge-alert-emails new today, never ran = not missed; one failed resweep run needs two in a row) |
+| Watchdog 21:45:00 run | succeeded; open incidents = only staging's Anthropic incident 1 (2026-11-19); 0 alert emails since the deploy. Matches the prediction. PASS |
+| Coverage | 67 cron jobs, 67 monitored (15 earlier + 52 by 0471), 0 undecided, 0 unlabelled, 0 temporary jobs. The earlier "16 of 69" was off by one on both figures: before 0471 staging had 68 jobs = 15 monitored + 52 unmonitored + the temporary safety job; 69 could not be reproduced from the run history |
+| Nine clean-up checks run directly (Management API, staging, each in its own exception block) | all 9 execute without error against staging's real tables; overdue rows = 0 for each. A POSITIVE detection is proven locally only (journey `watchdogCoverage`: a 3-hour-old presence report opens effect:purge-stale-presence-reports, closes once cleared); never forced on staging |
+| New blind spot W9 | a clean-up check that ERRORS is skipped silently by the watchdog (exception -> skip), so a broken check (e.g. after a column rename) looks healthy. Proposal (not built): record an error as its own `effect:<job>` failure instead of skipping |
