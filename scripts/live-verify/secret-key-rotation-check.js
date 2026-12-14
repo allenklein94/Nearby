@@ -67,6 +67,13 @@ async function main() {
     from net._http_response where created >= ${lit(since.toISOString())} group by 1 order by 1`);
   console.log('\n2. database -> HTTP (pg_net) responses by status:', JSON.stringify(net));
   for (const r of net) if (r.status_code === 401 || r.status_code === 403 || r.status_code >= 500 || r.status_code === null) bad += Number(r.n);
+  // Pushes the outbox marked 'queued' although send-push refused or failed them (lost, not retried): ids only, for re-queueing.
+  const lost = await sql(ref, token, `select o.id, o.data->>'type' as type, o.updated_at::timestamp(0) as handed_off, r.status_code
+    from public.push_outbox o join net._http_response r on r.id = o.net_request_id
+    where o.updated_at >= ${lit(since.toISOString())} and o.status = 'queued' and (r.status_code is null or r.status_code >= 300)
+    order by o.id`);
+  console.log(`   pushes marked queued but refused/failed by send-push (LOST unless re-queued): ${lost.length ? JSON.stringify(lost) : 'none'}`);
+  bad += lost.length;
 
   const fns = await logs(ref, token, `select log_attributes['function_id'] fid, extract(log_attributes['request.url'], '/functions/v1/([^/?]+)') fn,
       log_attributes['response.status_code'] st, count(*) n from logs where source = 'function_edge_logs' group by fid, fn, st order by fn, st`, since, until);

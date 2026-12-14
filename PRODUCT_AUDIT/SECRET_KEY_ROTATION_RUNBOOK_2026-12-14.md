@@ -33,7 +33,11 @@ Not "proof of none". No sign of ACTIVE misuse, so replacement-first is justified
 
 Critical behaviour: the database hands pushes to send-push through pg_net, fire-and-forget. A 401 is NOT seen by the outbox:
 the row is marked `queued` and that push is LOST (no retry). So pushes sent while vault != `default` are lost.
-Production has 0 queued pushes and essentially one real user: keep the app closed during the swap (section 4, P5-P7).
+Closing the app does NOT stop background pushes: cron and database triggers (reminders, reply pushes, retries) keep
+running. So before P3 Claude lists pushes due in the next hour (scheduled reminders, outbox rows); the swap starts only in a
+quiet hour. Any push lost anyway is found by the rotation check (outbox rows `queued` with a refused send-push response,
+listed by id within pg_net's ~6 h response retention) and re-queued by hand (production write, owner approval).
+The underlying defect is tracked as PUSH-1 (`PUSH_HANDOFF_DEFECT_2026-12-14.md`, mandatory pre-launch fix).
 
 ## 3. Staging rehearsal (must PASS before production)
 
@@ -53,6 +57,15 @@ and `node scripts/live-verify/secret-key-rotation-check.js --target=staging --si
 `rehearse.js list -> create -> wait-env -> rename -> wait-default -> vault -> exercise -> delete-old -> finish`,
 then `probe-deploy.sh delete` (removes the probe) and the owner revokes the temporary token.
 Staging's own secret key gets rotated as a side effect (staging.json updated by the script; no other staging holder).
+
+Added (owner, 2026-12-14):
+- Warm vs new instances: the probe reports its isolate's boot time. After the rename, record whether an instance booted
+  BEFORE the rename sees the new `default` (warm) and whether a new instance (probe redeployed) does. Same for the 6
+  exact-key functions, by calling each with a request it refuses after auth (no side effect), with the new and old key.
+- Every legacy-named function and database caller: the 11 functions answer a signed-in staging test account (or a safe
+  refused request) after the rename; database callers exercised: push hand-off (pg_net -> send-push), resweep submit
+  (pg_net -> resweep-business-content), stories cleanup (pg_net -> Storage).
+- The rehearsal passes only if all of the above use the new key with no 401, and the old key is refused after deletion.
 
 Rehearsal decides the production order:
 - U1 + U2 yes -> section 4 as written (no function deploy).
@@ -89,7 +102,7 @@ P8 Claude: if P6 + P7 clean for 30 min -> go. Any old-hash request = STOP, find 
 P9 Owner, dashboard: ⋯ on `compromised_2026_08` > Delete (mark as compromised if offered). Irreversible.
 P10 Claude: old key refused at the gateway is not testable (we don't hold it); instead: rotation check since P9 shows no
    old-hash request answered 200, no 401 storm from anyone, pg_net 200/400, functions healthy; repeat at +1 h and +24 h.
-P11 Owner: revoke `nearby-prod-window-20261214-keyrot` (Account > Access Tokens). Claude updates
+P11 Owner: revoke `nearby-prod-window-20261214-keyrot` as soon as P5 is done (no further write needed; a lost-push re-queue would need a new window). Monitoring after that uses the production read-only token only. Claude updates
    `scripts/infra/credential-expiry.json` and the exposure record.
 
 ## 5. Recovery for a missed dependency

@@ -1,0 +1,39 @@
+# PUSH-1: failed push hand-off is recorded as sent (found 2026-12-14; MANDATORY pre-launch reliability fix)
+
+Owner (2026-12-14): mandatory before launch; tracked separately from the secret key rotation; not built yet.
+
+## Defect
+
+`_push_outbox_deliver` (only definition: 20270248, unchanged through 0472, live on production) hands a push to `send-push`
+with `net.http_post`. pg_net is asynchronous: the call only QUEUES an HTTP request and returns its id. The function then
+sets the outbox row to `queued` (attempts + 1, last_error null). Nothing ever reads the HTTP response
+(`net._http_response`). So:
+
+- send-push answers 401 (key mismatch), 400, 5xx, times out, or pg_net never sends -> the row stays `queued`;
+- `retry_push_outbox` retries only `retry` rows (set when the SQL itself raised), never `queued` ones;
+- after 7 days the `queued` row is deleted. The push is lost with no trace except a pg_net response kept a few hours.
+
+Retries exist only for failures inside the SQL (pg_net unavailable, vault key missing). Expo-side failures after send-push
+accepted the push are separate and handled (receipts, 0421).
+
+Evidence on production (read-only, 2026-12-14): 0 outbox rows, pg_net keeps responses ~6 h (2 rows, both 200). Past losses
+can't be counted (responses expire).
+
+## Required fix (to build, test, stage; own approval)
+
+1. Response check: a sweep reads `net._http_response` for handed-off rows (by `net_request_id`) well inside pg_net's TTL:
+   2xx -> `sent`; 4xx/5xx/timeout/missing after N minutes -> `retry` with the status recorded in `last_error`.
+2. Bounded retries: keep the existing cap (5 attempts or 1 hour), with backoff; then `failed`, never silently `queued`.
+3. No duplicates: send-push is not idempotent (Expo sends again). Retry only when the push surely did NOT reach Expo:
+   a non-2xx answer from send-push means it never called Expo (401/400 before the send) or must report that it did; a
+   timeout is ambiguous: pass the outbox id to send-push and have it record "sent to Expo" per outbox id, refusing a
+   second send of the same id.
+4. Monitoring: failed hand-offs feed the existing alerting (0443/0468 job monitor + alert email): alert on any `failed`
+   row and on a run of non-2xx responses (one alert per cause).
+5. Tests: journey with pg_net responses simulated (401, 500, timeout, 200 after a retry, duplicate guard), concurrency
+   (two sweeps), and a staging run with send-push forced to 401.
+
+## Interim (until the fix is live)
+
+`scripts/live-verify/secret-key-rotation-check.js` lists outbox rows marked `queued` whose send-push response was
+refused/failed, within pg_net's retention, so a specific lost push can be re-queued by hand (production write: approval).
