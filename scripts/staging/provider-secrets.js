@@ -20,7 +20,7 @@
 //   - the project ref comes from the gitignored .claude/staging.json and must be the staging ref below; production's ref is refused;
 //   - a value whose sha256 equals production's stored digest for the same secret is REFUSED (never reuse production credentials);
 //   - values are read from a hidden prompt (or NEARBY_STAGING_<NAME> env for non-interactive use), never printed, never written to
-//     disk or logs; the Management API token is read from .claude/mcp.json like every other script.
+//     disk or logs; Management API tokens come from scripts/lib/supabaseTokens.js (staging token; production read-only token for the digest check).
 // After setting: redeploy nothing (secrets apply to the next function invocation); run the outage plan in
 // PRODUCT_AUDIT/STAGING_PROVIDERS_SETUP_2026-11-30.md.
 const fs = require('fs');
@@ -62,14 +62,12 @@ function stagingRef() {
   if (ref !== STAGING_REF) throw new Error(`REFUSED: staging ref ${ref} is not the known staging project`);
   return ref;
 }
-function token() {
-  const m = fs.readFileSync(findRepoFile('.claude/mcp.json'), 'utf8').match(/sbp_[A-Za-z0-9]+/);
-  if (!m) throw new Error('no Management API token in .claude/mcp.json');
-  return m[0];
-}
+// Per project (scripts/lib/supabaseTokens.js): staging token for staging; production is only READ (secret digests, to
+// refuse a production credential), with the read-only token. Never the old all-projects token.
+const token = (ref) => require('../lib/supabaseTokens').tokenForRef(ref);
 async function api(method, ref, body) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/secrets`, {
-    method, headers: { Authorization: `Bearer ${token()}`, 'content-type': 'application/json' },
+    method, headers: { Authorization: `Bearer ${token(ref)}`, 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error(`${method} secrets on ${ref === PROD_REF ? 'production' : 'staging'}: HTTP ${res.status}`);
@@ -115,7 +113,7 @@ async function main() {
     }
     for (const n of GROUPS['deletion-record']) if (!staging.find((x) => x.name === n)) throw new Error(`${n} is not set on staging: nothing changed`);
     const q = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
-      method: 'POST', headers: { Authorization: `Bearer ${token()}`, 'content-type': 'application/json' },
+      method: 'POST', headers: { Authorization: `Bearer ${token(ref)}`, 'content-type': 'application/json' },
       body: JSON.stringify({ query: 'select (select function_url from private.deletion_record_settings) as url, (select count(*) from private.deletion_record_outbox where sent_at is not null)::int as sent' }),
     });
     if (!q.ok) throw new Error(`staging state check: HTTP ${q.status}, nothing changed`);

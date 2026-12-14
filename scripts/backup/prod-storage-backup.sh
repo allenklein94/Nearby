@@ -21,7 +21,8 @@ cleanup() { rc=$?; shred -u "$KEYF" "$TOKF" 2>/dev/null || rm -f "$KEYF" "$TOKF"
   if [ "$rc" != 0 ] && [ -d "$DIR" ]; then find "$DIR" -type f -exec shred -u -n 1 -z {} + 2>/dev/null; rm -rf "$DIR"; echo "cleanup: partial Storage copy removed"; fi
   exit $rc; }
 trap cleanup EXIT
-python3 -I -c "import re,sys;print(re.search(r'sbp_[A-Za-z0-9]+',open(sys.argv[1]).read()).group(0))" /workspaces/Nearby/.claude/mcp.json > "$TOKF"
+# production WINDOW token (reveals the secret API key for the copy): created by the owner for the backup session
+node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/lib/supabaseTokens.js" prod-write > "$TOKF"
 api() { curl -sS -f -H "Authorization: Bearer $(cat "$TOKF")" -H 'Content-Type: application/json' "$@"; }
 
 api "https://api.supabase.com/v1/projects/$REF/api-keys?reveal=true" | python3 -I -c "

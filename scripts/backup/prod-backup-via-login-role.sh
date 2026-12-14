@@ -18,8 +18,8 @@ umask 077; mkdir -p "$OUT"; chmod 700 "$OUT"
 # restart in the middle leaves no credential file on disk.
 RAM=$(OUT="$OUT" bash "$REPO/scripts/backup/plaintext-guard.sh" ram) || { echo "FAIL: no RAM-only folder"; exit 4; }
 TOKF=$(mktemp "$RAM/.tok.XXXXXX"); URLF=$(mktemp "$RAM/.url.XXXXXX"); ENVF=
-python3 -I -c "import json,re,sys;print(re.search(r'sbp_[A-Za-z0-9]+',open(sys.argv[1]).read()).group(0))" \
-  /workspaces/Nearby/.claude/mcp.json > "$TOKF"
+# production WINDOW token (creates a temporary login role): the owner creates it for the backup session
+node "$REPO/scripts/lib/supabaseTokens.js" prod-write > "$TOKF"
 api() { curl -sS -f -H "Authorization: Bearer $(cat "$TOKF")" -H 'Content-Type: application/json' "$@"; }
 cleanup() {
   rc=$?

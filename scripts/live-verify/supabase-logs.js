@@ -9,18 +9,14 @@
 // usage:
 //   node scripts/live-verify/supabase-logs.js function --name=moderate-photo --since=2026-11-29T01:19:00Z [--until=...]
 //   node scripts/live-verify/supabase-logs.js sql "<sql>" --since=... [--until=...]
-// The Management token comes from .claude/mcp.json and is never printed.
+// The Management token is picked by project (scripts/lib/supabaseTokens.js) and never printed.
 const path = require('path');
 
 const REF = process.env.NEARBY_PROJECT_REF || 'enmosvippabmuqslzrox';
 const RETENTION_H = Number(process.env.NEARBY_LOG_RETENTION_HOURS || 24);
 
-function token() {
-  const s = JSON.stringify(require(path.join(__dirname, '..', '..', '.claude/mcp.json')));
-  const m = s.match(/sbp_[A-Za-z0-9]+/);
-  if (!m) throw new Error('no Management token in .claude/mcp.json');
-  return m[0];
-}
+// Read-only: production uses the read-only token, staging the staging token (scripts/lib/supabaseTokens.js).
+const token = () => require('../lib/supabaseTokens').tokenForRef(REF);
 
 async function queryWindow(sql, start, end) {
   const u = new URL(`https://api.supabase.com/v1/projects/${REF}/analytics/endpoints/logs`);

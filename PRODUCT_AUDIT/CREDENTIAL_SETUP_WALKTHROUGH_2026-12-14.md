@@ -69,7 +69,10 @@ Optional in the same sitting (only if you want the email work now):
 ## Part 5: retire the old all-projects token (2 min, after Claude says S3 is verified)
 
 Checked 2026-12-14: the old token was **never committed** (0 hits in 4,279 commits on every branch, including unreachable
-objects), appears in **no** Claude session transcript, and in no other file under /workspaces. It sits only in `.claude/mcp.json` (gitignored, mode 600).
+objects) and in no other file under /workspaces. **CORRECTED later the same day:** it is ALSO exported in plain text from
+`~/.bashrc` (mode 644, `SUPABASE_ACCESS_TOKEN`), so every shell in the codespace, Claude's included, carries it; a Claude
+command printed that line, so the value is now in ONE session transcript (2026-12-14). Treat it as exposed: revoke it as
+soon as the Access Tokens page works, after the replacements below are verified.
 
 1. Supabase > Account > Access Tokens: delete the old token (the one created around 2026-08-06, not one of today's).
 2. Claude confirms it now answers 401 on both projects, removes it from `.claude/mcp.json`, and points the six scripts
@@ -87,3 +90,46 @@ account-owned API token can't carry. Decision proposed: **drop the Cloudflare MC
 
 Approvals (each migration, publish, DNS/Pages change), rotations (staging tokens + GitHub Actions every 90 days; read-only
 yearly; Claude warns 30 days ahead), billing, builds/submissions, phone and browser checks, and destructive actions.
+
+## Update 2026-12-14 afternoon (dashboard down, work done with existing credentials)
+
+The Supabase Access Tokens page crashes ("n is not a function", normal + private window); status.supabase.com = all
+systems operational; the Management API has no supported way to list tokens or their expiry (GET /v1/profile needs a
+user-scoped token, no token-list endpoint). Nothing was created, revoked or widened.
+
+Done without new credentials:
+- Heartbeat: manual run #1 passed (ok:true), matching staging request 10:25:10 UTC GET 200; the one open incident =
+  `anthropic` / credentials since 2026-11-19 (no staging key, expected). G2 (secrets token) NOT needed.
+- Cloudflare MCP removed (local config); `cloudflare-readonly-check.js` passes every check.
+- The six scripts no longer read `.claude/mcp.json`: ONE resolver `scripts/lib/supabaseTokens.js` (role files, mode 600,
+  no fallback; guard test fails if any script reads mcp.json again). staging -> `staging-access-token` (verified live:
+  logs + provider-secrets status); production READ -> `prod-readonly-token` (supabase-logs, provider-secrets' digest
+  check); production WRITE -> `prod-window-token`, created per approved window (both backups: they create a login role
+  and reveal the secret key; photo-api-prod-test writes test rows; deploy-sponsored deploys). A read-only token can't
+  serve those four, so S3 alone does not let the old token go: backups need a window token at backup time.
+- Still on the old token through the environment (`~/.bashrc`): `npm run journeys`, `migration:status`, `deploy.js`,
+  `release:status` read `SUPABASE_ACCESS_TOKEN`. After S3 exists Claude checks whether a read-only token may run
+  `database/query` (status, read journeys); deploys use the window token.
+- Expiry reminders are automatic: `scripts/infra/credential-expiry.json` (dates only) checked by
+  `credential-expiry-check.js` at every Claude Code session start (local SessionStart hook) and weekly by
+  `.github/workflows/credential-expiry.yml` (fails = GitHub emails the owner; needs main, owner approval).
+
+### Revised plan (replaces Part 2's table where they differ)
+- G1 (GitHub Actions token): NOT needed for routine work (Claude reads run results with the codespace's own access; the
+  schedule needs no token). Create only if a manual dispatch from Claude becomes necessary.
+- S2 (staging auth token) isolation, recommended: keep it OUT of the codespace. Store it as a GitHub Actions repository
+  secret and let a scheduled workflow run `renew-test-otp.js` every 10 days (renews the code before its 14-day cap). It
+  then never sits in a file any local process can read, and the renewal needs nobody. Fallback: local file + deny rules
+  for Claude's tools (same-user processes can still read it: weaker).
+
+### Single checklist of what still needs the owner
+1. When the Access Tokens page works: screenshot the list (no values) -> Claude records expiries.
+2. S1: keep the current staging token if staging-only with a sane expiry, else create it (90 days).
+3. S3: production read-only token (1 year).
+4. S2: staging auth token (90 days) -> GitHub Actions secret (recommended) or local file.
+5. Revoke: the old all-projects token (exposed) and the 2026-12-14 temporary `nearby-staging-auth-task` if still listed.
+6. Approve: remove the `SUPABASE_ACCESS_TOKEN` export from `~/.bashrc`; merge `credential-expiry.yml` to main.
+7. App Store Connect read-only API key (Developer role).
+8. Resend staging account + domain; Cloudflare DNS task token (expires next day) for its records.
+9. Secondary alert email address (not on thisisnearby.com).
+10. iPhone: staging admin sign-in + notifications (after S2), Claude confirms push + email.

@@ -5,7 +5,7 @@
 // Then deletes ONLY what it created (recorded ids/paths) and verifies the final state equals the initial state.
 // Refuses unless NEARBY_PHOTO_TEST_APPROVED=1, the account starts with no profile, no files, no extras, no reports.
 // Other-viewer checks run as a SIMULATED signed-in viewer inside rolled-back SQL transactions (read-only).
-// Credentials: .claude/live-test-account.json (gitignored) + the Management token in .claude/mcp.json; never printed.
+// Credentials: .claude/live-test-account.json (gitignored) + the production WINDOW token (.claude/prod-window-token, scripts/lib/supabaseTokens.js: it writes test rows); never printed.
 // usage: NEARBY_PHOTO_TEST_APPROVED=1 node scripts/live-verify/photo-api-prod-test.js <dir with a.jpg b.jpg c.jpg>
 const fs = require('fs');
 const path = require('path');
@@ -14,7 +14,7 @@ const REF = 'enmosvippabmuqslzrox';
 const URL_ = `https://${REF}.supabase.co`;
 const KEY = 'sb_publishable_NU_9KSD7wft-FDSHclDHuw_6vsUDrZW'; // the app's own publishable key
 const root = path.join(__dirname, '..', '..');
-const MGMT = JSON.stringify(require(path.join(root, '.claude/mcp.json'))).match(/sbp_[A-Za-z0-9]+/)[0];
+const MGMT = require('../lib/supabaseTokens').readToken('prod-write');
 const ACCT = require(path.join(root, '.claude/live-test-account.json'));
 const IMG = process.argv[2];
 
