@@ -1,7 +1,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { buildRenewalPatch, changedKeys, main } = require('./renew-test-otp');
+const { buildAddNumberPatch, buildRemoveNumberPatch, buildRenewalPatch, changedKeys, main } = require('./renew-test-otp');
 
 const NOW = new Date('2026-12-02T12:00:00Z');
 const CFG = { sms_test_otp: '15551234567=123456', sms_test_otp_valid_until: '2026-11-28T00:00:00Z', external_email_enabled: true, disable_signup: true };
@@ -68,5 +68,24 @@ describe('renew-test-otp: production and token gates', () => {
   });
   test('production ref as staging = refused', async () => {
     await expect(main(['status'], { ...env(), NEARBY_STAGING_REF: 'enmosvippabmuqslzrox' }, fetcher(403, []))).rejects.toThrow(/PRODUCTION/);
+  });
+});
+
+describe('renew-test-otp: add/remove an existing account number (owner 2026-12-14)', () => {
+  const FUT = { ...CFG, sms_test_otp: '15615550177=111111', sms_test_otp_valid_until: '2099-01-01T00:00:00Z' };
+  test('adds only that number, keeps the rest and the expiry', () => {
+    expect(buildAddNumberPatch(FUT, '+15615550115', '222222')).toEqual({ sms_test_otp: '15615550177=111111,15615550115=222222', sms_test_otp_valid_until: FUT.sms_test_otp_valid_until });
+  });
+  test('refuses a real (non 555-01xx) number, a duplicate, a bad code, an expired list', () => {
+    expect(() => buildAddNumberPatch(FUT, '15615551234', '222222')).toThrow(/fictional/);
+    expect(() => buildAddNumberPatch(FUT, '15615550177', '222222')).toThrow(/already/);
+    expect(() => buildAddNumberPatch(FUT, '15615550115', '12')).toThrow(/6 digits/);
+    expect(() => buildAddNumberPatch({ ...FUT, sms_test_otp_valid_until: '2000-01-01T00:00:00Z' }, '15615550115', '222222')).toThrow(/renew first/);
+  });
+  test('remove takes out only that number and never empties the list', () => {
+    const two = { ...FUT, sms_test_otp: '15615550177=111111,15615550115=222222' };
+    expect(buildRemoveNumberPatch(two, '15615550115')).toEqual({ sms_test_otp: '15615550177=111111', sms_test_otp_valid_until: FUT.sms_test_otp_valid_until });
+    expect(() => buildRemoveNumberPatch(FUT, '15615550177')).toThrow(/empty/);
+    expect(() => buildRemoveNumberPatch(FUT, '15615550115')).toThrow(/nothing to remove/);
   });
 });

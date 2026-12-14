@@ -4,6 +4,12 @@
 //   node scripts/staging/renew-test-otp.js status                 read-only: shows how many test numbers exist + their expiry
 //   node scripts/staging/renew-test-otp.js renew --until=YYYY-MM-DD   dry run: shows what would change
 //   node scripts/staging/renew-test-otp.js renew --until=YYYY-MM-DD --apply
+//   node scripts/staging/renew-test-otp.js add-account --user=<staging user id> [--apply]
+//       (owner 2026-12-14) gives an EXISTING staging account's own phone number a test code, so that account can sign in
+//       without SMS. The account is never changed (id, phone, profile, privileges). Only a reserved fictional number
+//       (1 NPA 555-01xx) is accepted; the existing entries and the expiry are kept; the new code is random, written to
+//       /workspaces/.nearby-verify/staging-test-otp-<user id prefix>.json (mode 600) and never printed.
+//   node scripts/staging/renew-test-otp.js remove-account --user=<staging user id> [--apply]   (rollback of add-account)
 //
 // Token: a DEDICATED staging-only token with Auth config read + write, read from the gitignored file
 // .claude/staging-auth-token (or NEARBY_STAGING_AUTH_TOKEN_FILE). Never the account-wide SUPABASE_ACCESS_TOKEN, never the
@@ -61,6 +67,46 @@ function buildRenewalPatch(current, untilDate, now = new Date()) {
   return { [LIST]: list, [UNTIL]: until.toISOString() };
 }
 
+const FICTIONAL = /^1\d{3}55501\d{2}$/; // reserved 555-0100..0199
+
+function parseList(list) {
+  return String(list || '').split(',').map((e) => e.trim()).filter(Boolean).map((e) => e.split('='));
+}
+
+// Pure: add ONE existing account's number; everything else in the list and the expiry unchanged.
+function buildAddNumberPatch(current, phone, code) {
+  const num = String(phone || '').replace(/^\+/, '');
+  if (!FICTIONAL.test(num)) throw new Error('only a reserved fictional 555-01xx number can get a test code: refused');
+  if (!/^\d{6}$/.test(String(code))) throw new Error('code must be 6 digits');
+  const entries = parseList(current && current[LIST]);
+  if (entries.some(([n]) => n === num)) throw new Error('this number already has a test code: nothing to add');
+  if (!current || !current[UNTIL] || new Date(current[UNTIL]) <= new Date()) throw new Error('the test list has no future expiry: renew first');
+  return { [LIST]: [...entries.map((e) => e.join('=')), `${num}=${code}`].join(','), [UNTIL]: current[UNTIL] };
+}
+
+// Pure: remove ONE number; the rest and the expiry unchanged. Refuses to empty the list.
+function buildRemoveNumberPatch(current, phone) {
+  const num = String(phone || '').replace(/^\+/, '');
+  const entries = parseList(current && current[LIST]);
+  if (!entries.some(([n]) => n === num)) throw new Error('this number has no test code: nothing to remove');
+  const rest = entries.filter(([n]) => n !== num);
+  if (!rest.length) throw new Error('removing it would empty the list: refused (use the dashboard)');
+  return { [LIST]: rest.map((e) => e.join('=')).join(','), [UNTIL]: current[UNTIL] };
+}
+
+async function accountPhone(userId, env, fetchImpl) {
+  if (!/^[0-9a-f-]{36}$/.test(String(userId || ''))) throw new Error('--user must be a staging user id');
+  const cfgFile = env.NEARBY_STAGING_JSON || path.join(__dirname, '../../.claude/staging.json');
+  const cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
+  if (!String(cfg.url || '').includes(stagingRef({ env }).ref)) throw new Error('staging.json url is not the staging project: refused');
+  const res = await fetchImpl(`${cfg.url}/auth/v1/admin/users/${userId}`, { method: 'GET', headers: { apikey: cfg.secretKey, Authorization: `Bearer ${cfg.secretKey}` } });
+  const text = await res.text();
+  let u = null; try { u = JSON.parse(text); } catch { /* not JSON */ }
+  if (res.status !== 200 || !u || !u.phone) throw new Error(`staging account not found or has no phone (${res.status})`);
+  if (!u.phone_confirmed_at) throw new Error('the account phone is not confirmed: refused');
+  return u.phone;
+}
+
 // Pure: every key other than the expiry must be identical before and after.
 function changedKeys(before, after) {
   const keys = new Set([...Object.keys(before || {}), ...Object.keys(after || {})]);
@@ -91,7 +137,7 @@ function summary(cfg) {
 
 async function main(argv = process.argv.slice(2), env = process.env, fetchImpl = fetch) {
   const cmd = argv[0];
-  if (!['status', 'renew'].includes(cmd)) throw new Error('usage: status | renew --until=YYYY-MM-DD [--apply]');
+  if (!['status', 'renew', 'add-account', 'remove-account'].includes(cmd)) throw new Error('usage: status | renew --until=YYYY-MM-DD [--apply] | add-account --user=<id> [--apply] | remove-account --user=<id> [--apply]');
   const { ref } = stagingRef({ env });
   const token = readToken(env);
   const prod = await assertProductionDenied(token, fetchImpl);
@@ -101,6 +147,7 @@ async function main(argv = process.argv.slice(2), env = process.env, fetchImpl =
   if (before.status !== 200 || !before.json) throw new Error(`staging auth config read failed (${before.status})`);
   console.log(`staging now: ${summary(before.json)}`);
   if (cmd === 'status') return;
+  if (cmd === 'add-account' || cmd === 'remove-account') return listChange(cmd, argv, env, fetchImpl, token, ref, before.json);
 
   const until = (argv.find((a) => a.startsWith('--until=')) || '').slice(8);
   const patch = buildRenewalPatch(before.json, until);
@@ -119,8 +166,31 @@ async function main(argv = process.argv.slice(2), env = process.env, fetchImpl =
   console.log('renewed: only the expiry changed');
 }
 
+async function listChange(cmd, argv, env, fetchImpl, token, ref, beforeCfg) {
+  const userId = (argv.find((a) => a.startsWith('--user=')) || '').slice(7);
+  const phone = await accountPhone(userId, env, fetchImpl);
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  const patch = cmd === 'add-account' ? buildAddNumberPatch(beforeCfg, phone, code) : buildRemoveNumberPatch(beforeCfg, phone);
+  console.log(`would ${cmd === 'add-account' ? 'add' : 'remove'} that account's number: list goes to ${countNumbers(patch[LIST])} number(s); expiry unchanged; no other setting sent`);
+  if (!argv.includes('--apply')) { console.log('dry run: add --apply to write'); return; }
+  const out = path.join(env.NEARBY_OTP_OUT_DIR || '/workspaces/.nearby-verify', `staging-test-otp-${userId.slice(0, 8)}.json`);
+  if (cmd === 'add-account') { // code saved BEFORE the write, so a successful write is never left without its code
+    fs.writeFileSync(out, JSON.stringify({ user: userId, code, until: patch[UNTIL] }), { mode: 0o600 });
+    fs.chmodSync(out, 0o600);
+  }
+  const w = await call(token, ref, 'PATCH', patch, fetchImpl);
+  if (w.status < 200 || w.status >= 300) throw new Error(`write refused (${w.status}); nothing changed by this script`);
+  const after = await call(token, ref, 'GET', null, fetchImpl);
+  if (after.status !== 200 || !after.json) throw new Error(`read-back failed (${after.status}): check the dashboard`);
+  const changed = changedKeys(beforeCfg, after.json).filter((k) => k !== LIST);
+  if (changed.length) throw new Error(`OTHER settings changed: ${changed.join(', ')} (names only). Check the dashboard now.`);
+  if (sha(after.json[LIST]) !== sha(patch[LIST])) throw new Error('test list did not take the intended value: check the dashboard now');
+  if (cmd === 'remove-account' && fs.existsSync(out)) fs.unlinkSync(out);
+  console.log(`done: ${summary(after.json)}${cmd === 'add-account' ? `; code saved in ${out} (mode 600, not printed)` : ''}`);
+}
+
 if (require.main === module) {
   main().catch((e) => { console.error(`refused: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { buildRenewalPatch, changedKeys, countNumbers, readToken, assertProductionDenied, main, MAX_DAYS };
+module.exports = { buildAddNumberPatch, buildRemoveNumberPatch, buildRenewalPatch, changedKeys, countNumbers, readToken, assertProductionDenied, main, MAX_DAYS };
