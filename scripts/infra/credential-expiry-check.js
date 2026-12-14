@@ -11,8 +11,9 @@ function evaluate(reg, now = new Date()) {
   return reg.credentials.map((c) => {
     const warn = Number(c.warn_days || reg.warn_days || 30); // per-entry override (short-lived items)
     if (c.expires === 'never') return { c, level: 'ok', text: 'no expiry' };
+    if (c.expires === 'revoked') return { c, level: 'ok', text: `revoked${c.pending ? ` (${c.pending})` : ''}` };
     if (!c.expires) return { c, level: 'unknown', text: `expiry not recorded${c.pending ? ` (${c.pending})` : ''}` };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(c.expires)) throw new Error(`${c.id}: expires must be YYYY-MM-DD, null or "never"`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(c.expires)) throw new Error(`${c.id}: expires must be YYYY-MM-DD, null, "never" or "revoked"`);
     const end = new Date(`${c.expires}T23:59:59Z`);
     const days = Math.floor((end - now) / DAY);
     if (days < 0) return { c, level: 'expired', days, text: `EXPIRED ${c.expires}` };

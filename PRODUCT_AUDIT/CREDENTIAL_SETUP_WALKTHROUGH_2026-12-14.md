@@ -144,3 +144,13 @@ read** (preflight.js, provider-secrets.js; write needed too for setting secrets)
 harmless, but not needed. Next: regenerate with Project read + Secrets read/write + Auth config READ (no Auth write: that
 stays in the separate staging auth credential), save over the `.new` file, rerun the check; PASS = swap in, then the
 2026-12-19 temporary token may be revoked. The current file stays in use until then.
+
+## 2026-12-14 (later): nearby-staging-general-v2 INSTALLED
+
+Reach check PASS (staging project/health/secrets/Auth config/functions read 200, SQL 201; production GET + SQL 403; no
+other project listed). Change-nothing write probes on staging: Auth config PATCH `{}` = 403 (read only, as intended),
+secrets POST `[]` = 201 (write allowed). Swapped into `.claude/staging-access-token`. Re-run on it: `migration:status
+--target=staging` OK, `preflight.js` runs to the end (same two configuration refusals as the old token: RESEND confirmation
+flag + expected web URL digest), staging connector query OK. Registry: 2027-12-01, yearly. Obsolete: the 2026-12-19
+temporary staging token and the failed first `nearby-staging-general`; the staging connector is re-tested after they
+are revoked. Old all-projects token: owner reports revoked (Claude never uses it, so not re-checked).

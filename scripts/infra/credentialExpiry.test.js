@@ -27,8 +27,14 @@ describe('credential expiry check', () => {
     const r = JSON.parse(raw);
     for (const c of r.credentials) {
       expect(Object.keys(c).sort()).toEqual(expect.arrayContaining(['expires', 'id', 'rotate', 'where']));
-      expect(c.expires === null || c.expires === 'never' || /^\d{4}-\d{2}-\d{2}$/.test(c.expires)).toBe(true);
+      expect(c.expires === null || c.expires === 'never' || c.expires === 'revoked' || /^\d{4}-\d{2}-\d{2}$/.test(c.expires)).toBe(true);
     }
     expect(() => evaluate(r)).not.toThrow();
   });
+});
+
+test('a revoked credential is reported, never warned', () => {
+  const { evaluate } = require('./credential-expiry-check');
+  const [r] = evaluate({ credentials: [{ id: 'x', expires: 'revoked' }] });
+  expect(r.level).toBe('ok'); expect(r.text).toMatch(/^revoked/);
 });
