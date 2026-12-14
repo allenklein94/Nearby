@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// Put a NEW secret API key into the database's vault entry `service_role_key` (secret key rotation, owner 2026-12-14),
+// without the key ever appearing in a terminal, shell history, transcript, Git, SQL editor history or a log line.
+//   node scripts/release/vault-secret-key-update.js --target=staging
+//   NEARBY_PROD_APPROVAL=vault-secret-key node scripts/release/vault-secret-key-update.js --target=prod
+// The OWNER runs it in their own terminal (not through Claude, not with the `!` prefix). It:
+//   1. asks for the new key with input hidden (never an argument or env var, so no history/process-list copy);
+//   2. checks it is an sb_secret_ key the project's gateway ACCEPTS (a harmless REST read) before touching anything;
+//   3. writes it with vault.update_secret through the Management API SQL endpoint (TLS; production logs only DDL
+//      statements, log_statement = ddl, pgaudit off; pg_stat_statements stores the statement with the constant replaced);
+//   4. reads back ONLY a sha256 fingerprint computed inside the database and compares it to the local one.
+// Prints fingerprints only. Token: staging role, or prod-write (.claude/prod-window-token, created for this window).
+const crypto = require('crypto');
+const { STAGING_REF, PROD_REF, readToken } = require('../lib/supabaseTokens');
+
+const fp = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8);
+
+function hiddenPrompt(question) {
+  return new Promise((resolve, reject) => {
+    const { stdin, stdout } = process;
+    if (!stdin.isTTY) return reject(new Error('run this in an interactive terminal (the key is pasted with input hidden)'));
+    stdout.write(question);
+    let v = '';
+    stdin.setRawMode(true); stdin.resume(); stdin.setEncoding('utf8');
+    const onData = (ch) => {
+      if (ch === '\u0003') { stdin.setRawMode(false); process.exit(130); }
+      for (const c of ch) {
+        if (c === '\r' || c === '\n') {
+          stdin.setRawMode(false); stdin.pause(); stdin.removeListener('data', onData); stdout.write('\n');
+          return resolve(v.trim());
+        }
+        if (c === '\u007f') v = v.slice(0, -1); else v += c; // nothing is echoed
+      }
+    };
+    stdin.on('data', onData);
+  });
+}
+
+async function sql(ref, token, query) {
+  const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`SQL HTTP ${r.status}: ${text.replace(/sb_secret_[A-Za-z0-9_-]+/g, '[redacted]').slice(0, 200)}`);
+  return JSON.parse(text);
+}
+
+// Pure, tested: the statement that stores the key, with a dollar-quote tag the key can't contain.
+function updateStatement(key, tag = `k${crypto.randomBytes(8).toString('hex')}`) {
+  if (!/^sb_secret_[A-Za-z0-9_-]{20,}$/.test(key)) throw new Error('not an sb_secret_ key (nothing written)');
+  if (key.includes(`$${tag}$`)) throw new Error('quote tag collision');
+  return `select vault.update_secret(id, $${tag}$${key}$${tag}$) from vault.secrets where name = 'service_role_key'`;
+}
+const FINGERPRINT_SQL = "select left(encode(sha256(convert_to(decrypted_secret, 'utf8')), 'hex'), 8) as fp from vault.decrypted_secrets where name = 'service_role_key'";
+
+async function main() {
+  const target = (process.argv.find((a) => a.startsWith('--target=')) || '').slice(9);
+  if (!['staging', 'prod'].includes(target)) throw new Error('usage: --target=staging|prod');
+  if (target === 'prod' && process.env.NEARBY_PROD_APPROVAL !== 'vault-secret-key') throw new Error('production needs NEARBY_PROD_APPROVAL=vault-secret-key');
+  const ref = target === 'prod' ? PROD_REF : STAGING_REF;
+  const token = readToken(target === 'prod' ? 'prod-write' : 'staging');
+  const before = (await sql(ref, token, FINGERPRINT_SQL))[0]?.fp;
+  if (!before) throw new Error('vault entry service_role_key not found: nothing written');
+  console.log(`${target}: vault service_role_key now = ${before}`);
+  const key = await hiddenPrompt('Paste the NEW secret key (input hidden), then Enter: ');
+  const stmt = updateStatement(key);
+  const gw = await fetch(`https://${ref}.supabase.co/rest/v1/brand_partners?select=id&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  if (gw.status !== 200) throw new Error(`the ${target} gateway refused this key (HTTP ${gw.status}): wrong project or not created yet; nothing written`);
+  if (fp(key) === before) { console.log(`vault already holds ${before}: nothing to do`); return; }
+  await sql(ref, token, stmt);
+  const after = (await sql(ref, token, FINGERPRINT_SQL))[0]?.fp;
+  console.log(`new key ${fp(key)} | vault after = ${after} | ${after === fp(key) ? 'MATCH' : 'MISMATCH: put the right key in before going on'}`);
+  if (after !== fp(key)) process.exit(1);
+  // Watch for send-push to accept the new key (its functions compare the bearer with the key NAMED `default`, so this
+  // turns from 401 to 400 once the rename has reached the running functions). An empty body is refused by send-push's own
+  // validation ("recipient_id and title are required"): nothing is sent.
+  const t0 = Date.now();
+  for (;;) {
+    const r = await fetch(`https://${ref}.supabase.co/functions/v1/send-push`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}' });
+    const secs = Math.round((Date.now() - t0) / 1000);
+    if (r.status !== 401) { console.log(`send-push accepts the new key (HTTP ${r.status}) after ${secs} s: tell Claude`); process.exit(r.status === 400 ? 0 : 1); }
+    if (secs > 900) { console.log('send-push still refuses the new key after 15 min: STOP and tell Claude (old key still valid, nothing lost but pushes)'); process.exit(1); }
+    console.log(`send-push: 401 (not yet) at ${secs} s`);
+    await new Promise((res) => setTimeout(res, 10e3));
+  }
+}
+
+module.exports = { updateStatement, FINGERPRINT_SQL };
+if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
