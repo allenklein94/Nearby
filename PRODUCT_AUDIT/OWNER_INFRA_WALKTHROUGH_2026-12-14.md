@@ -7,6 +7,8 @@ Claude's tools are denied reading the secret files.
 
 ## Part A: approvals in chat (no dashboard)
 
+Status 2026-12-14 ~01:35 UTC: A1 DONE (0472 live on staging, checks pass). A2 DONE (main fe7e7c4a3: workflow made STAGING-only first per the owner's condition, then fast-forward; only `.github/workflows/ops-heartbeat.yml`, `docs/` unchanged; Pages rebuild from main). A3 waits for the address.
+
 | # | What | Claude then |
 |---|---|---|
 | A1 | 0472 on STAGING: `staging:20270472:015c4b0e86e01404152fea617bb8daa381eeb33f444d72fe23bce28a745fcfcc` (file at commit 16bd1b1c1) | `deploy.js --check` (rolled back) on staging, then the real deploy (migration + ledger row in one transaction), status, watchdog run, broken-check test on staging |
