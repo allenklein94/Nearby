@@ -1,5 +1,5 @@
-// ONE place that picks a Supabase Management API token by ROLE (owner, 2026-12-14: replaces the old all-projects token in
-// .claude/mcp.json). Each role = its own gitignored, mode-600 file; nothing falls back to another role or to mcp.json.
+// ONE place that picks a Supabase Management API token by ROLE (owner, 2026-12-14: replaces the old all-projects token, removed the same day);
+// Each role = its own gitignored, mode-600 file; nothing falls back to another role or file.
 //   staging     .claude/staging-access-token   nearby-staging only (Database, Edge Functions, Secrets)
 //   prod-read   .claude/prod-readonly-token    production, read permissions only (status, logs, digests)
 //   prod-write  .claude/prod-window-token      production, created by the owner for ONE approved deploy/backup window,

@@ -4,6 +4,9 @@
 //   node scripts/staging/renew-test-otp.js status                 read-only: shows how many test numbers exist + their expiry
 //   node scripts/staging/renew-test-otp.js renew --until=YYYY-MM-DD   dry run: shows what would change
 //   node scripts/staging/renew-test-otp.js renew --until=YYYY-MM-DD --apply
+//   node scripts/staging/renew-test-otp.js auto [--apply]
+//       (owner 2026-12-14) for the scheduled GitHub workflow: renews to today + 13 days ONLY when 6 or fewer days are left,
+//       else does nothing. Same safeguards as renew; the code itself never changes and is never printed.
 //   node scripts/staging/renew-test-otp.js add-account --user=<staging user id> [--apply]
 //       (owner 2026-12-14) gives an EXISTING staging account's own phone number a test code, so that account can sign in
 //       without SMS. The account is never changed (id, phone, profile, privileges). Only a reserved fictional number
@@ -38,6 +41,13 @@ const UNTIL = 'sms_test_otp_valid_until';
 const sha = (v) => crypto.createHash('sha256').update(JSON.stringify(v === undefined ? null : v)).digest('hex').slice(0, 12);
 
 function readToken(env = process.env) {
+  // GitHub Actions (owner 2026-12-14): the token lives ONLY in the repository environment secret, passed as this variable;
+  // no file in the codespace holds it.
+  if (env.NEARBY_STAGING_AUTH_TOKEN) {
+    const t = String(env.NEARBY_STAGING_AUTH_TOKEN).trim();
+    if (env.SUPABASE_ACCESS_TOKEN && t === env.SUPABASE_ACCESS_TOKEN.trim()) throw new Error('token is SUPABASE_ACCESS_TOKEN (account-wide): refused');
+    return t;
+  }
   const file = env.NEARBY_STAGING_AUTH_TOKEN_FILE || path.join(__dirname, '../../.claude/staging-auth-token');
   if (!fs.existsSync(file)) throw new Error(`no staging auth token: create ${file} (one line, mode 600)`);
   const token = fs.readFileSync(file, 'utf8').trim();
@@ -65,6 +75,16 @@ function buildRenewalPatch(current, untilDate, now = new Date()) {
   if (until <= now) throw new Error('--until is not in the future');
   if (until.getTime() - now.getTime() > MAX_DAYS * 86400000) throw new Error(`--until is more than ${MAX_DAYS} days ahead: refused`);
   return { [LIST]: list, [UNTIL]: until.toISOString() };
+}
+
+const AUTO_RENEW_WHEN_DAYS = 6;
+// Pure: the date `auto` renews to, or null when enough time is left. today + 13 stays inside MAX_DAYS (14).
+function autoRenewUntil(current, now = new Date()) {
+  const raw = current && current[UNTIL];
+  if (!raw) throw new Error('no test code expiry on staging: nothing to renew automatically');
+  const left = (new Date(raw).getTime() - now.getTime()) / 86400000;
+  if (left > AUTO_RENEW_WHEN_DAYS) return null;
+  return new Date(now.getTime() + 13 * 86400000).toISOString().slice(0, 10);
 }
 
 const FICTIONAL = /^1\d{3}55501\d{2}$/; // reserved 555-0100..0199
@@ -137,7 +157,7 @@ function summary(cfg) {
 
 async function main(argv = process.argv.slice(2), env = process.env, fetchImpl = fetch) {
   const cmd = argv[0];
-  if (!['status', 'renew', 'add-account', 'remove-account'].includes(cmd)) throw new Error('usage: status | renew --until=YYYY-MM-DD [--apply] | add-account --user=<id> [--apply] | remove-account --user=<id> [--apply]');
+  if (!['status', 'renew', 'auto', 'add-account', 'remove-account'].includes(cmd)) throw new Error('usage: status | auto [--apply] | renew --until=YYYY-MM-DD [--apply] | add-account --user=<id> [--apply] | remove-account --user=<id> [--apply]');
   const { ref } = stagingRef({ env });
   const token = readToken(env);
   const prod = await assertProductionDenied(token, fetchImpl);
@@ -149,7 +169,11 @@ async function main(argv = process.argv.slice(2), env = process.env, fetchImpl =
   if (cmd === 'status') return;
   if (cmd === 'add-account' || cmd === 'remove-account') return listChange(cmd, argv, env, fetchImpl, token, ref, before.json);
 
-  const until = (argv.find((a) => a.startsWith('--until=')) || '').slice(8);
+  let until = (argv.find((a) => a.startsWith('--until=')) || '').slice(8);
+  if (cmd === 'auto') {
+    until = autoRenewUntil(before.json);
+    if (!until) { console.log(`more than ${AUTO_RENEW_WHEN_DAYS} days left: nothing to do`); return; }
+  }
   const patch = buildRenewalPatch(before.json, until);
   console.log(`would set expiry to ${patch[UNTIL]}; test numbers and codes unchanged; no other setting sent`);
   if (!argv.includes('--apply')) { console.log('dry run: add --apply to write'); return; }
@@ -193,4 +217,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(`refused: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { buildAddNumberPatch, buildRemoveNumberPatch, buildRenewalPatch, changedKeys, countNumbers, readToken, assertProductionDenied, main, MAX_DAYS };
+module.exports = { autoRenewUntil, AUTO_RENEW_WHEN_DAYS, buildAddNumberPatch, buildRemoveNumberPatch, buildRenewalPatch, changedKeys, countNumbers, readToken, assertProductionDenied, main, MAX_DAYS };

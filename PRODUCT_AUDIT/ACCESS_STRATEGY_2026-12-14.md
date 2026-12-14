@@ -77,3 +77,28 @@ change), builds and store submissions, billing, destructive operations, and phon
    from `.claude/mcp.json`.
 3. GitHub fine-grained `Nearby` token (Actions RW + Secrets RW). Claude sets the heartbeat secrets and confirms runs.
 4. App Store Connect read-only key (walkthrough B4).
+
+## 7. Permanent rules (owner, 2026-12-14 afternoon; supersede sections 3 and 6 where they differ)
+
+| Routine operation | Credential | Owner involvement |
+|---|---|---|
+| Staging development + testing | `.claude/staging-access-token` (staging only, 90 days) | none |
+| Staging sign-in code renewal | GitHub environment secret `STAGING_AUTH_TOKEN` (`staging-auth`, main only) + `staging-otp-renewal.yml` (Mon + Thu, renews at <= 6 days left) | none |
+| Infrastructure health | `ops-heartbeat.yml` (existing repo secrets) every 15 min | none (GitHub emails on failure) |
+| Credential expiry | `scripts/infra/credential-expiry.json` (dates only) -> session-start hook + weekly `credential-expiry.yml` | rotate when warned |
+| Production diagnostics | `.claude/prod-readonly-token` (read-only, 1 year) | none |
+| Production writes (deploy, backup, live write tests) | `.claude/prod-window-token`, created per approved window, short expiry | approval per change |
+| Cloudflare checks | `.claude/cloudflare-readonly-token` + `cloudflare-readonly-check.js` (MCP removed) | none |
+
+Rules:
+1. One scoped credential per role; never an account-wide token; never a token in a shell profile, MCP config or
+   exported environment. Scripts get tokens only via `scripts/lib/supabaseTokens.js` or `npm run with-token`.
+2. Reuse before create: a new token needs a demonstrated gap (2026-12-14: GitHub secrets token and GitHub Actions token
+   were NOT needed and were not created).
+3. The staging auth token (can change sign-in settings and project settings) never sits in the codespace: GitHub
+   environment secret only, used by a workflow that runs trusted code from main only and refuses any token production
+   accepts.
+4. Every credential is entered in the expiry registry at creation, rotation and revocation.
+5. Exposure procedure: remove local copies -> audit logs -> revoke -> record (never the value). Example:
+   `OLD_TOKEN_EXPOSURE_2026-12-14.md`.
+6. GitHub tokens: the codespace's own access reads runs; Actions/secrets tokens only if a concrete task needs them.

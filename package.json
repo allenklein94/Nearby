@@ -13,7 +13,8 @@
     "migration:status": "node scripts/migrations/status.js",
     "migration:deploy": "node scripts/migrations/deploy.js",
     "postinstall": "patch-package --error-on-fail",
-    "release:status": "node scripts/migrations/release-status.js"
+    "release:status": "node scripts/migrations/release-status.js",
+    "with-token": "node scripts/lib/with-token.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

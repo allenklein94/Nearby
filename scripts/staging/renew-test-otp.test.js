@@ -89,3 +89,19 @@ describe('renew-test-otp: add/remove an existing account number (owner 2026-12-1
     expect(() => buildRemoveNumberPatch(FUT, '15615550115')).toThrow(/nothing to remove/);
   });
 });
+
+describe('renew-test-otp: auto mode + Actions secret (owner 2026-12-14)', () => {
+  const { autoRenewUntil, readToken: rt } = require('./renew-test-otp');
+  const now = new Date('2026-12-21T14:00:00Z');
+  test('renews only with 6 or fewer days left, to today + 13 (inside the 14-day cap)', () => {
+    expect(autoRenewUntil({ sms_test_otp_valid_until: '2026-12-26T23:59:59Z' }, now)).toBe('2027-01-03');
+    expect(autoRenewUntil({ sms_test_otp_valid_until: '2026-12-27T23:59:59Z' }, now)).toBe(null);
+    expect(autoRenewUntil({ sms_test_otp_valid_until: '2027-01-03T23:59:59Z' }, now)).toBe(null);
+    expect(autoRenewUntil({ sms_test_otp_valid_until: '2026-12-01T00:00:00Z' }, now)).toBe('2027-01-03');
+    expect(() => autoRenewUntil({}, now)).toThrow(/no test code expiry/);
+  });
+  test('token from the Actions secret variable, account token still refused', () => {
+    expect(rt({ NEARBY_STAGING_AUTH_TOKEN: ' sbp_x \n' })).toBe('sbp_x');
+    expect(() => rt({ NEARBY_STAGING_AUTH_TOKEN: 'sbp_x', SUPABASE_ACCESS_TOKEN: 'sbp_x' })).toThrow(/account-wide/);
+  });
+});

@@ -1,0 +1,35 @@
+# Staging test sign-in code renewal (owner, 2026-12-14). Extends ONLY the expiry of the existing staging test code, when
+# 6 or fewer days are left (scripts/staging/renew-test-otp.js auto). The code itself never changes and is never printed.
+# Isolation: the staging auth token lives ONLY in the secret STAGING_AUTH_TOKEN of the GitHub environment
+# `staging-auth`, whose deployment-branch rule allows main only; no file in the codespace holds it.
+# Trusted code only: no pull_request / issue / fork triggers; runs from main only; actions pinned to a commit.
+# Production: the script refuses to run unless production REFUSES this token (401/403), and its project ref can never be
+# production (scripts/lib/stagingTarget.js). A failed run = GitHub emails the owner.
+name: staging-otp-renewal
+on:
+  schedule:
+    - cron: '17 14 * * 1,4'   # Monday + Thursday: never more than 4 days between checks, renewal window is 6 days
+  workflow_dispatch: {}
+permissions: {}
+concurrency:
+  group: staging-otp-renewal
+  cancel-in-progress: false
+jobs:
+  renew:
+    if: github.ref == 'refs/heads/main' && github.repository == 'allenklein94/Nearby'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: staging-auth
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/staging
+            scripts/lib
+            src/config
+      - name: Renew if 6 or fewer days are left
+        env:
+          NEARBY_STAGING_AUTH_TOKEN: ${{ secrets.STAGING_AUTH_TOKEN }}
+          NEARBY_STAGING_REF: hxsioiiulubavhogzipo
+        run: node scripts/staging/renew-test-otp.js auto --apply
