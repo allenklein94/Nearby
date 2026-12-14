@@ -110,6 +110,17 @@ describe('github-pages: task token', () => {
     expect(e.message).not.toContain(FAKE_TOKEN);
     expect(w.calls.filter((c) => c.method !== 'GET')).toEqual([]);
   });
+  test('check-token: read-only, reports expiry, refuses a long-lived or classic token, never prints it', async () => {
+    const w = fakeWorld();
+    const out = await run(w, ['check-token', REPO]);
+    expect(out).toMatch(/task token OK: fine-grained/);
+    expect(out).not.toContain(FAKE_TOKEN);
+    expect(w.calls.filter((c) => c.method !== 'GET')).toEqual([]);
+    await expect(run(fakeWorld({ expHours: 24 * 30 }), ['check-token', REPO])).rejects.toThrow(/> 48 h/);
+    setToken('ghp_' + 'B'.repeat(36));
+    await expect(run(fakeWorld({ token: 'ghp_' + 'B'.repeat(36) }), ['check-token', REPO])).rejects.toThrow(/fine-grained/);
+    await expect(run(fakeWorld(), ['check-token', 'allenklein94/Nearby'])).rejects.toThrow(/production/);
+  });
   test('client errors redact the token', async () => {
     const c = gp.client(FAKE_TOKEN, async () => ({ ok: false, status: 401, headers: { get: () => null }, text: async () => JSON.stringify({ message: `bad ${FAKE_TOKEN}` }) }));
     const e = await c.call('GET', '/user').catch((x) => x);

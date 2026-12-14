@@ -3,6 +3,8 @@
 // deletes a repository. Mirrors scripts/infra/cloudflare-dns.js.
 //
 //   node scripts/infra/github-pages.js status   <owner/repo>
+//   node scripts/infra/github-pages.js check-token <owner/repo>              read-only: the task token works, is fine-grained,
+//                                                                             expires within 48 h and can read this repo's Pages
 //   node scripts/infra/github-pages.js plan     <owner/repo> <spec.json>     backup + change + approval code (changes nothing)
 //   NEARBY_GH_APPROVAL=gh:<code> node scripts/infra/github-pages.js apply    <owner/repo> <spec.json>
 //   NEARBY_GH_APPROVAL=gh:<code> node scripts/infra/github-pages.js rollback <owner/repo> <backup.json>
@@ -184,6 +186,14 @@ async function main(argv, { fetchImpl = fetch, env = process.env, log = console.
   const { pages, state: current } = await readState(reader, repo);
   if (cmd === 'status') {
     log(`${repo}: ${JSON.stringify(current)}; certificate ${pages?.https_certificate?.state || 'none'}`);
+    return;
+  }
+  if (cmd === 'check-token') {
+    const writer = await writerFor(fetchImpl);              // GET /user + fine-grained + expiry checks; nothing written
+    const who = await writer.call('GET', '/user');
+    const exp = checkTaskToken(readTaskToken(), who.headers.get('github-authentication-token-expiration'));
+    await writer.call('GET', `/repos/${repo}/pages`, null, { allow404: true });   // the token reaches this repo
+    log(`task token OK: fine-grained, account ${who.json?.login}, expires ${exp.toISOString()} (${((exp.getTime() - Date.now()) / 3600e3).toFixed(1)} h), reads ${repo}`);
     return;
   }
   if (cmd === 'plan' || cmd === 'apply') {
