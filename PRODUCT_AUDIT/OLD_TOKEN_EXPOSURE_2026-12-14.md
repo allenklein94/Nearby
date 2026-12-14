@@ -60,3 +60,57 @@ safety check); their pattern scans above found nothing.
 Flagged for the owner: 8ec43f49 (an access token; revoked staging tokens are likely, but unconfirmed) and c4c977e5 (a
 secret API key; check Supabase > Project Settings > API Keys on BOTH projects and roll any secret key created before
 2026-12-14 that is not knowingly in use).
+
+## Production read-only token re-verified + exposed secret key c4c977e5 identified (2026-12-14, later session)
+
+### prod-read token (nearby-prod-readonly-20261214, expires 2027-12-01): ALL CHECKS PASS
+- Reach check re-run (`supabase-token-reach.js --role=prod-read`): production GET 200 + SQL 201; staging GET/SQL 403; project
+  list + organizations 403; both SQL endpoints run as `supabase_read_only_user` with `transaction_read_only = on`.
+- Writes refused, nothing changed (each probe zero-row or an invalid body): UPDATE / INSERT / CREATE TABLE = 25006 read-only
+  transaction; `set role postgres` = 42501; Management API writes = 403 missing permission (auth_config_write,
+  edge_functions_write, edge_functions_secrets_write, api_gateway_keys_write).
+- Secrets refused: edge secrets, API keys (masked + revealed), Auth config, pgsodium, PostgREST config = 403. Vault: the role
+  (pg_read_all_data + pg_monitor) can COUNT `vault.decrypted_secrets` and read secret NAMES (`openweather_api_key`,
+  `service_role_key`), but decryption is refused (42501 on `_crypto_aead_det_decrypt`), so no value is readable.
+  Reads that ARE possible, by design of a read-only DB role: every table incl. `auth.users` (phones/emails) and `private.*`.
+- Staging token (nearby-staging-general-v2) re-checked: PASS (staging allowed, production 403).
+- Staging connector (MCP `supabase-staging`): works, URL = hxsioiiulubavhogzipo, SQL runs as `supabase_read_only_user`.
+- Unidentified access token 8ec43f49: matches neither installed token (prod-read 6fcf14ca, staging 7d6dda25). Its value is
+  redacted, so it can't be tested; proof it is inactive = the owner's Account > Access Tokens list showing only known tokens.
+
+### c4c977e5 = a PRODUCTION secret API key
+- Source: `~/.claude/history.jsonl` line 543, 2026-08-25 11:53 UTC, a pasted session excerpt in which that key was used as
+  `apikey` against `https://enmosvippabmuqslzrox.supabase.co/auth/v1/admin/users` (creating a disposable test user) and written
+  to `/tmp/secret_key.txt` (file no longer exists). Not staging: staging's current secret key = 9ed172d8, no staging edge
+  secret digest starts with c4c977e5.
+- Exact match to production's live key NOT confirmable with the read-only token (API keys 403, vault decryption refused).
+  Production has one secret key, named `default`; vault `service_role_key` (created 2026-07-23) holds an `sb_secret_` key.
+  Treat the live key as exposed.
+- What breaks if the key is rotated:
+  - Edge functions read it from `SUPABASE_SECRET_KEYS` via `_shared/supabaseKeys.ts` (`default`, else the first key).
+  - send-push, resweep-business-content, screen-business-content, publish-business-logo, moderate-photo and delete-account
+    only accept a bearer that EXACTLY equals that key.
+  - The database calls functions with vault `service_role_key`, through `_push_outbox_deliver`, `delete_expired_stories`,
+    `submit_business_content_resweeps`, `set_premium_status` and the 0443/0468 alert paths (staged).
+  - 11 recovered functions read the legacy-named `SUPABASE_SERVICE_ROLE_KEY`: get-online-status, translate-message,
+    review-login, setup-review-account, revenuecat-webhook, moderate-chat-image, rehearsal-chat and 4 generate-*. What
+    Supabase injects there after a rotation is not documented.
+  - No GitHub secret, workflow or local file holds it. The app and website use the publishable key and are unaffected.
+
+### Rotation plan (NOT executed; owner approval needed)
+1. Owner: Supabase > production > Project Settings > API Keys. Note each secret key's name and creation date. Create a new
+   secret key. The value is never pasted into chat.
+2. Backup: a fresh verified encrypted backup is not needed (no data changes). Record the time.
+3. Owner, in the SQL editor, two steps back to back:
+   (a) delete or revoke the old `default` secret key, so the functions' `SUPABASE_SECRET_KEYS` holds only the new key
+       (the helper takes the first key);
+   (b) `select vault.update_secret((select id from vault.secrets where name = 'service_role_key'), '<new key>');`
+   Between (a) and (b), database -> function calls get 401. The push outbox retries, so pushes are delayed, not lost:
+   check the delays in step 4.
+4. Claude, read-only: confirm `_push_outbox` rows drain (no growth in failed rows), function logs show no 401/500 for 30
+   minutes, one real push arrives on the owner's iPhone, a sweep job runs, and the 11 legacy-named functions answer
+   (get-online-status + translate-message test calls as a signed-in test account).
+5. Rollback: none for a deleted key. If something breaks, put the new key wherever it is missing (vault / a function
+   redeploy). The old key is never restored.
+Open question before step 3: Supabase may support several active secret keys with `default` renamed. If so, the safer
+order is new key -> vault -> remove old, with no 401 window. Confirm in the dashboard.
