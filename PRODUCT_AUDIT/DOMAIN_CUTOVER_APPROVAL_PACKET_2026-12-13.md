@@ -143,3 +143,15 @@ Enforce HTTPS turned on for `nearby-pages-rehearsal` by `scripts/infra/github-pa
   `https://rehearsal.thisisnearby.com/<path>?<query>`, path + query kept.** This is the open question in the share-links
   row above, answered for a project site on this account (production `Nearby` is also a project site; still re-check after the real cutover).
 - production `allenklein94/Nearby` Pages unchanged: main:/docs, cname null, https_enforced true (github.io default), built; github.io/Nearby/ 200.
+
+## Rehearsal cleanup (2026-12-14, each step owner-approved; audit rows in evidence/dns-changes.md + evidence/github-changes.md)
+1. 00:39 UTC DNS record `rehearsal.thisisnearby.com` removed (dns:b9af61ddb7753e0d); zone 21 -> 20, every other record identical.
+   Public DNS: Cloudflare NXDOMAIN at once; Google's caches served the old CNAME ~3 min more (different backends disagree):
+   github-pages.js refused Pages-off on the first try (safeguard worked), applied after 6 consecutive Google NXDOMAINs.
+2. 00:43 UTC rehearsal Pages off (gh:63ad3ae2c7d48c22); read back = disabled, no domain. github.io/nearby-pages-rehearsal/
+   still answered a CACHED 301 (x-cache HIT, age 344 s) for a few minutes: CDN cache, not a setting.
+3. 00:44 UTC repository deleted (ghdel:9baf0532cd8e0349); API 404.
+Production `allenklein94/Nearby` Pages unchanged throughout (main:/docs, cname null, https_enforced true, built; github.io/Nearby/ 200).
+Lessons for the real cutover: wait for every Google backend (repeat checks, not one) before acting on a DNS removal; expect
+github.io redirects to be CDN-cached for minutes after a Pages change.
+4. Owner revokes the GitHub + Cloudflare DNS task tokens in their dashboards; local token files shredded.
