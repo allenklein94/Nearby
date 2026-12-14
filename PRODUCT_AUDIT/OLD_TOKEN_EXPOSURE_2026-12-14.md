@@ -40,3 +40,23 @@ The credential itself is never recorded here. Identifier: the legacy account-wid
 > window, so I can't revoke a token. One legacy (all-projects) personal access token created around 2026-08-06 was
 > exposed and must be revoked today. Please revoke it, or tell me another supported way to do it. Please do NOT revoke
 > any token created on or after 2026-12-01 unless I confirm.
+
+## Local copies cleanup (2026-12-14, after the owner revoked the old token + both obsolete staging tokens)
+
+Values never printed or used; fingerprints = first 8 hex of sha256, compared in-process only.
+
+| Where | What | Fingerprint | Identified as | Action |
+|---|---|---|---|---|
+| `.claude/settings.local.json` | 4 saved "allowed command" rules with a token typed into production-deploy commands | sbp 8bb5b838 | old all-projects token (revoked) | rules deleted |
+| session transcript `422c430f-…jsonl` (the exposure session) | 2 occurrences | sbp 8bb5b838 | same, revoked | redacted in place; 654 lines kept, all valid JSON |
+| `~/.claude/history.jsonl` (typed-prompt history) | 1 access token | sbp 8ec43f49 | UNIDENTIFIED (not the active staging token, not 8bb5b838) | redacted |
+| `~/.claude/history.jsonl` | 1 Supabase secret API key (`sb_secret_…`) | c4c977e5 | UNIDENTIFIED project | redacted |
+
+After: the active staging token (nearby-staging-general-v2) appears in none of 178 transcript/history/settings/profile
+files; no token-shaped string (Supabase access/secret, GitHub, Anthropic, AWS) in tracked repository files, command
+history, saved permissions, shell profile or any transcript. Not checked: the other active credentials (Cloudflare,
+heartbeat, staging.json, live-test account) by exact value (a combined read of those files was refused by the session's
+safety check); their pattern scans above found nothing.
+Flagged for the owner: 8ec43f49 (an access token; revoked staging tokens are likely, but unconfirmed) and c4c977e5 (a
+secret API key; check Supabase > Project Settings > API Keys on BOTH projects and roll any secret key created before
+2026-12-14 that is not knowingly in use).
