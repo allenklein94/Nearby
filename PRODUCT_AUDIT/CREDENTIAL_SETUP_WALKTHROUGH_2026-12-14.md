@@ -133,3 +133,14 @@ Done without new credentials:
 8. Resend staging account + domain; Cloudflare DNS task token (expires next day) for its records.
 9. Secondary alert email address (not on thisisnearby.com).
 10. iPhone: staging admin sign-in + notifications (after S2), Claude confirms push + email.
+
+## 2026-12-14: nearby-staging-general (expires 2027-12-01) checked, NOT swapped in
+
+Saved as `.claude/staging-access-token.new`; `node scripts/infra/supabase-token-reach.js --role=staging --file=...` = FAIL.
+Production refused (GET + SQL 403, project list shows nothing): isolation PASS. Staging SQL, edge functions list, logs and
+`migration:status --target=staging` work. Missing vs the current token: project read (GET project, health), **Secrets
+read** (preflight.js, provider-secrets.js; write needed too for setting secrets), **Auth config read** (preflight.js:
+"GET config/auth failed (403)"). It also has two reads the plan did not ask for (database Postgres config, backups):
+harmless, but not needed. Next: regenerate with Project read + Secrets read/write + Auth config READ (no Auth write: that
+stays in the separate staging auth credential), save over the `.new` file, rerun the check; PASS = swap in, then the
+2026-12-19 temporary token may be revoked. The current file stays in use until then.

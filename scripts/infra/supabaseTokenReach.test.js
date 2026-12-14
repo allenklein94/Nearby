@@ -18,3 +18,7 @@ test('prod-read: production allowed, staging refused = pass; staging reach fails
   expect(judge('prod-read', obs({ get: 403, sql: 403 }, { get: 200, sql: 201 }))).toEqual([]);
   expect(judge('prod-read', obs({ get: 200, sql: 403 }, { get: 200, sql: 201 }))).toHaveLength(1);
 });
+test('staging token missing a read its scripts need fails', () => {
+  const o = obs({ get: 200, sql: 201 }, { get: 403, sql: 403 }); o.needs = { secrets: 403, 'config/auth': 200, functions: 200 };
+  expect(judge('staging', o)).toEqual(['staging secrets: HTTP 403, expected allowed']);
+});

@@ -5,7 +5,8 @@
 //   node scripts/infra/supabase-token-reach.js --role=prod-read
 // Every probe is read-only: GET project, GET project list, and `select 1` through the SQL endpoint. Nothing is written.
 // Expectations per role:
-//   staging    staging GET + SQL allowed; production GET + SQL refused; project list shows staging only
+//   staging    staging GET + SQL allowed; production GET + SQL refused; project list shows staging only; and staging's
+//              read endpoints its scripts use (secrets digests, Auth config, edge functions; preflight.js, provider-secrets.js)
 //   prod-read  production GET allowed, production SQL `select 1` allowed (read endpoint), staging refused
 // Exit 0 only when every expectation holds.
 const path = require('path');
@@ -19,6 +20,8 @@ const EXPECT = Object.freeze({
 });
 
 const allowed = (status) => status >= 200 && status < 300;
+// Staging read endpoints the staging scripts need (GET only; the API returns secrets as SHA-256 digests, never values).
+const STAGING_NEEDS = Object.freeze(['secrets', 'config/auth', 'functions']);
 
 // Pure: compare observed results to the role's expectations; returns a list of failure lines (empty = pass).
 function judge(role, obs) {
@@ -31,6 +34,7 @@ function judge(role, obs) {
       if (got !== exp[ref][k]) fails.push(`${ref === PROD_REF ? 'production' : 'staging'} ${k}: HTTP ${obs[ref][k]}, expected ${exp[ref][k] ? 'allowed' : 'refused'}`);
     }
   }
+  for (const [ep, st] of Object.entries(obs.needs || {})) if (!allowed(st)) fails.push(`staging ${ep}: HTTP ${st}, expected allowed`);
   const extra = (obs.list || []).filter((r) => !exp.list.includes(r));
   if (extra.length) fails.push(`project list shows other projects: ${extra.join(', ')}`);
   return fails;
@@ -55,6 +59,10 @@ async function main() {
     [STAGING_REF]: await probe(token, STAGING_REF, sqlPath),
     [PROD_REF]: await probe(token, PROD_REF, sqlPath),
   };
+  if (role === 'staging') {
+    obs.needs = {};
+    for (const ep of STAGING_NEEDS) obs.needs[ep] = (await fetch(`${API}/projects/${STAGING_REF}/${ep}`, { headers: { Authorization: `Bearer ${token}` } })).status;
+  }
   const lr = await fetch(`${API}/projects`, { headers: { Authorization: `Bearer ${token}` } });
   obs.list = lr.ok ? (await lr.json()).map((p) => p.id || p.ref) : [];
   console.log(JSON.stringify({ role, file: file ? path.basename(file) : 'role file', listStatus: lr.status, ...obs }));
@@ -64,5 +72,5 @@ async function main() {
   process.exit(fails.length ? 1 : 0);
 }
 
-module.exports = { judge, EXPECT };
+module.exports = { judge, EXPECT, STAGING_NEEDS };
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
