@@ -120,6 +120,12 @@ describe('guards', () => {
     expect(read('services/friendNearby.js')).not.toMatch(/expo-location|AsyncStorage/); // no device-side location store
   });
 
+  // The ONLY friend-nearby text the watchdog migrations may contain: an aggregate count of fixes older than the retention limit.
+  const WATCHDOG_COUNT_FILES = ['20270471_watchdog_full_coverage.sql', '20270472_watchdog_broken_checks.sql'];
+  const WATCHDOG_OVERDUE_COUNT = new RegExp([
+    String.raw`\(select count\(\*\) from public\.friend_nearby_fixes f\s+`,
+    String.raw`where f\.fixed_at < now\(\) - make_interval\(mins => \(public\.friend_nearby_params\(\)->>'max_fix_age_minutes'\)::int\)\s+`,
+    String.raw`- interval '40 minutes'\)`].join(''), 'g');
   test('no push, event or analytics anywhere near it; the invite never mentions nearby', () => {
     const mig = fs.readFileSync(path.join(SRC, '../supabase/migrations/20270296_friend_nearby.sql'), 'utf8').replace(/--.*$/gm, '');
     expect(mig).not.toMatch(/_send_push|_emit_event|behavior_events|net\.http/);
@@ -127,9 +133,15 @@ describe('guards', () => {
     for (const f of fs.readdirSync(migDir)) {
       if (f === '20270296_friend_nearby.sql' || f === '20270297_friend_nearby_shared_tags.sql') continue; // item 40 extends the read
       if (f === '20270457_personal_data_export.sql') continue; // Round 6: the person's OWN friend-nearby rows in their data export (no push, event or analytics)
-      if (f === '20270471_watchdog_full_coverage.sql') continue; // watchdog counts fixes past their limit (a number, no person, no push/event/analytics)
-      if (f === '20270472_watchdog_broken_checks.sql') continue; // 0471's same overdue count, one statement per job (a number, no person, no push/event/analytics)
-      expect([f, /friend_nearby|get_nearby_friends/.test(fs.readFileSync(path.join(migDir, f), 'utf8'))]).toEqual([f, false]);
+      let text = fs.readFileSync(path.join(migDir, f), 'utf8');
+      if (WATCHDOG_COUNT_FILES.includes(f)) {
+        // 0471 + 0472: the watchdog may count fixes past their limit (a number: no row, person, push, event or analytics),
+        // exactly once per file and in exactly this form; any OTHER friend-nearby mention in these files still fails below
+        const hits = text.match(WATCHDOG_OVERDUE_COUNT) || [];
+        expect([f, hits.length]).toEqual([f, 1]);
+        text = text.replace(WATCHDOG_OVERDUE_COUNT, '');
+      }
+      expect([f, /friend_nearby|get_nearby_friends/.test(text)]).toEqual([f, false]);
     }
     expect(read('services/friendNearby.js').replace(/\/\/.*$/gm, '')).not.toMatch(/recordBehaviorEvent|trackEvent|analytics/i);
     expect(read('screens/CreateGatheringScreen.js')).not.toMatch(/nearby_friend|friendNearby/i);
