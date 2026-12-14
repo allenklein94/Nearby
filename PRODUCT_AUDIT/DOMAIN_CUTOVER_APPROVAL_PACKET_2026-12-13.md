@@ -133,3 +133,13 @@ Settings > Pages, the owner clears the field there.
 Cloudflare redirect 302 -> 301; `BUSINESS_WEB_URL` + Resend secrets on production; Stripe functions redeploy; App
 Store Connect privacy/support URLs; a later build switching app links + Turnstile host (`webAddresses.js` on
 `post-tier1/custom-domain`, needs porting).
+
+## Rehearsal result: HTTPS + redirects (2026-12-14 00:37 UTC, owner approved gh:365db5f31c25cac8)
+Enforce HTTPS turned on for `nearby-pages-rehearsal` by `scripts/infra/github-pages.js` (read back = desired; audit row in
+`evidence/github-changes.md`). Checked with curl right after:
+- http://rehearsal.thisisnearby.com/<path>?<query> -> 301 to https, path + query kept (3 URLs).
+- https: 200, certificate verifies (Let's Encrypt YR1, CN + SAN rehearsal.thisisnearby.com, valid to 2027-03-13).
+- **project-site URLs: https and http `allenklein94.github.io/nearby-pages-rehearsal/<path>?<query>` -> 301 to
+  `https://rehearsal.thisisnearby.com/<path>?<query>`, path + query kept.** This is the open question in the share-links
+  row above, answered for a project site on this account (production `Nearby` is also a project site; still re-check after the real cutover).
+- production `allenklein94/Nearby` Pages unchanged: main:/docs, cname null, https_enforced true (github.io default), built; github.io/Nearby/ 200.
