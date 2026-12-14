@@ -22,7 +22,7 @@ table, alert path, edge function or client change. Aggregate counts only (no per
 | reconcile-deletion-records (daily) | `private.deletion_record_settings.last_reconciled_at` | older than 36 h (the function's own threshold) AND switched on | |
 | retry-offer-screening (1 min) | `business_offer_submissions` due for a retry | due > 10 min ago, or stuck `reviewing` > 15 min with retries left | Needs Anthropic credit to clear; a credit outage already has its own incident (0387): confirm it doesn't double-alert |
 | screen-gathering-memories (1 min) | `private.memory_photo_screening` pending, auto_attempts < 24 | due > 30 min ago | AWS outage has its own provider incident (0443): same double-alert question |
-| check-push-receipts (5 min) | `private.push_receipt_checks` | TO CONFIRM: whether checked rows are deleted at once (then: rows older than 45 min = overdue) or kept for the 2-day purge (then a `checked_at` column is needed, i.e. not a one-line check) | Read the send-push receipt code before choosing |
+| check-push-receipts (5 min) | `private.push_receipt_checks` | created > 1 h ago (draft) | RESOLVED 2026-12-14 (code reading 20270421 + send-push `checkReceipts`): every answered receipt (ok, DeviceNotRegistered, other error) DELETES its row at once (`_settle_push_receipt`); only tickets Expo hasn't answered stay (dropped at 24 h; dispatch purges > 2 days). So a row's age alone says the work is late: no `checked_at` column needed, a one-line check. 1 h = the 15-min wait + Expo's normal answer time + several 5-min runs; throughput 300 per run = 3,600/h, far above staging/prod volume. Staging now: 0 rows. Caveat: an Expo outage longer than 1 h opens this incident (true: receipts really aren't being processed) |
 
 ## Draft SQL (illustrative; thresholds above are the review points)
 ```sql
@@ -43,7 +43,8 @@ elsif job_param = 'retry-offer-screening' then
 elsif job_param = 'screen-gathering-memories' then
   return (select count(*) from private.memory_photo_screening m
           where m.status = 'pending' and m.auto_attempts < 24 and m.next_attempt_at <= now() - interval '30 minutes');
--- check-push-receipts: pending the confirmation above
+elsif job_param = 'check-push-receipts' then
+  return (select count(*) from private.push_receipt_checks c where c.created_at < now() - interval '1 hour');
 -- then: update private.monitored_moderation_jobs set effect_check = true where jobname in (<the six>);
 ```
 
