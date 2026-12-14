@@ -155,3 +155,21 @@ Production `allenklein94/Nearby` Pages unchanged throughout (main:/docs, cname n
 Lessons for the real cutover: wait for every Google backend (repeat checks, not one) before acting on a DNS removal; expect
 github.io redirects to be CDN-cached for minutes after a Pages change.
 4. Owner revokes the GitHub + Cloudflare DNS task tokens in their dashboards; local token files shredded.
+
+## Automated cutover runbook (prepared 2026-12-14; NOT executed; each step its own owner approval)
+Tooling: `scripts/infra/github-pages.js` now accepts production `allenklein94/Nearby` for ONE change only (Enforce HTTPS on
+thisisnearby.com, from exactly main:/docs + cname thisisnearby.com + HTTPS off), code prefix `ghprod:` in
+`NEARBY_GH_PROD_APPROVAL`; Pages off, source/domain changes, rollback, delete-plan and delete stay refused on production in
+code (tests 23/23; mutation: removing the production limit or allowing delete fails tests). `verify-cutover` = read-only
+checks 2-5 below as PASS/FAIL (dry run 2026-12-14 before the cutover: 7/8 FAIL as expected, certificate error; business
+subdomain 302 PASS). No DNS change is needed (apex/www already point at GitHub).
+1. Owner approves the merge (`095def6eb` or `9abaad5c8`). Claude fast-forwards main + pushes (existing access).
+2. Claude polls `status` until cname = thisisnearby.com and the certificate is approved (rehearsal: ~1-2 min; allow 1 h).
+3. Owner creates a task token: fine-grained, ONLY `allenklein94/Nearby`, Pages read/write ONLY (no Administration, no
+   Contents), expiry tomorrow; saved with the hidden-prompt command. Claude: `check-token`, then `plan` -> `ghprod:` code.
+4. Owner approves the code; Claude applies, read-back verified, audit row.
+5. Claude waits 10 min (CDN cache, rehearsal finding), runs `verify-cutover` until all PASS; then
+   `cloudflare-readonly-check.js` (DNS + Turnstile unchanged). Owner's signed-in browser pass on /business/.
+6. Owner revokes the token; file shredded. Rollback = revert the merge commit (Claude, after approval); GitHub may keep the
+   domain in Settings, then a separate decision (the script will not clear it on production).
+Lessons applied: repeated DNS checks, not one; CDN-cached redirects for minutes; redirect target is http:// until HTTPS is enforced.

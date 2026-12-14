@@ -15,6 +15,11 @@
 //   "cname": "rehearsal.thisisnearby.com" | null, "https_enforced": true}     ({"enabled": false} = Pages off)
 //
 // Safeguards:
+//   - production Nearby (owner, 2026-12-14): ONE change only, PRODUCTION_CHANGE (Enforce HTTPS on thisisnearby.com once the
+//     cutover merge has set the domain and GitHub approved the certificate), with its own `ghprod:` code in
+//     NEARBY_GH_PROD_APPROVAL. Never Pages off, never a source/domain change (the domain comes from docs/CNAME via the
+//     approved merge), never rollback, never deletion: all refused in code whatever code or token is given.
+//     `verify-cutover` = read-only public checks of the cutover packet's verification steps.
 //   - repositories: only ALLOWED_REPOS (today: the rehearsal repo). PROTECTED_REPOS (production Nearby) are refused by name
 //     whatever else is configured; adding one is a reviewed code change with its own authorization, never a flag.
 //   - reads use the codespace's existing token (or none: these repos are public); the task token is used ONLY for writes.
@@ -45,8 +50,17 @@ const BACKUP_DIR = process.env.NEARBY_GH_BACKUP_DIR || '/workspaces/.nearby-veri
 const AUDIT_FILE = process.env.NEARBY_GH_AUDIT_FILE || path.join(REPO_ROOT, 'PRODUCT_AUDIT/evidence/github-changes.md');
 
 // ---- pure helpers (unit-tested) ----
-function checkRepo(repo) {
+// The only production command set; everything else (rollback, delete-plan, delete) stays refused by name.
+const PRODUCTION_COMMANDS = ['status', 'check-token', 'plan', 'apply', 'verify-cutover'];
+const PRODUCTION_DOMAIN = 'thisisnearby.com';
+const PRODUCTION_CHANGE = {
+  from: { enabled: true, source: { branch: 'main', path: '/docs' }, cname: PRODUCTION_DOMAIN, https_enforced: false },
+  to: { enabled: true, source: { branch: 'main', path: '/docs' }, cname: PRODUCTION_DOMAIN, https_enforced: true },
+};
+const isProduction = (repo) => PROTECTED_REPOS.includes(String(repo || '').toLowerCase());
+function checkRepo(repo, cmd = null) {
   const r = String(repo || '').toLowerCase();
+  if (PROTECTED_REPOS.includes(r) && cmd && PRODUCTION_COMMANDS.includes(cmd)) return r;
   if (PROTECTED_REPOS.includes(r)) throw new Error(`REFUSED: ${r} is production; it needs its own reviewed entry and separate authorization`);
   if (!ALLOWED_REPOS.includes(r)) throw new Error(`REFUSED: ${r} is not an allowed repository (${ALLOWED_REPOS.join(', ')})`);
   return r;
@@ -98,6 +112,41 @@ function preconditions(current, desired, { certState, certDomains = [], dnsPoint
     }
   }
   return problems;
+}
+// Production: only PRODUCTION_CHANGE, from exactly its starting state.
+function productionProblems(current, desired) {
+  const p = [];
+  if (!same(desired, PRODUCTION_CHANGE.to)) p.push(`production allows only Enforce HTTPS on ${PRODUCTION_DOMAIN} (main:/docs); this spec asks for something else`);
+  if (!same(current, PRODUCTION_CHANGE.from)) p.push(`production must be exactly ${JSON.stringify(PRODUCTION_CHANGE.from)} first (the approved cutover merge sets the domain)`);
+  return p;
+}
+// Read-only public checks = the cutover packet's verification steps 2-5 (step 1 = status; step 6 = cloudflare-readonly-check.js).
+const CUTOVER_CHECKS = [
+  { name: 'https apex 200', url: 'https://thisisnearby.com/', status: 200 },
+  { name: 'http -> https', url: 'http://thisisnearby.com/privacy.html', status: 301, location: 'https://thisisnearby.com/privacy.html' },
+  { name: 'www -> apex', url: 'https://www.thisisnearby.com/', status: 301, location: 'https://thisisnearby.com/' },
+  { name: 'old privacy link', url: 'https://allenklein94.github.io/Nearby/privacy.html', status: 301, location: 'https://thisisnearby.com/privacy.html' },
+  { name: 'old invite link keeps query', url: 'https://allenklein94.github.io/Nearby/invite.html?g=cutover-check', status: 301, location: 'https://thisisnearby.com/invite.html?g=cutover-check' },
+  { name: 'old business link keeps query', url: 'https://allenklein94.github.io/Nearby/business/?n=x&r=cutover-check', status: 301, location: 'https://thisisnearby.com/business/?n=x&r=cutover-check' },
+  { name: 'business subdomain', url: 'https://business.thisisnearby.com/?n=x&r=cutover-check', status: [301, 302], location: 'https://thisisnearby.com/business/?n=x&r=cutover-check' },
+  { name: 'business website 200', url: 'https://thisisnearby.com/business/', status: 200 },
+];
+async function verifyCutover({ fetchImpl = fetch, log = console.log } = {}) {
+  let failed = 0;
+  for (const c of CUTOVER_CHECKS) {
+    let line;
+    try {
+      const r = await fetchImpl(c.url, { method: 'GET', redirect: 'manual', headers: { 'User-Agent': 'nearby-infra' } });
+      const want = Array.isArray(c.status) ? c.status : [c.status];
+      const loc = r.headers.get('location');
+      const ok = want.includes(r.status) && (!c.location || loc === c.location);
+      line = `${ok ? 'PASS' : 'FAIL'} ${c.name}: ${r.status}${loc ? ' -> ' + loc : ''}${ok ? '' : ` (want ${want.join('/')}${c.location ? ' -> ' + c.location : ''})`}`;
+      if (!ok) failed++;
+    } catch (e) { failed++; line = `FAIL ${c.name}: ${String(e.cause?.code || e.message)} (certificate or connection)`; }
+    log(line);
+  }
+  log(failed ? `${failed} of ${CUTOVER_CHECKS.length} checks FAILED (old links may be CDN-cached up to 10 min after the merge: re-run)` : `all ${CUTOVER_CHECKS.length} checks PASS`);
+  if (failed) throw new Error('cutover verification failed');
 }
 function approvalCode(repo, current, desired, steps) {
   return crypto.createHash('sha256').update(JSON.stringify({ repo, current, desired, steps })).digest('hex').slice(0, 16);
@@ -181,7 +230,9 @@ async function writerFor(fetchImpl) {
 
 async function main(argv, { fetchImpl = fetch, env = process.env, log = console.log } = {}) {
   const [cmd, repoArg, arg] = argv;
-  const repo = checkRepo(repoArg);
+  const repo = checkRepo(repoArg, cmd);
+  const prod = isProduction(repo);
+  if (cmd === 'verify-cutover') { if (!prod) throw new Error('verify-cutover is for production only'); return verifyCutover({ fetchImpl, log }); }
   const reader = client(env.GITHUB_TOKEN || null, fetchImpl);     // existing credential: reads only
   const { pages, state: current } = await readState(reader, repo);
   if (cmd === 'status') {
@@ -199,18 +250,21 @@ async function main(argv, { fetchImpl = fetch, env = process.env, log = console.
   if (cmd === 'plan' || cmd === 'apply') {
     const desired = validateSpec(JSON.parse(fs.readFileSync(arg, 'utf8')));
     const steps = planSteps(current, desired);
-    const code = approvalCode(repo, current, desired, steps);
+    const code = approvalCode(prod ? `production:${repo}` : repo, current, desired, steps);
     const problems = preconditions(current, desired, await factsFor(current, pages, fetchImpl));
+    if (prod) problems.unshift(...productionProblems(current, desired));
+    const envKey = prod ? 'NEARBY_GH_PROD_APPROVAL' : 'NEARBY_GH_APPROVAL';
+    const prefix = prod ? 'ghprod' : 'gh';
     if (cmd === 'plan') {
       const f = writeBackup(repo, current, 'plan');
       log(`${repo} now: ${JSON.stringify(current)} (backup ${f})`);
       log(`change: ${describe(steps)}`);
       if (problems.length) { log(`NOT READY: ${problems.join('; ')}`); return; }
-      log(`approval code: gh:${code}   (valid only while the Pages state is exactly as now)`);
+      log(`approval code: ${prefix}:${code}   (${envKey}; valid only while the Pages state is exactly as now)`);
       return;
     }
     if (problems.length) throw new Error(`REFUSED: ${problems.join('; ')}`);
-    if (env.NEARBY_GH_APPROVAL !== `gh:${code}`) throw new Error('REFUSED: NEARBY_GH_APPROVAL does not match this exact change on the current state (re-run plan)');
+    if (env[envKey] !== `${prefix}:${code}`) throw new Error(`REFUSED: ${envKey} does not match this exact change on the current state (re-run plan)`);
     if (!steps.length) { log('nothing to change'); return; }
     const writer = await writerFor(fetchImpl);
     const f = writeBackup(repo, current, 'apply');
@@ -280,5 +334,5 @@ async function applySteps(writer, reader, repo, steps, desired, before, code, ac
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch((e) => { console.error(String(e.message)); process.exit(1); });
-module.exports = { checkRepo, validateSpec, normPages, planSteps, preconditions, approvalCode, deletionCode, checkTaskToken,
+module.exports = { PRODUCTION_CHANGE, CUTOVER_CHECKS, verifyCutover, productionProblems, checkRepo, validateSpec, normPages, planSteps, preconditions, approvalCode, deletionCode, checkTaskToken,
   dnsPointsAtGitHub, client, main, ALLOWED_REPOS, PROTECTED_REPOS, MAX_TOKEN_HOURS };

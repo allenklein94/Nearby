@@ -18,8 +18,9 @@ const ON = { enabled: true, source: { branch: 'main', path: '/' }, cname: 'rehea
 // ---- fake GitHub + DNS ----
 function fakeWorld({ pages = { source: { branch: 'main', path: '/' }, cname: 'rehearsal.thisisnearby.com', https_enforced: false,
   https_certificate: { state: 'approved', domains: ['rehearsal.thisisnearby.com'] } }, dns = 'github', expHours = 20,
-  token = FAKE_TOKEN, sabotage = null } = {}) {
-  const w = { pages, repo: { id: 42, full_name: REPO, pushed_at: '2026-12-13T23:00:00Z' }, calls: [], dns };
+  token = FAKE_TOKEN, sabotage = null, repoName = REPO } = {}) {
+  const REPO_PATH = repoName.toLowerCase();   // GitHub's API is case-insensitive; the script lowercases
+  const w = { pages, repo: { id: 42, full_name: REPO_PATH, pushed_at: '2026-12-13T23:00:00Z' }, calls: [], dns };
   const exp = new Date(Date.now() + expHours * 3600e3).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
   const res = (status, json, headers = {}) => ({ ok: status < 300, status, headers: { get: (k) => headers[k.toLowerCase()] ?? null },
     text: async () => (json == null ? '' : JSON.stringify(json)), json: async () => json });
@@ -31,12 +32,12 @@ function fakeWorld({ pages = { source: { branch: 'main', path: '/' }, cname: 're
       if (w.dns === 'error') return res(200, { Status: 2 });
       return res(200, { Status: 0, Answer: [{ type: 5, data: w.dns === 'github' ? 'allenklein94.github.io.' : 'elsewhere.example.' }] });
     }
-    const p = url.replace('https://api.github.com', '');
+    const p = url.replace('https://api.github.com', '').replace(/^\/repos\/[^/]+\/[^/?]+/, (m) => m.toLowerCase());
     w.calls.push({ method, p, auth: auth ? (auth === `Bearer ${token}` ? 'task' : 'other') : 'none', body: opts.body ? JSON.parse(opts.body) : null });
     if (method !== 'GET' && auth !== `Bearer ${token}`) return res(403, { message: 'Resource not accessible by integration' });
     if (p === '/user') return res(200, { login: 'x' }, { 'github-authentication-token-expiration': expHours == null ? undefined : exp });
-    if (p === `/repos/${REPO}`) return w.repo ? (method === 'DELETE' ? ((w.repo = null), res(204, null)) : res(200, w.repo)) : res(404, { message: 'Not Found' });
-    if (p === `/repos/${REPO}/pages`) {
+    if (p === `/repos/${REPO_PATH}`) return w.repo ? (method === 'DELETE' ? ((w.repo = null), res(204, null)) : res(200, w.repo)) : res(404, { message: 'Not Found' });
+    if (p === `/repos/${REPO_PATH}/pages`) {
       if (method === 'GET') return w.pages ? res(200, w.pages) : res(404, { message: 'Not Found' });
       if (method === 'DELETE') { w.pages = null; return res(204, null); }
       const b = JSON.parse(opts.body);
@@ -119,7 +120,9 @@ describe('github-pages: task token', () => {
     await expect(run(fakeWorld({ expHours: 24 * 30 }), ['check-token', REPO])).rejects.toThrow(/> 48 h/);
     setToken('ghp_' + 'B'.repeat(36));
     await expect(run(fakeWorld({ token: 'ghp_' + 'B'.repeat(36) }), ['check-token', REPO])).rejects.toThrow(/fine-grained/);
-    await expect(run(fakeWorld(), ['check-token', 'allenklein94/Nearby'])).rejects.toThrow(/production/);
+    setToken();
+    const prodCheck = await run(fakeWorld({ repoName: 'allenklein94/Nearby' }), ['check-token', 'allenklein94/Nearby']);   // read-only, allowed
+    expect(prodCheck).toMatch(/task token OK/);
   });
   test('client errors redact the token', async () => {
     const c = gp.client(FAKE_TOKEN, async () => ({ ok: false, status: 401, headers: { get: () => null }, text: async () => JSON.stringify({ message: `bad ${FAKE_TOKEN}` }) }));
@@ -228,5 +231,69 @@ describe('github-pages: repository deletion', () => {
   });
   test('production can never be deleted, whatever code is given', async () => {
     await expect(run(fakeWorld(), ['delete', 'allenklein94/Nearby'], { NEARBY_GH_DELETE_APPROVAL: 'ghdel:x' })).rejects.toThrow(/production/);
+  });
+});
+
+describe('github-pages: production = Enforce HTTPS only', () => {
+  const PROD = 'allenklein94/Nearby';
+  const PROD_PAGES = { source: { branch: 'main', path: '/docs' }, cname: 'thisisnearby.com', https_enforced: false,
+    https_certificate: { state: 'approved', domains: ['thisisnearby.com', 'www.thisisnearby.com'] } };
+  const HTTPS_ON = { enabled: true, source: { branch: 'main', path: '/docs' }, cname: 'thisisnearby.com', https_enforced: true };
+  test('the one allowed change: own ghprod: code; a gh: code or the rehearsal variable never works', async () => {
+    const w = fakeWorld({ pages: { ...PROD_PAGES }, repoName: PROD });
+    const f = specFile(HTTPS_ON);
+    const out = await run(w, ['plan', PROD, f]);
+    const code = codeFrom(out, 'ghprod');
+    expect(code).toBeTruthy();
+    await expect(run(w, ['apply', PROD, f], { NEARBY_GH_APPROVAL: `gh:${code}` })).rejects.toThrow(/NEARBY_GH_PROD_APPROVAL/);
+    expect(w.calls.filter((c) => c.method !== 'GET')).toEqual([]);
+    const done = await run(w, ['apply', PROD, f], { NEARBY_GH_PROD_APPROVAL: `ghprod:${code}` });
+    expect(done).toMatch(/APPLIED/);
+    expect(w.pages.https_enforced).toBe(true);
+    expect(w.calls.filter((c) => c.method !== 'GET').map((c) => c.method)).toEqual(['PUT']);
+  });
+  test('anything else on production is refused before any write: Pages off, another domain, another source, before the merge', async () => {
+    const cases = [
+      [{ enabled: false }, PROD_PAGES],
+      [{ ...HTTPS_ON, cname: 'other.thisisnearby.com' }, PROD_PAGES],
+      [{ ...HTTPS_ON, source: { branch: 'main', path: '/' } }, PROD_PAGES],
+      [HTTPS_ON, { ...PROD_PAGES, cname: null }],
+      [{ ...HTTPS_ON, https_enforced: false, cname: null }, { ...PROD_PAGES, https_enforced: true, cname: 'thisisnearby.com' }],
+    ];
+    for (const [spec, pages] of cases) {
+      const w = fakeWorld({ pages: { ...pages }, repoName: PROD, dns: 'gone' });
+      const f = specFile(spec);
+      const out = await run(w, ['plan', PROD, f]);
+      expect(out).toMatch(/NOT READY/);
+      expect(out).not.toMatch(/approval code/);
+      await expect(run(w, ['apply', PROD, f], { NEARBY_GH_PROD_APPROVAL: 'ghprod:0000000000000000' })).rejects.toThrow(/REFUSED/);
+      expect(w.calls.filter((c) => c.method !== 'GET')).toEqual([]);
+    }
+  });
+  test('no rollback, deletion plan or deletion on production, whatever code', async () => {
+    const w = fakeWorld({ pages: { ...PROD_PAGES }, repoName: PROD });
+    for (const argv of [['rollback', PROD, specFile({ repo: PROD, pages: { enabled: false } })], ['delete-plan', PROD], ['delete', PROD]]) {
+      await expect(run(w, argv, { NEARBY_GH_PROD_APPROVAL: 'ghprod:x', NEARBY_GH_DELETE_APPROVAL: 'ghdel:x', NEARBY_GH_APPROVAL: 'gh:x' })).rejects.toThrow(/production/);
+    }
+    expect(w.calls).toEqual([]);
+  });
+  test('verify-cutover: PASS only on the exact status + target, FAIL on a wrong target or a certificate error; production only', async () => {
+    const res = (status, location) => ({ status, headers: { get: (k) => (k === 'location' ? location ?? null : null) } });
+    const good = async (url) => {
+      const c = gp.CUTOVER_CHECKS.find((x) => x.url === url);
+      return res(Array.isArray(c.status) ? c.status[0] : c.status, c.location);
+    };
+    const out = [];
+    await gp.verifyCutover({ fetchImpl: good, log: (l) => out.push(l) });
+    expect(out.at(-1)).toMatch(/all \d+ checks PASS/);
+    const bad = async (url) => {
+      if (url === 'https://thisisnearby.com/') throw Object.assign(new Error('fetch failed'), { cause: { code: 'ERR_TLS_CERT_ALTNAME_INVALID' } });
+      if (url.includes('invite.html')) return res(301, 'https://thisisnearby.com/invite.html');   // query dropped
+      return good(url);
+    };
+    const out2 = [];
+    await expect(gp.verifyCutover({ fetchImpl: bad, log: (l) => out2.push(l) })).rejects.toThrow(/failed/);
+    expect(out2.filter((l) => l.startsWith('FAIL'))).toHaveLength(2);
+    await expect(run(fakeWorld(), ['verify-cutover', REPO])).rejects.toThrow(/production only/);
   });
 });
