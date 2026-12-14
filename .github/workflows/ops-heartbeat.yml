@@ -1,7 +1,8 @@
 # External heartbeat (20270470; owner 2026-12-13). Independent of Supabase: if pg_cron or the database stops, the in-database
 # watchdog can't alert anyone; this run then fails and GitHub emails the account that owns the workflow's schedule.
 # INACTIVE until the owner approves: scheduled workflows run only from the default branch (main), and need repository
-# secrets HEARTBEAT_URL_STAGING + HEARTBEAT_TOKEN_STAGING (and later _PROD). A target without both secrets is skipped.
+# secrets HEARTBEAT_URL_STAGING + HEARTBEAT_TOKEN_STAGING. STAGING ONLY (owner, 2026-12-14): PROD is added to the matrix
+# only with production ops-heartbeat's own deploy approval. A target without both secrets is skipped.
 # Note: GitHub pauses scheduled workflows in a repository with no activity for 60 days (re-enable in the Actions tab).
 name: ops-heartbeat
 on:
@@ -16,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [STAGING, PROD]
+        target: [STAGING]
     steps:
       - name: Check ${{ matrix.target }}
         env:
