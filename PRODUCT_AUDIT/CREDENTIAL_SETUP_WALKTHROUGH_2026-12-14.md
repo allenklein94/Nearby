@@ -154,3 +154,13 @@ secrets POST `[]` = 201 (write allowed). Swapped into `.claude/staging-access-to
 flag + expected web URL digest), staging connector query OK. Registry: 2027-12-01, yearly. Obsolete: the 2026-12-19
 temporary staging token and the failed first `nearby-staging-general`; the staging connector is re-tested after they
 are revoked. Old all-projects token: owner reports revoked (Claude never uses it, so not re-checked).
+
+## 2026-12-14 (after revocation): v2 conclusively in use
+
+Owner revoked the 2026-12-19 temporary staging token and the failed first `nearby-staging-general`. Re-run on v2 alone:
+staging connector query OK (a revoked token would be refused, so the connector is on v2), reach check PASS (production
+refused), `migration:status --target=staging` OK, `preflight.js` runs to the end (same two configuration refusals). No
+Supabase token variable in the environment. Leftovers found + removed: 4 old "allowed command" rules in
+`.claude/settings.local.json` that had a production-deploy token typed into the command (one token, fingerprint
+8bb5b838; not the staging token; almost certainly the old all-projects token) and one token string in
+`~/.claude/history.jsonl` (prompt history, fingerprint 8ec43f49, a third token) redacted. Neither was used to check.
