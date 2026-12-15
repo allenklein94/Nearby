@@ -1,6 +1,7 @@
 # PUSH-1: failed push hand-off is recorded as sent (found 2026-12-14; MANDATORY pre-launch reliability fix)
 
-Owner (2026-12-14): mandatory before launch; tracked separately from the secret key rotation; not built yet.
+Owner (2026-12-14, 2026-12-15): mandatory before launch; to be BUILT AND TESTED right after the production key rotation is
+completed and verified, not deferred. Not built yet.
 
 ## Defect
 
@@ -37,3 +38,13 @@ can't be counted (responses expire).
 
 `scripts/live-verify/secret-key-rotation-check.js` lists outbox rows marked `queued` whose send-push response was
 refused/failed, within pg_net's retention, so a specific lost push can be re-queued by hand (production write: approval).
+
+## Added by the key rotation rehearsal (staging, 2026-12-15): observed, not theoretical
+
+- Reproduced twice: send-push answered 401 and the outbox row stayed `queued` (rows 111160, 111192).
+- `_push_outbox_deliver` returns early unless the row is `pending` or `retry`, so even a deliberate second hand-off of a lost
+  `queued` row does nothing. The fix must move a failed hand-off to `retry` itself.
+- Not only a wrong key: one send-push request hung 160 s and ended in a platform 503, and a separate 15 s window had no answers.
+  A hung hand-off is the ambiguous case of point 3 (it may or may not have reached Expo), so the per-outbox-id guard is required.
+- send-push answers 200 also when Expo REFUSED the message (`result.data.status = 'error'`). DeviceNotRegistered is handled;
+  any other Expo ticket error is currently recorded as a success too. The fix must read the body, not only the status.

@@ -103,10 +103,56 @@ const steps = {
       body := '{}'::jsonb) as id`))[0].id;
     const res = await poll('pg_net response', async () => (await sqlStaging(`select status_code from net._http_response where id = ${Number(req)}`))[0], { tries: 30, every: 2e3 });
     console.log(`database -> send-push with the vault key: HTTP ${res.status_code} (${res.status_code === 401 ? 'REFUSED' : 'accepted, reached the function'})`);
-    for (const [label, k] of [['new', c.secretKeyNext], ['old', c.secretKeyOld || c.secretKey]]) {
-      const r = await fetch(`https://${REF}.supabase.co/functions/v1/send-push`, { method: 'POST', headers: { Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' }, body: '{}' });
-      console.log(`send-push with the ${label} key: HTTP ${r.status}`);
+    // database -> resweep-business-content (empty body: its own 400 "Missing partnerId" once the key is accepted)
+    const rq = (await sqlStaging(`select net.http_post(url := 'https://${REF}.supabase.co/functions/v1/resweep-business-content',
+      headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name='service_role_key')),
+      body := '{}'::jsonb) as id`))[0].id;
+    const rr = await poll('pg_net response (resweep)', async () => (await sqlStaging(`select status_code from net._http_response where id = ${Number(rq)}`))[0], { tries: 30, every: 2e3 });
+    console.log(`database -> resweep-business-content with the vault key: HTTP ${rr.status_code} (${rr.status_code === 401 ? 'REFUSED' : 'accepted'})`);
+    // database -> Storage (the stories cleanup path): a list on a prefix that holds nothing (read-only)
+    const sq = (await sqlStaging(`select net.http_post(url := 'https://${REF}.supabase.co/storage/v1/object/list/stories',
+      headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name='service_role_key')),
+      body := '{"prefix":"__key_rotation_probe__","limit":1}'::jsonb) as id`))[0].id;
+    const sr = await poll('pg_net response (storage)', async () => (await sqlStaging(`select status_code from net._http_response where id = ${Number(sq)}`))[0], { tries: 30, every: 2e3 });
+    console.log(`database -> Storage (stories cleanup path) with the vault key: HTTP ${sr.status_code}`);
+    // the exact-key functions called directly: new key must pass the key check (400), old key must not (401)
+    for (const fn of ['send-push', 'resweep-business-content']) {
+      for (const [label, k] of [['new', c.secretKeyNext], ['old', c.secretKeyOld || c.secretKey]]) {
+        if (!k) continue;
+        const r = await fetch(`https://${REF}.supabase.co/functions/v1/${fn}`, { method: 'POST', headers: { Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' }, body: '{}' });
+        console.log(`${fn} with the ${label} key: HTTP ${r.status}`);
+      }
     }
+  },
+  // The 8 legacy-named functions that check the caller with SUPABASE_SERVICE_ROLE_KEY: a staging FIXTURE account
+  // (staging.nearby.invalid, no real person) signs in via a server-issued one-time link token (no email sent), then each
+  // function gets an empty request. "401 Invalid session" = the function's legacy-named key no longer works; anything
+  // else (400, 500 for missing AI keys, 200) = it worked. review-login / setup-review-account / revenuecat-webhook are not
+  // called (they mint sessions or need a webhook signature); the probe checks the same injected variable for them.
+  async legacy() {
+    const c = cfg(); const admin = c.secretKeyNext || c.secretKey;
+    const FIXTURE = '7bfdc2ed-fce2-42e5-963f-19a545d21873';
+    const base = `https://${REF}.supabase.co`;
+    const H = { apikey: admin, Authorization: `Bearer ${admin}`, 'Content-Type': 'application/json' };
+    const u = await (await fetch(`${base}/auth/v1/admin/users/${FIXTURE}`, { headers: H })).json();
+    if (!String(u.email || '').endsWith('@staging.nearby.invalid')) throw new Error('fixture account not found or not a fixture');
+    const link = await (await fetch(`${base}/auth/v1/admin/generate_link`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'magiclink', email: u.email }) })).json();
+    const hashed = link.hashed_token || link.properties?.hashed_token;
+    const v = await fetch(`${base}/auth/v1/verify`, { method: 'POST', headers: { apikey: c.publishableKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'magiclink', token_hash: hashed }) });
+    const session = await v.json();
+    if (!session.access_token) throw new Error(`fixture sign-in failed: HTTP ${v.status}`);
+    const fns = ['get-online-status', 'translate-message', 'generate-icebreaker', 'rehearsal-chat', 'moderate-chat-image', 'generate-courage-message', 'generate-introduction', 'generate-strengths'];
+    let broken = 0;
+    for (const f of fns) {
+      const body = f === 'get-online-status' ? JSON.stringify({ userIds: [FIXTURE] }) : '{}';
+      const r = await fetch(`${base}/functions/v1/${f}`, { method: 'POST', headers: { apikey: c.publishableKey, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body });
+      const t = (await r.text()).slice(0, 80);
+      const bad = r.status === 401 && /invalid session/i.test(t);
+      if (bad) broken += 1;
+      console.log(`${f}: HTTP ${r.status} ${bad ? 'LEGACY KEY BROKEN' : 'legacy key ok'} ${t.replace(/\s+/g, ' ')}`);
+    }
+    await fetch(`${base}/auth/v1/logout`, { method: 'POST', headers: { apikey: c.publishableKey, Authorization: `Bearer ${session.access_token}` } });
+    if (broken) process.exitCode = 1;
   },
   async 'delete-old'() {
     const c = cfg(); const ks = await keys(); const old = ks.find((k) => k.name === 'retired_2026_12');

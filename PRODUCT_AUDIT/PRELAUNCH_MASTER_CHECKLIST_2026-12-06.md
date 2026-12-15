@@ -59,7 +59,7 @@ Production is at 0349. Public sign-up is closed and stays closed until this list
 | Business website CORS for the 19 functions (F1) | STAGING only |
 | Supabase support ticket (HS256 admin route) | OPEN: awaiting Supabase |
 | Exposed production secret API key c4c977e5 rotated (replacement first; `SECRET_KEY_ROTATION_RUNBOOK_2026-12-14.md`) | OPEN: staging rehearsal waiting on a temporary API-keys token; production needs separate approval |
-| PUSH-1 push hand-off: a refused/failed send-push call must never count as sent (bounded retries, response check, no duplicates, failure alert; `PUSH_HANDOFF_DEFECT_2026-12-14.md`) | OPEN: MANDATORY pre-launch reliability fix, not built |
+| PUSH-1 push hand-off: a refused/failed send-push call must never count as sent (bounded retries, response check, no duplicates, failure alert; `PUSH_HANDOFF_DEFECT_2026-12-14.md`) | OPEN: MANDATORY pre-launch; owner 2026-12-15: build + test right after the production key rotation is verified |
 
 ## E. Business website + product blockers
 

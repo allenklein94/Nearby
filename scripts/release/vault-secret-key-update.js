@@ -6,9 +6,10 @@
 // The OWNER runs it in their own terminal (not through Claude, not with the `!` prefix). It:
 //   1. asks for the new key with input hidden (never an argument or env var, so no history/process-list copy);
 //   2. checks it is an sb_secret_ key the project's gateway ACCEPTS (a harmless REST read) before touching anything;
-//   3. writes it with vault.update_secret through the Management API SQL endpoint (TLS; production logs only DDL
+//   3. waits (up to 15 min) until send-push accepts the key, i.e. the owner has renamed it to `default`; only then
+//   4. writes it with vault.update_secret through the Management API SQL endpoint (TLS; production logs only DDL
 //      statements, log_statement = ddl, pgaudit off; pg_stat_statements stores the statement with the constant replaced);
-//   4. reads back ONLY a sha256 fingerprint computed inside the database and compares it to the local one.
+//   5. reads back ONLY a sha256 fingerprint computed inside the database and compares it to the local one.
 // Prints fingerprints only. Token: staging role, or prod-write (.claude/prod-window-token, created for this window).
 const crypto = require('crypto');
 const { STAGING_REF, PROD_REF, readToken } = require('../lib/supabaseTokens');
@@ -66,23 +67,40 @@ async function main() {
   const gw = await fetch(`https://${ref}.supabase.co/rest/v1/brand_partners?select=id&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
   if (gw.status !== 200) throw new Error(`the ${target} gateway refused this key (HTTP ${gw.status}): wrong project or not created yet; nothing written`);
   if (fp(key) === before) { console.log(`vault already holds ${before}: nothing to do`); return; }
-  await sql(ref, token, stmt);
-  const after = (await sql(ref, token, FINGERPRINT_SQL))[0]?.fp;
-  console.log(`new key ${fp(key)} | vault after = ${after} | ${after === fp(key) ? 'MATCH' : 'MISMATCH: put the right key in before going on'}`);
-  if (after !== fp(key)) process.exit(1);
-  // Watch for send-push to accept the new key (its functions compare the bearer with the key NAMED `default`, so this
-  // turns from 401 to 400 once the rename has reached the running functions). An empty body is refused by send-push's own
-  // validation ("recipient_id and title are required"): nothing is sent.
-  const t0 = Date.now();
-  for (;;) {
-    const r = await fetch(`https://${ref}.supabase.co/functions/v1/send-push`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}' });
-    const secs = Math.round((Date.now() - t0) / 1000);
-    if (r.status !== 401) { console.log(`send-push accepts the new key (HTTP ${r.status}) after ${secs} s: tell Claude`); process.exit(r.status === 400 ? 0 : 1); }
-    if (secs > 900) { console.log('send-push still refuses the new key after 15 min: STOP and tell Claude (old key still valid, nothing lost but pushes)'); process.exit(1); }
-    console.log(`send-push: 401 (not yet) at ${secs} s`);
-    await new Promise((res) => setTimeout(res, 10e3));
-  }
+  console.log(`key ${fp(key)} checked. NOW do the two renames in the dashboard; this script waits and updates the vault by itself.`);
+  const ok = await swapVault({ ref, key, runSql: (q) => sql(ref, token, q) });
+  process.exit(ok ? 0 : 1);
 }
 
-module.exports = { updateStatement, FINGERPRINT_SQL };
+// Waits until send-push accepts `key` (= the key is now NAMED `default` in the running functions), then writes it to the vault at
+// once. Order matters (staging rehearsal 2026-12-15): the database's pushes use the vault key and send-push accepts only
+// `default`, so every second the two differ loses pushes. Waiting first leaves only one poll + one write between them, and
+// nothing is lost while the owner is still clicking. An empty body is refused by send-push itself (400): nothing is sent.
+async function swapVault({ ref, key, runSql, log = console.log, every = 1000, maxWaitMs = 15 * 60e3, confirm = 5, http = fetch }) {
+  const stmt = updateStatement(key); // refuses a wrong kind of key before anything else
+  const ask = async () => {
+    try {
+      return (await http(`https://${ref}.supabase.co/functions/v1/send-push`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(10e3) })).status;
+    } catch { return 'no answer'; }
+  };
+  const t0 = Date.now(); let st;
+  while ((st = await ask()) !== 400) {
+    if (Date.now() - t0 > maxWaitMs) { log(`send-push still does not accept this key (${st}): vault NOT changed. STOP and tell Claude (the old key still works).`); return false; }
+    await new Promise((res) => setTimeout(res, every));
+  }
+  const seen = Date.now();
+  await runSql(stmt);
+  const after = (await runSql(FINGERPRINT_SQL))[0]?.fp;
+  log(`send-push accepted the key after ${Math.round((seen - t0) / 1000)} s; vault written ${((Date.now() - seen) / 1000).toFixed(1)} s later = ${after} | ${after === fp(key) ? 'MATCH' : 'MISMATCH'}`);
+  if (after !== fp(key)) { log('MISMATCH: run this again with the right key before going on'); return false; }
+  for (let good = 0, n = 0; good < confirm; n += 1) {
+    good = (await ask()) === 400 ? good + 1 : 0;
+    if (n > 60) { log('vault is updated but send-push does not answer steadily: tell Claude'); return false; }
+    await new Promise((res) => setTimeout(res, every));
+  }
+  log('send-push accepts the key steadily: done, tell Claude');
+  return true;
+}
+
+module.exports = { updateStatement, FINGERPRINT_SQL, swapVault };
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
