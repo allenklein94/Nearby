@@ -106,10 +106,17 @@ vault 0.4 s later (before, every push during the owner's clicking would have bee
 
 ## 4. Production steps (owner; Claude checks between them). NOT yet approved for execution.
 
+Preparation (2026-12-15 03:45 UTC, read-only): temporary staging token refused (401) + local copy shredded; probe gone (404);
+staging + prod-read tokens work, each refused on the other project; prod-read runs as supabase_read_only_user, read-only, no vault
+write. Baseline clean: one key hash (GQ68I7n8), outbox empty, pg_net queue empty, 26 cron jobs active with 0 failures in 24 h,
+0 open requests, 0 upcoming gatherings, 3 push tokens (all the owner's one iPhone). Database callers of the key: exactly the 3 in section 2.
+Avoid: 04:00 (resweep), 09:00 + 12:00 (daily nudges), and minutes 55-30 of any hour (hourly jobs). Start P5 at minute 31-54.
+Stalls seen on staging: `STAGING_STALLED_REQUESTS_2026-12-15.md`.
+
 P0 Claude: `node scripts/live-verify/secret-key-rotation-check.js --target=prod --since=<now-1h>`: baseline clean.
-P1 Owner: create the production write window token (Account > Access Tokens): name `nearby-prod-window-20261214-keyrot`,
+P1 Owner: create the production write window token (Account > Access Tokens): name `nearby-prod-window-20261215-keyrot`,
    expiry 1 day, project Nearby (production) ONLY, permission Database read-write ONLY. Save as `.claude/prod-window-token`
-   (mode 600). Do not paste it in chat.
+   (mode 600). Do not paste it in chat. Claude checks it: `node scripts/infra/prod-window-check.js` (after P11: `--revoked`, then shred).
 P2 Owner: close the Nearby app on every phone (no pushes during the swap). Tell Claude the start time.
 P3 Owner, dashboard: production project > Project Settings > API Keys > "Secret keys" tab > "+ New secret key",
    name `rotation_next`. Do not touch the publishable key or "JWT Keys".
@@ -132,7 +139,7 @@ P8 Claude: if P6 + P7 clean for 30 min -> go. Any old-hash request NOT from a le
 P9 Owner, dashboard: ⋯ on `compromised_2026_08` > Delete (mark as compromised if offered). Irreversible.
 P10 Claude: old key refused at the gateway is not testable (we don't hold it); instead: rotation check since P9 shows no
    old-hash request answered 200 later than 5 min after P9 (3b U4), the legacy-named functions now on the new hash, no 401 storm from anyone, pg_net 200/400, functions healthy; repeat at +1 h and +24 h.
-P11 Owner: revoke `nearby-prod-window-20261214-keyrot` as soon as P5 prints done, BEFORE P6 (no further write needed; a lost-push re-queue would need a new window). Monitoring after that uses the production read-only token only. Claude updates
+P11 Owner: revoke `nearby-prod-window-20261215-keyrot` as soon as P5 prints done, BEFORE P6 (no further write needed; a lost-push re-queue would need a new window). Monitoring after that uses the production read-only token only. Claude updates
    `scripts/infra/credential-expiry.json` and the exposure record.
 
 ## 5. Recovery for a missed dependency
