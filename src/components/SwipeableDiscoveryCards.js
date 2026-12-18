@@ -11,6 +11,8 @@ import { formatCrossedPathsTimeShort, gatheringReasonText } from '../services/cr
 import { MOTION_BUDGET, SEQUENCES, AMBIENT } from '../motion/motionBudget';
 import { createSwipeDeck, releaseDirection } from '../utils/swipeDeck';
 import { DATING_DECK_ACTIONS } from '../utils/datingDeckActions';
+import { imageSource } from '../utils/imageSource';
+import { AVATAR_PLACEHOLDER } from '../constants/avatarPlaceholder';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.28;
 const { rewind, skip, wave, notice } = DATING_DECK_ACTIONS;
@@ -126,7 +128,7 @@ export default function SwipeableDiscoveryCards({
     <View style={styles.stackContainer}>
       {nextItem && (
         <View style={[styles.card, styles.cardBehind]}>
-          <Image source={{ uri: photoUrls[nextItem.id] || 'https://placehold.co/200' }} style={styles.avatar} />
+          <Image source={imageSource(photoUrls[nextItem.id] || AVATAR_PLACEHOLDER)} style={styles.avatar} />
         </View>
       )}
 
@@ -144,7 +146,7 @@ export default function SwipeableDiscoveryCards({
           accessibilityRole="button"
         >
           <Image
-            source={{ uri: photoUrls[item.id] || 'https://placehold.co/200' }}
+            source={imageSource(photoUrls[item.id] || AVATAR_PLACEHOLDER)}
             style={[styles.avatar, storyGroup && (storyGroup.hasUnviewed ? styles.avatarRingUnviewed : styles.avatarRingViewed)]}
           />
           {onlineStatuses[item.otherUserId] && <View style={styles.onlineDot} />}

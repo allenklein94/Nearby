@@ -11,6 +11,8 @@ import { FRIEND_DECISIONS } from '../utils/friendDiscoveryView';
 import { createSwipeDeck, releaseDirection } from '../utils/swipeDeck';
 
 import { MOTION_BUDGET, SEQUENCES, AMBIENT } from '../motion/motionBudget';
+import { imageSource } from '../utils/imageSource';
+import { AVATAR_PLACEHOLDER } from '../constants/avatarPlaceholder';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.28;
 export { DISTANCE_BUCKET_KEYS };
@@ -103,7 +105,7 @@ export default function FriendDiscoverySwipeCards({ data, photoUrls, onlineStatu
     <View style={styles.stackContainer}>
       {nextItem && (
         <View style={[styles.card, styles.cardBehind]}>
-          <Image source={{ uri: photoUrls[nextItem.id] || 'https://placehold.co/200' }} style={styles.avatar} />
+          <Image source={imageSource(photoUrls[nextItem.id] || AVATAR_PLACEHOLDER)} style={styles.avatar} />
         </View>
       )}
 
@@ -120,12 +122,12 @@ export default function FriendDiscoverySwipeCards({ data, photoUrls, onlineStatu
             accessibilityRole="button"
           >
             <Image
-              source={{ uri: photoUrls[item.id] || 'https://placehold.co/200' }}
+              source={imageSource(photoUrls[item.id] || AVATAR_PLACEHOLDER)}
               style={[styles.avatar, storyGroup.hasUnviewed ? styles.avatarRingUnviewed : styles.avatarRingViewed]}
             />
           </TouchableOpacity>
         ) : (
-          <Image source={{ uri: photoUrls[item.id] || 'https://placehold.co/200' }} style={styles.avatar} />
+          <Image source={imageSource(photoUrls[item.id] || AVATAR_PLACEHOLDER)} style={styles.avatar} />
         )}
         {onlineStatuses[item.id] && <View style={styles.onlineDot} />}
         <Animated.View style={[styles.stampLike, { opacity: likeOpacity }]}>

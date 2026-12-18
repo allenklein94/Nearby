@@ -13,6 +13,7 @@ import { curatedCoverPhotoFor } from '../constants/gatheringCoverPhotos';
 import { ACTIVITY_REFINEMENTS } from '../constants/activityRefinements';
 
 import { modalAnimation } from '../motion';
+import { imageSource } from '../utils/imageSource';
 const SOMETHING_ELSE = { icon: '➕', label: 'Something Else', category: null };
 
 // Labels here are the English identity of each option (compared and looked up by code); what is shown comes from
@@ -90,7 +91,7 @@ export default function StartSomethingModal({ visible, onClose, navigation, topL
                   accessibilityRole="button"
                 >
                   {photoUrl ? (
-                    <ImageBackground source={{ uri: photoUrl }} style={styles.optionPhoto}>
+                    <ImageBackground source={imageSource(photoUrl)} style={styles.optionPhoto}>
                       <View style={styles.optionPhotoScrim}>
                         <Ionicons name={quickPickIcon(item)} size={24} color="#fff" style={styles.optionIcon} />
                         <Text style={[styles.optionLabel, styles.optionLabelOnPhoto]}>{quickOptionLabel(item, language)}</Text>

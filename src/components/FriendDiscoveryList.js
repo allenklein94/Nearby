@@ -6,6 +6,8 @@ import { spacing, radius } from '../theme';
 import FriendCandidateDetails from './FriendCandidateDetails';
 import FriendDecisionButtons from './FriendDecisionButtons';
 import { FriendDiscoveryEmpty } from './FriendDiscoverySwipeCards';
+import { imageSource } from '../utils/imageSource';
+import { AVATAR_PLACEHOLDER } from '../constants/avatarPlaceholder';
 
 // Owner idea 156 (2026-10-17): Friends discovery's DEFAULT mode, mirroring Dating's list (DiscoveryScreen's FlatList):
 // one static card per candidate (the same FriendCandidateDetails the optional deck shows) with the labelled Pass / Connect
@@ -27,7 +29,7 @@ export default function FriendDiscoveryList({ data, photoUrls, onlineStatuses = 
         const storyGroup = storyByUserId[item.id] ?? null;
         const photo = (
           <Image
-            source={{ uri: photoUrls[item.id] || 'https://placehold.co/200' }}
+            source={imageSource(photoUrls[item.id] || AVATAR_PLACEHOLDER)}
             style={[styles.avatar, storyGroup && (storyGroup.hasUnviewed ? styles.avatarRingUnviewed : styles.avatarRingViewed)]}
           />
         );

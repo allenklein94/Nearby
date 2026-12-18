@@ -49,6 +49,8 @@ import ToggleRow from '../components/ToggleRow';
 import { Ionicons } from '@expo/vector-icons';
 import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE, switchToIcon } from '../constants/functionalIcons';
 import PeopleModeHeader, { PeopleHeaderIcon } from '../components/PeopleModeHeader';
+import { imageSource } from '../utils/imageSource';
+import { AVATAR_PLACEHOLDER } from '../constants/avatarPlaceholder';
 const UNDO_WINDOW_SECONDS = 5;
 
 const DISCOVERY_FILTER_FIELDS = [
@@ -763,7 +765,7 @@ export default function DiscoveryScreen({ navigation, embedded = false, tonight 
             >
               <View>
                 <Image
-                  source={{ uri: photoUrls[item.id] || 'https://placehold.co/200' }}
+                  source={imageSource(photoUrls[item.id] || AVATAR_PLACEHOLDER)}
                   style={[
                     styles.avatar,
                     storyGroup && (storyGroup.hasUnviewed ? styles.avatarRingUnviewed : styles.avatarRingViewed),

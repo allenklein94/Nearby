@@ -93,6 +93,7 @@ import { gatheringViewerState } from '../utils/objectState';
 import { canDo, gatheringLifecycleState } from '../utils/objectLifecycle';
 import { interestedConfirmation } from '../utils/actionConfirmations';
 import { disabledButtonStyle } from '../constants/buttonStates';
+import { imageSource } from '../utils/imageSource';
 
 // Labels: ui.gatheringVocab.vibe.<key>.{label, low, high} (shared with Create/Edit).
 const VIBE_SCALES = [{ key: 'energy_level' }, { key: 'conversation_level' }, { key: 'group_size_feel' }];
@@ -784,7 +785,7 @@ export default function GatheringDetailScreen({ route, navigation }) {
         {coverUrl ? (
           <Image source={{ uri: coverUrl }} style={styles.hero} accessibilityLabel={t('ui.gatherings.coverA11y', { name: gathering.title })} />
         ) : curatedCover ? (
-          <Image source={{ uri: curatedCover }} style={styles.hero} accessibilityLabel={t('ui.gatherings.coverA11y', { name: names.tag(gathering.interest_tag) })} />
+          <Image source={imageSource(curatedCover)} style={styles.hero} accessibilityLabel={t('ui.gatherings.coverA11y', { name: names.tag(gathering.interest_tag) })} />
         ) : (
           <View style={[styles.hero, styles.heroFallback, { backgroundColor: categoryStyle.color + '30' }]}>
             <Text style={styles.heroFallbackIcon}>{categoryStyle.icon}</Text>

@@ -151,6 +151,7 @@ import { gatheringActionOpenParams } from '../utils/primaryAction';
 import { disabledButtonStyle } from '../constants/buttonStates';
 import { Ionicons } from '@expo/vector-icons';
 import { FUNCTIONAL_ICONS, FUNCTIONAL_ICON_SIZE, switchToIcon } from '../constants/functionalIcons';
+import { imageSource } from '../utils/imageSource';
 
 // Phase 8 (CLAUDE.md, Discover visual hierarchy) -- real, disclosed
 // thresholds against getGatheringFitReasons()'s real 0-22 score range
@@ -282,7 +283,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
   function renderCardIcon(icon, interestTag) {
     const photoUrl = interestTag ? curatedCoverPhotoFor(interestTag) : null;
     if (photoUrl) {
-      return <Image source={{ uri: photoUrl }} style={styles.cardImage} accessibilityLabel={`${interestTag} photo`} />;
+      return <Image source={imageSource(photoUrl)} style={styles.cardImage} accessibilityLabel={`${interestTag} photo`} />;
     }
     const tint = interestTag ? `${categoryStyleFor(interestTag).color}20` : colors.surfaceElevated;
     return (
@@ -2524,7 +2525,7 @@ export default function DiscoverHubScreen({ navigation, route }) {
             // a host's own uploaded photo always wins when one
             // exists, this is the next-best real picture, not a
             // fabricated one.
-            <Image source={{ uri: curatedCoverPhotoFor(g.interest_tag) }} style={styles.heroImage} accessibilityLabel={t('ui.discover.coverPhotoA11y', { name: names.tag(g.interest_tag) })} />
+            <Image source={imageSource(curatedCoverPhotoFor(g.interest_tag))} style={styles.heroImage} accessibilityLabel={t('ui.discover.coverPhotoA11y', { name: names.tag(g.interest_tag) })} />
           ) : (
             // Real, disclosed fallback: this app's own existing
             // categoryStyleFor() color/icon (never a fabricated

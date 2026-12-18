@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { spacing, typography } from '../theme';
+import { imageSource } from '../utils/imageSource';
 
 // Discover's compact row (design review 2026-10-10): no card chrome, a round thumbnail (the item's own real photo when it
 // has one, else its icon on a tint of its real category color), a title, ONE metadata line and a hairline divider. Used for
@@ -45,7 +46,7 @@ export default function CompactRow({
       accessibilityState={accessibilityState}
     >
       {photoUrl ? (
-        <Image source={{ uri: photoUrl, headers: photoHeaders }} style={styles.thumb} />
+        <Image source={imageSource(photoUrl, photoHeaders)} style={styles.thumb} />
       ) : (
         <View style={[styles.thumb, styles.iconWrap, { backgroundColor: tintColor ? `${tintColor}29` : colors.surfaceElevated }]}>
           <Text style={styles.icon}>{icon}</Text>
