@@ -6,7 +6,7 @@ const parser = require('@babel/parser');
 const traverse = require('@babel/traverse').default;
 
 describe('getNearbyGatheringsResult with a real nearby gathering', () => {
-  const ROW = { id: 'g1', host_id: 'h', title: 'Walk', interest_tag: 'Hiking', visibility: 'public', is_public: true, show_on_map: true,
+  const ROW = { id: 'g1', host_id: 'h', title: 'Walk', interest_tag: 'Hiking', visibility: 'everyone', is_public: true, show_on_map: true,
     scheduled_at: new Date(Date.now() + 3600e3).toISOString(), attendees: [] };
   function query(table) {
     const q = {};
