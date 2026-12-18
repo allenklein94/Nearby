@@ -123,6 +123,11 @@
   <tr><td>Cloudflare R2</td><td>Keeping a minimal record of deleted accounts, so a restored backup cannot bring a deleted account back</td><td>The deleted account's internal identifier and the time it was deleted, nothing else</td></tr>
   <!-- R6-8 recheck: publish ONLY when Stripe leaves test mode (STRIPE_LIVE_APPROVED); untrue before -->
   <tr><td>Stripe</td><td>Paying for an offer that has a price, when the business accepts card payments</td><td>Your card details (entered in Stripe's own form; Nearby never sees the card number), the amount and the booking it is for</td></tr>
+  <!-- R6-8 third pass (2026-12-18): the database calls OpenWeather (submit_weather_request), so a scan of app + function code missed it.
+       "rounded ... about 7 miles" is true ONLY once migration 20270475 is live; before that the exact position is sent. Publish after it. -->
+  <tr><td>OpenWeather</td><td>The weather used to choose and order suggestions, and weather-dependent business offers</td><td>Your approximate location, rounded to an area about 7 miles across, sent by our server without your name, account or IP address; for a business, its location</td></tr>
+  <!-- R6-8 third pass: true today (docs/track.html, the page a friend opens from a live location share) -->
+  <tr><td>OpenStreetMap</td><td>The map on the web page that opens when someone shares their live location by link</td><td>The viewer's IP address and the map area being shown, which is around the shared location. No name or account</td></tr>
   <tr><td>Google Maps Platform</td><td>Maps, address search and directions</td><td>See below</td></tr>
 </table>
 <!-- R6-8: true today (the website and guest pages are served by GitHub Pages) -->
