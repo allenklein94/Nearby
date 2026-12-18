@@ -17,8 +17,14 @@ export const WEATHER_CACHE_STALE_MS = 30 * 60 * 1000;
 // ~0.1 degree (about 7 mi) buckets: weather does not change block to block.
 const AREA_BUCKET_DEGREES = 0.1;
 
+// The area a weather lookup is about, and the only position that ever leaves the phone for it (OpenWeather gets this, never
+// the exact point; the database rounds again for older builds, 20270475).
+export function weatherArea(n) {
+  return Number((Math.round(n / AREA_BUCKET_DEGREES) * AREA_BUCKET_DEGREES).toFixed(1));
+}
+
 export function weatherCacheKey(latitude, longitude, now = new Date()) {
-  const b = (n) => (Math.round(n / AREA_BUCKET_DEGREES) * AREA_BUCKET_DEGREES).toFixed(1);
+  const b = (n) => weatherArea(n).toFixed(1);
   const d = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   return `${b(latitude)},${b(longitude)}|${d}`;
 }
@@ -63,7 +69,7 @@ export function createWeatherLoader({ submit, read, now = () => Date.now(), slee
 
     let pending = inFlight.get(key);
     if (!pending) {
-      pending = load(latitude, longitude)
+      pending = load(weatherArea(latitude), weatherArea(longitude))
         .then((row) => {
           // Only a complete (forecast-known) row is cached; a partial one is
           // returned for this call but re-tried on the next real load.

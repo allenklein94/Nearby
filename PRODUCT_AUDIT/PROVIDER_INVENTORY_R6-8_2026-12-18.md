@@ -45,3 +45,22 @@ Google Play = store operators (their own terms).
 2. Unsplash: the smallest privacy fix is to bundle the 24 cover images in the app (or serve them from Supabase Storage), so no
    viewer's phone contacts Unsplash. Check Unsplash's licence allows bundling (it allows use, attribution appreciated).
    Code change, after the Build 90 freeze or as a material-defect exception: owner decision.
+
+## Third pass, 2026-12-18 11:00 UTC: whole surface (app, edge functions, SQL, live database functions + cron, public pages)
+
+The first two passes scanned app + edge function code only. Scanning the SQL, the LIVE function bodies (read-only, both projects)
+and `docs/*.html` found two providers no document named, both in use on production today:
+
+| Provider | What it received | Found in | Action |
+|---|---|---|---|
+| **OpenWeather** | The person's EXACT latitude/longitude on every weather lookup (1,106 lookups on production; all 10 accounts are the owner's). No name, account id or IP (the database makes the call) | `submit_weather_request` (SQL), `submit_weather_dependent_policy_refreshes` (a business's own location) | FIXED, STAGED: 20270475 rounds to 0.1 degree (~7 miles, the precision the app already caches at) for every app version; Build 90 rounds before calling too. Journey `weatherApproximateArea` (fails on the old function with the exact digits). Policy draft row added, publish with 0475 |
+| **OpenStreetMap** | Viewer's IP + the map area around a live-location share | `docs/track.html` | Policy draft row added. The same page ran Leaflet from **unpkg.com** (third-party code beside a live location): now our own copy, page policy blocks everything else. Not published |
+
+Reconciled list (every outbound destination, 2026-12-18) = the table above + these two. Checked and NOT a provider that gets personal
+data from us: `i.scdn.co` / `p.scdn.co` (Spotify's image/preview hosts, part of the Spotify row), `apps.apple.com`, `play.google.com`,
+`maps.google.com`, `m.uber.com`, `www.youtube.com`, `open.spotify.com` (links the person taps: "Links that open other services").
+Unsplash + placehold.co: nothing in the app from Build 90 (bundled); older builds still contact them.
+
+**Brevo: IN USE, keep.** Repository, 36 edge functions, SQL, GitHub workflows, cron jobs: no reference. But production Auth's mail
+host is `smtp-relay.brevo.com` (dashboard setting, read 2026-11-26), and 6 of 10 production accounts sign in by email. Removing it
+from the policy would be wrong. It could go only if Auth's SMTP moves to Resend (one provider fewer; production Auth change = owner).

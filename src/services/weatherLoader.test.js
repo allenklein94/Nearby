@@ -115,3 +115,11 @@ test('cache key is area + date, not user', () => {
   expect(weatherCacheKey(40.01, -75.02, d)).toBe(weatherCacheKey(40.04, -74.98, d));
   expect(weatherCacheKey(40, -75, d)).not.toBe(weatherCacheKey(40, -75, new Date(2026, 8, 21)));
 });
+
+test('only the rounded area is ever requested, never the exact position', async () => {
+  const { loader, log } = harness(() => KNOWN);
+  await loader.getWeather(26.593217, -80.039874);
+  expect(log.submit[0][0].slice(0, 2)).toEqual([26.6, -80]);
+  await loader.getWeather(26.611111, -80.011111); // same area: the cached answer, no second request
+  expect(log.submit).toHaveLength(1);
+});

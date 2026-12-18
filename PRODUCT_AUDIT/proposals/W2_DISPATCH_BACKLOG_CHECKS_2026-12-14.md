@@ -1,5 +1,7 @@
 # W2: "did it really work" checks for the six queue-only jobs (PROPOSAL, 2026-12-14)
 
+**BUILT 2026-12-18 as 20270476 (staged, local only), corrected: four jobs, not six; the drafted offer and memory conditions could never fire. See the migration header. The text below is the original draft.**
+
 Status: DRAFT for owner review. NOT a migration (kept out of `supabase/migrations`, so no replay, staging or production
 sees it), NOT tested, NOT deployed. Build 90 freeze: becomes migration 20270473 only on the owner's approval, then the
 usual local replay + journey + staging run (own approvals).
