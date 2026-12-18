@@ -8,12 +8,12 @@ import { groupForTag } from '../constants/gatheringCategories';
 import { formatApproxDistanceAway } from '../utils/formatDistance';
 import { gatheringLocationProvenance } from '../utils/locationProvenance';
 import { supabase } from './supabase';
+import { readMediaForUpload } from './mediaForUpload';
 import { readMyProfile } from './myProfile';
 import { randomUUID } from 'expo-crypto';
 import { createWithCreationRequest } from '../utils/creationRequest';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system/legacy';
 import { getMyFriends } from './friends';
 import { getMyCommunities } from './communities';
 import { getBlockedEitherWayIds } from './blockedUsers';
@@ -911,26 +911,6 @@ export async function setGatheringCategoryIfMissing(gatheringId, interestTag) {
   return (data ?? []).length > 0;
 }
 
-const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function base64ToUint8Array(base64) {
-  const clean = base64.replace(/[^A-Za-z0-9+/]/g, '');
-  const bytes = [];
-  let buffer = 0;
-  let bits = 0;
-  for (let i = 0; i < clean.length; i++) {
-    const c = BASE64_CHARS.indexOf(clean[i]);
-    if (c === -1) continue;
-    buffer = (buffer << 6) | c;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      bytes.push((buffer >> bits) & 0xff);
-    }
-  }
-  return new Uint8Array(bytes);
-}
-
 export async function pickGatheringCoverPhoto() {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
@@ -949,18 +929,13 @@ export async function pickGatheringCoverPhoto() {
 }
 
 export async function uploadGatheringCoverPhoto(gatheringId, asset) {
-  const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'base64' });
-
-  if (!base64 || base64.length === 0) {
-    throw new Error('Could not read the selected photo. Please try a different one.');
-  }
-
-  const bytes = base64ToUint8Array(base64);
-  const path = `${gatheringId}/cover-${Date.now()}.jpg`;
+  const media = await readMediaForUpload(asset.uri);
+  if (!media) throw new Error('Could not read the selected photo. Please try a different one.');
+  const path = `${gatheringId}/cover-${Date.now()}.${media.ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('gathering-photos')
-    .upload(path, bytes, { contentType: 'image/jpeg' });
+    .upload(path, media.bytes, { contentType: media.contentType });
 
   if (uploadError) throw uploadError;
 

@@ -1,23 +1,10 @@
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system/legacy';
 import { supabase, functionUrl } from './supabase';
+import { readMediaForUpload, readWebMediaForUpload } from './mediaForUpload';
 import { functionFetch } from './functionFetch';
 import { getUserLocation } from './userLocation';
 const MAX_VIDEO_SECONDS = 15;
-
-// fetch(uri).blob() silently produces 0-byte files on iOS for local
-// file URIs — this is the same root cause already fixed for chat
-// photos and voice notes. Reading and converting the bytes directly
-// is the proven, correct approach.
-function base64ToUint8Array(base64) {
-  const binaryString = atob(base64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  return bytes;
-}
 
 export async function captureStoryMedia() {
   // Business website: no camera-permission API to gate on; the browser's own picker takes a fresh photo/video on a
@@ -45,29 +32,13 @@ export async function captureStoryMedia() {
 }
 
 export async function uploadStory(userId, uri, mediaType, isPublic = false, gatheringId = null, partnerId = null) {
-  let bytes;
-  let contentType = mediaType === 'video' ? 'video/quicktime' : 'image/jpeg';
-  let fileExt = mediaType === 'video' ? 'mov' : 'jpg';
-  if (Platform.OS === 'web') {
-    // The 0-byte fetch(uri).blob() problem is iOS-native only; on the web a blob URL is the normal way to read a pick.
-    const blob = await (await fetch(uri)).blob();
-    if (!blob.size) throw new Error('Could not read the selected media. Please try again.');
-    bytes = blob;
-    if (blob.type) {
-      contentType = blob.type;
-      fileExt = blob.type.split('/')[1]?.split(';')[0] || fileExt;
-    }
-  } else {
-    const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
-    if (!base64 || base64.length === 0) {
-      throw new Error('Could not read the selected media. Please try again.');
-    }
-    bytes = base64ToUint8Array(base64);
-  }
-  const path = `${userId}/${Date.now()}.${fileExt}`;
+  const web = Platform.OS === 'web';
+  const media = web ? await readWebMediaForUpload(uri) : await readMediaForUpload(uri, { video: mediaType === 'video' });
+  if (!media) throw new Error('Could not read the selected media. Please try again.');
+  const path = `${userId}/${Date.now()}.${media.ext}`;
   const { error } = await supabase.storage
     .from('stories')
-    .upload(path, bytes, { contentType });
+    .upload(path, web ? media.blob : media.bytes, { contentType: media.contentType });
   if (error) throw error;
 
   // Only a public personal story is placed on the map, so only it asks for a location. Item 148 (owner, 2026-10-17,

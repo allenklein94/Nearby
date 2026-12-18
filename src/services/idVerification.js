@@ -1,26 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system/legacy';
 import { supabase } from './supabase';
-
-const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function base64ToUint8Array(base64) {
-  const clean = base64.replace(/[^A-Za-z0-9+/]/g, '');
-  const bytes = [];
-  let buffer = 0;
-  let bits = 0;
-  for (let i = 0; i < clean.length; i++) {
-    const c = BASE64_CHARS.indexOf(clean[i]);
-    if (c === -1) continue;
-    buffer = (buffer << 6) | c;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      bytes.push((buffer >> bits) & 0xff);
-    }
-  }
-  return new Uint8Array(bytes);
-}
+import { readMediaForUpload } from './mediaForUpload';
 
 export async function takeVerificationPhoto() {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -38,17 +18,13 @@ export async function takeVerificationPhoto() {
 }
 
 async function uploadVerificationImage(userId, asset, label) {
-  const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'base64' });
-  if (!base64 || base64.length === 0) {
-    throw new Error('Could not read the photo. Please try again.');
-  }
-
-  const bytes = base64ToUint8Array(base64);
-  const path = `${userId}/${label}-${Date.now()}.jpg`;
+  const media = await readMediaForUpload(asset.uri);
+  if (!media) throw new Error('Could not read the photo. Please try again.');
+  const path = `${userId}/${label}-${Date.now()}.${media.ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('id-verification')
-    .upload(path, bytes, { contentType: 'image/jpeg' });
+    .upload(path, media.bytes, { contentType: media.contentType });
 
   if (uploadError) throw uploadError;
   return path;

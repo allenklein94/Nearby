@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system/legacy';
 import { Alert, Platform } from 'react-native';
 import { supabase, functionUrl } from './supabase';
+import { readMediaForUpload, readWebMediaForUpload } from './mediaForUpload';
 import { functionFetch } from './functionFetch';
 
 // Profile photo links (owner, 2026-10-28): a signed URL is a bearer link the server can't take back, so it lives 15 min
@@ -85,50 +85,12 @@ async function pickFromLibrary() {
   return result.assets[0];
 }
 
-const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function base64ToUint8Array(base64) {
-  const clean = base64.replace(/[^A-Za-z0-9+/]/g, '');
-  const bytes = [];
-  let buffer = 0;
-  let bits = 0;
-  for (let i = 0; i < clean.length; i++) {
-    const c = BASE64_CHARS.indexOf(clean[i]);
-    if (c === -1) continue;
-    buffer = (buffer << 6) | c;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      bytes.push((buffer >> bits) & 0xff);
-    }
-  }
-  return new Uint8Array(bytes);
-}
-
-// Business website (owner, 2026-11-14): expo-file-system has no web implementation; the picker's web shim already gives a
-// blob:/data: URL a plain fetch can read (same as uploadBusinessOfferMedia's web branch). The stored path and type follow
-// the file's real type; screening (moderate-photo) reads the stored object either way.
-export function webProfilePhotoType(blobType) {
-  const t = String(blobType || '').toLowerCase();
-  if (t === 'image/png') return { contentType: 'image/png', ext: 'png' };
-  if (t === 'image/webp') return { contentType: 'image/webp', ext: 'webp' };
-  return { contentType: 'image/jpeg', ext: 'jpg' };
-}
-
+// Business website (owner, 2026-11-14): expo-file-system has no web implementation, so the browser's pick is read there.
 async function readProfilePhoto(asset) {
-  if (Platform.OS === 'web') {
-    const blob = await (await fetch(asset.uri)).blob();
-    if (!blob || blob.size === 0) throw new Error('Could not read the selected photo. Please try a different one.');
-    return { body: blob, ...webProfilePhotoType(blob.type) };
-  }
-  const base64 = await FileSystem.readAsStringAsync(asset.uri, {
-    encoding: 'base64',
-  });
-
-  if (!base64 || base64.length === 0) {
-    throw new Error('Could not read the selected photo. Please try a different one.');
-  }
-  return { body: base64ToUint8Array(base64), contentType: 'image/jpeg', ext: 'jpg' };
+  const web = Platform.OS === 'web' ? await readWebMediaForUpload(asset.uri) : null;
+  const media = Platform.OS === 'web' ? web && { ...web, bytes: web.blob } : await readMediaForUpload(asset.uri);
+  if (!media) throw new Error('Could not read the selected photo. Please try a different one.');
+  return { body: media.bytes, contentType: media.contentType, ext: media.ext };
 }
 
 export async function uploadProfilePhoto(userId, asset) {

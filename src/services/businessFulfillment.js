@@ -8,8 +8,8 @@ import { localWhenParts } from '../utils/gatheringStructure';
 import { serviceError } from '../utils/recoverableError';
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system/legacy';
 import { supabase, functionUrl } from './supabase';
+import { BUSINESS_PICTURES, readMediaForUpload, readWebMediaForUpload } from './mediaForUpload';
 import { functionFetch } from './functionFetch';
 import { resetExperienceFeedbackCache } from './experienceFeedback';
 import { requireUserLocation, getUserLocation } from './userLocation';
@@ -20,26 +20,6 @@ import { wholePartyView } from '../utils/offerTimes';
 import { tallyBusinessReplies, requestReplyStatuses, REPLY_TALLY_COLUMNS } from '../utils/planCompletion';
 
 export const LOGO_UPLOAD_BUCKET = 'business-logo-uploads';
-
-const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function base64ToUint8Array(base64) {
-  const clean = base64.replace(/[^A-Za-z0-9+/]/g, '');
-  const bytes = [];
-  let buffer = 0;
-  let bits = 0;
-  for (let i = 0; i < clean.length; i++) {
-    const c = BASE64_CHARS.indexOf(clean[i]);
-    if (c === -1) continue;
-    buffer = (buffer << 6) | c;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      bytes.push((buffer >> bits) & 0xff);
-    }
-  }
-  return new Uint8Array(bytes);
-}
 
 // Phase 4 (media upload, CLAUDE.md) -- lets a business pick a photo OR
 // video for their own offer response / Signature Experience creative.
@@ -65,9 +45,6 @@ export async function pickBusinessOfferMedia({ imagesOnly = false } = {}) {
 // One shared bucket (business-offer-media), folder-keyed by the real
 // partner_id, filename-prefixed offer-*/experience-* per CLAUDE.md's
 // locked design -- kind distinguishes which prefix/caller this is for.
-// Never fetch().blob() -- silently produces 0-byte files on iOS for
-// local file:// URIs, this codebase's own already-learned lesson (see
-// uploadGatheringCoverPhoto() in gatherings.js).
 // Item 22: shrink a picked photo on the phone before upload (utils/mediaBudget.js). Video untouched. Any failure keeps the
 // original file, so a resize problem never stops a business from sending.
 export async function shrinkImageForUpload(asset, { maxPx = OFFER_IMAGE_MAX_PX, keepPng = false } = {}) {
@@ -92,42 +69,26 @@ export async function uploadBusinessOfferMedia(partnerId, pickedAsset, kind) {
   const isVideo = asset.type === 'video';
   const prefix = kind === 'experience' ? 'experience' : kind === 'creative' ? 'creative' : 'offer';
 
-  // Phase 7 (Business Web, CLAUDE.md) -- expo-file-system has no web
-  // implementation at all. The base64 round-trip below only exists to
-  // work around an iOS-specific fetch().blob() bug for local file://
-  // URIs -- that bug doesn't apply on web, where asset.uri from
-  // expo-image-picker's own web shim is already a real blob:/data: URL a
-  // plain fetch().blob() can read directly.
   if (Platform.OS === 'web') {
-    const response = await fetch(asset.uri);
-    const blob = await response.blob();
-    if (!blob || blob.size === 0) {
-      throw new Error('Could not read the selected file. Please try a different one.');
-    }
-    const contentType = blob.type || (isVideo ? 'video/webm' : 'image/jpeg');
-    const fileExt = contentType.split('/')[1]?.split(';')[0] || (isVideo ? 'webm' : 'jpg');
-    const path = `${partnerId}/${prefix}-${Date.now()}.${fileExt}`;
+    const media = await readWebMediaForUpload(asset.uri);
+    if (!media) throw new Error('Could not read the selected file. Please try a different one.');
+    const path = `${partnerId}/${prefix}-${Date.now()}.${media.ext}`;
 
     const { error } = await supabase.storage
       .from('business-offer-media')
-      .upload(path, blob, { contentType });
+      .upload(path, media.blob, { contentType: media.contentType });
 
     if (error) throw error;
     return { path, mediaType: isVideo ? 'video' : 'image' };
   }
 
-  const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'base64' });
-  if (!base64 || base64.length === 0) {
-    throw new Error('Could not read the selected file. Please try a different one.');
-  }
-
-  const bytes = base64ToUint8Array(base64);
-  const fileExt = isVideo ? 'mov' : (asset.uri.split('.').pop()?.split('?')[0] || 'jpg');
-  const path = `${partnerId}/${prefix}-${Date.now()}.${fileExt}`;
+  const media = await readMediaForUpload(asset.uri, { video: isVideo, accept: BUSINESS_PICTURES });
+  if (!media) throw new Error('Could not read the selected file. Please try a different one.');
+  const path = `${partnerId}/${prefix}-${Date.now()}.${media.ext}`;
 
   const { error } = await supabase.storage
     .from('business-offer-media')
-    .upload(path, bytes, { contentType: isVideo ? 'video/quicktime' : 'image/jpeg' });
+    .upload(path, media.bytes, { contentType: media.contentType });
 
   if (error) throw error;
   return { path, mediaType: isVideo ? 'video' : 'image' };
@@ -233,26 +194,14 @@ export async function retryCreativeCheck(partnerId, creativeId) {
 export async function uploadBusinessLogo(partnerId, pickedAsset) {
   if (!pickedAsset || pickedAsset.type === 'video') throw new Error('Pick an image for your logo.');
   const asset = await shrinkImageForUpload(pickedAsset, { maxPx: LOGO_MAX_PX, keepPng: true });
-  let body;
-  let contentType;
-  if (Platform.OS === 'web') {
-    const response = await fetch(asset.uri);
-    body = await response.blob();
-    if (!body || body.size === 0) throw new Error('Could not read the selected file. Please try a different one.');
-    contentType = body.type || 'image/jpeg';
-  } else {
-    const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'base64' });
-    if (!base64) throw new Error('Could not read the selected file. Please try a different one.');
-    body = base64ToUint8Array(base64);
-    const ext = (asset.uri.split('.').pop()?.split('?')[0] || 'jpg').toLowerCase();
-    contentType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
-  }
-  const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
-  const path = `${partnerId}/logo-${Date.now()}.${ext}`;
+  const web = Platform.OS === 'web';
+  const media = web ? await readWebMediaForUpload(asset.uri) : await readMediaForUpload(asset.uri, { accept: BUSINESS_PICTURES });
+  if (!media) throw new Error('Could not read the selected file. Please try a different one.');
+  const path = `${partnerId}/logo-${Date.now()}.${media.ext}`;
   // 20270441: the file goes to the PRIVATE upload bucket; screen-business-content classifies these bytes and, only once they
   // are approved, publishes them at this same path in the public business-logos bucket. The address returned is that
   // future public address (the one every reader uses), so nothing unscreened is ever reachable by it.
-  const { error } = await supabase.storage.from(LOGO_UPLOAD_BUCKET).upload(path, body, { contentType, upsert: false });
+  const { error } = await supabase.storage.from(LOGO_UPLOAD_BUCKET).upload(path, web ? media.blob : media.bytes, { contentType: media.contentType, upsert: false });
   if (error) throw error;
   return supabase.storage.from('business-logos').getPublicUrl(path).data.publicUrl;
 }

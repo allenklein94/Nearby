@@ -1,29 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system/legacy';
 import { Alert } from 'react-native';
 import { supabase, functionUrl } from './supabase';
+import { readMediaForUpload } from './mediaForUpload';
 import { functionFetch } from './functionFetch';
 import { PROFILE_PHOTO_URL_LIFETIME_S } from './photos';
-
-const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-
-function base64ToUint8Array(base64) {
-  const clean = base64.replace(/[^A-Za-z0-9+/]/g, '');
-  const bytes = [];
-  let buffer = 0;
-  let bits = 0;
-  for (let i = 0; i < clean.length; i++) {
-    const c = BASE64_CHARS.indexOf(clean[i]);
-    if (c === -1) continue;
-    buffer = (buffer << 6) | c;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      bytes.push((buffer >> bits) & 0xff);
-    }
-  }
-  return new Uint8Array(bytes);
-}
 
 // Same camera-or-library choice as the main profile photo picker,
 // wrapped inside this single function so ProfileScreen doesn't need
@@ -118,17 +98,13 @@ export async function getExtraPhotos(userId) {
 }
 
 export async function uploadExtraPhoto(userId, asset, position) {
-  const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'base64' });
-  if (!base64 || base64.length === 0) {
-    throw new Error('Could not read the selected photo. Please try a different one.');
-  }
-
-  const bytes = base64ToUint8Array(base64);
-  const path = `${userId}/extra-${Date.now()}.jpg`;
+  const media = await readMediaForUpload(asset.uri);
+  if (!media) throw new Error('Could not read the selected photo. Please try a different one.');
+  const path = `${userId}/extra-${Date.now()}.${media.ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('profile-photos')
-    .upload(path, bytes, { contentType: 'image/jpeg', cacheControl: String(PROFILE_PHOTO_URL_LIFETIME_S) });
+    .upload(path, media.bytes, { contentType: media.contentType, cacheControl: String(PROFILE_PHOTO_URL_LIFETIME_S) });
 
   if (uploadError) throw uploadError;
 
