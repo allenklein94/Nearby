@@ -72,7 +72,7 @@ describe('W4 website screens', () => {
   });
   test('dashboard: desktop tabs, sized picker + notice', () => {
     const d = read('screens/BusinessDashboardScreen.js');
-    expect(d).toMatch(/WEB_TABS \? WEB_TABS\.tab : styles\.sectionTab/);
+    expect(d).toMatch(/WEB_TABS \? WEB_TABS\.tab : \[styles\.sectionTabScroll, \{ minWidth: fit\.minTabWidth \}\]/); // phone widths: scrolling row (2026-12-18)
     expect(webSectionTabStyles(1440, true).tab.flex).toBeUndefined(); // never a flex override (zero-width tabs on web)
     expect(webSectionTabStyles(390, true)).toBeNull(); // a narrow browser keeps the phone tabs (no sideways scroll)
     expect(webSectionTabStyles(720, true)).not.toBeNull();

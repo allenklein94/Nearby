@@ -37,5 +37,8 @@ test('an explicit aria-* prop wins; no state = nothing added', () => {
 
 test('the business dashboard tabs are a real tablist', () => {
   const src = fs.readFileSync(path.join(__dirname, '../screens/BusinessDashboardScreen.js'), 'utf8');
-  expect(src).toMatch(/accessibilityRole="tablist">\n\s+\{SECTIONS\.map[\s\S]{0,400}accessibilityRole="tab"\n\s+accessibilityState=\{\{ selected: section === s\.key \}\}/);
+  // 2026-12-18: tabs built once, placed in a tablist View (wide web) or a tablist sideways ScrollView (phone widths)
+  expect(src).toMatch(/const tabs = SECTIONS\.map[\s\S]{0,400}accessibilityRole="tab"\n\s+accessibilityState=\{\{ selected: section === s\.key \}\}/);
+  expect(src).toMatch(/WEB_TABS\.row\]\} accessibilityRole="tablist">\{tabs\}<\/View>/);
+  expect(src).toMatch(/<ScrollView horizontal[\s\S]{0,200}accessibilityRole="tablist">\n\s+\{tabs\}/);
 });

@@ -142,6 +142,8 @@ import LoadNotice from '../components/LoadNotice';
 import { singleLoadNotice } from '../utils/homeLoadNotice';
 import BusinessNotificationPreferences from '../components/BusinessNotificationPreferences';
 import BusinessEmailNotifications from '../components/BusinessEmailNotifications';
+import GrowingTextInput from '../components/GrowingTextInput';
+import { sectionTabFit } from '../utils/sectionTabFit';
 import { useTheme } from '../context/ThemeContext';
 import { formatDateTime, formatAgo } from '../utils/timeLabels';
 import { focusedOpportunityView, focusFirst } from '../utils/focusedOpportunity';
@@ -3940,21 +3942,33 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
           </Text>
         </TouchableOpacity>
       )}
-      <View style={[styles.sectionTabs, WEB_TABS?.row]} accessibilityRole="tablist">
-        {SECTIONS.map((s) => (
+      {(() => {
+        // Phone widths: the row scrolls sideways when the labels don't fit (utils/sectionTabFit.js); labels never overlap.
+        const fit = WEB_TABS ? null : sectionTabFit(windowWidth, SECTIONS.length);
+        const tabs = SECTIONS.map((s) => (
           <TouchableOpacity
             key={s.key}
-            style={[WEB_TABS ? WEB_TABS.tab : styles.sectionTab, section === s.key && styles.sectionTabActive]}
+            style={[WEB_TABS ? WEB_TABS.tab : [styles.sectionTabScroll, { minWidth: fit.minTabWidth }], section === s.key && styles.sectionTabActive]}
             onPress={() => setSection(s.key)}
             accessibilityLabel={t(`ui.bizDash3.sectionA11y.${s.key}`)}
             accessibilityRole="tab"
             accessibilityState={{ selected: section === s.key }}
           >
             <Text style={styles.sectionTabIcon}>{s.icon}</Text>
-            <Text style={[styles.sectionTabLabel, WEB_TABS?.label, section === s.key && styles.sectionTabLabelActive]}>{t(`ui.bizDash3.section.${s.key}`)}</Text>
+            <Text style={[styles.sectionTabLabel, fit ? { fontSize: fit.fontSize } : null, WEB_TABS?.label, section === s.key && styles.sectionTabLabelActive]} numberOfLines={1}>
+              {t(`ui.bizDash3.section.${s.key}`)}
+            </Text>
           </TouchableOpacity>
-        ))}
-      </View>
+        ));
+        return WEB_TABS ? (
+          <View style={[styles.sectionTabs, WEB_TABS.row]} accessibilityRole="tablist">{tabs}</View>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.sectionTabsScroll}
+            contentContainerStyle={[styles.sectionTabs, styles.sectionTabsScrollContent]} accessibilityRole="tablist">
+            {tabs}
+          </ScrollView>
+        );
+      })()}
 
       <ScrollView ref={mainScrollRef} contentContainerStyle={{ padding: spacing.lg }}>
         {loading ? (
@@ -5207,6 +5221,7 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                   <View style={WEB_GRID?.grid}>{myAvailability.map((a) => (
                     <View key={a.id} style={[styles.gatheringRow, WEB_GRID?.item]}>
                       <Text style={styles.offerTitle}>{a.title}</Text>
+                      {a.description ? <Text style={styles.postingDescription}>{a.description}</Text> : null}
                       <Text style={styles.breakdownText}>
                         {[
                           a.category,
@@ -8236,13 +8251,14 @@ function BusinessDashboardForLocation({ navigation, route, onLocationSwitched })
                 onChangeText={setAvailabilityTitleInput}
                 accessibilityLabel={t('ui.bizDash3.availabilityTitleA11y')}
               />
-              <TextInput
-                style={[styles.input, { marginTop: spacing.sm, minHeight: 70 }]}
+              <GrowingTextInput
+                style={[styles.input, { marginTop: spacing.sm }]}
+                minHeight={70}
+                verticalPadding={spacing.md * 2}
                 placeholder={t('ui.bizDash3.descriptionOptional')}
                 placeholderTextColor={colors.textTertiary}
                 value={availabilityDescriptionInput}
                 onChangeText={setAvailabilityDescriptionInput}
-                multiline
                 accessibilityLabel={t('ui.bizDash3.availabilityDescriptionOptionalA11y')}
               />
               <Text style={[styles.sectionHeader, { marginTop: spacing.md }]}>{t('ui.bizDash3.categoryOptional')}</Text>
@@ -8834,6 +8850,9 @@ const getStyles = (colors, shadow) => StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: spacing.sm,
   },
   sectionTab: { flex: 1, alignItems: 'center', paddingVertical: spacing.xs, borderRadius: radius.md },
+  sectionTabScroll: { flexGrow: 1, alignItems: 'center', paddingVertical: spacing.xs, paddingHorizontal: spacing.xs, borderRadius: radius.md },
+  sectionTabsScroll: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1, borderBottomColor: colors.border }, // web ScrollView shrinks by default: labels were squeezed to 0 px
+  sectionTabsScrollContent: { flexGrow: 1, borderBottomWidth: 0 },
   sectionTabActive: { backgroundColor: colors.primaryMuted },
   sectionTabIcon: { fontSize: 16 },
   sectionTabLabel: { color: colors.textTertiary, fontSize: 12, fontWeight: '700', marginTop: 2 },
@@ -8979,6 +8998,7 @@ const getStyles = (colors, shadow) => StyleSheet.create({
   inlineAddInput: { flex: 1, minWidth: 0 },
   inlineAddButton: { flexShrink: 0, marginLeft: spacing.sm, alignSelf: 'center', minHeight: 44 },
   sheetTitle: { ...typography.headline, color: colors.textPrimary, marginBottom: spacing.md },
+  postingDescription: { color: colors.textPrimary, fontSize: 13, lineHeight: 18, marginTop: 4 }, // owner 2026-12-18: the whole description, wrapped
   input: { backgroundColor: colors.surface, color: colors.textPrimary, borderRadius: radius.md, padding: spacing.md, fontSize: 15, borderWidth: 1, borderColor: colors.border },
   submitButton: { ...PRIMARY_BUTTON, backgroundColor: colors.primary, alignItems: 'center', marginTop: spacing.lg },
   submitButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: 15 },
