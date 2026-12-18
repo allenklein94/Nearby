@@ -24,10 +24,11 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
         for step, name in (('covers', 'Covers'), ('screen', 'GatheringDetail'), ('screen', 'Discover')):
-            ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='en-US', timezone_id='America/New_York')
+            ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='en-US', timezone_id='America/New_York',
+                                geolocation={'latitude': 26.59, 'longitude': -80.04}, permissions=['geolocation'])  # Discover needs one
             page = ctx.new_page(); outside = []; errors = []
             page.route_web_socket('**/*', lambda ws: None)
-            def handle(route, step=step, outside=outside):
+            def handle(route):  # one argument only: Playwright fills a second one with the request
                 host = urlparse(route.request.url).hostname
                 if host == '127.0.0.1': return route.continue_()
                 if step == 'screen' and host == f'{REF}.supabase.co': return respond(route)
@@ -37,8 +38,9 @@ try:
             if step == 'screen':
                 page.add_init_script(f"localStorage.setItem('sb-{REF}-auth-token', JSON.stringify({json.dumps(SESSION)}))")
             page.goto(f'{BASE}#{name}')
-            page.wait_for_function("document.querySelectorAll('img').length > 0", timeout=30000)
-            page.wait_for_timeout(1500)
+            want = 24 if step == 'covers' else 1  # wait for the covers themselves, not the loader's own mark
+            try: page.wait_for_function("n => [...document.querySelectorAll('img')].filter(i => /covers\\//.test(i.src) && i.naturalWidth).length >= n", arg=want, timeout=25000)
+            except Exception: pass  # reported by the checks below, with what was on screen
             imgs = page.evaluate(IMGS)
             page.screenshot(path=f'{OUT}/covers-{name}.png', full_page=(step == 'covers'))
             covers = [i for i in imgs if re.search(r'/assets/.*covers/', i['src'])]
@@ -52,7 +54,8 @@ try:
                 check(f'{name}: a bundled cover is on screen', any(i['w'] == 1080 and i['box'] > 0 for i in covers), imgs)
                 check(f'{name}: no image host asked for', not [h for h in outside if h and re.search('unsplash|placehold', h)], sorted(set(outside)))
                 print('     other refused hosts:', sorted(set(outside)))
-            check(f'{name}: no page errors', errors == [], errors[:2])
+            crash = page.evaluate("document.getElementById('preview-error')?.innerText ?? null")
+            check(f'{name}: no page errors', errors == [] and not crash, crash or errors[:2])
             ctx.close()
         b.close()
 finally:

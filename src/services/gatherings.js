@@ -364,7 +364,7 @@ export async function getNearbyGatheringsResult(tier = 'local') {
   }
 
   const filtered = applyGatheringVisibilityFilters(data ?? [], context);
-  return { data: enrichGatheringsWithDistanceAndSort(filtered, myLat, myLng, context.myInterests, tier), error: null };
+  return { data: await enrichGatheringsWithDistanceAndSort(filtered, myLat, myLng, context.myInterests, tier), error: null };
 }
 
 export async function getNearbyGatherings(tier = 'local') {
