@@ -10,7 +10,7 @@ reads Expo's ticket body: point "send-push answers 200 when Expo refused" fixed)
 replay 597/597; journeys 1835/1835 incl. pushHandoffConfirmation 9/9 (all 9 fail on 0472, everything else passes there);
 rollback = 0472 schema exactly, re-apply identical; send-push handler Jest 12/12 (claim, duplicate refused, failed claim sends
 nothing, Expo error inside a 200, 429, unreachable, no token, pre-send error retried, no outbox id = unchanged); deno check
-clean (non-strict, the file's style). Found + fixed while testing: the first draft copied 0248's hand-off and dropped 20270312's
+clean (non-strict, the file's style); full Jest 695/695 suites, 9418 tests. Found + fixed while testing: the first draft copied 0248's hand-off and dropped 20270312's
 item 62 reply wording + item 118 check (replyPushCollapse caught it). Point 5's concurrency: two sweeps at once on 300 committed
 rows (local DB): 160+40 sent, 80+20 retry = every row settled exactly once, every retry's claim released; the staging 401 run is in the post-deploy plan. Deploy: send-push FIRST, then 0473, own
 approval, never during a rotation.
