@@ -111,8 +111,18 @@
   <tr><td>Apple and RevenueCat</td><td>Subscriptions</td><td>Your purchase and an account identifier for it</td></tr>
   <tr><td>Spotify (only if you connect it)</td><td>Your favourite tracks and music features</td><td>Your Spotify sign-in and the searches you make there; we keep the connection to your Spotify account and the tracks you choose</td></tr>
   <tr><td>GIPHY</td><td>GIF search in chats</td><td>The words you search for, your IP address and technical information</td></tr>
+  <!-- R6-8 (2026-12-18): true once production has the Resend secrets (business email alerts); staging only today -->
+  <tr><td>Resend</td><td>Emails we send that are not sign-in emails: alerts to business owners who use the website instead of the app, and service alerts to our own staff</td><td>The recipient's email address and the email's content (for a business alert, what the alert says, never the customer's name or contact details)</td></tr>
+  <!-- R6-8: true once migration 20270396 (link check in public text) is live; staged today -->
+  <tr><td>Google Web Risk</td><td>Checking links in public posts against Google's list of unsafe sites</td><td>Only the web addresses in the post, never the rest of the text, your name or your account. Nearby never opens the link itself</td></tr>
+  <!-- R6-8: true for app versions before Build 90 (cover images load from Unsplash); delete this row once Build 90+ is the only version in use -->
+  <tr><td>Unsplash (older app versions)</td><td>Stock cover photos for gatherings without their own photo</td><td>Your IP address and basic technical information when such a photo is shown. Current versions of the App include these photos and contact Unsplash for nothing</td></tr>
+  <!-- R6-8: true once migration 20270466 (deletion record outside the database) is switched on in production -->
+  <tr><td>Cloudflare R2</td><td>Keeping a minimal record of deleted accounts, so a restored backup cannot bring a deleted account back</td><td>The deleted account's internal identifier and the time it was deleted, nothing else</td></tr>
   <tr><td>Google Maps Platform</td><td>Maps, address search and directions</td><td>See below</td></tr>
 </table>
+<!-- R6-8: true today (the website and guest pages are served by GitHub Pages) -->
+<p><strong>Our website:</strong> our website, including the business pages and the pages you open from an invitation link, is hosted by GitHub (GitHub Pages). GitHub receives your IP address and basic technical information when you visit it, under its own <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>.</p>
 <p><strong>Google Maps Platform:</strong> maps shown in the App, address search when you choose a location, and directions (which open in Google Maps) are provided by Google, which receives what that feature needs: for an address search, the address you type; for a place search, your location and the search words. Google also receives your IP address and basic technical information. We do not send Google your name, email address, profile, account identifier or messages. Google processes this under its own terms and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>, and use of Google Maps features is subject to the <a href="https://maps.google.com/help/terms_maps/">Google Maps/Google Earth Additional Terms of Service</a>. We do not store Google's results; we may keep a Google place identifier beside a location you chose yourself.</p>
 
 <h3>For legal reasons</h3>
