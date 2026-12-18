@@ -8,10 +8,10 @@ const traverse = require('@babel/traverse').default;
 describe('getNearbyGatheringsResult with a real nearby gathering', () => {
   const ROW = { id: 'g1', host_id: 'h', title: 'Walk', interest_tag: 'Hiking', visibility: 'everyone', is_public: true, show_on_map: true,
     scheduled_at: new Date(Date.now() + 3600e3).toISOString(), attendees: [] };
-  function query(table) {
+  function query(table, rows) {
     const q = {};
     for (const m of ['select', 'order', 'in', 'eq', 'neq', 'or', 'gte', 'gt', 'limit', 'single', 'maybeSingle']) q[m] = () => q;
-    q.then = (res) => Promise.resolve({ data: table === 'gatherings' ? [ROW] : [], error: null }).then(res);
+    q.then = (res) => Promise.resolve({ data: rows ?? (table === 'gatherings' ? [ROW] : []), error: null }).then(res);
     return q;
   }
   beforeEach(() => {
@@ -26,13 +26,14 @@ describe('getNearbyGatheringsResult with a real nearby gathering', () => {
     jest.doMock('./supabase', () => ({ supabase: {
       auth: { getSession: async () => ({ data: { session: { user: { id: 'me' } } } }) },
       from: query,
-      rpc: async (fn) => ({ data: fn === 'get_bounded_nearby_gathering_ids' ? [{ id: 'g1' }]
-        : fn === 'get_gathering_distances' ? [{ id: 'g1', distance_miles: 0.5, fuzzed_lat: 1, fuzzed_lng: 1 }] : [], error: null }),
+      rpc: (fn) => query(null, fn === 'get_bounded_nearby_gathering_ids' ? [{ id: 'g1' }]
+        : fn === 'get_gathering_distances' ? [{ id: 'g1', distance_miles: 0.5, fuzzed_lat: 1, fuzzed_lng: 1 }] : []),
     } }));
   });
   test.each(['getNearbyGatheringsResult', 'getNearbyGatherings'])('%s gives a list, never a promise', async (fn) => {
     const r = await require('./gatherings')[fn]('wide');
     const list = fn === 'getNearbyGatherings' ? r : r.data;
+    if (r.error) throw r.error; // a failed read would look like an empty list
     expect(Array.isArray(list)).toBe(true);
     expect(list.map((g) => g.id)).toEqual(['g1']);
     expect(list[0].distanceMiles).toBe(0.5);

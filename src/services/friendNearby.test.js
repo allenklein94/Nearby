@@ -121,7 +121,7 @@ describe('guards', () => {
   });
 
   // The ONLY friend-nearby text the watchdog migrations may contain: an aggregate count of fixes older than the retention limit.
-  const WATCHDOG_COUNT_FILES = ['20270471_watchdog_full_coverage.sql', '20270472_watchdog_broken_checks.sql'];
+  const WATCHDOG_COUNT_FILES = ['20270471_watchdog_full_coverage.sql', '20270472_watchdog_broken_checks.sql', '20270476_queue_backlog_checks.sql'];
   const WATCHDOG_OVERDUE_COUNT = new RegExp([
     String.raw`\(select count\(\*\) from public\.friend_nearby_fixes f\s+`,
     String.raw`where f\.fixed_at < now\(\) - make_interval\(mins => \(public\.friend_nearby_params\(\)->>'max_fix_age_minutes'\)::int\)\s+`,
@@ -135,7 +135,7 @@ describe('guards', () => {
       if (f === '20270457_personal_data_export.sql') continue; // Round 6: the person's OWN friend-nearby rows in their data export (no push, event or analytics)
       let text = fs.readFileSync(path.join(migDir, f), 'utf8');
       if (WATCHDOG_COUNT_FILES.includes(f)) {
-        // 0471 + 0472: the watchdog may count fixes past their limit (a number: no row, person, push, event or analytics),
+        // 0471, 0472, 0476 (each re-creates the same function): the watchdog may count fixes past their limit (a number: no row, person, push, event or analytics),
         // exactly once per file and in exactly this form; any OTHER friend-nearby mention in these files still fails below
         const hits = text.match(WATCHDOG_OVERDUE_COUNT) || [];
         expect([f, hits.length]).toEqual([f, 1]);
