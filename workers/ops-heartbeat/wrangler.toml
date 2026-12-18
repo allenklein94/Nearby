@@ -1,0 +1,21 @@
+# Outside heartbeat (owner 2026-12-18): Cloudflare cron trigger every 5 minutes calls each project's ops-heartbeat edge function
+# and emails an alert when one fails twice in a row (one alert, a reminder a day, one recovery). The database records every
+# call (20270474) and alerts on its own when calls stop arriving for 20 minutes, so a dead Worker is noticed too.
+# No HTTP entry: workers_dev off and no routes (the fetch handler answers 404 anyway).
+# NOT DEPLOYED. Setup (owner, after the 2026-12-18 key rotation): see README.md in this folder.
+name = "nearby-ops-heartbeat"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# A target is checked only when both HEARTBEAT_URL_<T> and HEARTBEAT_TOKEN_<T> secrets exist.
+TARGETS = "STAGING,PROD"
+ALERT_EMAIL_FROM = "Nearby alerts <alerts@mail.thisisnearby.com>"
+
+[[kv_namespaces]]
+binding = "HEARTBEAT_STATE"
+id = "SET_AT_SETUP"
