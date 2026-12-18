@@ -89,6 +89,22 @@ function QuickPickVariants() {
     </ScrollView>);
 }
 
+// Every bundled cover + the avatar placeholder through the app's own imageSource() (owner 2026-12-18, Unsplash removal):
+// covers_offline.py checks each really decodes with all outside networking refused.
+function Covers() {
+  const { View, Text, Image, ScrollView } = require('react-native');
+  const { CATEGORY_COVER_PHOTOS } = require('./src/constants/gatheringCoverPhotos');
+  const { imageSource } = require('./src/utils/imageSource');
+  return (
+    <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      {Object.entries(CATEGORY_COVER_PHOTOS).map(([k, v]) => (
+        <View key={k} style={{ width: '33.3%', padding: 4 }}>
+          <Image testID={`cover-${k}`} accessibilityLabel={`cover-${k}`} source={imageSource(v)} style={{ width: '100%', height: 92 }} resizeMode="cover" />
+          <Text style={{ fontSize: 11 }}>{k}</Text>
+        </View>))}
+    </ScrollView>);
+}
+
 const PARAMS = { GatheringDetail: { gatheringId: '55555555-5555-4555-8555-555555555551' } };
 
 class Boundary extends React.Component {
@@ -104,7 +120,7 @@ export default function PreviewApp() {
   const [name, json] = raw.split('|');
   let extra = {};
   try { extra = json ? JSON.parse(json) : {}; } catch (_) { extra = {}; }
-  const Screen = name === 'QuickPickVariants' ? QuickPickVariants : (SCREENS[name] || SCREENS.Home)();
+  const Screen = name === 'QuickPickVariants' ? QuickPickVariants : name === 'Covers' ? Covers : (SCREENS[name] || SCREENS.Home)();
   return (
     <PostHogProvider apiKey="disabled" options={{ disabled: true }} autocapture={false}>
       <ThemeProvider>

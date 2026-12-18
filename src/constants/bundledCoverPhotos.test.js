@@ -49,6 +49,11 @@ describe('bundled cover photos', () => {
 
 describe('imageSource(): one rule for bundled images and web addresses', () => {
   it('a bundled module (number) is passed as is', () => { expect(imageSource(7)).toBe(7); });
+  it('a bundled module on the website ({ uri, width, height }) is passed as is, not dropped', () => {
+    const web = { uri: '/assets/covers/coffee.jpg', width: 1080, height: 720 };
+    expect(imageSource(web)).toBe(web);
+    expect(imageSource({ uri: '' })).toBeNull();
+  });
   it('a web address becomes { uri }, with headers only when given', () => {
     expect(imageSource('https://x/y.jpg')).toEqual({ uri: 'https://x/y.jpg' });
     expect(imageSource('https://x/y.jpg', { a: 'b' })).toEqual({ uri: 'https://x/y.jpg', headers: { a: 'b' } });
