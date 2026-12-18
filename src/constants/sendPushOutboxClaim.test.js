@@ -8,14 +8,14 @@ const SRC = fs.readFileSync(path.join(__dirname, '../../supabase/functions/send-
   .split('\n').filter((l) => !l.startsWith('import ')).join('\n');
 const KEY = 'service-key';
 
-function load({ token = 'ExponentPushToken[a]', claim = true, claimError = null, ticket = { status: 'ok', id: 't-1' }, expoStatus = 200, expoThrows = false } = {}) {
+function load({ token = 'ExponentPushToken[a]', tokenThrows = false, claim = true, claimError = null, ticket = { status: 'ok', id: 't-1' }, expoStatus = 200, expoThrows = false } = {}) {
   const fetches = [];
   const rpcs = [];
   let handler;
   const chain = () => { const c = { select: () => c, eq: () => c, maybeSingle: async () => ({ data: null }) }; return c; };
   const rpc = async (name, args) => {
     rpcs.push({ name, args });
-    if (name === 'push_token_for_delivery') return { data: token, error: null };
+    if (name === 'push_token_for_delivery') { if (tokenThrows) throw new Error('db down'); return { data: token, error: null }; }
     if (name === '_claim_push_send') return { data: claimError ? null : claim, error: claimError };
     return { data: null, error: null };
   };
@@ -100,5 +100,17 @@ describe('PUSH-1: outbox hand-offs are claimed before Expo and their outcome is 
     const t = load();
     await t.push({ outbox_id: '42; drop' });
     expect(t.rpcs.some((r) => r.name === '_claim_push_send')).toBe(false);
+  });
+  it('an error after the claim but before Expo: noted pre_send_error (the database retries it), Expo not called', async () => {
+    const t = load({ tokenThrows: true });
+    const { status } = await t.push({ outbox_id: 9 });
+    expect(status).toBe(500);
+    expect(t.expoCalls()).toBe(0);
+    expect(t.notes()).toEqual([{ outbox_id_param: 9, outcome_param: 'pre_send_error' }]);
+  });
+  it('an error before any claim notes nothing', async () => {
+    const t = load({ tokenThrows: true });
+    await t.push();
+    expect(t.notes()).toEqual([]);
   });
 });

@@ -301,6 +301,10 @@ async function checkReceipts(admin) {
   return { checked: ids.length, invalidated, emailed };
 }
 serve(async (req)=>{
+  // PUSH-1: set once this call holds an outbox claim; reachedExpo once the Expo request starts. An error in between means
+  // nothing was sent, so the claim is noted 'pre_send_error' and the database retries it.
+  let preSendNote = null;
+  let reachedExpo = false;
   try {
     // Critical: this function was previously callable by anyone
     // using only the public anon key, with no verification at all —
@@ -368,6 +372,7 @@ serve(async (req)=>{
       const { error } = await admin.rpc('_note_push_send', { outbox_id_param: outboxId, outcome_param: outcome });
       if (error) console.warn('send-push: outcome note failed', outcome);
     };
+    if (outboxId !== null) preSendNote = noteOutcome;
     // N1 (20270347): the token lives in private.push_tokens, read only through push_token_for_delivery (service role).
     // Fallback to the old profiles column only while that migration is not live (the function is missing).
     let pushToken = null;
@@ -396,6 +401,7 @@ serve(async (req)=>{
     }
     const delivery = PRIORITY_DELIVERY[notifPriority];
     let pushResponse;
+    reachedExpo = true;
     try {
     pushResponse = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
@@ -468,6 +474,9 @@ serve(async (req)=>{
       }
     });
   } catch (err) {
+    if (preSendNote && !reachedExpo) {
+      try { await preSendNote('pre_send_error'); } catch (_) { /* the claim then settles as unconfirmed (failed, never resent) */ }
+    }
     return new Response(JSON.stringify({
       error: String(err)
     }), {

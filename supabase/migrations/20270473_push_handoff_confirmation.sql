@@ -5,7 +5,7 @@
 --  2. A sweep (_settle_push_handoffs, run by the existing 5-minute retry-push-outbox job, well inside pg_net's ~6 h response
 --     retention) settles every handed-off row:
 --       claimed + Expo accepted / no token / dead device (handled by 0421)  -> 'sent'
---       claimed + Expo rate limit (it did not send)                         -> claim released, 'retry'
+--       claimed + Expo rate limit, or send-push failed before calling Expo   -> claim released, 'retry'
 --       claimed + any other Expo refusal                                    -> 'failed' (reason kept)
 --       claimed but never finished after 10 min (may have reached Expo)     -> 'failed', never retried (no duplicate)
 --       NOT claimed: send-push never called Expo, so a refusal (any non-2xx, timeout, no answer after 10 min) -> 'retry'
@@ -30,7 +30,7 @@ update private.personal_data_inventory
 create table if not exists private.push_send_claims (
   outbox_id bigint primary key,
   claimed_at timestamptz not null default now(),
-  outcome text,                -- expo_ok | no_token | device_not_registered | expo_error:<code> | expo_http_<status> | expo_unreachable
+  outcome text,                -- expo_ok | no_token | device_not_registered | expo_error:<code> | expo_http_<status> | expo_unreachable | expo_bad_reply | pre_send_error
   finished_at timestamptz
 );
 revoke all on private.push_send_claims from public, anon, authenticated;
@@ -148,7 +148,7 @@ begin
     if c.outbox_id is not null and c.finished_at is not null then
       if c.outcome in ('expo_ok', 'no_token', 'device_not_registered') then
         v_decision := 'sent'; v_note := nullif(c.outcome, 'expo_ok');
-      elsif c.outcome in ('expo_error:MessageRateExceeded', 'expo_http_429') then
+      elsif c.outcome in ('expo_error:MessageRateExceeded', 'expo_http_429', 'pre_send_error') then
         delete from private.push_send_claims where outbox_id = o.id;   -- Expo did not send: a retry may claim again
         v_decision := 'retry'; v_note := c.outcome;
       else
@@ -345,4 +345,5 @@ begin
     update private.screening_outages set unnotified_alerts = unnotified_alerts + 1 where id = outage_id_param;
   end if;
 end;
-$function$;revoke all on function private._screening_outage_alert(bigint, text, text) from public, anon, authenticated;
+$function$;
+revoke all on function private._screening_outage_alert(bigint, text, text) from public, anon, authenticated;
