@@ -104,6 +104,22 @@ through the outbox about every second. Staging now has ONE secret key, 03fcd270;
 Changed because of the rehearsal: the vault script now takes the key FIRST, waits until the functions accept it, then writes the
 vault 0.4 s later (before, every push during the owner's clicking would have been lost). Section 4 is reordered for that.
 
+## 4a. Recheck before production (2026-12-18 ~00:45 UTC, read-only; nothing changed)
+
+- PREREQUISITE MET: Supabase owner account MFA (owner, 2026-12-17/18): primary authenticator iPhone (Apple Passwords), backup
+  laptop (KeePassXC), each tested by a fresh private-browser sign-in; recovery codes saved; no API key changed during setup.
+- P0 baseline (`secret-key-rotation-check.js --target=prod`, since 2026-12-17 01:40 UTC; log `/workspaces/.nearby-verify/keyrot/prod-recheck-20261218.log`):
+  ONE secret-key hash GQ68I7n8, Edge Runtime only, all 200/201; pg_net 200 x2, no lost push; outbox + pg_net queue empty;
+  26/26 cron active, 0 failures in 24 h; vault `service_role_key` unchanged since 2026-07-23; ledger at 20270349; 10 accounts,
+  newest 2026-10-27; 3 push tokens; 0 open requests. prod-read token reach PASS; no prod-window token present.
+- Non-200 calls explained: 2026-12-17 04:00 resweep 500 + 04:12 translate-message 500 = Anthropic credit exhausted;
+  04:12-04:13 create-assistant 400, send-push 401 (correctly refused: user token) = a live test signed in as the dedicated
+  test account (password sign-in, node, Microsoft network). Not found in this session's records: owner to confirm it was ours.
+- Not checkable with the read-only token: the edge function list (needs edge_functions_read); no session record shows a
+  production function deploy since 2026-11-29.
+- Still open, unchanged by MFA: P1 window token (owner, at the time), P2 app closed, start time; PUSH-1 build right after the
+  rotation; Anthropic credit (production AI fails; unrelated to the key).
+
 ## 4. Production steps (owner; Claude checks between them). NOT yet approved for execution.
 
 Preparation (2026-12-15 03:45 UTC, read-only): temporary staging token refused (401) + local copy shredded; probe gone (404);
