@@ -16,6 +16,7 @@ Nothing here changes anything; it feeds R6-9 (policy) and L5 (DPAs).
 | Expo push service | push title/body + device token | `send-push` (`exp.host`, `EXPO_ACCESS_TOKEN`), `expo-notifications` | VERIFIED | yes |
 | Resend | business alert emails (business owner's address, alert words), infrastructure alert emails | `send-push` (`api.resend.com`), `resend-webhook` | VERIFIED (staging on; production keys not set) | **NO: missing** |
 | Twilio (Verify) | phone numbers for sign-in codes | Supabase Auth's SMS provider (not in our code) | CONFIGURED | yes |
+| Brevo | email addresses + Auth emails (magic links, recovery, email change) for the existing email accounts | production Auth SMTP host `smtp-relay.brevo.com` (read 2026-11-26, PRIVACY_CORRECTIONS_DRAFT); not in code | CONFIGURED | yes (keep) |
 | RevenueCat | app user id, purchases; deletion request | app `react-native-purchases`, `delete-account` (`api.revenuecat.com`) | VERIFIED | yes |
 | Stripe | payment details for priced offers / sponsored | `@stripe/stripe-react-native`, `api.stripe.com` | VERIFIED, test mode only | no (add before live payments) |
 | Google (Places/Geocoding, Maps SDK) | location + search words (Places held off; geocoding budgeted) | `services/places.js`, Maps SDK | VERIFIED | yes |
@@ -32,7 +33,6 @@ Nothing here changes anything; it feeds R6-9 (policy) and L5 (DPAs).
 
 | Provider | Where named | Finding |
 |---|---|---|
-| Brevo | policy rewrite + L5 | no call, key or SDK anywhere: ASSUMED. Either remove from the policy or record what uses it (owner: was it the old email provider?) |
 | Twilio/Agora/Daily.co video | `services/videoCall.js` comment | not used (comment says it would need a paid vendor): nothing to disclose |
 
 ## Build/deploy-time only (no user data)
@@ -41,7 +41,7 @@ Google Play = store operators (their own terms).
 
 ## Proposed actions (none taken; each needs the owner)
 1. Policy rewrite: add Resend, Unsplash, GitHub Pages, Google Web Risk by name (or "Google, including its Web Risk link check");
-   decide Brevo; add Stripe before live payments. Feeds R6-9 + counsel L5 (DPAs: Resend, Unsplash terms, GitHub).
+   keep Brevo (CORRECTED 12-18: it is production Auth's SMTP relay, a dashboard setting, so a code search can't see it); add Stripe before live payments. Feeds R6-9 + counsel L5 (DPAs: Resend, Unsplash terms, GitHub).
 2. Unsplash: the smallest privacy fix is to bundle the 24 cover images in the app (or serve them from Supabase Storage), so no
    viewer's phone contacts Unsplash. Check Unsplash's licence allows bundling (it allows use, attribution appreciated).
    Code change, after the Build 90 freeze or as a material-defect exception: owner decision.

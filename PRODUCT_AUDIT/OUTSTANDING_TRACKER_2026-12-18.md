@@ -39,7 +39,7 @@ Status: DONE (evidence cited) / PART (built, a check outstanding) / STAGED (file
 | Purpose strings | DONE locally for Build 90 (R6-10) | - | in Build 90 | NO |
 | R6-5 deletion re-audit | DONE as a written audit 12-12 (ROUND6_PRIVACY_AUDITS s5-5c); the Round 6 tracker row was never updated | - | counsel | NO |
 | R6-6 ID retention, R6-7 backups, R6-11 counsel pack | DONE as written 12-12 (ROUND6_PRIVACY_AUDITS s6-7, LEGAL_REVIEW_PACKAGE_ROUND6) | - | counsel | NO |
-| R6-8 provider inventory | DONE 12-18 (PROVIDER_INVENTORY_R6-8): policy rewrite is MISSING Resend, Unsplash, GitHub Pages, Google Web Risk; names Brevo, which nothing uses; NEW: phones load 24 cover images straight from Unsplash (viewer IP to a third party) | - | policy wording + Unsplash fix decision | NO |
+| R6-8 provider inventory | DONE 12-18 (PROVIDER_INVENTORY_R6-8): policy rewrite is MISSING Resend, Unsplash, GitHub Pages, Google Web Risk; Brevo correctly named (production Auth SMTP relay, CORRECTED 12-18); NEW: phones load 24 cover images straight from Unsplash (viewer IP to a third party) | - | policy wording + Unsplash fix decision | NO |
 | 0375 account recovery decisions R1-R10 | OPEN | NO | YES | NO |
 | B5 Auth settings | OPEN, script ready | NO | approval | NO |
 
