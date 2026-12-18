@@ -55,6 +55,7 @@ def page_for(browser, width, locale=None):
         return body([])
     page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(f'http://127.0.0.1:{PORT}/') else route.abort('internetdisconnected'))
     page.route('**/*.supabase.co/**', handle)
+    page.route_web_socket('**/*', lambda ws: None)  # answered here, never connected onward
     page.add_init_script(f"localStorage.setItem('sb-{REF}-auth-token', {json.dumps(json.dumps(SESSION))});")
     page.goto(BASE, wait_until='networkidle'); page.wait_for_timeout(2500)
     return ctx, page, errors
@@ -77,7 +78,8 @@ CLIP_JS = '''(el) => {
 }'''
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    # WebSockets bypass page.route: without these two, the mocked check opened real Realtime connections (found 2026-12-18).
+    b = p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
     for width in (320, 390, 768, 1440):
         tag = f'[{width}px]'
         ctx, pg, errors = page_for(b, width)

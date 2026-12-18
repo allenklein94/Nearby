@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Live Location — Nearby</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- 2026-12-18: Leaflet 1.9.4 is served by us (docs/lib/leaflet, unmodified npm files), never from a third-party CDN: this
+       page shows someone's live location. Only map tiles come from outside (OpenStreetMap), and the policy below lets the
+       page load and call nothing else. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.tile.openstreetmap.org; connect-src https://enmosvippabmuqslzrox.supabase.co; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin" />
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css" />
   <style>
     body { margin: 0; font-family: -apple-system, sans-serif; background: #1a1a2e; color: #fff; }
     #banner { padding: 16px; text-align: center; background: #16213e; border-bottom: 1px solid #2a2a4a; }
@@ -13,6 +18,7 @@
     #status { font-size: 12px; margin-top: 6px; }
     #status.live { color: #4ade80; }
     #status.expired { color: #f87171; }
+    #status.stale { color: #fbbf24; }
     #map { height: calc(100vh - 88px); width: 100%; }
     #loading, #error { padding: 40px 20px; text-align: center; color: #aaa; word-break: break-word; }
   </style>
@@ -26,7 +32,7 @@
   <div id="map"></div>
   <div id="error" style="display:none;"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="lib/leaflet/leaflet.js"></script>
   <script>
     const SUPABASE_URL = 'https://enmosvippabmuqslzrox.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_NU_9KSD7wft-FDSHclDHuw_6vsUDrZW';
@@ -69,8 +75,7 @@
         );
 
         if (!res.ok) {
-          const errorText = await res.text();
-          showError('DEBUG - Status: ' + res.status + ' - Response: ' + errorText);
+          showRetrying();
           return;
         }
 
@@ -84,9 +89,7 @@
 
         const expired = new Date(session.expires_at) <= new Date();
         if (!session.active || expired) {
-          if (pollTimer) clearInterval(pollTimer);
-          statusEl.textContent = 'This location share has ended.';
-          statusEl.className = 'expired';
+          showError('This location share has ended.');
           return;
         }
 
@@ -102,7 +105,7 @@
         statusEl.textContent = `Live — last updated ${updatedAgo < 60 ? updatedAgo + 's' : Math.round(updatedAgo / 60) + 'm'} ago`;
         statusEl.className = 'live';
       } catch (err) {
-        showError('DEBUG - Caught error: ' + err.message + ' - ' + err.toString());
+        showRetrying();
       }
     }
 
@@ -119,6 +122,16 @@
       }
     }
 
+    // A failed refresh (no signal, a server hiccup) never ends a safety share: keep the last position on screen, say it may
+    // be out of date, and keep trying. Only a real answer from the server ends it.
+    function showRetrying() {
+      statusEl.textContent = map
+        ? "Couldn't refresh. This is the last known position. Trying again…"
+        : "Couldn't load the location yet. Trying again…";
+      statusEl.className = 'stale';
+    }
+
+    // The share is over or the link is wrong: stop, and take the last position off the screen.
     function showError(message) {
       if (pollTimer) clearInterval(pollTimer);
       mapEl.style.display = 'none';

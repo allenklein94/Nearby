@@ -94,6 +94,7 @@ def run(browser, name, kind, query='', width=1280):
     # Playwright gives the later Supabase routes precedence.
     page.route('**/*', lambda route: route.continue_() if route.request.url.startswith('http://127.0.0.1:8766/') else route.abort('internetdisconnected'))
     page.route('**/*supabase.co/**', handle)
+    page.route_web_socket('**/*', lambda ws: None)
     page.route('**/*.supabase.co/**', handle)
     if kind != 'signedout':
         page.add_init_script(f"localStorage.setItem('sb-{REF}-auth-token', {json.dumps(json.dumps(SESSION))});")
@@ -115,7 +116,8 @@ def send_box(pg):
       const r = el.getBoundingClientRect(); return {top:r.top,bottom:r.bottom,disabled: el.getAttribute('aria-disabled')}; }""")
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    # WebSockets bypass page.route and reached the real Realtime server (found 2026-12-18): no outside name resolves, sockets are answered here.
+    b = p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
     OPP['on'] = True
     for (w, h) in [(320, 568), (375, 667), (390, 844), (430, 932)]:
         HEIGHT[w] = h; tag = f'[{w}x{h}]'

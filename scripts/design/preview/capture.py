@@ -72,7 +72,8 @@ SCREENS = ONLY or ['Home', 'Discover', 'Create', 'CreateGathering', 'GatheringDe
                    'Celebrate', 'Login', 'Activity', 'BusinessDashboard']
 report = {}
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    # WebSockets bypass page.route and reached the real Realtime server (found 2026-12-18): no outside name resolves, sockets are answered here.
+    b = p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
     for scheme in ('light', 'dark'):
         for name in SCREENS:
             ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=scheme, locale='en-US',
@@ -82,6 +83,7 @@ with sync_playwright() as p:
             page.on('pageerror', lambda e: errs.append(str(e)[:160]))
             page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE) else r.abort('internetdisconnected'))
             page.route('**/*supabase.co/**', respond)
+            page.route_web_socket('**/*', lambda ws: None)
             signed = name != 'Login'
             init = f"localStorage.setItem('nearby-theme-preference', '{scheme}'); localStorage.setItem('tab_header_actions_hint_seen', 'true');"
             if signed:

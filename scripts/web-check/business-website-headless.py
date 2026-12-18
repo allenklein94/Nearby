@@ -95,6 +95,7 @@ def run(browser, name, kind, query='', width=1280, locale=None):
     # Playwright gives the later Supabase routes precedence.
     page.route('**/*', lambda route: route.continue_() if route.request.url.startswith('http://127.0.0.1:8766/') else route.abort('internetdisconnected'))
     page.route('**/*supabase.co/**', handle)
+    page.route_web_socket('**/*', lambda ws: None)
     page.route('**/*.supabase.co/**', handle)
     if kind != 'signedout':
         page.add_init_script(f"localStorage.setItem('sb-{REF}-auth-token', {json.dumps(json.dumps(SESSION))});")
@@ -106,7 +107,8 @@ def run(browser, name, kind, query='', width=1280, locale=None):
     return out
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    # WebSockets bypass page.route and reached the real Realtime server (found 2026-12-18): no outside name resolves, sockets are answered here.
+    b = p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
     r = run(b, 'a_signed_out', 'signedout')
     check('[signed out] Login renders (phone code sign-in)', 'Sign in' in r['text'] or 'phone' in r['text'].lower(), r['text'][:120].replace('\n', ' | '))
     check('[signed out] no page errors', not r['errors'], '; '.join(r['errors'][:3]))
