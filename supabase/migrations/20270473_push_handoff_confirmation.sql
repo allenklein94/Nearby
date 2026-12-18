@@ -76,8 +76,7 @@ grant execute on function public._note_push_send(bigint, text) to service_role;
 do $do$
 declare
   v_url text := coalesce((regexp_match(pg_get_functiondef('public._push_outbox_deliver(bigint)'::regprocedure),
-                                       'https://[a-z0-9]+\.supabase\.co'))[1], 'https://enmosvippabmuqslzrox.supabase.co')
-                || '/functions/v1/send-push';
+                                       'https://[a-z0-9]+\.supabase\.co'))[1], 'https://enmosvippabmuqslzrox.supabase.co');
 begin
   execute format($f$
 CREATE OR REPLACE FUNCTION public._push_outbox_deliver(outbox_id_param bigint)
@@ -122,7 +121,7 @@ begin
       raise exception 'service_role_key is not configured';
     end if;
     select net.http_post(
-      url := %L,
+      url := %L || '/functions/v1/send-push',
       headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || v_key),
       body := jsonb_build_object('recipient_id', o.recipient_id, 'title', o.title, 'body', o.body, 'data', o.data,
                                  'outbox_id', o.id)
