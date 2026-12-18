@@ -10,12 +10,13 @@ Status: DONE (evidence cited) / PART (built, a check outstanding) / STAGED (file
 | Item | Status + evidence | Tonight? | Owner needed | Interferes |
 |---|---|---|---|---|
 | Exposed production secret key c4c977e5 | PART: staging rotation + recovery PASSED 12-15/12-17; Option B dropped 12-18 (runbook s5: API-keys token can mint + reveal a key) | YES: 12:31 AM, Option A | YES (dashboard steps, 2 approvals) | is the rotation |
-| PUSH-1 failed hand-off counted as sent | OPEN -> BUILDING TONIGHT locally (migration + send-push + journey); deploy after the rotation is verified, own approval | build + test YES; deploy NO | deploy approval | NO (local only, nothing deployed) |
+| PUSH-1 failed hand-off counted as sent | STAGED 12-18 02:15 UTC: 0473 + send-push built and verified locally (replay 597/597, journeys 1835/1835 incl. new 9/9 which fail on 0472, rollback = 0472 schema, two concurrent sweeps settle each row once, handler Jest 12, deno clean); NOT on staging; record PUSH_HANDOFF_DEFECT | deploy NO | staging + production approvals (send-push first) | NO (nothing deployed) |
 | HS256 admin route (Supabase ticket) | OPEN: awaiting Supabase reply since 2026-10-28 | NO | check inbox | NO |
 | Old all-projects token revocation (dashboard crash) | OPEN: ticket text ready (`OLD_TOKEN_EXPOSURE_2026-12-14.md`) | NO | send ticket / retry dashboard | NO |
 | Four refused send-push calls (India, `opencode`, no auth header, 12-16) | DONE as far as possible: refused before our code ran, nothing else from that address in 24 h (PRODUCTION_STEPS readiness). Owner asked if known: answer outstanding | NO more to do | answer "known?" | NO |
 | Production read-only token replacement | DEFERRED BY DESIGN: revoked at rotation step P1; a new one = separate decision afterwards | after rotation | YES | it is step P1 |
-| Credential expiry heartbeat (scheduled run) | PART: manual run PASS; scheduled run not yet seen | check after next scheduled run | NO | NO |
+| Credential expiry heartbeat (scheduled run) | DONE: credential-expiry scheduled run 12-15 success; ops-heartbeat scheduled runs succeed | - | - | - |
+| NEW 12-18: ops-heartbeat runs far less often than scheduled | FINDING: `*/15` cron, but GitHub ran it 10 times in 3.4 days (longest gap 17.5 h). A dead database could go unnoticed most of a day. Fix options: Cloudflare Worker cron trigger (reliable) or an outside uptime service | NO | decision + Cloudflare change | NO |
 | 13 source-less edge functions recovered into repo | DONE 2026-10-28 (guard `edgeFunctionKeys.test.js`) | - | - | - |
 | Unused edge functions on STAGING (krt-*, key-env-probe) | OPEN: kept on purpose until production rotation done, then `norename.js cleanup` | after rotation | NO | NO |
 | Expired-sightings cleanup | DONE: LIVE + verified (20270339, cron every 10 min, first run 2026-10-23) | - | - | - |
@@ -36,8 +37,9 @@ Status: DONE (evidence cited) / PART (built, a check outstanding) / STAGED (file
 | Privacy Policy rewrite | DRAFT; counsel + owner review | NO | YES + counsel | NO |
 | PostHog per-person deletion, backup retention statement, event-log retention (F4/F8/F9) | OPEN | NO | decision | NO |
 | Purpose strings | DONE locally for Build 90 (R6-10) | - | in Build 90 | NO |
-| R6-5 deletion re-audit (signed-URL expiry, restore procedure) | OPEN (TODO in Round 6 tracker) | partly (written audit) | NO | NO |
-| R6-6 ID document retention, R6-7 backup retention schedule, R6-8 provider inventory, R6-11 counsel pack | OPEN (TODO) | written drafts possible | review | NO |
+| R6-5 deletion re-audit | DONE as a written audit 12-12 (ROUND6_PRIVACY_AUDITS s5-5c); the Round 6 tracker row was never updated | - | counsel | NO |
+| R6-6 ID retention, R6-7 backups, R6-11 counsel pack | DONE as written 12-12 (ROUND6_PRIVACY_AUDITS s6-7, LEGAL_REVIEW_PACKAGE_ROUND6) | - | counsel | NO |
+| R6-8 provider inventory | DONE 12-18 (PROVIDER_INVENTORY_R6-8): policy rewrite is MISSING Resend, Unsplash, GitHub Pages, Google Web Risk; names Brevo, which nothing uses; NEW: phones load 24 cover images straight from Unsplash (viewer IP to a third party) | - | policy wording + Unsplash fix decision | NO |
 | 0375 account recovery decisions R1-R10 | OPEN | NO | YES | NO |
 | B5 Auth settings | OPEN, script ready | NO | approval | NO |
 
@@ -50,7 +52,7 @@ M1 (0372/0373) HELD; M2/M3/M7/M8/M10/M11/M12 STAGED; M4/M13 STAGED + Build 89 fl
 | Business dashboard scroll jumps after saving a setting (W4b) | PART: built; staging browser run 12-04 26/28 (the 2 = refresh-keeps-tab, then built as F2 on post-b89) | real browser + phone |
 | Business Mode estimated revenue vs redemptions | DONE by design (idea "343": only real redemptions x owner prices, "Not a measure of what customers spent") | phone/browser look |
 | Business website sign-out (W5) | PART: staging browser 28/28 (12-04) | phone |
-| Availability description cut off | NOT FOUND in any tracker under that name; nearest: W4a sheets had no scroll (Post Availability title unreachable) = PART, staging browser 62/62 | owner: confirm which screen if it's something else |
+| Availability description cut off | Code checked 12-18: the description has no length cap and every place shows it in full (no numberOfLines); W4a's sheet-scroll fix covers the form | owner: which screen + a screenshot, if it still happens |
 | Discover keeps old search filters | PART: fixed in device findings (stale Discover context), unit-tested | phone |
 | Natural-language search | PART: resolver unit tests + benchmark (clock frozen); AI path blocked (no credit) | phone + credit |
 | Editing a gathering title loses the activity | DONE server-side (0346 LIVE: activity stored separately, title free) | phone |
@@ -84,7 +86,7 @@ M1 (0372/0373) HELD; M2/M3/M7/M8/M10/M11/M12 STAGED; M4/M13 STAGED + Build 89 fl
 | PUSH-1 | NO -> building now (owner order: build+test right after rotation; local build now saves time, deploy still after) | - |
 | Staging krt-* cleanup | NO -> after tonight's rotation | - |
 
-## 7. Tonight (Claude, in order)
+## 7. Tonight (Claude, in order). Progress 02:20 UTC: (1) DONE locally; pre-checks scheduled in THIS session for 05:13 UTC (the earlier session's schedule did not exist here)
 1. PUSH-1: migration 20270473 + send-push outbox-id guard + journey; test on a rolled-back staging transaction or local replay. No deploy.
 2. 05:13 UTC: production pre-checks C1-C3, then the rotation with the owner.
 3. Update this tracker with results.
