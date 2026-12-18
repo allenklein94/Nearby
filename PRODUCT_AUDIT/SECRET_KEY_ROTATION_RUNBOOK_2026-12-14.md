@@ -114,13 +114,16 @@ vault 0.4 s later (before, every push during the owner's clicking would have bee
   newest 2026-10-27; 3 push tokens; 0 open requests. prod-read token reach PASS; no prod-window token present.
 - Non-200 calls explained: 2026-12-17 04:00 resweep 500 + 04:12 translate-message 500 = Anthropic credit exhausted;
   04:12-04:13 create-assistant 400, send-push 401 (correctly refused: user token) = a live test signed in as the dedicated
-  test account (password sign-in, node, Microsoft network). Not found in this session's records: owner to confirm it was ours.
+  test account (password sign-in, node, Microsoft network) = RESOLVED: session ee5891ff ran the rotation feature check's baseline
+  (`keyrot/feature-check.js baseline`) at 04:12:52 UTC, transcript evidence; not the owner.
 - Not checkable with the read-only token: the edge function list (needs edge_functions_read); no session record shows a
   production function deploy since 2026-11-29.
 - Still open, unchanged by MFA: P1 window token (owner, at the time), P2 app closed, start time; PUSH-1 build right after the
   rotation; Anthropic credit (production AI fails; unrelated to the key).
 
-## 4. Production steps (owner; Claude checks between them). NOT yet approved for execution.
+## 4. Production steps (owner; Claude checks between them). SUPERSEDED 2026-12-15/17: the dashboard can't rename keys; the current
+plan (rehearsed on staging 2026-12-17, both parts PASS) is kept outside the repo in `/workspaces/.nearby-verify/keyrot/`
+(REVISED_PLAN_2026-12-15.md, PRODUCTION_STEPS_2026-12-17.md). Section 4 below = the API-rename variant (needs a token).
 
 Preparation (2026-12-15 03:45 UTC, read-only): temporary staging token refused (401) + local copy shredded; probe gone (404);
 staging + prod-read tokens work, each refused on the other project; prod-read runs as supabase_read_only_user, read-only, no vault
