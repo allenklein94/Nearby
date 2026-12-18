@@ -350,6 +350,24 @@ serve(async (req)=>{
       });
     }
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    // PUSH-1 (20270473): a hand-off from the push outbox carries its outbox id. Claim it BEFORE calling Expo: the first claim
+    // sends, a repeat hand-off of the same id is refused (never a duplicate push). If the claim can't be recorded, nothing is
+    // sent (the database sees no claim and retries). Every outcome is noted so the database can settle the row.
+    const outboxId = Number.isSafeInteger(payload?.outbox_id) ? payload.outbox_id : null;
+    if (outboxId !== null) {
+      const { data: claimed, error: claimError } = await admin.rpc('_claim_push_send', { outbox_id_param: outboxId });
+      if (claimError) {
+        return new Response(JSON.stringify({ error: 'claim failed' }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (claimed !== true) {
+        return new Response(JSON.stringify({ ok: true, duplicate: true }), { headers: { 'Content-Type': 'application/json' } });
+      }
+    }
+    const noteOutcome = async (outcome) => {
+      if (outboxId === null) return;
+      const { error } = await admin.rpc('_note_push_send', { outbox_id_param: outboxId, outcome_param: outcome });
+      if (error) console.warn('send-push: outcome note failed', outcome);
+    };
     // N1 (20270347): the token lives in private.push_tokens, read only through push_token_for_delivery (service role).
     // Fallback to the old profiles column only while that migration is not live (the function is missing).
     let pushToken = null;
@@ -366,6 +384,7 @@ serve(async (req)=>{
       // email address (business_email_settings) send the same BUSINESS alert there (EMAIL_TYPES only).
       // No-op (and never an error) until the email provider is configured.
       const { emailed, emailReason } = await emailBusinessAlert(admin, recipient_id, title, body, data);
+      await noteOutcome('no_token');
       return new Response(JSON.stringify({
         ok: true,
         skipped: 'no_token',
@@ -376,7 +395,9 @@ serve(async (req)=>{
       });
     }
     const delivery = PRIORITY_DELIVERY[notifPriority];
-    const pushResponse = await fetch('https://exp.host/--/api/v2/push/send', {
+    let pushResponse;
+    try {
+    pushResponse = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
       headers: expoHeaders(),
       body: JSON.stringify({
@@ -389,7 +410,21 @@ serve(async (req)=>{
         ...replaceInPlace(data)
       })
     });
-    const result = await pushResponse.json();
+    } catch (e) {
+      await noteOutcome('expo_unreachable');   // may or may not have reached Expo: the database never retries this one
+      throw e;
+    }
+    if (pushResponse.ok === false) {
+      await noteOutcome(`expo_http_${pushResponse.status}`);
+      return new Response(JSON.stringify({ error: `expo_http_${pushResponse.status}` }), { status: 502, headers: { 'Content-Type': 'application/json' } });
+    }
+    let result;
+    try {
+      result = await pushResponse.json();
+    } catch (e) {
+      await noteOutcome('expo_bad_reply');
+      throw e;
+    }
     // 20270421: one message = one ticket. Accepted -> recorded for the receipt check (a business alert with its words, so a
     // dead device can still be emailed once). Refused as DeviceNotRegistered -> the token is cleared and the alert emailed now.
     // Before 20270421 is live the calls fail quietly; nothing here changes the push itself or the response's shape.
@@ -418,6 +453,10 @@ serve(async (req)=>{
     } catch (e) {
       console.warn('send-push: ticket bookkeeping failed (push unaffected)', String(e));
     }
+    // Expo answers 200 even when it refused the message: the ticket says what happened.
+    await noteOutcome(ticket?.status === 'ok' ? 'expo_ok'
+      : ticket?.status === 'error' ? (ticket.details?.error === DEAD_TOKEN_ERROR ? 'device_not_registered' : `expo_error:${String(ticket.details?.error ?? ticket.message ?? 'unknown').slice(0, 60)}`)
+      : 'expo_bad_reply');
     return new Response(JSON.stringify({
       ok: true,
       result,
