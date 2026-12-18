@@ -175,3 +175,23 @@ P11 Owner: revoke `nearby-prod-window-20261215-keyrot` as soon as P5 prints done
 - After P9: a holder still sending the old key gets 401. The check names it; give it the new key (edge secret, vault, or
   the owner's tool). There is no way to restore a deleted key.
 - Vault MISMATCH: re-run P4's script with the correct key; nothing else changes.
+
+## 5. API Keys token permission finding (staging, 2026-12-18 01:15-01:25 UTC). Option B DROPPED; production = Option A (dashboard only)
+Token: `nearby-staging-apikeys-20261218`, 1 day, nearby-staging only, API keys read-write + Edge Functions read + Logs read;
+"API key secrets" OFF. The dashboard bundles 7 endpoints under API keys read-write (rated High Risk): GET list, POST create,
+GET/PUT legacy, PATCH, GET one, DELETE; no narrower choice. Results (logs `/workspaces/.nearby-verify/keyrot/50-53`; no value printed or stored):
+| Check | Result |
+|---|---|
+| List keys / GET one key | 200, values masked |
+| Reveal an existing key (`?reveal=true`, list or one) | 403 |
+| Legacy GET | `{enabled: boolean}` only |
+| Database, read-only database, edge secrets, Auth config | 403 |
+| Same token on production | 403 |
+| Create a secret key | 201, value masked |
+| Create a secret key with `?reveal=true` | 201, FULL WORKING VALUE returned (checked as a boolean, discarded unread) |
+| Delete a key | allowed (one 429, then 200) |
+| Cleanup | both throwaway keys deleted; staging = `default` only |
+Conclusion: an API keys read-write token can mint a working secret key (full database access) and delete keys, whatever the
+secrets permission says; a minted key outlives the token's revocation. Owner (2026-12-18): no such token on production, even
+briefly. Production rotation = PRODUCTION_STEPS_2026-12-17 (Option A: no token, push gap until `default` is deleted, functional
+tests after deletion). keyrot-rename.js / keyrot-token-check.js kept for the record, not to be used on production.
