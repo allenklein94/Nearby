@@ -69,7 +69,9 @@ $function$;
 revoke all on function public._note_push_send(bigint, text) from public, anon, authenticated;
 grant execute on function public._note_push_send(bigint, text) to service_role;
 
--- The ONLY place a push is handed to send-push (0248), now with its outbox id. The send-push address is kept from the
+-- The ONLY place a push is handed to send-push: 20270312's version (item 62 wording at hand-off, item 118 revised-offer check)
+-- with two additions: the outbox id in the body and handed_off_at. Its deliberate 'not sent' outcomes set status 'failed'
+-- WITHOUT settled_at, so they never count toward the push:handoff alert. The send-push address is kept from the
 -- function this replaces, so production and staging each keep their own project.
 do $do$
 declare
@@ -78,12 +80,12 @@ declare
                 || '/functions/v1/send-push';
 begin
   execute format($f$
-create or replace function public._push_outbox_deliver(outbox_id_param bigint)
-returns text
-language plpgsql
-security definer
-set search_path to 'public'
-as $function$
+CREATE OR REPLACE FUNCTION public._push_outbox_deliver(outbox_id_param bigint)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
 declare
   o record;
   v_key text;
@@ -93,7 +95,25 @@ begin
   if not found or o.status not in ('pending', 'retry') then
     return coalesce(o.status, 'missing');
   end if;
+  -- Item 62: a reply push is worded from the request's LIVE open replies at the moment it is handed off (first try or retry)
+  if o.data->>'type' = 'business_offer_received' and o.data ? 'collapse_key' then
+    if not public._refresh_reply_push(o.id) then
+      update push_outbox set status = 'failed', last_error = 'not sent: no open reply left on this request', updated_at = now()
+      where id = o.id;
+      return 'failed';
+    end if;
+    select * into o from push_outbox where id = outbox_id_param;
+  end if;
+  -- Item 118: "X updated their offer" goes out only while that offer is still open (accepted, withdrawn or expired by the
+  -- hand-off = nothing it says is still useful).
+  if o.data->>'type' = 'business_offer_revised' and not exists (
+       select 1 from business_request_offers where id = (o.data->>'offer_id')::uuid and status = 'offered') then
+    update push_outbox set status = 'failed', last_error = 'not sent: the updated offer is no longer open', updated_at = now()
+    where id = o.id;
+    return 'failed';
+  end if;
   begin
+    -- test switch, transaction-local only: lets the journey prove a failed hand-off is kept and retried
     if current_setting('app.push_handoff_test_failure', true) = 'on' then
       raise exception 'simulated hand-off failure';
     end if;

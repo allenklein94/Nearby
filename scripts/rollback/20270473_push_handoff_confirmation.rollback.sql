@@ -1,4 +1,4 @@
--- Rollback of 20270473 (PUSH-1). Restores 20270248's hand-off (no outbox id) and retry job and 20270472's alert wording.
+-- Rollback of 20270473 (PUSH-1). Restores 20270312's hand-off (no outbox id) and retry job and 20270472's alert wording.
 -- Run as ONE transaction. Rows already settled 'sent' become 'queued' again (the restored constraint has no 'sent'); 'failed'
 -- rows and their reasons stay. Lost: the claim records and the "push:handoff" incident history. Deploy order for a rollback:
 -- this file FIRST, then send-push from before 20270473 (the new send-push only claims when the database sends an outbox id,
@@ -19,7 +19,7 @@ drop function if exists public._claim_push_send(bigint);
 drop function if exists public._note_push_send(bigint, text);
 drop table if exists private.push_send_claims;
 
--- 20270248's hand-off, verbatim except the send-push address, kept from the live function (production and staging differ).
+-- 20270312's hand-off (the latest before 0473), verbatim except the send-push address, kept from the live function (production and staging differ).
 do $do$
 declare
   v_url text := coalesce((regexp_match(pg_get_functiondef('public._push_outbox_deliver(bigint)'::regprocedure),
@@ -27,12 +27,12 @@ declare
                 || '/functions/v1/send-push';
 begin
   execute format($f$
-create or replace function public._push_outbox_deliver(outbox_id_param bigint)
-returns text
-language plpgsql
-security definer
-set search_path to 'public'
-as $function$
+CREATE OR REPLACE FUNCTION public._push_outbox_deliver(outbox_id_param bigint)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
 declare
   o record;
   v_key text;
@@ -41,6 +41,23 @@ begin
   select * into o from push_outbox where id = outbox_id_param for update;
   if not found or o.status not in ('pending', 'retry') then
     return coalesce(o.status, 'missing');
+  end if;
+  -- Item 62: a reply push is worded from the request's LIVE open replies at the moment it is handed off (first try or retry)
+  if o.data->>'type' = 'business_offer_received' and o.data ? 'collapse_key' then
+    if not public._refresh_reply_push(o.id) then
+      update push_outbox set status = 'failed', last_error = 'not sent: no open reply left on this request', updated_at = now()
+      where id = o.id;
+      return 'failed';
+    end if;
+    select * into o from push_outbox where id = outbox_id_param;
+  end if;
+  -- Item 118: "X updated their offer" goes out only while that offer is still open (accepted, withdrawn or expired by the
+  -- hand-off = nothing it says is still useful).
+  if o.data->>'type' = 'business_offer_revised' and not exists (
+       select 1 from business_request_offers where id = (o.data->>'offer_id')::uuid and status = 'offered') then
+    update push_outbox set status = 'failed', last_error = 'not sent: the updated offer is no longer open', updated_at = now()
+    where id = o.id;
+    return 'failed';
   end if;
   begin
     -- test switch, transaction-local only: lets the journey prove a failed hand-off is kept and retried
