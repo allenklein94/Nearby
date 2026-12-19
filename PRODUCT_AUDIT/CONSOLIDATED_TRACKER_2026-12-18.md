@@ -5,6 +5,33 @@ tracker, the preparation packs, the owner walkthrough, the rotation and PUSH-1 r
 CLAUDE.md's open work. Production = database 0349, sign-up closed, 10 accounts, 1 business, 0 requests.
 "Built" = on the branch, tested locally. Nothing in B-F counts as done.
 
+## Update 2026-12-19 (after the owner's F1-F15 decisions)
+
+| Item | Implemented | Local tests | Staging | Production | Phone |
+|---|---|---|---|---|---|
+| F2 age checks (0477, Apple/Google age range) | yes | yes | no | no | no |
+| F4 analytics ids reset, allowlist | yes | yes | n/a | n/a | no; owner also turns on PostHog "Discard client IP data" |
+| F10 Spotify hidden, subscription screen, location stripping | yes | yes | n/a | n/a | no |
+| Build 90 | ready: `BUILD90_RUN_STEPS_2026-12-19.md` | yes | n/a | n/a | no |
+| F8 website split | tool; both trees build clean, 43 of 43 files = live site | yes | n/a | no, needs approval | n/a |
+| F11 stored media audit | tool ready | yes | no | after the rotation | n/a |
+| Deployment order 0350-0477 | `DEPLOYMENT_SEQUENCE_0350-0477_2026-12-19.md` | yes | partly | no | n/a |
+| One test sequence | `TEST_SEQUENCE_2026-12-19.md` (701 checks mapped) | n/a | n/a | n/a | no |
+| Android | config + `ANDROID_READINESS_2026-12-19.md` | bundle only | no | no | no |
+
+F13 facts: last backup 2026-11-28 17:40 UTC, encrypted, restored and compared, 27/27 stored files; manual only, so 21 days of changes
+are not covered. Supabase Free makes none. Pro = $25/month, daily, 7 days, database only: stored photos are NOT in it, so our own
+file backup stays. Point-in-time recovery = $100/month more; not needed at launch size.
+F7 facts (24 h to 15:32 UTC): `codex_cli_rs/0.44.0`, 28 requests at 02:53 UTC from a Colombian network, no key, all refused (401/404);
+no `opencode`; no outside request succeeded or carried a key. Owner: was it you?
+F1 answer: one listed recovery admin can handle the first incident on someone else's account; a second, separate incident on the same
+account needs another admin, and nobody can recover their own account in the app (the owner's own way back is the Supabase dashboard).
+Intentionally deferred: F3, F6, F9, F12, F14, F15 (as decided).
+
+STILL TO DO (not started or unfinished): history credential scan + split plan write-up (F8); App Store listing, privacy answers, reviewer
+notes; Cloudflare/Resend/heartbeat credential steps in one page (F5); DMARC text (F15); Anthropic cost page; detector readiness update;
+staging Business Mode runs; staging sign-in code renewal before 2026-12-27 (needs the owner's staging Auth token); rotation pre-checks.
+
 ## A. Completed (no further action unless a check finds a defect)
 
 | # | Item | Evidence |
