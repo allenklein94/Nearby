@@ -28,9 +28,20 @@ F1 answer: one listed recovery admin can handle the first incident on someone el
 account needs another admin, and nobody can recover their own account in the app (the owner's own way back is the Supabase dashboard).
 Intentionally deferred: F3, F6, F9, F12, F14, F15 (as decided).
 
-STILL TO DO (not started or unfinished): history credential scan + split plan write-up (F8); App Store listing, privacy answers, reviewer
-notes; Cloudflare/Resend/heartbeat credential steps in one page (F5); DMARC text (F15); Anthropic cost page; detector readiness update;
-staging Business Mode runs; staging sign-in code renewal before 2026-12-27 (needs the owner's staging Auth token); rotation pre-checks.
+Finished later on 12-19 (documents; nothing applied): credential history scan (none found) + split plan (F8), backup reconciliation (F13), App Store
+pack, one-page credential steps (F5), DMARC text (F15), Anthropic cost page, detector overview. Terms of Service corrections (App Store
+blocker S4) are now written on the draft branch `privacy/policy-rewrite-2026-12-06`, unpublished, for counsel.
+
+F7, 24 h to 20:05 UTC, gateway log: every successful request came from Nearby Build 89 or Supabase's own runtime. No outside request
+succeeded. Outside callers: 3 single browser-style calls (400) and `codex_cli_rs` (401; it also guessed function names `ai`, `api`, `chat`,
+`claude`, `llm`, `proxy`, 4 times each, all 404). No sign-in failure in the auth log. Networks are kept shortened on purpose.
+
+Rotation baseline 20:05 UTC (read-only): one key hash (GQ68I7n8), no lost push, outbox and network queue empty, 26 of 26 jobs active, 0 failed in
+24 h, 0 open requests, 0 gatherings in the next 24 h, 10 accounts (newest 10-27). Only error: the 04:00 resweep's known no-credit 500.
+This does NOT replace the check right before the start.
+
+WAITING FOR THE OWNER: staging Auth token (sign-in code ends 2026-12-27), Build 90 run, Anthropic credit + yes/no on the model change,
+rotation start.
 
 ## A. Completed (no further action unless a check finds a defect)
 

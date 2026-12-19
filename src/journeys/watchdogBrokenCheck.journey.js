@@ -32,12 +32,12 @@ d('journey: a broken clean-up check is never silent (20270472)', () => {
   insert into private.alert_email_recipients (email, note) values ('ops@example.com', 'journey');
   select jobid into v_wd from cron.job where jobname = 'check-moderation-jobs';
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_wd, -930001, 'succeeded', now() - interval '2 minutes', now() - interval '2 minutes');
+  values (v_wd, 9000000930001, 'succeeded', now() - interval '2 minutes', now() - interval '2 minutes');
   -- the from-scratch test database keeps every job switched off; switch on the three clean-ups this journey uses
   for v_j in select jobid from cron.job where jobname in ('purge-expired-sightings', 'purge-stale-presence-reports', 'delete-expired-stories') loop
     perform cron.alter_job(v_j, active := true);
     insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-    values (v_j, -930000 - v_j, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
+    values (v_j, 9000000930000 + v_j, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
   end loop;
   delete from sightings;
   delete from presence_reports;
@@ -82,7 +82,7 @@ d('journey: a broken clean-up check is never silent (20270472)', () => {
   perform cron.schedule('journey-nocheck', '*/5 * * * *', 'select 1');
   select jobid into v_j from cron.job where jobname = 'journey-nocheck';
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_j, -930900, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
+  values (v_j, 9000000930900, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
   insert into private.monitored_moderation_jobs (jobname, every, criticality, label, effect, effect_check)
   values ('journey-nocheck', interval '5 minutes', 'normal', 'Journey clean-up', null, true);
   perform private.check_moderation_jobs();

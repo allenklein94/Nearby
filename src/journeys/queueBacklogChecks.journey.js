@@ -28,7 +28,7 @@ d('journey: queue backlog checks (20270476)', () => {
   for v_j in select jobid from cron.job where jobname in (${list}, 'check-moderation-jobs') loop
     perform cron.alter_job(v_j, active := true);
     insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-    values (v_j, -940000 - v_j, 'succeeded', now() - interval '30 seconds', now() - interval '30 seconds');
+    values (v_j, 9000000940000 + v_j, 'succeeded', now() - interval '30 seconds', now() - interval '30 seconds');
   end loop;
   ${add('wiring', `jsonb_build_object(
     'checked', (select jsonb_agg(jobname order by jobname) from private.monitored_moderation_jobs where effect_check and jobname in (${list})),

@@ -27,7 +27,7 @@ d('journey: watchdog covers every scheduled job (20270471)', () => {
   insert into private.alert_email_recipients (email, note) values ('ops@example.com', 'journey');
   select jobid into v_wd from cron.job where jobname = 'check-moderation-jobs';
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_wd, -920001, 'succeeded', now() - interval '2 minutes', now() - interval '2 minutes');
+  values (v_wd, 9000000920001, 'succeeded', now() - interval '2 minutes', now() - interval '2 minutes');
 
   -- 1. a fresh database: every scheduled job has a decision
   log := log || jsonb_build_array(jsonb_build_object('step', 'baseline', 'ok', true, 'data', jsonb_build_object(
@@ -59,7 +59,7 @@ d('journey: watchdog covers every scheduled job (20270471)', () => {
   insert into presence_reports (user_id, area, reported_at) values (v_a1, 'journey-area', now() - interval '3 hours');
   set local session_replication_role = origin;
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_j, -920010, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
+  values (v_j, 9000000920010, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
   perform private.check_moderation_jobs();
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'ineffective', 'ok', true, 'data', jsonb_build_object(
@@ -83,10 +83,10 @@ d('journey: watchdog covers every scheduled job (20270471)', () => {
   delete from private.screening_service_failures where source = 'job:purge-event-logs';
   delete from private.screening_outages where provider = 'job:purge-event-logs';
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_j, -920020, 'succeeded', now() - interval '25 hours', now() - interval '25 hours');
+  values (v_j, 9000000920020, 'succeeded', now() - interval '25 hours', now() - interval '25 hours');
   perform private.check_moderation_jobs();
   v_n := ${open('job:purge-event-logs')};
-  update cron.job_run_details set start_time = now() - interval '27 hours', end_time = now() - interval '27 hours' where runid = -920020;
+  update cron.job_run_details set start_time = now() - interval '27 hours', end_time = now() - interval '27 hours' where runid = 9000000920020;
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'daily', 'ok', true, 'data', jsonb_build_object(
     'at_25h', v_n, 'at_27h', ${open('job:purge-event-logs')}, 'emails', ${subjects('job:purge-event-logs')})));

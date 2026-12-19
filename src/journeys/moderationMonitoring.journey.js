@@ -115,7 +115,7 @@ d('journey: moderation monitoring (20270443)', () => {
 
   --   b. the hourly job last ran 4 h ago: missed, opened once; a second check stays silent
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_job1, -900001, 'succeeded', now() - interval '4 hours', now() - interval '4 hours');
+  values (v_job1, 9000000900001, 'succeeded', now() - interval '4 hours', now() - interval '4 hours');
   perform private.check_moderation_jobs();
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'wd_missed', 'ok', true, 'data', jsonb_build_object(
@@ -123,7 +123,7 @@ d('journey: moderation monitoring (20270443)', () => {
     'pushes', ${pushes(`and data->>'provider' = 'job:journey-mod-hourly'`)})));
 
   --   c. it runs cleanly again: closed, one recovery alert
-  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values (v_job1, -900002, 'succeeded', now(), now());
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values (v_job1, 9000000900002, 'succeeded', now(), now());
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'wd_clean', 'ok', true, 'data', jsonb_build_object(
     'open', ${open('job:journey-mod-hourly')},
@@ -131,18 +131,18 @@ d('journey: moderation monitoring (20270443)', () => {
 
   --   d. its latest run failed: an hourly job opens at once (job_failed)
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_job1, -900003, 'failed', now() + interval '1 second', now() + interval '1 second');
+  values (v_job1, 9000000900003, 'failed', now() + interval '1 second', now() + interval '1 second');
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'wd_failed', 'ok', true, 'data', jsonb_build_object(
     'open', ${open('job:journey-mod-hourly')}, 'kind', (select first_kind from private.screening_outages where recovered_at is null and provider = 'job:journey-mod-hourly'))));
 
   --   e. a job that runs every minute: one failed run = nothing; two in a row = opened
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_job2, -900011, 'succeeded', now() - interval '20 seconds', now() - interval '20 seconds'),
-         (v_job2, -900012, 'failed', now() - interval '10 seconds', now() - interval '10 seconds');
+  values (v_job2, 9000000900011, 'succeeded', now() - interval '20 seconds', now() - interval '20 seconds'),
+         (v_job2, 9000000900012, 'failed', now() - interval '10 seconds', now() - interval '10 seconds');
   perform private.check_moderation_jobs();
   v_n := ${open('job:journey-mod-minutely')};
-  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values (v_job2, -900013, 'failed', now(), now());
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values (v_job2, 9000000900013, 'failed', now(), now());
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'wd_frequent', 'ok', true, 'data', jsonb_build_object(
     'after_one', v_n, 'after_two', ${open('job:journey-mod-minutely')})));
@@ -152,7 +152,7 @@ d('journey: moderation monitoring (20270443)', () => {
   perform cron.schedule('journey-mod-paused', '0 0 1 1 *', 'select 1');
   select jobid into v_job3 from cron.job where jobname = 'journey-mod-paused';
   insert into private.monitored_moderation_jobs (jobname, every) values ('journey-mod-paused', interval '1 minute');
-  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values (v_job3, -900021, 'succeeded', now(), now());
+  insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values (v_job3, 9000000900021, 'succeeded', now(), now());
   perform private.check_moderation_jobs();
   v_n := ${open('job:journey-mod-paused')};
   perform cron.alter_job(v_job3, active := false);
@@ -164,7 +164,7 @@ d('journey: moderation monitoring (20270443)', () => {
     'opened', ${pushes(`and data->>'provider' = 'job:journey-mod-paused' and data->>'phase' = 'open'`)})));
   perform cron.alter_job(v_job3, active := true);
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time)
-  values (v_job3, -900022, 'succeeded', now() + interval '1 second', now() + interval '1 second');
+  values (v_job3, 9000000900022, 'succeeded', now() + interval '1 second', now() + interval '1 second');
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'wd_resumed', 'ok', true, 'data', jsonb_build_object(
     'open', ${open('job:journey-mod-paused')},

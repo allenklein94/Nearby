@@ -45,8 +45,8 @@ d('journey: alerting hardening (20270470)', () => {
     'open', ${open('job:check-moderation-jobs')}, 'alerts', ${alerts('job:check-moderation-jobs')})));
   --    its last two runs failed -> job_failed
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    (v_wd, -910001, 'failed', now() - interval '20 minutes', now() - interval '20 minutes'),
-    (v_wd, -910002, 'failed', now() - interval '5 minutes', now() - interval '5 minutes');
+    (v_wd, 9000000910001, 'failed', now() - interval '20 minutes', now() - interval '20 minutes'),
+    (v_wd, 9000000910002, 'failed', now() - interval '5 minutes', now() - interval '5 minutes');
   perform private.check_watchdog_alive();
   log := log || jsonb_build_array(jsonb_build_object('step', 'wd_failing', 'ok', true, 'data', jsonb_build_object(
     'open', ${open('job:check-moderation-jobs')},
@@ -71,30 +71,30 @@ d('journey: alerting hardening (20270470)', () => {
   insert into private.monitored_moderation_jobs (jobname, every) values
     ('journey-hard-stale', interval '1 minute'), ('journey-hard-paused', interval '1 minute'), ('journey-hard-maint', interval '1 minute');
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    (v_wd, -910010, 'succeeded', now() - interval '2 hours', now() - interval '2 hours'),
-    (v_j1, -910011, 'succeeded', now() - interval '1 hour', now() - interval '1 hour'),
-    (v_j2, -910012, 'succeeded', now() - interval '1 hour', now() - interval '1 hour');
+    (v_wd, 9000000910010, 'succeeded', now() - interval '2 hours', now() - interval '2 hours'),
+    (v_j1, 9000000910011, 'succeeded', now() - interval '1 hour', now() - interval '1 hour'),
+    (v_j2, 9000000910012, 'succeeded', now() - interval '1 hour', now() - interval '1 hour');
   perform cron.alter_job(v_j2, active := false);
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'grace', 'ok', true, 'data', jsonb_build_object(
     'stale', ${open('job:journey-hard-stale')}, 'paused', ${open('job:journey-hard-paused')})));
   --    the watchdog has been running (previous run 2 min ago): the stale job is now flagged
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    (v_wd, -910013, 'succeeded', now() - interval '2 minutes', now() - interval '2 minutes');
+    (v_wd, 9000000910013, 'succeeded', now() - interval '2 minutes', now() - interval '2 minutes');
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'after_grace', 'ok', true, 'data', jsonb_build_object(
     'stale', ${open('job:journey-hard-stale')})));
   --    a run still in progress is ignored (staging M5-7): clean finished run + a newer 'running' row = recovered;
   --    two failed finished runs + a newer 'running' row = failed
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    (v_j1, -910014, 'succeeded', now() - interval '30 seconds', now() - interval '29 seconds'),
-    (v_j1, -910015, 'running', now(), null);
+    (v_j1, 9000000910014, 'succeeded', now() - interval '30 seconds', now() - interval '29 seconds'),
+    (v_j1, 9000000910015, 'running', now(), null);
   perform private.check_moderation_jobs();
   v_n := ${open('job:journey-hard-stale')};
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    (v_j1, -910016, 'failed', now() + interval '1 second', now() + interval '1 second'),
-    (v_j1, -910017, 'failed', now() + interval '2 seconds', now() + interval '2 seconds'),
-    (v_j1, -910018, 'running', now() + interval '3 seconds', null);
+    (v_j1, 9000000910016, 'failed', now() + interval '1 second', now() + interval '1 second'),
+    (v_j1, 9000000910017, 'failed', now() + interval '2 seconds', now() + interval '2 seconds'),
+    (v_j1, 9000000910018, 'running', now() + interval '3 seconds', null);
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'in_progress', 'ok', true, 'data', jsonb_build_object(
     'recovered_open', v_n, 'failed_open', ${open('job:journey-hard-stale')},
@@ -106,10 +106,10 @@ d('journey: alerting hardening (20270470)', () => {
   insert into private.monitored_moderation_jobs (jobname, every) values
     ('journey-hard-stuck', interval '1 minute'), ('journey-hard-busy', interval '1 minute');
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    ((select jobid from cron.job where jobname = 'journey-hard-stuck'), -910030, 'succeeded', now() - interval '10 minutes', now() - interval '10 minutes'),
-    ((select jobid from cron.job where jobname = 'journey-hard-stuck'), -910031, 'running', now() - interval '9 minutes', null),
-    ((select jobid from cron.job where jobname = 'journey-hard-busy'), -910032, 'succeeded', now() - interval '61 seconds', now() - interval '60 seconds'),
-    ((select jobid from cron.job where jobname = 'journey-hard-busy'), -910033, 'running', now() - interval '1 second', null);
+    ((select jobid from cron.job where jobname = 'journey-hard-stuck'), 9000000910030, 'succeeded', now() - interval '10 minutes', now() - interval '10 minutes'),
+    ((select jobid from cron.job where jobname = 'journey-hard-stuck'), 9000000910031, 'running', now() - interval '9 minutes', null),
+    ((select jobid from cron.job where jobname = 'journey-hard-busy'), 9000000910032, 'succeeded', now() - interval '61 seconds', now() - interval '60 seconds'),
+    ((select jobid from cron.job where jobname = 'journey-hard-busy'), 9000000910033, 'running', now() - interval '1 second', null);
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'stuck', 'ok', true, 'data', jsonb_build_object(
     'stuck_open', ${open('job:journey-hard-stuck')},
@@ -127,15 +127,15 @@ d('journey: alerting hardening (20270470)', () => {
   exception when others then v_refused := 'refused'; end;
   log := log || jsonb_build_array(jsonb_build_object('step', 'maint_unknown', 'ok', true, 'data', v_refused));
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    (v_j3, -910020, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
+    (v_j3, 9000000910020, 'succeeded', now() - interval '1 minute', now() - interval '1 minute');
   perform private.set_job_maintenance('journey-hard-maint', 30, 'journey: planned work');
   perform cron.alter_job(v_j3, active := false);
   perform private.check_moderation_jobs();
   v_n := ${open('job:journey-hard-maint')};
   perform cron.alter_job(v_j3, active := true);
   insert into cron.job_run_details (jobid, runid, status, start_time, end_time) values
-    (v_j3, -910021, 'failed', now() - interval '10 seconds', now() - interval '10 seconds'),
-    (v_j3, -910022, 'failed', now(), now());
+    (v_j3, 9000000910021, 'failed', now() - interval '10 seconds', now() - interval '10 seconds'),
+    (v_j3, 9000000910022, 'failed', now(), now());
   perform private.check_moderation_jobs();
   log := log || jsonb_build_array(jsonb_build_object('step', 'maint', 'ok', true, 'data', jsonb_build_object(
     'paused_in_window', v_n, 'failed_in_window', ${open('job:journey-hard-maint')},
