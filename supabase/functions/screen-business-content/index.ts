@@ -8,6 +8,7 @@ import { screeningFailureKind } from '../_shared/screeningFailure.js';
 import { screenOfferMedia as screenOfferMediaShared, OFFER_MEDIA_BUCKET } from '../_shared/offerMediaScreening.js';
 import { appVersionRefusal, clientVersionHeaders } from '../_shared/appVersion.ts';
 import { logoPathFromUrl, readLogo, publishLogo } from '../_shared/logoStaging.js';
+import { aiRequest, answerText, declined, DECLINED_REASON, unfenced } from '../_shared/anthropicModel.js';
 
 // Aug 27 2026 plan (CLAUDE.md), Decision 6 -- the real Business Trust &
 // Safety content-screening layer. This is the one real classify-then-
@@ -197,7 +198,7 @@ async function preCheckConflicts(client: any, partnerId: string, kind: string, p
 // Decision 6, Phase 4 (CLAUDE.md's Aug 27 2026 plan) -- real vision-model
 // classification for a business's own logo image, the one real image
 // surface the locked design names directly. Anthropic's Messages API
-// already supports image inputs on the same claude-haiku-4-5-20251001
+// already supports image inputs on the same model (_shared/anthropicModel.js)
 // model classifyContent() uses -- no new vendor/account needed. Fetches
 // the real image bytes server-side and rejects (never silently skips)
 // anything that isn't a real, reachable, reasonably-sized, supported
@@ -359,8 +360,7 @@ Guidance: "low" means this reads as an ordinary, legitimate business logo with n
         'x-api-key': ANTHROPIC_API_KEY!,
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+      body: JSON.stringify(aiRequest({
         max_tokens: 300,
         messages: [{
           role: 'user',
@@ -369,7 +369,7 @@ Guidance: "low" means this reads as an ordinary, legitimate business logo with n
             { type: 'text', text: promptText },
           ],
         }],
-      }),
+      })),
     });
   } catch (e) {
     console.error('screen-business-content: SERVICE_FAILURE vision request failed', String(e));
@@ -378,7 +378,11 @@ Guidance: "low" means this reads as an ordinary, legitimate business logo with n
   }
 
   const anthropicData = await anthropicResponse.json().catch(() => null);
-  const raw = anthropicData?.content?.[0]?.text?.trim();
+  if (anthropicResponse.ok && declined(anthropicData)) {
+    await reportClassifierHealth(true);
+    return { riskTier: 'medium', matchedCategories: [], reasoning: DECLINED_REASON, sha256 };
+  }
+  const raw = answerText(anthropicData);
   if (!raw) {
     console.error('screen-business-content: SERVICE_FAILURE unexpected Anthropic vision response', anthropicResponse.status, JSON.stringify(anthropicData));
     const healthKind = healthFailureKind({ status: anthropicResponse.status, body: anthropicData });
@@ -388,7 +392,7 @@ Guidance: "low" means this reads as an ordinary, legitimate business logo with n
 
   let parsed: any;
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(unfenced(raw));
   } catch (_e) {
     console.error('screen-business-content: SERVICE_FAILURE model did not return valid JSON for image', raw.length);
     await reportClassifierHealth(false, 'bad_reply', anthropicResponse.status);

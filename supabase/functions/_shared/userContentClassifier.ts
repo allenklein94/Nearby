@@ -8,13 +8,14 @@
 
 import { reportScreeningHealth, screeningFailureKind } from './screeningHealth.js';
 import { secretKey } from './supabaseKeys.ts';
+import { aiModel, aiRequest, answerText, declined, DECLINED_REASON, unfenced } from './anthropicModel.js';
 
 const ANTHROPIC_API_KEY = Deno.env.get('ANTHROPIC_API_KEY');
 // 20270443: every provider call reports its health (source 'user-content' = the Anthropic outage), so a credit, key or
 // provider failure alerts admins once; never changes the fail-closed result.
 const report = (ok: boolean, kind: string | null = null, status: number | null = null) =>
   reportScreeningHealth({ ok, kind, status, source: 'user-content' }, { url: Deno.env.get('SUPABASE_URL'), key: secretKey() });
-export const USER_CONTENT_MODEL = 'claude-haiku-4-5-20251001';
+export const USER_CONTENT_MODEL = aiModel();  // recorded with each verdict
 
 // Must match the check constraint on private.ugc_screenings.categories (migration 20270373).
 export const USER_RISK_CATEGORIES = [
@@ -77,7 +78,7 @@ Guidance: "low" = ordinary content with no concerning signal; this should be the
       signal: AbortSignal.timeout(20000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: USER_CONTENT_MODEL, max_tokens: 300, messages: [{ role: 'user', content: promptText }] }),
+      body: JSON.stringify(aiRequest({ max_tokens: 300, messages: [{ role: 'user', content: promptText }] })),
     });
   } catch (e) {
     console.error('userContentClassifier: SERVICE_FAILURE request failed', String(e));
@@ -85,7 +86,12 @@ Guidance: "low" = ordinary content with no concerning signal; this should be the
     return null;
   }
   const data = await response.json().catch(() => null);
-  const raw = data?.content?.[0]?.text?.trim();
+  // 'medium', not 'uncertain': group chat only records 'uncertain', while 'medium' reaches the admin queue on every path.
+  if (response.ok && declined(data)) {
+    await report(true);
+    return { riskTier: 'medium', matchedCategories: [] as string[], languages: ['und'], reasoning: DECLINED_REASON };
+  }
+  const raw = answerText(data);
   if (!response.ok || !raw) {
     console.error('userContentClassifier: SERVICE_FAILURE unexpected response', response.status);
     await report(false, screeningFailureKind({ status: response.status, body: data, keyMissing: !ANTHROPIC_API_KEY }), response.status);
@@ -93,7 +99,7 @@ Guidance: "low" = ordinary content with no concerning signal; this should be the
   }
   let parsed: any;
   try {
-    parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+    parsed = JSON.parse(unfenced(raw));
   } catch (_e) {
     console.error('userContentClassifier: model did not return valid JSON');
     await report(false, 'bad_reply', response.status);

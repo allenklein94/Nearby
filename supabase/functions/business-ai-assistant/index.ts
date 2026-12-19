@@ -2,6 +2,7 @@ import { secretKey, publishableKey } from '../_shared/supabaseKeys.ts';
 import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { appVersionRefusal, clientVersionHeaders } from '../_shared/appVersion.ts';
+import { aiRequest, answerText } from '../_shared/anthropicModel.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SUPABASE_ANON_KEY = publishableKey();
@@ -128,15 +129,14 @@ Answer conversationally in 2-4 short sentences, grounded only in the numbers giv
         'x-api-key': ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+      body: JSON.stringify(aiRequest({
         max_tokens: 500,
         messages: [{ role: 'user', content: promptText }],
-      }),
+      })),
     });
 
     const data = await response.json();
-    const answer = data?.content?.[0]?.text?.trim();
+    const answer = answerText(data);
     if (!answer) {
       console.error('business-ai-assistant: unexpected Anthropic response', JSON.stringify(data));
       return new Response(JSON.stringify({ error: 'Could not process that right now.' }), { status: 500 });

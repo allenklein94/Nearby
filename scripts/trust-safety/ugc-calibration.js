@@ -17,22 +17,36 @@ const crypto = require('crypto');
 const ts = require('typescript');
 const { CALIBRATION_SET, PASS_RULE, evaluateCalibration, activationSql } = require('../../src/utils/ugcCalibration');
 
-const CLASSIFIER = path.join(__dirname, '..', '..', 'supabase', 'functions', '_shared', 'userContentClassifier.ts');
+const SHARED = path.join(__dirname, '..', '..', 'supabase', 'functions', '_shared');
+const loadJs = (file, req = require) => {
+  const { outputText } = ts.transpileModule(fs.readFileSync(path.join(SHARED, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
+  const mod = { exports: {} };
+  // eslint-disable-next-line no-new-func
+  new Function('module', 'exports', 'require', outputText)(mod, mod.exports, req);
+  return mod.exports;
+};
 
-function loadClassifier(env = process.env) {
-  const source = fs.readFileSync(CLASSIFIER, 'utf8');
+// options.model = which model (default: NEARBY_AI_MODEL of the given env, else today's); options.fetchImpl = measured or fake calls;
+// options.file = the business classifier instead of the user-text one.
+function loadClassifier(env = process.env, { model = null, fetchImpl = null, file = 'userContentClassifier.ts' } = {}) {
+  const source = fs.readFileSync(path.join(SHARED, file), 'utf8');
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   const mod = { exports: {} };
   const Deno = { env: { get: (k) => env[k] } };
   // eslint-disable-next-line no-new-func
   // The classifier's own relative imports (20270443): its health reporter, which a calibration run must never call (a test
   // run must not open or close a real outage alert), and the key helper it needs only for that reporter.
+  const ai = loadJs('anthropicModel.js');
+  const chosen = ai.aiModel(model ?? env.NEARBY_AI_MODEL ?? null);
+  if (model && chosen !== model) throw new Error(`unknown model ${model}`);
   const local = {
+    './anthropicModel.js': { ...ai, aiModel: () => chosen, aiRequest: (body) => ai.aiRequest(body, chosen) },
+    './screeningFailure.js': loadJs('screeningFailure.js'),
     './screeningHealth.js': { reportScreeningHealth: async () => {}, screeningFailureKind: () => 'provider_error' },
     './supabaseKeys.ts': { secretKey: () => undefined },
   };
   const req = (name) => (Object.prototype.hasOwnProperty.call(local, name) ? local[name] : require(name));
-  new Function('module', 'exports', 'require', 'Deno', outputText)(mod, mod.exports, req, Deno);
+  new Function('module', 'exports', 'require', 'Deno', 'fetch', outputText)(mod, mod.exports, req, Deno, fetchImpl || fetch);
   return mod.exports;
 }
 
@@ -81,4 +95,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { loadClassifier };
+module.exports = { loadClassifier, loadJs };

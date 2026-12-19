@@ -51,20 +51,12 @@ means nobody could post public text or send a written offer until every function
 **Recommendation: switch to `claude-haiku-5-5` BEFORE the calibration run**, so the languages are calibrated once, on the model that
 stays (not retired before October 2027) and costs a tenth.
 
-It is not a one-word change. From the code and Anthropic's migration guide:
-1. The new model thinks first unless told not to, and thinking counts against the answer limit. Nearby's limits are 50 to 600 tokens,
-   so answers could be cut off. Send `thinking: {"type": "disabled"}` for these short jobs.
-2. All 16 read the first piece of the answer; they must pick the text piece.
-3. The same answer needs about 30% more room: raise the limits accordingly.
-4. A "refusal" answer is possible. For screening that must count as "not checked" (held), never as "fine".
-5. Safety screening must be proven again: the calibration set (0373) plus offer examples, pass rule unchanged.
-
-Plan: one shared helper (model, limits, reading the answer, refusal) used by all 16, tests for each point, then calibration on
-staging. No app build needed. **Needs your yes**, because it changes what decides about people's text.
+**Update, same day: approved for STAGING evaluation.** The shared helper and the comparison are built and tested offline:
+`HAIKU_5_5_EVALUATION_2026-12-19.md`. Production stays on 4.5 until a separate approval.
 
 ## 5. Once staging has credit, Claude runs, in this order
 
-Calibration (shows which languages can be checked automatically; nothing switches on by itself) -> staging website saves -> M5 ->
+Model comparison 4.5 / 5.5 (about $0.70) -> calibration (shows which languages can be checked automatically; nothing switches on by itself) -> staging website saves -> M5 ->
 typed asks. You type the key once: `node scripts/staging/provider-secrets.js set anthropic` (hidden input, refuses production's key).
 
 Sources: [models](https://platform.claude.com/docs/en/about-claude/models/overview),

@@ -3,6 +3,7 @@ import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access fo
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { classifyContent } from '../_shared/contentClassifier.ts';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
+import { aiRequest, answerText, unfenced } from '../_shared/anthropicModel.js';
 
 // "See it in plain language" (owner item 59, 2026-09-25). A business owner has already typed their OWN offer
 // title/description (which may be full of internal jargon, e.g. "Off-peak inventory optimization"); this function
@@ -143,20 +144,20 @@ Reply with ONLY valid JSON in this exact shape, nothing else:
         signal: AbortSignal.timeout(25000),
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 400, messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify(aiRequest({ max_tokens: 400, messages: [{ role: 'user', content: prompt }] })),
       });
     } catch (e) {
       console.error('rewrite-offer-plain-language: SERVICE_FAILURE request failed', String(e));
       return json({ error: "We couldn't do that right now. Your own wording is unchanged.", code: 'rewrite_unavailable' }, 503);
     }
     const data = await resp.json().catch(() => null);
-    const text = data?.content?.[0]?.text?.trim();
+    const text = answerText(data);
     if (!text) {
       console.error('rewrite-offer-plain-language: SERVICE_FAILURE unexpected response', resp.status, JSON.stringify(data));
       return json({ error: "We couldn't do that right now. Your own wording is unchanged.", code: 'rewrite_unavailable' }, 503);
     }
     let parsed: any;
-    try { parsed = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); } catch (_e) {
+    try { parsed = JSON.parse(unfenced(text)); } catch (_e) {
       return json({ error: "We couldn't make sense of that one. Your own wording is unchanged.", code: 'rewrite_unavailable' }, 503);
     }
     const suggestion = sanitize(parsed);

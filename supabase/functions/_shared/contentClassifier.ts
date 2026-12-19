@@ -19,6 +19,7 @@
 import { screeningFailureKind as healthFailureKind, reportScreeningHealth } from './screeningHealth.js';
 import { screeningFailureKind } from './screeningFailure.js';
 import { secretKey } from './supabaseKeys.ts';
+import { aiRequest, answerText, declined, DECLINED_REASON, unfenced } from './anthropicModel.js';
 
 const ANTHROPIC_API_KEY = Deno.env.get('ANTHROPIC_API_KEY');
 
@@ -78,11 +79,10 @@ Guidance: "low" means this reads as ordinary, legitimate content with no concern
       'x-api-key': ANTHROPIC_API_KEY!,
       'anthropic-version': '2023-06-01',
     },
-    body: JSON.stringify({
-      model: 'claude-haiku-4-5-20251001',
+    body: JSON.stringify(aiRequest({
       max_tokens: 300,
       messages: [{ role: 'user', content: promptText }],
-    }),
+    })),
     });
   } catch (e) {
     // Screening SERVICE failure (network/timeout), not a verdict on the content.
@@ -92,7 +92,11 @@ Guidance: "low" means this reads as ordinary, legitimate content with no concern
   }
 
   const anthropicData = await anthropicResponse.json().catch(() => null);
-  const raw = anthropicData?.content?.[0]?.text?.trim();
+  if (anthropicResponse.ok && declined(anthropicData)) {
+    await reportClassifierHealth(true);
+    return { riskTier: 'medium', matchedCategories: [], reasoning: DECLINED_REASON };
+  }
+  const raw = answerText(anthropicData);
   if (!raw) {
     // Screening SERVICE failure (e.g. 401/402 credit/429/5xx), not a verdict on the content.
     console.error('contentClassifier: SERVICE_FAILURE unexpected Anthropic response', anthropicResponse.status, JSON.stringify(anthropicData));
@@ -103,7 +107,7 @@ Guidance: "low" means this reads as ordinary, legitimate content with no concern
 
   let parsed: any;
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(unfenced(raw));
   } catch (_e) {
     // Length only: the model's reply may echo the screened content, which never goes to logs or alerts.
     console.error('contentClassifier: SERVICE_FAILURE model did not return valid JSON', raw.length);

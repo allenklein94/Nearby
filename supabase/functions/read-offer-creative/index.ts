@@ -2,6 +2,7 @@ import { secretKey } from '../_shared/supabaseKeys.ts';
 import { serveWeb as serve } from '../_shared/serveWeb.ts'; // browser access for the website (webCors.js)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
+import { aiRequest, answerText, unfenced } from '../_shared/anthropicModel.js';
 
 // "Read this for me" (creative extraction). A business owner TAPS a button to have Nearby read the photo (or up to three
 // frames sampled on the device from a video) they attached to an offer, and get back SUGGESTIONS for the existing offer
@@ -126,20 +127,20 @@ Do not return the business name.`,
         signal: AbortSignal.timeout(25000),
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY!, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 400, messages: [{ role: 'user', content }] }),
+        body: JSON.stringify(aiRequest({ max_tokens: 400, messages: [{ role: 'user', content }] })),
       });
     } catch (e) {
       console.error('read-offer-creative: SERVICE_FAILURE request failed', String(e));
       return json({ error: "We couldn't read this right now. You can fill the offer in yourself.", code: 'extraction_unavailable' }, 503);
     }
     const data = await resp.json().catch(() => null);
-    const text = data?.content?.[0]?.text?.trim();
+    const text = answerText(data);
     if (!text) {
       console.error('read-offer-creative: SERVICE_FAILURE unexpected response', resp.status, JSON.stringify(data));
       return json({ error: "We couldn't read this right now. You can fill the offer in yourself.", code: 'extraction_unavailable' }, 503);
     }
     let parsed: any;
-    try { parsed = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); } catch (_e) {
+    try { parsed = JSON.parse(unfenced(text)); } catch (_e) {
       return json({ error: "We couldn't make sense of that one. You can fill the offer in yourself.", code: 'extraction_unavailable' }, 503);
     }
     // Suggestions only: nothing is saved or sent here.

@@ -4,6 +4,7 @@
 import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
+import { aiRequest, answerText } from '../_shared/anthropicModel.js';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const ANTHROPIC_API_KEY = Deno.env.get('ANTHROPIC_API_KEY');
@@ -76,8 +77,7 @@ serve(async (req)=>{
         'x-api-key': ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01'
       },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+      body: JSON.stringify(aiRequest({
         max_tokens: 300,
         messages: [
           {
@@ -85,10 +85,10 @@ serve(async (req)=>{
             content: `Translate the following message into ${LANGUAGE_NAMES[targetLanguage]}. Reply with ONLY the translation, nothing else, no preamble.\n\nMessage: "${text}"`
           }
         ]
-      })
+      }))
     });
     const data = await response.json();
-    const translation = data?.content?.[0]?.text?.trim();
+    const translation = answerText(data);
     if (!translation) {
       console.error('translate-message: unexpected Anthropic response', JSON.stringify(data));
       return new Response(JSON.stringify({

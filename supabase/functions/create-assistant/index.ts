@@ -3,6 +3,7 @@ import { serve } from 'https://deno.land/std@0.203.0/http/server.ts';
 import { loadCategoryVocab } from '../_shared/categoryTags.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.0';
 import { appVersionRefusal } from '../_shared/appVersion.ts';
+import { aiRequest, answerText, unfenced } from '../_shared/anthropicModel.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_ROLE_KEY = secretKey();
@@ -175,15 +176,14 @@ Reply with ONLY valid JSON in this exact shape, nothing else: {"intent":"gatheri
         'x-api-key': ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+      body: JSON.stringify(aiRequest({
         max_tokens: 300,
         messages: [{ role: 'user', content: promptText }],
-      }),
+      })),
     });
 
     const data = await response.json();
-    const raw = data?.content?.[0]?.text?.trim();
+    const raw = answerText(data);
     if (!raw) {
       console.error('create-assistant: unexpected Anthropic response', JSON.stringify(data));
       return new Response(JSON.stringify({ error: 'Could not process that right now.' }), { status: 500 });
@@ -191,7 +191,7 @@ Reply with ONLY valid JSON in this exact shape, nothing else: {"intent":"gatheri
 
     let parsed;
     try {
-      parsed = JSON.parse(raw);
+      parsed = JSON.parse(unfenced(raw));
     } catch (_e) {
       console.error('create-assistant: model did not return valid JSON', raw);
       return new Response(JSON.stringify({ error: 'Could not process that right now.' }), { status: 500 });
