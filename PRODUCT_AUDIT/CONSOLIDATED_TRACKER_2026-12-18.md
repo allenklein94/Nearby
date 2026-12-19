@@ -16,6 +16,7 @@ CLAUDE.md's open work. Production = database 0349, sign-up closed, 10 accounts, 
 | A5 | 13 source-less functions recovered; provider inventory (3 passes) | guards; `PROVIDER_INVENTORY_R6-8` |
 | A6 | GitHub Pages rehearsal, weekly credential-expiry check, App Store age rating (18+), Build 89 on TestFlight | done |
 | A7 | Alert emails + paused-job alert on staging (0468-0471), deletion record mirror on staging | verified 12-13 |
+| A8 | Candidate branch fully re-verified 2026-12-19 at 0f26af839: 8 tests had failed since the photo/video location fix (its full run predated it); fixed, plus a raw error shown when a photo can't be converted | Jest 9,477/9,477, app + website exports, 447 website browser checks (`/workspaces/.nearby-verify/v652`); journeys 1,851 on 12-18, no server change since |
 
 ## B. Built and tested, awaiting deployment or publication (each needs approval)
 
