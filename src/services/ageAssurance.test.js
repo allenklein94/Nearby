@@ -74,3 +74,16 @@ describe('sign-up wiring and the server list (20270477)', () => {
     expect(JSON.parse(read('package.json')).dependencies['expo-age-range']).toBeTruthy();
   });
 });
+
+// Native module version (2026-12-19): only 0.2.1 keeps the Swift 6 line SDK 54's core needs; 0.2.2+ (published for SDK 55) drops it,
+// which would fail the iOS build. Change this together with the Expo SDK.
+it('keeps the age-range module version made for SDK 54', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '../..');
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  expect(pkg.dependencies.expo).toMatch(/54\./);
+  expect(pkg.dependencies['expo-age-range']).toBe('0.2.1');
+  const swift = fs.readFileSync(path.join(root, 'node_modules/expo-age-range/ios/AgeRangeModule.swift'), 'utf8');
+  expect(swift).toContain('nonisolated(unsafe) let appContext');
+});
