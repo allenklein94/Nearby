@@ -68,3 +68,39 @@ Run 2026-11-09 on an isolated local stack (Supabase Postgres 17.6.1.003, never p
 
 - Journey `detectorActivationReadiness` 20/20, running the switch's own statements through the scenario matrix above. All journeys 1348/1348; `shared-device-concurrency` and `shared-text-concurrency` pass; Jest 557 suites, 7527 passed, 11 todo; iOS + web bundles export cleanly.
 - The false-positive table above is these scenarios at the provisional numbers. **It shows what the rules do, not how often they'd be wrong on real people.** Neither detector was turned on anywhere outside these tests.
+
+## Update 2026-12-19: all detectors on one page
+
+Owner: prepare everything, no production activation. **State: every detector off and none deployed (production is at 0349).**
+Numbers read from the migrations and switch scripts on `post-b89/website-fixes`.
+
+| Detector | Migration | Opens a case when | Number | Comes on with |
+|---|---|---|---|---|
+| Repeated messages | 0363 + 0365 | similar message to 5 people in 60 min | approved | 0365 |
+| Several limits reached | 0363 + 0365 | 3 different limits in 60 min | approved | 0365 |
+| Join burst, location jumps | 0363 + 0365 | only together with a second, different signal within 24 h | approved | 0365 |
+| Same photo | 0357 + 0358 | exact photo on 3 accounts, or 2 with similar names | approved | 0358 |
+| Similar photo | 0368 + 0380 | near-identical photo, same account rule | distance 10/10 (0 wrong in 49,141 unrelated pairs) | 0380; off/on by `photo-detection-switch.js` |
+| Gathering signals, repeated cancellations | 0385 + 0386, 0412 | short-notice or repeated cancelling on real attendees | approved, not calibrated on real use | 0386 / 0412 |
+| Shared device | 0376 | 4 accounts on one phone, or a suspended person's phone | provisional | `detector-switch.js --detector=device` |
+| Shared text | 0378 | the same long public text on 5 accounts | provisional | `--detector=text` |
+| Shared website | 0413 | the same website from 5 accounts in 30 days | provisional | `--detector=link` |
+
+So the first six rows switch on **with their migrations**: approving those migrations in production is the activation. To deploy without
+activating, 0365, 0380 and 0386 have to wait, and number order then holds back everything after them. Decide that before stage B.
+
+**The same for all:** a detector opens a private case for an admin. None refuses, hides, limits, scores or informs anyone. New cases are capped
+per day. "No action needed" changes nothing for the person.
+
+**Handling wrong alarms:** (1) read what matched; it is a reason to look, never proof. (2) Close as "No action needed" with a note.
+Families, couples and co-organisers are the known wrong alarms (table above). (3) If more than half of one detector's cases end that way
+over 30 days, switch that one off and discuss its number.
+
+**Undo:** the switch scripts' `off` works at once; for the migrations' numbers the rollback scripts. Open cases stay readable. Only a person can
+restrict an account, and that is reversible (Reinstate / Lift Pause, appeals procedure).
+
+**Still missing before any of it, in order:** the migrations themselves; the Privacy sentences for 0357, 0363, 0376, 0378 and 0413 published
+(the published policy says the push token is used only for notifications, and the device switch refuses while it does); the review of which
+database roles can read the comparison keys; real users. With 10 accounts, all yours, your own phone would be the first case.
+
+**Recommendation:** rows 1-6 with their migrations, rows 7-9 about 30 days after launch, one a week.
