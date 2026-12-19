@@ -41,21 +41,26 @@ rest_up() {
 }
 check_at() {
   local v=$1
-  Q < "$OUT/check.sql" > "$OUT/$v.static.txt"
+  # Every call gets one line. Fewer = the answer was cut (seen 2026-12-19: the local connection dropped and an empty file
+  # counted as "0 not ok"): ask again, and never report an incomplete answer as a result.
+  local want got t; want=$(grep -cE "^select '(rpc|table)'" "$OUT/check.sql")
+  for t in 1 2 3; do Q < "$OUT/check.sql" > "$OUT/$v.static.txt"; got=$(grep -c ' | ' "$OUT/$v.static.txt"); [ "$got" = "$want" ] && break; sleep 3; done
+  [ "$got" = "$want" ] || { say "$v static check INCOMPLETE ($got of $want calls answered)"; return 1; }
   local bad; bad=$(grep -cv '| ok |' "$OUT/$v.static.txt")
   rest_up || { say "$v PostgREST did not start"; return 1; }
   ( cd "$ROOT" && NEARBY_COMPAT_REST="http://$RIP:3000" NEARBY_COMPAT_SECRET="$SECRET" NEARBY_COMPAT_VERSION="$v" \
       NEARBY_COMPAT_OUT="$OUT/$v.runtime.json" npx jest -c jest.compat.config.js --runInBand src/qa/compat/appBuild.compat.js > "$OUT/$v.jest.log" 2>&1 )
   say "$v static: $bad calls not ok | runtime: $(grep -E '^Tests:' "$OUT/$v.jest.log")"
 }
-check_at "$START"
+rc=0
+check_at "$START" || rc=1
 last=$START
 for cp in ${CHECKPOINTS:-}; do
   for f in $(ls "$MIG/supabase/migrations" | awk -v a="$last" -v b="$cp" 'substr($0,1,8)>a && substr($0,1,8)<=b'); do
     Q --single-transaction < "$MIG/supabase/migrations/$f" > "$OUT/apply-${f%.sql}.out" 2>&1 \
       || { say "apply $f FAILED: $(tail -2 "$OUT/apply-${f%.sql}.out" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
   done
-  check_at "$cp"; last=$cp
+  check_at "$cp" || rc=1; last=$cp
 done
 docker rm -f "$REST" >/dev/null 2>&1
-say DONE
+say "DONE rc=$rc"; exit $rc

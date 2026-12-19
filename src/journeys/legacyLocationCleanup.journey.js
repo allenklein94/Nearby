@@ -71,9 +71,10 @@ d('journey: a legacy gathering point is cleared everywhere, quietly', () => {
      not exists (select 1 from business_requests where id = v_req) and not exists (select 1 from plans where id = v_req_plan)));
   log := log || jsonb_build_array(jsonb_build_object('step','no_push','ok',
      (select count(*) from push_outbox where recipient_id = v_att) = v_pushes));
+  -- [^:0-9]: a kept created_at / scheduled_at whose seconds read 26.46 is a time, not the latitude (failed once, 2026-12-19)
   log := log || jsonb_build_array(jsonb_build_object('step','log_has_no_location_or_text','ok',
      (select count(*) = 4 and count(distinct object_kind) = 4
-         and bool_and(metadata::text !~ '(26\\.46|80\\.07|JLC coffee|JLC note)')
+         and bool_and(metadata::text !~ '((^|[^:0-9])(26\\.46|80\\.07)|JLC coffee|JLC note)')
          and bool_and(not (metadata ?| array['latitude','longitude','area_key','raw_text','note_for_business','location_lat','location_lng','precise_lat','area','wide_area']))
         from private.legacy_location_cleanup where reason = 'journey'),
      'data', (select jsonb_agg(jsonb_build_object('kind', object_kind, 'action', action, 'm', metadata)) from private.legacy_location_cleanup where reason = 'journey')));
