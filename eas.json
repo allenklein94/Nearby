@@ -21,6 +21,13 @@
       },
       "environment": "production"
     },
+    "production-no-age-range": {
+      "extends": "production",
+      "env": {
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "NEARBY_AGE_RANGE": "off"
+      }
+    },
     "staging": {
       "distribution": "internal",
       "environment": "preview",

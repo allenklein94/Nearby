@@ -18,6 +18,7 @@
 // On the EAS builder a production build WITHOUT the variable stops (never ships the placeholder again); elsewhere (local
 // `expo start`, tests) a missing variable leaves the placeholder as before. The business web export never receives the key
 // (it is public, and the key is restricted to the iOS app anyway), even when the variable happens to be set.
+const isProductionProfile = (name) => name === 'production' || name === 'production-no-age-range';
 const MAPS_PLACEHOLDER = '"$GOOGLE_MAPS_API_KEY"';
 
 // Staging (2026-11-22, combining main into the staging branch): a staging build never reads production's
@@ -28,7 +29,7 @@ function withMapsKey(config, env, variant) {
   const keyVar = variant === 'staging' ? 'NEARBY_STAGING_GOOGLE_MAPS_API_KEY' : 'GOOGLE_MAPS_API_KEY';
   const key = String(env[keyVar] || '').trim();
   if (!key) {
-    if (env.EAS_BUILD && env.EAS_BUILD_PROFILE === 'production') {
+    if (env.EAS_BUILD && isProductionProfile(env.EAS_BUILD_PROFILE)) {
       throw new Error('GOOGLE_MAPS_API_KEY is not set for this production EAS build: refusing to ship the "$GOOGLE_MAPS_API_KEY" placeholder as the Maps key');
     }
     return config;
@@ -44,7 +45,7 @@ const ANDROID_MAPS_PLACEHOLDER = '$GOOGLE_MAPS_ANDROID_API_KEY';
 function withAndroidServices(config, env, variant) {
   const key = String(env[variant === 'staging' ? 'NEARBY_STAGING_GOOGLE_MAPS_API_KEY' : 'GOOGLE_MAPS_ANDROID_API_KEY'] || '').trim();
   const services = String(env.GOOGLE_SERVICES_JSON || '').trim();
-  if (env.EAS_BUILD && env.EAS_BUILD_PROFILE === 'production' && env.EAS_BUILD_PLATFORM === 'android') {
+  if (env.EAS_BUILD && isProductionProfile(env.EAS_BUILD_PROFILE) && env.EAS_BUILD_PLATFORM === 'android') {
     const missing = [!key && 'GOOGLE_MAPS_ANDROID_API_KEY (maps)', !services && 'GOOGLE_SERVICES_JSON (push notifications)'].filter(Boolean);
     if (missing.length) throw new Error(`This production Android build is missing ${missing.join(' and ')}: refusing to ship it`);
   }
@@ -81,8 +82,18 @@ function withEnvironment(config, env) {
   };
 }
 
+// Apple's age-range entitlement (2026-12-19): the App ID needs "Declared Age Range" switched on by hand (EAS doesn't know it). If Apple
+// doesn't offer it there, the profile production-no-age-range builds the same app without the entitlement; sign-up then goes by the
+// typed birthdate and the server's 18+ rule, exactly as on iOS below 26.
+const AGE_RANGE_ENTITLEMENT = 'com.apple.developer.declared-age-range';
+function withAgeRange(config, env) {
+  if (env.NEARBY_AGE_RANGE !== 'off') return config;
+  const { [AGE_RANGE_ENTITLEMENT]: _dropped, ...entitlements } = (config.ios && config.ios.entitlements) || {};
+  return { ...config, ios: { ...config.ios, entitlements } };
+}
+
 module.exports = ({ config }, env = process.env) => {
-  const withEnv = withEnvironment(config, env);
+  const withEnv = withEnvironment(withAgeRange(config, env), env);
   if (env.NEARBY_WEB_EXPORT_BASE_URL) {
     return {
       ...withEnv,

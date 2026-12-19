@@ -87,3 +87,17 @@ it('keeps the age-range module version made for SDK 54', () => {
   const swift = fs.readFileSync(path.join(root, 'node_modules/expo-age-range/ios/AgeRangeModule.swift'), 'utf8');
   expect(swift).toContain('nonisolated(unsafe) let appContext');
 });
+
+it('the no-age-range build profile drops only that entitlement and keeps the production rules', () => {
+  const buildConfig = require('../../app.config.js');
+  const base = require('../../app.json').expo;
+  const eas = require('../../eas.json').build;
+  const env = { EAS_BUILD: '1', EAS_BUILD_PLATFORM: 'ios', GOOGLE_MAPS_API_KEY: 'k' };
+  const normal = buildConfig({ config: base }, { ...env, EAS_BUILD_PROFILE: 'production' });
+  const fallback = buildConfig({ config: base }, { ...env, EAS_BUILD_PROFILE: 'production-no-age-range', ...eas['production-no-age-range'].env });
+  expect(normal.ios.entitlements).toEqual({ 'com.apple.developer.declared-age-range': true });
+  expect(fallback.ios.entitlements).toEqual({});
+  expect({ ...fallback, ios: { ...fallback.ios, entitlements: null } }).toEqual({ ...normal, ios: { ...normal.ios, entitlements: null } });
+  expect(eas['production-no-age-range'].extends).toBe('production');
+  expect(() => buildConfig({ config: base }, { EAS_BUILD: '1', EAS_BUILD_PROFILE: 'production-no-age-range' })).toThrow(/GOOGLE_MAPS_API_KEY/);
+});
