@@ -1,4 +1,6 @@
 # Nearby outstanding-items tracker (2026-12-18, evening). ONE list; supersedes reading the master checklist + Round 6 tracker + prep pack separately.
+
+> Superseded the same day by `CONSOLIDATED_TRACKER_2026-12-18.md` (complete, corrected).
 Sources reconciled: PRELAUNCH_MASTER_CHECKLIST_2026-12-06 (updated 12-15), BUILD90_READINESS_ROUND6_2026-12-06, PRODUCTION_READINESS_PREP_2026-12-13,
 OWNER_INFRA_WALKTHROUGH_2026-12-14, PUSH_HANDOFF_DEFECT_2026-12-14, SECRET_KEY_ROTATION_RUNBOOK_2026-12-14, CLAUDE.md open work, tonight's checks.
 Production = database 0349, sign-up closed. "Tonight" = can be finished by Claude alone without production, staging only where marked.
@@ -71,7 +73,7 @@ M1 (0372/0373) HELD; M2/M3/M7/M8/M10/M11/M12 STAGED; M4/M13 STAGED + Build 89 fl
 | Tier 1 + sessions A/B | OPEN (recommended on Build 90) | YES |
 | Native-speaker review | OPEN (list at /workspaces/.nearby-verify/v634/native-review-b90.md) | reviewers |
 | RevenueCat staging deletion test + sandbox subscription warning | OPEN, REQUIRED before launch | RevenueCat project |
-| Staging sign-in code | valid to 2026-12-25 23:59 UTC; renew before | workflow / token |
+| Staging sign-in code | valid to 2026-12-27 23:59 UTC; renew before | workflow / token |
 | App Store age items AR1-AR6 | OPEN, tracked separately | YES |
 
 ## 6. Deferred items re-checked tonight (not kept deferred just because they were)
