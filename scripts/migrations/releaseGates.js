@@ -60,6 +60,7 @@ const PRIVACY_REQUIRED = {
   20270449: 'guest invitation page text checked by the AI provider before it is shown on a public link',
   20270451: 'a block ends the other person\'s place at either person\'s hosted gatherings; private removal record',
   20270452: 'a block ends the other person\'s place in plans either one organizes; hidden from each other in others\' plans; private removal record',
+  20270477: 'an "under 18" answer from the phone\'s own age range kept with its time (no age or range)',
 };
 const PRIVACY_FILE = 'docs/privacy.html';
 const PUBLISHED_REF = 'origin/main';

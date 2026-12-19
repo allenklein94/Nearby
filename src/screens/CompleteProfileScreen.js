@@ -8,6 +8,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import PlatformDateTimeInput from '../components/PlatformDateTimeInput';
 import { supabase } from '../services/supabase';
 import { saveMyNewProfile } from '../services/myProfile';
+import { askDeviceAgeRange, reportAgeVerdict, isAgeRefusal } from '../services/ageAssurance';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { mutesFromOnboardingChoices } from '../constants/notificationPreferences';
 import { ONBOARDING_ANSWERS_KEY, ONBOARDING_DRAFT_KEY } from './OnboardingQuestionsScreen';
@@ -173,7 +174,13 @@ export default function CompleteProfileScreen() {
     );
   }
 
-  function goNext() {
+  // Asking the phone for its age range shows a system sheet, so a second tap on Next meanwhile does nothing.
+  const nextLock = useSubmitLock();
+  async function goNext() {
+    if (!nextLock.tryAcquire()) return;
+    try { await goNextUnlocked(); } finally { nextLock.release(); }
+  }
+  async function goNextUnlocked() {
     if (stepKey === 'about') {
       // A blocked Next explains the first problem under its field, scrolled into view (owner UX audit, 2026-11-21).
       if (!displayName.trim()) {
@@ -187,6 +194,12 @@ export default function CompleteProfileScreen() {
       const age = calculateAge(birthdate);
       if (age < MIN_AGE) {
         form.show('birthdate', t('ui.onboarding.youMustBe18Or'));
+        return;
+      }
+      const verdict = await askDeviceAgeRange();
+      await reportAgeVerdict(verdict);
+      if (verdict === 'under_18') {
+        form.show('birthdate', t('ui.onboarding.deviceAgeUnder18'));
         return;
       }
     }
@@ -285,6 +298,7 @@ export default function CompleteProfileScreen() {
 
       if (profileError) {
         setSubmitting(false);
+        if (isAgeRefusal(profileError)) return Alert.alert(t('ui.onboarding.ageRequirementNotMet'), t('ui.onboarding.deviceAgeUnder18'));
         if (handledScreeningRefusal(Alert, t, profileError, { notAllowedTitle: t('ui.onboarding.displayNameNotAllowed'), notAllowedBody: t('ui.onboarding.pleaseChooseADifferentDisplay') })) return;
         return Alert.alert(t('ui.onboarding.error'), profileError.message);
       }
