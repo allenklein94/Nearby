@@ -30,6 +30,7 @@ import DateCheckInModal from '../components/DateCheckInModal';
 import AnimatedMessageBubble from '../components/AnimatedMessageBubble';
 import SharedGatheringCard from '../components/SharedGatheringCard';
 import * as ScreenCapture from 'expo-screen-capture';
+import { LAUNCH_FEATURES } from '../constants/launchFeatures';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { categoryName } from '../i18n/categoryNames';
@@ -547,7 +548,7 @@ export default function ChatScreen({ route, navigation }) {
   // Trip/Suggest an Activity/Help Me Say It (self-filtering)/Plan
   // Something Together are all genuinely neutral and stay for everyone.
   const togetherMenuOptions = [
-    { key: 'playlist', text: t('ui.chat.together.playlist'), onPress: () => navigation.navigate('SharedPlaylist', { matchId, matchName: otherUser?.display_name }) },
+    { key: 'playlist', hidden: !LAUNCH_FEATURES.spotify, text: t('ui.chat.together.playlist'), onPress: () => navigation.navigate('SharedPlaylist', { matchId, matchName: otherUser?.display_name }) },
     { key: 'trip', text: t('ui.chat.together.trip'), onPress: () => navigation.navigate('TogetherNotes', { kind: 'trip', matchId, matchName: otherUser?.display_name }) },
     { key: 'bigpicture', romanticOnly: true, text: t('ui.chat.together.bigpicture'), onPress: () => navigation.navigate('TogetherNotes', { kind: 'bigpicture', matchId, matchName: otherUser?.display_name }) },
     { key: 'experiment', text: t('ui.chat.together.experiment'), onPress: showRandomExperiment },
@@ -568,7 +569,7 @@ export default function ChatScreen({ route, navigation }) {
     // offered here regardless, with the label swapping to match context
     // the same way "Ask them out" etc. stay romantic-only just above.
     { key: 'plantogether', text: t(isRomanticMatch ? 'ui.chat.together.planTogetherRomantic' : 'ui.chat.together.planTogether'), onPress: () => navigation.navigate('DateProposal', { matchId, matchName: otherUser?.display_name }) },
-  ].filter((opt) => !opt.romanticOnly || isRomanticMatch);
+  ].filter((opt) => !opt.hidden && (!opt.romanticOnly || isRomanticMatch));
 
   async function suggestDateNight() {
     try {

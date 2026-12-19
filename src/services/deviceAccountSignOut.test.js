@@ -190,9 +190,9 @@ test('runtime clearing: scheduled + shown notifications, badge, background locat
     dismissAllNotificationsAsync: async () => done.push('shown'),
     setBadgeCountAsync: async (v) => done.push(`badge${v}`),
   };
-  const count = await clearAccountRuntime({ notifications: n, stopBackgroundLocation: async () => done.push('location'), resetMemory: () => done.push('memory') });
-  expect(done).toEqual(['scheduled', 'shown', 'badge0', 'location', 'memory']);
-  expect(count).toBe(4);
+  const count = await clearAccountRuntime({ notifications: n, stopBackgroundLocation: async () => done.push('location'), resetMemory: () => done.push('memory'), resetAnalytics: () => done.push('analytics') });
+  expect(done).toEqual(['scheduled', 'shown', 'badge0', 'location', 'memory', 'analytics']);
+  expect(count).toBe(5);
 });
 test('signing out ends an active live location share while still signed in', async () => {
   const srv = fakeServer();

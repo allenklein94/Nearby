@@ -5,6 +5,7 @@ import { PostHogProvider } from 'posthog-react-native';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { Animated } from 'react-native';
 import { installReducedMotionPolicy } from './src/motion/motionPolicy';
+import { ANALYTICS_OPTIONS } from './src/services/analytics';
 import { AuthProvider } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { LanguageProvider } from './src/context/LanguageContext';
@@ -66,7 +67,7 @@ function ConfiguredApp() {
 
   // Analytics only from production; elsewhere a disabled client keeps usePostHog() callers working and sends nothing.
   const posthog = SERVICES.analytics
-    ? { apiKey: 'phc_kEv3UMR6bbSC9Er9aVRarCxjiBVvW8ye2Gae2msUpjem', options: { host: 'https://us.i.posthog.com' } }
+    ? { apiKey: 'phc_kEv3UMR6bbSC9Er9aVRarCxjiBVvW8ye2Gae2msUpjem', options: ANALYTICS_OPTIONS }
     : { apiKey: 'disabled', options: { disabled: true } };
 
   return (

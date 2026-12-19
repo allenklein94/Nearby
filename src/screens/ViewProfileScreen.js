@@ -23,6 +23,7 @@ import { buildOccasionWhoForParams } from '../utils/createHubWhoFor';
 import { formatOccasionDateForPrecision } from '../utils/occasionDatePrecision';
 import { getSignedVoiceIntroUrl } from '../services/voiceNotes';
 import VoicePlayButton from '../components/VoicePlayButton';
+import { LAUNCH_FEATURES } from '../constants/launchFeatures';
 import { useTheme } from '../context/ThemeContext';
 import { basicsOption } from '../i18n/basicsVocab';
 import { useLanguage } from '../context/LanguageContext';
@@ -707,7 +708,7 @@ export default function ViewProfileScreen({ route, navigation }) {
             </View>
           )}
 
-          {profile.favorite_tracks?.length > 0 && (
+          {LAUNCH_FEATURES.spotify && profile.favorite_tracks?.length > 0 && (
             <>
               <Text style={styles.sectionLabel} accessibilityRole="header">{t('ui.viewProfile.music')}</Text>
               {profile.favorite_tracks.map((track) => (

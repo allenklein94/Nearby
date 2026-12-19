@@ -26,7 +26,6 @@
         "NSMicrophoneUsageDescription": "Nearby uses your microphone when you record voice messages, a voice introduction or a video.",
         "NSContactsUsageDescription": "Nearby can check your contacts to see if any of your friends are already using the app, so you can connect with them. We never store your contacts, only match phone numbers securely.",
         "UIBackgroundModes": [
-          "location",
           "location"
         ],
         "ITSAppUsesNonExemptEncryption": false,
@@ -50,9 +49,6 @@
         }
       },
       "permissions": [
-        "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_BACKGROUND_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_BACKGROUND_LOCATION",

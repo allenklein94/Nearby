@@ -19,6 +19,7 @@ import { readMyProfile } from '../services/myProfile';
 import { visibleSettingsSections, groupTextKeys, toggleGroup } from '../constants/notificationPreferences';
 import { setMyNotificationGroup } from '../services/notificationPrefs';
 import { useAuth } from '../context/AuthContext';
+import { LAUNCH_FEATURES } from '../constants/launchFeatures';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { deleteAccount, getDeletionPlanImpact } from '../services/account';
@@ -1442,7 +1443,7 @@ export default function SettingsScreen({ navigation, route }) {
           <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
+        {LAUNCH_FEATURES.spotify && <TouchableOpacity
           style={styles.rowButtonCard}
           onPress={() => navigation.navigate('MusicMode')}
           activeOpacity={0.85}
@@ -1451,7 +1452,7 @@ export default function SettingsScreen({ navigation, route }) {
         >
           <Text style={styles.rowButtonText}>{t('ui.settings.musicMode')}</Text>
           <Text style={styles.chevron}>›</Text>
-        </TouchableOpacity>
+        </TouchableOpacity>}
 
         <TouchableOpacity
           style={styles.rowButtonCard}

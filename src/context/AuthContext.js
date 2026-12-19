@@ -7,15 +7,22 @@ import { clearDeviceDataAfterSignOut, restoreSeenMarkers, reconcileDeviceOwner, 
 import * as Notifications from 'expo-notifications';
 import { stopBackgroundPresenceReporting } from '../services/proximity';
 import { resetAccountMemory } from '../services/accountMemory';
+import { usePostHog } from 'posthog-react-native';
+import { resetAnalyticsIdentity } from '../services/analytics';
 
-// Round 6: what sign-out clears outside storage (scheduled/shown notifications, badge, background location, memory caches)
-const clearRuntime = () => clearAccountRuntime({
+// Round 6: what sign-out clears outside storage (scheduled/shown notifications, badge, background location, memory caches,
+// and since 2026-12-19 the usage-statistics identifiers: account deletion signs out too, so both paths come through here)
+const clearRuntimeFor = (analytics) => clearAccountRuntime({
   notifications: Notifications, stopBackgroundLocation: stopBackgroundPresenceReporting, resetMemory: resetAccountMemory,
+  resetAnalytics: () => resetAnalyticsIdentity(analytics),
 });
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const analyticsRef = useRef(null);
+  analyticsRef.current = usePostHog();
+  const clearRuntime = useCallback(() => clearRuntimeFor(analyticsRef.current), []);
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [profileComplete, setProfileComplete] = useState(false);
@@ -79,7 +86,7 @@ export function AuthProvider({ children }) {
     });
 
     return () => listener.subscription.unsubscribe();
-  }, [checkProfile]);
+  }, [checkProfile, clearRuntime]);
 
   return (
     <AuthContext.Provider

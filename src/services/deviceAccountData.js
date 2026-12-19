@@ -201,13 +201,14 @@ export async function reconcileDeviceOwner(currentUserId, storage = AsyncStorage
 // Scheduled local notifications (the date check-in reminder names the match), notifications still shown, the app badge, the
 // background location task (Crossed Paths presence / live share), and the account memory caches. Dependencies are injected
 // so this is testable; AuthContext passes the real ones. Never throws.
-export async function clearAccountRuntime({ notifications, stopBackgroundLocation, resetMemory } = {}) {
+export async function clearAccountRuntime({ notifications, stopBackgroundLocation, resetMemory, resetAnalytics } = {}) {
   const steps = [
     () => notifications?.cancelAllScheduledNotificationsAsync?.(),
     () => notifications?.dismissAllNotificationsAsync?.(),
     () => notifications?.setBadgeCountAsync?.(0),
     () => stopBackgroundLocation?.(),
     () => resetMemory?.(),
+    () => resetAnalytics?.(),
   ];
   let done = 0;
   for (const step of steps) {

@@ -588,7 +588,7 @@ export default function GatheringDetailScreen({ route, navigation }) {
         text: gatheringRequestText(gathering.interest_tag),
         category: gathering.interest_tag ?? null,
       });
-      posthog.capture('gathering_business_help_fired', { gatheringId });
+      posthog.capture('gathering_business_help_fired');
       await load();
     } catch (e) {
       presentRecoverableError(Alert, { what: 'complete that', error: e, onRetry: () => handleAskBusinessesNow() });
