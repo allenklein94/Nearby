@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, Alert, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform, ScrollView, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { getOfferings, purchasePackage, restorePurchases, isPremium, openSubscriptionManagement } from '../services/purchases';
 import { useTheme } from '../context/ThemeContext';
@@ -8,13 +8,14 @@ import { typography, spacing, radius } from '../theme';
 
 import { NLoader } from '../motion';
 import { PRIMARY_BUTTON } from '../constants/buttonStates';
+import { PRIVACY_URL, TERMS_URL } from '../constants/legalLinks';
+import { planPriceKey } from '../utils/subscriptionPlan';
 export default function PaywallScreen({ navigation }) {
   const { colors, shadow } = useTheme();
   const { t } = useLanguage();
   const styles = getStyles(colors, shadow);
   const [offering, setOffering] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState(null);
   const [alreadyPremium, setAlreadyPremium] = useState(false);
 
   const FEATURES = [
@@ -30,15 +31,8 @@ export default function PaywallScreen({ navigation }) {
       .catch(() => setAlreadyPremium(false));
 
     getOfferings()
-      .then((result) => {
-        setOffering(result);
-        if (!result) {
-          setErrorMessage('getOfferings() returned null/undefined — RevenueCat may not be configured, or no current offering exists.');
-        }
-      })
-      .catch((err) => {
-        setErrorMessage(err?.message || String(err));
-      })
+      .then(setOffering)
+      .catch((err) => console.warn('subscription offers not loaded:', err?.message || String(err))) // the person sees "isn't available right now"
       .finally(() => setLoading(false));
   }, []);
 
@@ -76,8 +70,13 @@ export default function PaywallScreen({ navigation }) {
 
   const isAnnual = (pkg) => pkg.identifier.toLowerCase().includes('annual') || pkg.identifier.toLowerCase().includes('year');
 
+  // What Apple and Google ask to see before a purchase (App Review 3.1.2): the price WITH its period, that it renews, and links to
+  // the Terms and the Privacy Policy.
+  const priceOf = (pkg) => { const key = planPriceKey(pkg.product); return key ? t(`ui.paywallUi.${key}`, { price: pkg.product.priceString }) : pkg.product.priceString; };
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.container}>
       {/* presentation: 'modal' relies on swipe-down (iOS) / hardware back
           (Android) to dismiss, with no visible affordance telling anyone
           either exists -- the same "reachable, no obvious way out" gap
@@ -138,7 +137,7 @@ export default function PaywallScreen({ navigation }) {
               style={[styles.planButton, featured && styles.planButtonFeatured]}
               onPress={() => handlePurchase(pkg)}
               activeOpacity={0.85}
-              accessibilityLabel={`${pkg.product.title}, ${pkg.product.priceString}${featured ? ', ' + t('paywall.bestValue') : ''}`}
+              accessibilityLabel={`${pkg.product.title}, ${priceOf(pkg)}${featured ? ', ' + t('paywall.bestValue') : ''}`}
               accessibilityRole="button"
               accessibilityHint={t('ui.paywallUi.startsASubscriptionPurchaseA11y')}
             >
@@ -148,7 +147,7 @@ export default function PaywallScreen({ navigation }) {
                 </View>
               )}
               <Text style={[styles.planButtonText, featured && styles.planButtonTextFeatured]}>
-                {pkg.product.title} — {pkg.product.priceString}
+                {pkg.product.title} — {priceOf(pkg)}
               </Text>
             </TouchableOpacity>
           );
@@ -156,11 +155,8 @@ export default function PaywallScreen({ navigation }) {
       ) : (
         <View style={styles.errorCard}>
           <Text style={styles.empty}>
-            {t('ui.paywallUi.offeringsNotConfiguredYetSet')}
+            {t('ui.paywallUi.notAvailable')}
           </Text>
-          {errorMessage && (
-            <Text style={styles.errorDetail}>{t('ui.paywallUi.debug', { errorMessage: errorMessage })}</Text>
-          )}
         </View>
       )}
 
@@ -174,12 +170,29 @@ export default function PaywallScreen({ navigation }) {
           <Text style={styles.restoreText}>{t('paywall.restorePurchases')}</Text>
         </TouchableOpacity>
       )}
+      {!alreadyPremium && offering && (
+        <Text style={styles.renewsText}>{Platform.OS === 'ios' ? t('ui.paywallUi.renewsApple') : t('ui.paywallUi.renewsGoogle')}</Text>
+      )}
+      <View style={styles.legalRow}>
+        <TouchableOpacity onPress={() => Linking.openURL(TERMS_URL)} style={styles.legalLink} accessibilityRole="link" accessibilityLabel={t('legal.termsOfService')}>
+          <Text style={styles.legalText}>{t('legal.termsOfService')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_URL)} style={styles.legalLink} accessibilityRole="link" accessibilityLabel={t('legal.privacyPolicy')}>
+          <Text style={styles.legalText}>{t('legal.privacyPolicy')}</Text>
+        </TouchableOpacity>
+      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const getStyles = (colors, shadow) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: spacing.lg, paddingTop: spacing.xl },
+  safe: { flex: 1, backgroundColor: colors.background },
+  container: { padding: spacing.lg, paddingTop: spacing.xl },
+  renewsText: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.md },
+  legalRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: spacing.sm },
+  legalLink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md },
+  legalText: { ...typography.caption, color: colors.primaryText, textDecorationLine: 'underline' },
   closeButton: { position: 'absolute', top: spacing.md, right: spacing.md, zIndex: 1, padding: spacing.xs },
   badge: {
     alignSelf: 'flex-start',

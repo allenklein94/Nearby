@@ -1,11 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, Linking, ScrollView } from 'react-native';
+import { PRIVACY_URL, TERMS_URL } from '../constants/legalLinks';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { typography, spacing, radius } from '../theme';
 
-const PRIVACY_URL = 'https://allenklein94.github.io/Nearby/privacy.html';
-const TERMS_URL = 'https://allenklein94.github.io/Nearby/terms.html';
 
 const OPEN_SOURCE_LIBRARIES = [
   { name: 'React Native', license: 'MIT' },
