@@ -8,6 +8,10 @@ describe('native permission declarations', () => {
     expect(Object.keys(app.ios.infoPlist).filter((k) => /bluetooth/i.test(k))).toEqual([]);
     expect((app.android.permissions || []).filter((p) => /bluetooth/i.test(p))).toEqual([]);
   });
+  test('Android never asks to change contacts (Nearby only reads them) and covers the features iOS asks for', () => {
+    expect(app.android.blockedPermissions).toContain('android.permission.WRITE_CONTACTS');
+    for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_BACKGROUND_LOCATION', 'FOREGROUND_SERVICE_LOCATION', 'RECORD_AUDIO']) expect(app.android.permissions).toContain(`android.permission.${p}`);
+  });
   test('every iOS purpose string that remains is non-empty', () => {
     Object.entries(app.ios.infoPlist)
       .filter(([k]) => /UsageDescription$/.test(k))

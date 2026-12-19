@@ -11,18 +11,20 @@ const withoutEnv = (c) => { const out = JSON.parse(JSON.stringify(c)); delete ou
 const build = (env) => nearbyConfig({ config: base() }, env);
 const buildNoEnv = (env) => withoutEnv(build(env));
 
-test('app.json still carries the placeholder in exactly the three Maps settings', () => {
+test('app.json still carries the placeholder in exactly the Maps settings (Android has its own)', () => {
   const c = base();
-  expect([c.ios.config.googleMapsApiKey, c.android.config.googleMaps.apiKey, c.extra.googleMapsApiKey]).toEqual(Array(3).fill('$GOOGLE_MAPS_API_KEY'));
+  expect([c.ios.config.googleMapsApiKey, c.extra.googleMapsApiKey]).toEqual(Array(2).fill('$GOOGLE_MAPS_API_KEY'));
+  expect(c.android.config.googleMaps.apiKey).toBe('$GOOGLE_MAPS_ANDROID_API_KEY');
 });
 
-test('with the variable set, all three get the real key and no placeholder is left', () => {
+test('with the variable set, iOS and the in-app lookups get the real key; Android never gets the iOS key', () => {
   const c = build({ GOOGLE_MAPS_API_KEY: 'AIzaTESTkey_123' });
-  expect([c.ios.config.googleMapsApiKey, c.android.config.googleMaps.apiKey, c.extra.googleMapsApiKey]).toEqual(Array(3).fill('AIzaTESTkey_123'));
+  expect([c.ios.config.googleMapsApiKey, c.extra.googleMapsApiKey]).toEqual(Array(2).fill('AIzaTESTkey_123'));
+  expect(c.android.config.googleMaps.apiKey).toBe('$GOOGLE_MAPS_ANDROID_API_KEY');
   expect(JSON.stringify(c)).not.toContain('$GOOGLE_MAPS_API_KEY');
   // nothing else changes
   const expected = base();
-  expected.ios.config.googleMapsApiKey = expected.android.config.googleMaps.apiKey = expected.extra.googleMapsApiKey = 'AIzaTESTkey_123';
+  expected.ios.config.googleMapsApiKey = expected.extra.googleMapsApiKey = 'AIzaTESTkey_123';
   expect(withoutEnv(c)).toEqual(expected);
   expect(c.extra.nearbyEnv.variant).toBe('production');
 });
@@ -73,4 +75,26 @@ test('the staging EAS profile stays on the preview environment, never production
   expect(eas.build.staging.environment).toBe('preview');
   expect(eas.build.staging.env.APP_VARIANT).toBe('staging');
   expect(eas.build.production.env.APP_VARIANT).toBeUndefined();
+});
+
+// Android (prepared 2026-12-19)
+const androidEas = { EAS_BUILD: 'true', EAS_BUILD_PROFILE: 'production', EAS_BUILD_PLATFORM: 'android', GOOGLE_MAPS_API_KEY: 'AIzaIOSkey_1' };
+
+test('a production Android build stops without its own Maps key or without the push file, naming what is missing', () => {
+  expect(() => build(androidEas)).toThrow(/GOOGLE_MAPS_ANDROID_API_KEY \(maps\) and GOOGLE_SERVICES_JSON \(push/);
+  expect(() => build({ ...androidEas, GOOGLE_MAPS_ANDROID_API_KEY: 'AIzaANDROID_1' })).toThrow(/missing GOOGLE_SERVICES_JSON/);
+  expect(() => build({ ...androidEas, GOOGLE_SERVICES_JSON: '/eas/google-services.json' })).toThrow(/missing GOOGLE_MAPS_ANDROID_API_KEY/);
+});
+
+test('with both, Android gets its own key and push file', () => {
+  const c = build({ ...androidEas, GOOGLE_MAPS_ANDROID_API_KEY: 'AIzaANDROID_1', GOOGLE_SERVICES_JSON: '/eas/google-services.json' });
+  expect(c.android.config.googleMaps.apiKey).toBe('AIzaANDROID_1');
+  expect(c.android.googleServicesFile).toBe('/eas/google-services.json');
+  expect(c.ios.config.googleMapsApiKey).toBe('AIzaIOSkey_1');
+});
+
+test('an iOS production build never needs the Android values', () => {
+  const c = build({ ...androidEas, EAS_BUILD_PLATFORM: 'ios' });
+  expect(c.ios.config.googleMapsApiKey).toBe('AIzaIOSkey_1');
+  expect(c.android.googleServicesFile).toBeUndefined();
 });

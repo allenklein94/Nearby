@@ -11,8 +11,8 @@
 // an env var that native builds never set:
 //   NEARBY_WEB_EXPORT_BASE_URL=/Nearby/business npx expo export -p web
 //
-// Google Maps key (2026-11-15): app.json holds the placeholder "$GOOGLE_MAPS_API_KEY" in three places (iOS + Android native
-// map config, extra.googleMapsApiKey for src/services/places.js). Expo never expands variables inside app.json, so every build
+// Google Maps key (2026-11-15): app.json holds the placeholder "$GOOGLE_MAPS_API_KEY" in two places (iOS native
+// map config, extra.googleMapsApiKey for src/services/places.js; Android has its own, below). Expo never expands variables inside app.json, so every build
 // since 2026-07-26 shipped the literal text as the key. Here the placeholder is replaced by the EAS environment variable
 // GOOGLE_MAPS_API_KEY (set in the "production" EAS environment; eas.json's production profile names that environment).
 // On the EAS builder a production build WITHOUT the variable stops (never ships the placeholder again); elsewhere (local
@@ -34,6 +34,24 @@ function withMapsKey(config, env, variant) {
     return config;
   }
   return JSON.parse(json.split(MAPS_PLACEHOLDER).join(JSON.stringify(key)));
+}
+
+// Android (prepared 2026-12-19; no Android build exists yet). Google locks a Maps key to ONE platform, so Android needs its own:
+// GOOGLE_MAPS_ANDROID_API_KEY (staging: its one staging key). Push on Android needs Firebase's google-services.json, given as the EAS
+// file variable GOOGLE_SERVICES_JSON, never committed. A production Android EAS build without either stops; iOS builds ignore both.
+const ANDROID_MAPS_PLACEHOLDER = '$GOOGLE_MAPS_ANDROID_API_KEY';
+
+function withAndroidServices(config, env, variant) {
+  const key = String(env[variant === 'staging' ? 'NEARBY_STAGING_GOOGLE_MAPS_API_KEY' : 'GOOGLE_MAPS_ANDROID_API_KEY'] || '').trim();
+  const services = String(env.GOOGLE_SERVICES_JSON || '').trim();
+  if (env.EAS_BUILD && env.EAS_BUILD_PROFILE === 'production' && env.EAS_BUILD_PLATFORM === 'android') {
+    const missing = [!key && 'GOOGLE_MAPS_ANDROID_API_KEY (maps)', !services && 'GOOGLE_SERVICES_JSON (push notifications)'].filter(Boolean);
+    if (missing.length) throw new Error(`This production Android build is missing ${missing.join(' and ')}: refusing to ship it`);
+  }
+  const android = { ...config.android };
+  if (key && android.config?.googleMaps?.apiKey === ANDROID_MAPS_PLACEHOLDER) android.config = { ...android.config, googleMaps: { ...android.config.googleMaps, apiKey: key } };
+  if (services) android.googleServicesFile = services;
+  return { ...config, android };
 }
 
 // Environment (owner approval B, 2026-11-15): APP_VARIANT=staging builds "Nearby Staging" against the staging Supabase
@@ -74,5 +92,6 @@ module.exports = ({ config }, env = process.env) => {
       },
     };
   }
-  return withMapsKey(withEnv, env, withEnv.extra.nearbyEnv && withEnv.extra.nearbyEnv.variant);
+  const variant = withEnv.extra.nearbyEnv && withEnv.extra.nearbyEnv.variant;
+  return withMapsKey(withAndroidServices(withEnv, env, variant), env, variant);
 };

@@ -63,6 +63,9 @@ const get = (name, opts) => call('GET', `/object/authenticated/${BUCKET}/${U}/${
   try {
     if (!(await q(`select to_regproc('public.app_version_allows') is not null x`)).rows[0].x) throw new Error('0434 is not installed');
     await q(`insert into storage.buckets (id, name, public) values ($1, $1, false) on conflict do nothing`, [BUCKET]);
+    // 20270477: stored files are readable only with an adult profile, so the test account has one.
+    await q(`insert into auth.users (id, aud, role, email, created_at) values ($1, 'authenticated', 'authenticated', $2, now())`, [U, `vg-${U}@version-gate.invalid`]);
+    await q(`insert into public.profiles (id, display_name, birthdate) values ($1, 'Version Gate Test', current_date - interval '30 years')`, [U]);
     for (const cmd of ['select', 'insert', 'update', 'delete']) {
       const clause = cmd === 'insert' ? `with check (bucket_id = '${BUCKET}')` : cmd === 'update' ? `using (bucket_id = '${BUCKET}') with check (bucket_id = '${BUCKET}')` : `using (bucket_id = '${BUCKET}')`;
       await q(`create policy vg_test_${cmd} on storage.objects for ${cmd} to authenticated ${clause}`);
@@ -112,6 +115,7 @@ const get = (name, opts) => call('GET', `/object/authenticated/${BUCKET}/${U}/${
     for (const cmd of ['select', 'insert', 'update', 'delete']) await q(`drop policy if exists vg_test_${cmd} on storage.objects`).catch(() => {});
     await q(`delete from storage.objects where bucket_id = $1`, [BUCKET]).catch(() => {});
     await q(`delete from storage.buckets where id = $1`, [BUCKET]).catch(() => {});
+    await q(`delete from auth.users where id = $1`, [U]).catch((e) => { failed += 1; console.log(`FAIL  removing the test account: ${e.message}`); });
     const left = (await q(`select count(*)::int n from pg_policies where schemaname = 'storage' and policyname like 'nearby_app_version_%'`)).rows[0].n;
     check('the three 0434 storage policies are in place after the run', left === 3, left);
     await db.end();

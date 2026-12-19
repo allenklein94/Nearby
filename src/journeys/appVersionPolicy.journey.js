@@ -146,9 +146,9 @@ d('journey: an app build below an enforced minimum is refused by the server, and
   v_p := public.get_app_version_policy('ios');
   ${rec('policy_after_off', 'v_p')}
   ${server}
-  select count(*) into v_n from private.app_version_policy_log where platform = 'ios';
+  select count(*) into v_n from private.app_version_policy_log where platform = 'ios' and changed_at >= now(); -- this transaction's own rows
   ${rec('log_rows', `to_jsonb(v_n)`)}
-  select count(*) into v_n from private.app_version_policy_log where platform = '*';
+  select count(*) into v_n from private.app_version_policy_log where platform = '*' and changed_at >= now(); -- this transaction's own rows
   ${rec('settings_log_rows', `to_jsonb(v_n)`)}
   select count(*) into v_n from pg_policies where schemaname = 'storage' and tablename = 'objects'
     and policyname like 'nearby_app_version_%' and permissive = 'RESTRICTIVE';
