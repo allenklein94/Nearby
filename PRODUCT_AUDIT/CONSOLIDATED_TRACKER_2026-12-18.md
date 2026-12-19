@@ -40,6 +40,19 @@ Rotation baseline 20:05 UTC (read-only): one key hash (GQ68I7n8), no lost push, 
 24 h, 0 open requests, 0 gatherings in the next 24 h, 10 accounts (newest 10-27). Only error: the 04:00 resweep's known no-credit 500.
 This does NOT replace the check right before the start.
 
+Finished 20:40-20:55 UTC. NEW 0478 (scheduler history): the job watchdog read the whole history of past job runs on every check and nothing
+ever removed old runs (production holds 416,346 rows). On staging that made one check take 11 s every 15 minutes and pages load in 20-42 s.
+Fix: reads only the newest rows (local copy with production's row count: 8.5 s -> 0.8 s, watchdog-alive check 85 ms -> 1.5 ms) and keeps 7 days.
+IMPLEMENTED + LOCALLY TESTED (rollback and re-apply: 0 differences). NOT on staging, NOT on production; goes with stage H, own approvals.
+Full rerun at 3c77811aa: journeys 1,861/1,861, unit tests 9,532/9,532. No app code changed since the Build 90 source.
+
+Business website in a signed-in browser on STAGING (Build 90 code, Chromium + Safari engine): sign-out 28/28, sheets 62/62, saving keeps your
+place 28/28, layout 100/100, bookings 21/21, gathering hosting + double Publish 14/14, button states 26/26, whole-site sweep 98/98 (49 Chromium,
+49 Safari), tab kept on refresh 80/80 (40 + 40). Passed across several runs, not one: an earlier Safari run failed the sign-out check once, with
+pages taking 20-42 s; the test waited a fixed 4 s and now waits for the result (1.8 s). Earlier Safari runs also logged "Load failed" lines,
+most likely requests cancelled by a page reload; they did not come back in the last two runs, so that cause is NOT proven. Test rows and
+sign-in files removed. Not covered: anything needing Anthropic credit, and a person looking at it (session 7).
+
 WAITING FOR THE OWNER: staging Auth token (sign-in code ends 2026-12-27), Build 90 run, Anthropic credit + yes/no on the model change,
 rotation start.
 

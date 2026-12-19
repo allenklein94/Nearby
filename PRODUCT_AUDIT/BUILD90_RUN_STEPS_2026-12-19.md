@@ -77,8 +77,8 @@ short fixed list; Spotify hidden; age question at sign-up; subscription screen w
 
 | Check | Result |
 |---|---|
-| App tests (at bdb896467) | 9,530 of 9,530 pass; the one later change (fallback build profile) ran its own 80 configuration and age tests |
-| Database journeys | 1,858 of 1,858 pass |
+| App tests | 9,532 of 9,532 pass (3c77811aa, includes the fallback build profile) |
+| Database journeys | 1,861 of 1,861 pass (3c77811aa, no app change since) |
 | Works with today's and later databases | 15 of 15 at 23 points (run at 694208288; the app changes since are the subscription screen and the module version, no server calls) |
 | iPhone bundle | exports cleanly |
 | Android + website bundles | export cleanly |
