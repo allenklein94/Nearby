@@ -10,7 +10,7 @@ function fresh() {
   jest.doMock('./supabase', () => ({ supabase: { rpc: jest.fn() } }));
   jest.doMock('react-native', () => ({ Platform: { OS: 'ios' } }), { virtual: true });
   jest.doMock('expo-image-picker', () => ({}), { virtual: true });
-  jest.doMock('expo-file-system/legacy', () => ({}), { virtual: true });
+  jest.doMock('./mediaForUpload', () => ({}));
   jest.doMock('./userLocation', () => ({ getUserLocation: async () => null }));
   return { stories: require('./stories'), supabase: require('./supabase').supabase };
 }

@@ -39,6 +39,10 @@ test('video; and a file that is not what was picked, unreadable or empty is refu
   mockFiles['converted.jpg'] = mockFiles['bad.jpg'];
   expect(await readMediaForUpload('bad.jpg')).toBeNull();
 });
+test('a picture the phone cannot convert is refused, never a raw error', async () => {
+  mockManipulate.mockRejectedValueOnce(new Error('ERR_IMAGE_MANIPULATOR'));
+  expect(await readMediaForUpload('bad.jpg')).toBeNull();
+});
 describe('website', () => {
   const realFetch = global.fetch;
   afterEach(() => { global.fetch = realFetch; });

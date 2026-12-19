@@ -36,8 +36,11 @@ export async function readMediaForUpload(uri, { video = false, accept = ['jpeg',
   let { kind, bytes } = cleanMediaBytes(raw);
   if (!video && kind !== 'video' && (!bytes || !accept.includes(kind))) {
     const ImageManipulator = require('expo-image-manipulator');
-    const out = await ImageManipulator.manipulateAsync(uri, [], { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG });
-    const converted = await readBytes(out.uri);
+    let converted = null;
+    try {
+      const out = await ImageManipulator.manipulateAsync(uri, [], { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG });
+      converted = await readBytes(out.uri);
+    } catch { /* not a picture the phone can open: refused below, in the caller's own words */ }
     ({ kind, bytes } = converted ? cleanMediaBytes(converted) : { kind: 'unknown', bytes: null });
   }
   if (!bytes || (kind === 'video') !== video) return null;

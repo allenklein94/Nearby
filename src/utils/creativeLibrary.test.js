@@ -9,7 +9,14 @@ const mockUpload = jest.fn();
 const mockFetch = jest.fn();
 jest.mock('react-native', () => ({ get Platform() { return mockPlatform; } }));
 jest.mock('expo-image-picker', () => ({}));
-jest.mock('expo-file-system/legacy', () => ({ readAsStringAsync: jest.fn(async () => 'aGVsbG8=') }));
+// Real files: uploads go through the cleaner (services/mediaForUpload.js), which refuses anything that isn't a picture or video.
+jest.mock('expo-file-system/legacy', () => ({
+  readAsStringAsync: jest.fn(async (uri) => {
+    if (uri.endsWith('.png')) return 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const file = uri.endsWith('.mov') ? 'src/utils/__fixtures__/video/clip-29.9.mov' : 'assets/covers/coffee.jpg';
+    return jest.requireActual('fs').readFileSync(jest.requireActual('path').join(__dirname, '..', '..', file)).toString('base64');
+  }),
+}));
 jest.mock('expo-video-thumbnails', () => ({ getThumbnailAsync: jest.fn(async (_u, { time }) => ({ uri: `file:///frame-${time}.jpg` })) }), { virtual: true });
 jest.mock('../services/userLocation', () => ({ requireUserLocation: jest.fn(), getUserLocation: jest.fn() }));
 jest.mock('../services/supabase', () => ({
