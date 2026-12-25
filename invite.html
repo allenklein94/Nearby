@@ -3,30 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/site/nearby-mark.svg" type="image/svg+xml">
 <title>You're Invited — Nearby</title>
 <meta name="description" content="View this plan on Nearby — no app required.">
 <style>
   :root {
-    --background: #FFF8F3;
+    --background: #FBF8F5;
     --surface: #FFFFFF;
-    --surface-elevated: #FFEEE2;
-    --primary: #FF6B5B;
+    --surface-elevated: #F6F1EC;
+    --brand: #FF6B5B; /* identity only (F4, 2026-12-04) */
+    --primary: #FF6B5B; /* button fills: dark text (--on-primary) >= 4.5:1 */
+    --on-primary: #140C0B;
+    --primary-border: #E5533F; /* outlines + selected lines >= 3:1 */
+    --primary-text: #B23A2A; /* coral text >= 4.5:1 */
     --primary-muted: rgba(255, 107, 91, 0.12);
-    --text-primary: #2D2420;
-    --text-secondary: #6B5D54;
+    --text-primary: #241E1B;
+    --text-secondary: #5C514A;
     --text-tertiary: #A69B92;
     --success: #4CAF7D;
-    --border: #F0E0D4;
+    --border: #E8E0D8;
     --radius-md: 14px;
     --radius-lg: 20px;
     --radius-full: 999px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --background: #14141f;
-      --surface: #1e1e30;
-      --surface-elevated: #262640;
+      --background: #131215;
+      --surface: #1D1B20;
+      --surface-elevated: #2A272E;
+      --brand: #ff4d6d;
       --primary: #ff4d6d;
+      --primary-border: #ff4d6d;
+      --primary-text: #FC7383;
       --primary-muted: rgba(255, 77, 109, 0.15);
       --text-primary: #ffffff;
       --text-secondary: #a8a8c0;
@@ -59,7 +68,7 @@
     box-shadow: 0 8px 30px rgba(0,0,0,0.08);
   }
   .brand { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: var(--text-primary); text-decoration: none; margin-bottom: 20px; }
-  .brand span { color: var(--primary); }
+  .brand span { color: var(--brand); } /* the logotype keeps the brand coral */
   .brand svg { margin-right: 8px; }
   .emoji { font-size: 44px; margin-bottom: 8px; }
   h1 { font-size: 21px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.2px; }
@@ -70,12 +79,12 @@
     padding: 6px 14px; border-radius: var(--radius-full);
   }
   .cta-button {
-    display: block; width: 100%; background: var(--primary); color: #fff;
+    display: block; width: 100%; background: var(--primary); color: var(--on-primary);
     font-weight: 700; font-size: 16px; border: none; border-radius: var(--radius-full);
     padding: 15px; cursor: pointer; margin-top: 24px; text-decoration: none;
   }
   .cta-button.secondary {
-    background: transparent; color: var(--primary); border: 1.5px solid var(--primary);
+    background: transparent; color: var(--primary-text); border: 1.5px solid var(--primary-border);
     margin-top: 10px; padding: 13.5px;
   }
   .fine-print { margin-top: 14px; font-size: 12px; color: var(--text-tertiary); }
@@ -88,7 +97,7 @@
   <a class="brand" href="index.html">
     <svg width="20" height="20" viewBox="0 0 100 100" aria-hidden="true">
       <defs>
-        <linearGradient id="nearbyBrandMarkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="nearbyBrandMarkGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">
           <stop offset="0" stop-color="#FF5A5F" />
           <stop offset="1" stop-color="#FFA35C" />
         </linearGradient>

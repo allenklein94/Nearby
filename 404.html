@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<script>document.documentElement.classList.remove("no-js");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found — Nearby</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/Nearby/assets/site/nearby-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/Nearby/site.css">
+<style>
+  .nf { max-width: 620px; margin: 0 auto; padding: 96px 20px 40px; text-align: center; }
+  .nf h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; margin: 12px 0; }
+  .nf p { color: var(--text-secondary); font-size: 18px; }
+  .nf .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+</style>
+</head>
+<body class="site">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-brand" href="/Nearby/index.html" aria-label="Nearby home">
+      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="nbMark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#FF5A5F"/><stop offset="1" stop-color="#FFA35C"/></linearGradient></defs><line x1="19.06" y1="39.55" x2="19.06" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><line x1="81.14" y1="39.55" x2="81.14" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><line x1="28.5" y1="39.55" x2="73.91" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><circle cx="19.26" cy="14.24" r="9.34" fill="url(#nbMark)"/><circle cx="81.34" cy="14.24" r="9.24" fill="url(#nbMark)"/></svg>
+      Near<span>by</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="/Nearby/index.html#how-it-works">How it works</a>
+      <a href="/Nearby/index.html#early-access">Early access</a>
+      <a href="/Nearby/safety.html">Safety</a>
+      <a href="/Nearby/support.html">Support</a>
+      <a class="nav-cta" href="/Nearby/business.html">For businesses</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="nf">
+  <p style="font-size:44px;margin:0" aria-hidden="true">🧭</p>
+  <h1>This page isn't here.</h1>
+  <p>The link may be old, or the page may have moved. If you opened an invitation, ask the person who sent it for a new link.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="/Nearby/">Go to the homepage</a>
+    <a class="btn btn-secondary" href="/Nearby/business.html">Nearby for business</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <div class="about">
+      <a class="site-brand" href="/Nearby/index.html">Near<span>by</span></a>
+      <p class="tagline">Find something to do, the people to do it with, and the places that make it happen.</p>
+    </div>
+    <div><h2>Nearby</h2><ul><li><a href="/Nearby/index.html#how-it-works">How it works</a></li><li><a href="/Nearby/index.html#early-access">Early access</a></li><li><a href="/Nearby/index.html#faq">Questions</a></li></ul></div>
+    <div><h2>Businesses</h2><ul><li><a href="/Nearby/business.html">Nearby for business</a></li><li><a href="/Nearby/business.html#get-started">Apply</a></li><li><a href="/Nearby/business/">Business sign-in</a></li></ul></div>
+    <div><h2>Help &amp; legal</h2><ul><li><a href="/Nearby/support.html">Support</a></li><li><a href="/Nearby/safety.html">Safety</a></li><li><a href="mailto:support@thisisnearby.com">support@thisisnearby.com</a></li><li><a href="/Nearby/privacy.html">Privacy Policy</a></li><li><a href="/Nearby/terms.html">Terms of Service</a></li></ul></div>
+    <p class="fine">© 2026 Nearby</p>
+  </div>
+</footer>
+<script>
+  (function () {
+    document.documentElement.classList.remove('no-js');
+    var toggle = document.querySelector('.menu-toggle'); var nav = document.getElementById('site-nav'); var header = document.querySelector('.site-header');
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () { var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+      nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); } });
+    }
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 4); };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  })();
+</script>
+</body>
+</html>

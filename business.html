@@ -1,22 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
+<script>document.documentElement.classList.remove("no-js");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nearby for Business — Be Part of What People Do Nearby</title>
-<meta name="description" content="Nearby helps local businesses become part of the plans people are already making — respond to real requests, host gatherings and experiences, and build real relationships. Free to start.">
+<meta name="description" content="People nearby say what they want: a table for four, a class, a place for eight. If it fits what you offer, you can answer. Free to start.">
+<link rel="canonical" href="https://thisisnearby.com/business.html">
+<meta name="theme-color" content="#FBF8F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131215" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/site/nearby-mark.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nearby">
+<meta property="og:title" content="Nearby for Business — Be part of what people do nearby">
+<meta property="og:description" content="Reach customers before they’ve decided where to go. Answer real requests from people nearby.">
+<meta property="og:url" content="https://thisisnearby.com/business.html">
+<meta property="og:image" content="https://thisisnearby.com/assets/site/og-business.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
 <style>
   :root {
-    --background: #FFF8F3;
+    --background: #FBF8F5;
     --surface: #FFFFFF;
-    --surface-elevated: #FFEEE2;
-    --primary: #FF6B5B;
+    --surface-elevated: #F6F1EC;
+    --brand: #FF6B5B; /* identity only (F4, 2026-12-04) */
+    --primary: #FF6B5B; /* button fills: dark text (--on-primary) >= 4.5:1 */
+    --on-primary: #140C0B;
+    --primary-border: #E5533F; /* outlines + selected lines >= 3:1 */
+    --primary-text: #B23A2A; /* coral text >= 4.5:1 */
     --primary-muted: rgba(255, 107, 91, 0.12);
-    --text-primary: #2D2420;
-    --text-secondary: #6B5D54;
-    --text-tertiary: #A69B92;
-    --success: #4CAF7D;
-    --border: #F0E0D4;
+    --text-primary: #241E1B;
+    --text-secondary: #5C514A;
+    --text-tertiary: #71665E;
+    --success: #237A4B;
+    --border: #E8E0D8;
     --radius-sm: 8px;
     --radius-md: 14px;
     --radius-lg: 20px;
@@ -30,14 +49,17 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --background: #14141f;
-      --surface: #1e1e30;
-      --surface-elevated: #262640;
+      --background: #131215;
+      --surface: #1D1B20;
+      --surface-elevated: #2A272E;
+      --brand: #ff4d6d;
       --primary: #ff4d6d;
+      --primary-border: #ff4d6d;
+      --primary-text: #FC7383;
       --primary-muted: rgba(255, 77, 109, 0.15);
       --text-primary: #ffffff;
       --text-secondary: #a8a8c0;
-      --text-tertiary: #6e6e8a;
+      --text-tertiary: #9696b2;
       --success: #4ade80;
       --border: rgba(255, 255, 255, 0.08);
     }
@@ -58,7 +80,7 @@
     justify-content: space-between;
   }
   .brand { display: flex; align-items: center; font-weight: 800; font-size: 20px; letter-spacing: -0.3px; color: var(--text-primary); text-decoration: none; }
-  .brand span { color: var(--primary); }
+  .brand span { color: var(--brand); } /* the logotype keeps the brand coral */
   .brand svg { flex-shrink: 0; margin-right: 8px; }
   nav.top a { color: var(--text-secondary); text-decoration: none; font-weight: 600; font-size: 14px; margin-left: var(--space-lg); white-space: nowrap; }
   @media (max-width: 600px) {
@@ -84,7 +106,7 @@
   .cta-button {
     display: inline-block;
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
     font-weight: 700;
     font-size: 17px;
     border: none;
@@ -96,8 +118,8 @@
   .cta-button:active { transform: translateY(1px); }
   .cta-button.secondary {
     background: transparent;
-    color: var(--primary);
-    border: 1.5px solid var(--primary);
+    color: var(--primary-text);
+    border: 1.5px solid var(--primary-border);
     box-shadow: none;
     padding: 14.5px 34.5px;
   }
@@ -142,8 +164,8 @@
   }
   .apply-category-chip.selected {
     background: var(--primary-muted);
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: var(--primary-border);
+    color: var(--primary-text);
   }
   .apply-checkbox-row { display: flex; align-items: flex-start; gap: var(--space-sm); margin: var(--space-lg) 0; }
   .apply-checkbox-row input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; width: 18px; height: 18px; }
@@ -166,12 +188,12 @@
     margin: 0 auto;
     padding: var(--space-xl);
     background: var(--surface-elevated);
-    border: 1.5px solid var(--primary);
+    border: 1.5px solid var(--primary-border);
     border-radius: var(--radius-lg);
   }
   .apply-success h3 { font-size: 20px; color: var(--text-primary); margin: 0 0 var(--space-sm); }
   .apply-success p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 var(--space-sm); }
-  .apply-success .phone-callout { font-weight: 700; color: var(--primary); }
+  .apply-success .phone-callout { font-weight: 700; color: var(--primary-text); }
 
   section { padding: var(--space-xxl) 0; }
   section h2 {
@@ -197,602 +219,147 @@
     max-width: 560px;
     margin: var(--space-lg) auto 0;
   }
-  .badge-future {
-    display: inline-block;
-    background: var(--surface-elevated);
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    padding: 4px 12px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--border);
-    margin-bottom: var(--space-md);
-  }
-
-  .intent-examples {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-sm);
-    max-width: 620px;
-    margin: 0 auto var(--space-xl);
-  }
-  .intent-chip {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-full);
-    padding: 10px 18px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-primary);
-  }
-
-  .distance-compare {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: var(--space-lg);
-    max-width: 620px;
-    margin: 0 auto var(--space-lg);
-  }
-  .distance-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-lg);
-    text-align: center;
-  }
-  .distance-card .dist { font-size: 13px; color: var(--text-tertiary); font-weight: 700; margin-bottom: var(--space-sm); }
-  .distance-card .verdict { font-size: 15px; font-weight: 700; }
-  .distance-card.no .verdict { color: var(--text-secondary); }
-  .distance-card.yes .verdict { color: var(--success); }
-
-  .loop-flow {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: stretch;
-    gap: var(--space-sm);
-    max-width: 800px;
-    margin: 0 auto;
-  }
-  .loop-step {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: var(--space-md) var(--space-lg);
-    text-align: center;
-    min-width: 130px;
-    flex: 1 1 130px;
-  }
-  .loop-step .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--primary); margin-bottom: var(--space-xs); }
-  .loop-step .desc { font-size: 13px; color: var(--text-secondary); }
-  .loop-arrow { display: flex; align-items: center; color: var(--text-tertiary); font-size: 20px; font-weight: 700; }
-
-  .two-ways-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: var(--space-lg);
-  }
-  .way-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-xl);
-    box-shadow: 0 4px 12px rgba(212, 168, 140, 0.15);
-  }
-  .way-card .num { font-size: 12px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: var(--space-sm); }
-  .way-card h3 { font-size: 18px; font-weight: 700; margin: 0 0 var(--space-sm); color: var(--text-primary); }
-  .way-card p { font-size: 14px; color: var(--text-secondary); margin: 0 0 var(--space-md); }
-  .request-flow {
-    background: var(--surface-elevated);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-    font-size: 13px;
-  }
-  .request-flow .req-line { color: var(--text-secondary); margin-bottom: var(--space-sm); }
-  .request-flow .req-line b { color: var(--text-primary); }
-  .request-flow .offer-line {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: var(--space-sm) var(--space-md);
-    color: var(--text-primary);
-    font-weight: 600;
-  }
-  .request-flow .offer-sent { margin-top: var(--space-sm); font-size: 12px; color: var(--success); font-weight: 700; }
-
-  .value-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: var(--space-lg);
-  }
-  .value-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-lg);
-    box-shadow: 0 4px 12px rgba(212, 168, 140, 0.15);
-  }
-  .value-card .icon { font-size: 26px; margin-bottom: var(--space-sm); }
-  .value-card h3 { font-size: 16px; font-weight: 700; margin: 0 0 var(--space-xs); color: var(--text-primary); }
-  .value-card p { font-size: 14px; color: var(--text-secondary); margin: 0; }
-
-  .chip-picker-block { max-width: 620px; margin: 0 auto var(--space-xl); }
-  .chip-picker-label { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-sm); }
-  .chip-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-  .picker-chip {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-full);
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
-  }
-  .picker-chip.selected {
-    background: var(--primary-muted);
-    border-color: var(--primary);
-    color: var(--primary);
-  }
-
-  .demo-wrap { display: flex; justify-content: center; }
-  .phone {
-    width: 300px;
-    background: var(--background);
-    border: 10px solid var(--text-primary);
-    border-radius: 36px;
-    padding: var(--space-lg) var(--space-md);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-  }
-  .phone-label {
-    text-align: center;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: var(--text-tertiary);
-    margin-bottom: var(--space-md);
-  }
-  .mock-header { display: flex; align-items: center; margin-bottom: var(--space-md); }
-  .mock-logo {
-    width: 52px; height: 52px; border-radius: var(--radius-md);
-    background: var(--surface); border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; margin-right: var(--space-md);
-  }
-  .mock-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
-  .mock-meta { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
-  .mock-actions { display: flex; gap: var(--space-sm); margin-bottom: var(--space-lg); }
-  .mock-follow, .mock-message {
-    flex: 1; text-align: center; border-radius: var(--radius-full);
-    padding: 10px; font-size: 13px; font-weight: 700;
-  }
-  .mock-follow { background: var(--primary); color: #fff; }
-  .mock-message { border: 1px solid var(--primary); color: var(--primary); }
-  .mock-section { margin-bottom: var(--space-lg); }
-  .mock-section-header {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
-    color: var(--text-tertiary); margin-bottom: var(--space-sm);
-  }
-  .mock-pulse { font-size: 13px; font-weight: 700; color: var(--success); }
-  .mock-rep-line { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
-  .mock-offer-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
-    padding: var(--space-md);
-  }
-  .mock-offer-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-  .mock-offer-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-  .mock-scarcity { font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-top: var(--space-xs); }
-  .mock-redeem {
-    margin-top: var(--space-sm); background: var(--primary); color: #fff; text-align: center;
-    border-radius: var(--radius-full); padding: 8px; font-size: 12px; font-weight: 700;
-  }
-  .mock-gathering-row {
-    display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius-md); padding: var(--space-md);
-  }
-  .mock-gathering-row .g-icon { font-size: 18px; margin-right: var(--space-sm); }
-  .mock-gathering-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
-  .mock-gathering-meta { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
-  .demo-note {
-    max-width: 480px; margin: var(--space-lg) auto 0; text-align: center;
-    font-size: 13px; color: var(--text-tertiary);
-  }
-
-  .trust-block {
-    max-width: 620px; margin: 0 auto;
-    background: var(--surface-elevated); border-radius: var(--radius-lg);
-    padding: var(--space-lg) var(--space-xl);
-  }
-  .trust-block h3 { font-size: 15px; font-weight: 700; margin: 0 0 var(--space-xs); color: var(--text-primary); }
-  .trust-block p { font-size: 14px; color: var(--text-secondary); margin: 0; }
-  .trust-block + .trust-block { margin-top: var(--space-md); }
-
-  .not-this-list {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm);
-    max-width: 620px; margin: 0 auto var(--space-lg);
-  }
-  .not-this-item {
-    font-size: 14px; color: var(--text-tertiary); text-decoration: line-through;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-full);
-    padding: 8px 16px;
-  }
-
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-lg); counter-reset: step; }
-  .step { text-align: center; }
-  .step .num {
-    width: 36px; height: 36px; border-radius: 50%;
-    background: var(--primary-muted); color: var(--primary);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 15px; margin: 0 auto var(--space-sm);
-  }
-  .step h3 { font-size: 15px; font-weight: 700; margin: 0 0 var(--space-xs); color: var(--text-primary); }
-  .step p { font-size: 13px; color: var(--text-secondary); margin: 0; }
-  .steps-cta { text-align: center; margin-top: var(--space-xl); }
-
-  .b2b-examples {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--space-md); max-width: 700px; margin: 0 auto var(--space-lg);
-  }
-  .b2b-example {
-    background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-md);
-    padding: var(--space-md); font-size: 13px; color: var(--text-secondary); text-align: center;
-  }
-
-  .pricing-card {
-    max-width: 480px; margin: 0 auto;
-    background: var(--surface); border: 1.5px solid var(--primary); border-radius: var(--radius-lg);
-    padding: var(--space-xl); text-align: center;
-  }
-  .pricing-card .price { font-size: 40px; font-weight: 800; color: var(--text-primary); margin: var(--space-sm) 0; }
-  .pricing-card .price span { font-size: 16px; font-weight: 600; color: var(--text-tertiary); }
-  .pricing-card ul { text-align: left; padding-left: 0; list-style: none; margin: var(--space-lg) 0 0; }
-  .pricing-card li { font-size: 14px; color: var(--text-secondary); padding: 6px 0; }
-  .pricing-card li:before { content: "✓ "; color: var(--success); font-weight: 700; }
-  .pricing-note { text-align: center; font-size: 13px; color: var(--text-tertiary); margin-top: var(--space-md); max-width: 480px; margin-left: auto; margin-right: auto; }
-
-  .control-list {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm);
-    max-width: 560px; margin: 0 auto var(--space-lg);
-  }
-  .control-item {
-    font-size: 13px; font-weight: 600; color: var(--text-primary);
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-full);
-    padding: 8px 16px;
-  }
 
   .faq-item { border-bottom: 1px solid var(--border); padding: var(--space-md) 0; }
   .faq-item summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--text-primary); list-style: none; }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary:before { content: "+ "; color: var(--primary); }
+  .faq-item summary:before { content: "+ "; color: var(--primary-text); }
   .faq-item[open] summary:before { content: "– "; }
   .faq-item p { font-size: 14px; color: var(--text-secondary); margin: var(--space-sm) 0 0; }
 
-  .bottom-cta { text-align: center; background: var(--surface-elevated); border-radius: var(--radius-lg); padding: var(--space-xxl) var(--space-lg); }
-  .bottom-cta h2 { margin-bottom: var(--space-sm); }
-  .bottom-cta p.sub { color: var(--text-secondary); margin: 0 0 var(--space-lg); font-size: 16px; }
-  .bottom-cta p.signature {
-    max-width: 480px; margin: var(--space-xl) auto 0; font-size: 15px; font-weight: 700;
-    color: var(--text-primary);
-  }
-
-  footer {
-    text-align: center; padding: var(--space-xxl) 0 var(--space-lg);
-    font-size: 13px; color: var(--text-tertiary);
-  }
-  footer a { color: var(--text-tertiary); }
-
-  @media (max-width: 480px) {
-    .hero h1 { font-size: 30px; }
-    .phone { width: 100%; max-width: 300px; }
-    .loop-arrow { display: none; }
-  }
+  .wide { max-width: var(--site-width); margin: 0 auto; padding: 0 20px; }
+  main section { padding: clamp(44px, 6.5vw, 84px) 0; scroll-margin-top: 64px; } main section#apply { padding-top: 24px; }
+  main h1, main h2, main h3 { letter-spacing: -0.025em; line-height: 1.08; }
+  main .wide h2 { font-size: clamp(29px, 4.4vw, 46px); text-align: left; margin: 0 0 14px; max-width: 720px; }
+  .lede { font-size: clamp(17px, 1.8vw, 20px); color: var(--text-secondary); margin: 0; max-width: 600px; }
+  .bhero-section { background: #1D1B20; color: #fff; padding: clamp(44px, 6vw, 84px) 0; } .bhero-section h1 { color: #fff; } .bhero-section .lede { color: #C9C3CE; } .bhero-section .fine-print, .bhero-section .example { color: #AFA8B6; } .bhero-section .actions a:not(.cta-button) { color: #fff; }
+  .bhero-section .stages::before { background: #4A4651; } .bhero-section .stages li::before { background: #1D1B20; color: #C9C3CE; box-shadow: inset 0 0 0 2px #5A5561; } .bhero-section .stages li:last-child::before { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+  .bhero-section .stage { background: #fff; color: #241E1B; } .bhero-section .stage .who { color: #B23A2A; } .bhero-section .stage .more { color: #5C514A; }
+  .bhero { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .bhero h1 { font-size: clamp(36px, 4.6vw, 56px); font-weight: 800; line-height: 1.02; margin: 0 0 20px; }
+  .bhero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 28px 0 14px; } .bhero .actions a { font-weight: 700; padding: 12px 0; }
+  .bhero .fine-print { margin: 0; }
+  .stages { list-style: none; margin: 0; padding: 0; position: relative; }
+  .stages::before { content: ""; position: absolute; left: 19px; top: 40px; bottom: 60px; width: 2px; background: var(--border-strong); }
+  .stages li { position: relative; padding: 0 0 18px 58px; }
+  .stages li::before { content: attr(data-n); position: absolute; left: 0; top: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--background); color: var(--text-secondary); box-shadow: inset 0 0 0 2px var(--border-strong); }
+  .stages li:last-child::before { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+  .stage { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 18px 22px; }
+  .stage .who { display: block; font-size: 13px; font-weight: 700; color: var(--primary-text); margin-bottom: 3px; }
+  .stage strong { display: block; font-size: 20px; letter-spacing: -.015em; line-height: 1.25; } .stage .more { display: block; color: var(--text-secondary); font-size: 15px; margin-top: 3px; }
+  .example { font-size: 13px; color: var(--text-tertiary); margin: 0 0 0 58px; }
+  .vs { width: 100%; border-collapse: collapse; margin-top: 34px; } .vs th, .vs td { text-align: left; padding: 18px 24px 18px 0; border-top: 1px solid var(--border); vertical-align: top; } .vs tr:last-child > * { border-bottom: 1px solid var(--border); }
+  .vs th { width: 34%; font-size: 18px; } .vs td { color: var(--text-secondary); font-size: 17px; }
+  .desk { position: relative; margin: 40px 0 0; padding: 0 7% 0 0; } .desk img { display: block; width: 100%; height: auto; }
+  .desk .screen img { border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 30px 70px rgba(20, 12, 11, .18); } .desk .hand { position: absolute; right: 0; bottom: -34px; width: 21%; } .desk .hand img { border-radius: 28px; border: 6px solid #1d1a1c; box-shadow: 0 24px 50px rgba(20, 12, 11, .3); }
+  .desk + .fine-print { margin-top: 56px; }
+  .does { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; } .does li { padding: 18px 0; border-top: 1px solid var(--border); color: var(--text-secondary); } .does strong { display: block; color: var(--text-primary); font-size: 19px; margin-bottom: 2px; }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; } .need { margin: 26px 0 0; } .need div { padding: 14px 0; border-top: 1px solid var(--border); } .need dt { font-weight: 700; font-size: 17px; } .need dd { margin: 0; color: var(--text-secondary); }
+  .go { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; list-style: none; margin: 40px 0 0; padding: 0; counter-reset: go; } .go li { counter-increment: go; border-top: 3px solid var(--border-strong); padding-top: 16px; } .go li:last-child { border-color: var(--primary); }
+  .go h3 { font-size: 20px; margin: 0 0 6px; } .go h3::before { content: counter(go) ". "; } .go p { margin: 0; color: var(--text-secondary); }
+  .price-row { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: start; } .price-big { font-size: clamp(56px, 9vw, 104px); font-weight: 800; letter-spacing: -.05em; line-height: .9; margin: 0 0 12px; }
+  .price-row ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; } .price-row li { padding: 11px 0; border-top: 1px solid var(--border); break-inside: avoid; }
+  .price-row .fine-print { margin-top: 18px; text-align: left; }
+  .wide .faq-item { max-width: 760px; border-bottom: 1px solid var(--border); } .wide .faq-item summary { font-size: 18px; padding: 8px 0; } .wide .faq-item p { font-size: 16px; }
+  .last { background: #1D1B20; color: #fff; } .last .wide { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px 40px; } main .last h2 { color: #fff; margin: 0; max-width: 620px; }
+  .last p { margin: 10px 0 0; color: #C9C3CE; }
+  @media (max-width: 900px) { .bhero, .who, .price-row { grid-template-columns: minmax(0, 1fr); gap: 36px; } .go { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .go { grid-template-columns: 1fr; } .price-row ul { columns: 1; } .vs, .vs tbody, .vs tr, .vs th, .vs td { display: block; width: auto; } .vs td { border-top: 0; padding-top: 0; } .vs th { padding-bottom: 4px; } .vs tr:last-child th { border-bottom: 0; } .does { grid-template-columns: 1fr; } .desk { padding: 0; margin-inline: -8px; } .desk .hand { position: static; display: block; width: 220px; margin: -40px auto 0; } .desk + .fine-print { margin-top: 24px; } .stage strong { font-size: 18px; } }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="index.html">
-      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <linearGradient id="nearbyBrandMarkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0" stop-color="#FF5A5F" />
-            <stop offset="1" stop-color="#FFA35C" />
-          </linearGradient>
-        </defs>
-        <line x1="19.06" y1="39.55" x2="19.06" y2="84.96" stroke="url(#nearbyBrandMarkGradient)" stroke-width="20.09" stroke-linecap="round" />
-        <line x1="81.14" y1="39.55" x2="81.14" y2="84.96" stroke="url(#nearbyBrandMarkGradient)" stroke-width="20.09" stroke-linecap="round" />
-        <line x1="28.5" y1="39.55" x2="73.91" y2="84.96" stroke="url(#nearbyBrandMarkGradient)" stroke-width="20.09" stroke-linecap="round" />
-        <circle cx="19.26" cy="14.24" r="9.34" fill="url(#nearbyBrandMarkGradient)" />
-        <circle cx="81.34" cy="14.24" r="9.24" fill="url(#nearbyBrandMarkGradient)" />
-      </svg>
+<body class="site">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-brand" href="index.html" aria-label="Nearby home">
+      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="nbMark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#FF5A5F"/><stop offset="1" stop-color="#FFA35C"/></linearGradient></defs><line x1="19.06" y1="39.55" x2="19.06" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><line x1="81.14" y1="39.55" x2="81.14" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><line x1="28.5" y1="39.55" x2="73.91" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><circle cx="19.26" cy="14.24" r="9.34" fill="url(#nbMark)"/><circle cx="81.34" cy="14.24" r="9.24" fill="url(#nbMark)"/></svg>
       Near<span>by</span>
     </a>
-    <nav class="top">
-      <a href="#pillars">What you can do</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="#how-it-works">How it works</a>
       <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
+      <a href="#faq">Questions</a>
+      <a href="business/">Sign in</a>
+      <a class="nav-cta" href="#get-started">Apply</a>
     </nav>
-  </header>
-
-  <section class="hero">
-    <h1>Be part of what people do nearby.</h1>
-    <p class="lead">
-      Nearby helps local businesses become part of the plans people are already making — from
-      a quick ask for tonight to a gathering someone's already organizing. Not another place to
-      advertise. A place to show up in real plans.
-    </p>
-    <button class="cta-button" id="cta-btn">Get Your Business on Nearby</button>
-    <p class="fine-print">Get started in about 30 seconds. Free to start.</p>
+  </div>
+</header>
+<main id="main">
+  <section class="bhero-section">
+    <div class="wide bhero">
+      <div>
+        <h1>Reach customers before they’ve decided where to go.</h1>
+        <p class="lede">Someone nearby says what they want. If it fits what you offer, you see the request and answer it.</p>
+        <div class="actions"><button class="cta-button" id="cta-btn">Apply for your business</button><a href="business/">Business sign-in</a></div>
+        <p class="fine-print">Free to start. No credit card. A person reviews every application.</p>
+      </div>
+      <div>
+        <ol class="stages" aria-label="Example of one request, from question to booking">
+          <li data-n="1"><div class="stage"><span class="who">A customer asks</span><strong>Dinner for 4 tonight</strong><span class="more">7 PM · Outdoor seating preferred</span></div></li>
+          <li data-n="2"><div class="stage"><span class="who">You answer</span><strong>We have a table for four at 7 PM.</strong><span class="more">On the patio, your usual menu</span></div></li>
+          <li data-n="✓"><div class="stage"><span class="who">They choose you</span><strong>Booked: 4 people, tonight at 7 PM</strong><span class="more">It’s in their plan and in your Bookings</span></div></li>
+        </ol>
+        <p class="example">A made-up example of how a request works.</p>
+      </div>
+    </div>
   </section>
 
-  <section id="intent">
-    <h2>People aren't looking for another business directory.</h2>
-    <p class="section-lead">They're trying to figure out what to actually do.</p>
-    <div class="intent-examples">
-      <div class="intent-chip">"Let's find something to do."</div>
-      <div class="intent-chip">"Who wants to come?"</div>
-      <div class="intent-chip">"Where should we go?"</div>
-      <div class="intent-chip">"What's happening this weekend?"</div>
-      <div class="intent-chip">"I want to meet people into the same things."</div>
+  <section id="different">
+    <div class="wide">
+      <h2>You’re answering a question, not buying attention.</h2>
+      <table class="vs"><tbody>
+        <tr><th scope="row">Not a directory</th><td>You don’t wait to be scrolled past. Requests come to you when they fit your category, hours and largest group.</td></tr>
+        <tr><th scope="row">Not ads</th><td>There’s no budget to manage and no bidding. The best fit for a request comes first.</td></tr>
+        <tr><th scope="row">Not coupons</th><td>Discounts aren’t required. Offer your normal menu, class or service at your normal price.</td></tr>
+        <tr><th scope="row">Not a feed</th><td>Nothing to post every day. Set up what you offer once and change it when something changes.</td></tr>
+      </tbody></table>
     </div>
-    <p class="section-close">People make plans. Your business can be part of them.</p>
-  </section>
-
-  <section id="relevant">
-    <h2>It's not just what's nearby. It's what's relevant.</h2>
-    <p class="section-lead">
-      Being close doesn't automatically make a business the right choice. Nearby can weigh what
-      someone's looking for, who they're with, when they're planning, and what your business is
-      actually great at — not just how many miles away you are.
-    </p>
-    <div class="chip-picker-block">
-      <div class="chip-row">
-        <div class="picker-chip">Date night → a date-friendly business</div>
-        <div class="picker-chip">Group dinner → a group-friendly business</div>
-        <div class="picker-chip">Something outdoors → outdoor seating</div>
-        <div class="picker-chip">Weekend plans → open and ready for it</div>
-      </div>
-    </div>
-    <div class="distance-compare">
-      <div class="distance-card no">
-        <div class="dist">0.4 miles away</div>
-        <div class="verdict">✕ Not a great fit for this plan</div>
-      </div>
-      <div class="distance-card yes">
-        <div class="dist">1.7 miles away</div>
-        <div class="verdict">✓ Exactly what they're looking for</div>
-      </div>
-    </div>
-    <p class="section-close">The right customer isn't always the closest customer.</p>
-  </section>
-
-  <section id="loop">
-    <h2>People bring the plans. You bring the experience.</h2>
-    <div class="loop-flow">
-      <div class="loop-step"><div class="tag">People</div><div class="desc">Want something to do</div></div>
-      <div class="loop-arrow">→</div>
-      <div class="loop-step"><div class="tag">Nearby</div><div class="desc">Understands the plan</div></div>
-      <div class="loop-arrow">→</div>
-      <div class="loop-step"><div class="tag">Business</div><div class="desc">Matches or responds</div></div>
-      <div class="loop-arrow">→</div>
-      <div class="loop-step"><div class="tag">Action</div><div class="desc">Join · Visit · Redeem</div></div>
-      <div class="loop-arrow">→</div>
-      <div class="loop-step"><div class="tag">Relationship</div><div class="desc">Follow · Message · Return</div></div>
-    </div>
-    <p class="section-close">And the next time they make a plan, you're already part of their Nearby world.</p>
-  </section>
-
-  <section id="two-ways">
-    <h2>Two ways to become part of the plan.</h2>
-    <div class="two-ways-grid">
-      <div class="way-card">
-        <div class="num">1 — People find you</div>
-        <h3>Be discovered when you're a fit</h3>
-        <p>
-          Nearby matches your business to relevant discovery, plans and activities — based on
-          what you offer, who you're best for, and what people are actually asking for. Not
-          just proximity.
-        </p>
-      </div>
-      <div class="way-card">
-        <div class="num">2 — You respond to real demand</div>
-        <h3>Answer a real request</h3>
-        <p>Someone nearby asks for something. If it fits, you can respond with a real offer.</p>
-        <div class="request-flow">
-          <div class="req-line">📩 <b>Looking for a group dinner Saturday</b> — party of 8, around 7 PM</div>
-          <div class="offer-line">🍷 We have a table for 8 at 7 PM — group perk included</div>
-          <div class="offer-sent">✓ Offer accepted — reservation confirmed</div>
-        </div>
-      </div>
-    </div>
-    <p class="section-close">Either way, the goal is the same: get the right business in front of the right plan.</p>
   </section>
 
   <section id="pillars">
-    <h2>Discover · Respond · Create · Connect</h2>
-    <div class="value-grid">
-      <div class="value-card">
-        <div class="icon">🔎</div>
-        <h3>Discover</h3>
-        <p>Be relevant when people are looking — matched on more than distance, including your categories, attributes, and how reliably you follow through.</p>
+    <div class="wide">
+      <h2>What you’ll do in it.</h2>
+      <p class="lede">Your requests first, then your offers, bookings and open times. In a browser or on your phone.</p>
+      <div class="desk">
+        <picture class="screen"><source srcset="assets/site/biz-dashboard-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/site/biz-dashboard-light.webp" width="1440" height="900" alt="Nearby’s business dashboard in a browser: three new requests with the group size, day and time of each, then open opportunities and pending offers, with followers and confirmed visits to the side." loading="lazy" decoding="async"></picture>
+        <picture class="hand"><source srcset="assets/site/app-biz-opportunities-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/site/app-biz-opportunities-light.webp" width="600" height="1298" alt="The Opportunities tab of a Nearby business dashboard: three new requests, with one for 8 people on Saturday at 6:30 PM and buttons to accept and offer, offer an alternative, or decline." loading="lazy" decoding="async"></picture>
       </div>
-      <div class="value-card">
-        <div class="icon">🎯</div>
-        <h3>Respond</h3>
-        <p>Answer real, nearby demand — real requests, real availability, real offers. No fabricated leads.</p>
-      </div>
-      <div class="value-card">
-        <div class="icon">🎉</div>
-        <h3>Create</h3>
-        <p>Give people something to do with you — gatherings, signature experiences, and offers people actually redeem.</p>
-      </div>
-      <div class="value-card">
-        <div class="icon">💬</div>
-        <h3>Connect</h3>
-        <p>Build relationships beyond the visit — message your community, see who's engaged, turn one visit into a regular.</p>
-      </div>
-    </div>
-    <p class="section-close">Better discovery. Better matches. More activity. Stronger relationships. That's how it grows.</p>
-    <p class="section-lead" style="margin-top: var(--space-lg); margin-bottom: 0;">
-      You don't have to discount to participate. Host something. Create an experience. Bring
-      people together. Or simply be the right place for the plan.
-    </p>
-  </section>
-
-  <section id="great-at">
-    <h2>Tell Nearby what you're great at — and what you're looking for.</h2>
-    <p class="section-lead">
-      Not a "business description" box. A few real questions, so Nearby can help you become
-      relevant when it matters.
-    </p>
-    <div class="chip-picker-block">
-      <div class="chip-picker-label">What are you great for?</div>
-      <div class="chip-row">
-        <div class="picker-chip selected">Outdoor Seating</div>
-        <div class="picker-chip selected">Date-Friendly</div>
-        <div class="picker-chip">Group-Friendly</div>
-        <div class="picker-chip">Live Music</div>
-        <div class="picker-chip">Kid-Friendly</div>
-        <div class="picker-chip">Quiet</div>
-        <div class="picker-chip">Casual</div>
-        <div class="picker-chip">Upscale</div>
-      </div>
-    </div>
-    <div class="chip-picker-block">
-      <div class="chip-picker-label">Who are you best for?</div>
-      <div class="chip-row">
-        <div class="picker-chip selected">🧍 Solo-Friendly</div>
-        <div class="picker-chip selected">👥 Bring Friends</div>
-        <div class="picker-chip">👨‍👩‍👧‍👦 Big Group</div>
-        <div class="picker-chip selected">💕 A Date Idea</div>
-      </div>
-    </div>
-    <div class="chip-picker-block">
-      <div class="chip-picker-label">When do you want more customers?</div>
-      <div class="chip-row">
-        <div class="picker-chip">🌅 Mornings</div>
-        <div class="picker-chip">☀️ Afternoons</div>
-        <div class="picker-chip selected">🌆 Evenings</div>
-        <div class="picker-chip selected">📅 Weekends</div>
-      </div>
-    </div>
-    <p class="section-close">You tell Nearby what you offer — and what you're looking for. We'll help you become relevant when it matters.</p>
-  </section>
-
-  <section id="demo">
-    <h2>Your Nearby presence is more than a listing.</h2>
-    <p class="section-lead">
-      It's where people can see what you're doing, what you offer, what they can join, and
-      what's happening next.
-    </p>
-    <div class="demo-wrap">
-      <div class="phone">
-        <div class="phone-label">Preview — what customers see</div>
-        <div class="mock-header">
-          <div class="mock-logo">🏪</div>
-          <div>
-            <div class="mock-title">Your Business Name</div>
-            <div class="mock-meta">Followers · Your city</div>
-          </div>
-        </div>
-        <div class="mock-actions">
-          <div class="mock-follow">+ Follow</div>
-          <div class="mock-message">💬 Message</div>
-        </div>
-        <div class="mock-section">
-          <div class="mock-section-header">Right Now</div>
-          <div class="mock-pulse">🟢 Open — taking guests</div>
-        </div>
-        <div class="mock-section">
-          <div class="mock-section-header">This Weekend</div>
-          <div class="mock-gathering-row">
-            <div class="g-icon">🍷</div>
-            <div>
-              <div class="mock-gathering-title">Saturday Wine Tasting</div>
-              <div class="mock-gathering-meta">7:00 PM</div>
-            </div>
-          </div>
-        </div>
-        <div class="mock-section">
-          <div class="mock-section-header">What People Say</div>
-          <div class="mock-rep-line">⭐ Welcoming · Would visit again</div>
-          <div class="mock-rep-line">🕐 Usually responds quickly · Follows through on plans</div>
-        </div>
-        <div class="mock-section">
-          <div class="mock-section-header">Perks</div>
-          <div class="mock-offer-card">
-            <div class="mock-offer-title">Your offer title</div>
-            <div class="mock-offer-desc">A discount, a perk, or something free — your choice</div>
-            <div class="mock-scarcity">Spots left of your choosing</div>
-            <div class="mock-redeem">Redeem</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="demo-note">
-      This is a preview of the real business profile screen every Nearby user sees — not a
-      mockup with invented numbers. Every field fills in with your own real information, and
-      updates as your real business does.
-    </p>
-  </section>
-
-  <section id="trust">
-    <h2>Reliability shows up in your ranking. So does trust.</h2>
-    <div class="trust-block">
-      <h3>🕐 Follow through, and it shows</h3>
-      <p>Businesses that follow through on what they offer tend to show up first when a real request comes in — not just the closest business, the most dependable one.</p>
-    </div>
-    <div class="trust-block">
-      <h3>🛡️ Built with trust in mind</h3>
-      <p>Nearby reviews business-authored content — profiles, offers, gatherings — to help keep what's on the platform safe and legitimate before it goes live, with an ongoing check afterward too.</p>
+      <p class="fine-print">Real screens, shown with an example business and made-up numbers.</p>
+      <ul class="does">
+          <li><strong>Answer requests</strong>See what someone wants, for how many people and when. Reply with an offer, suggest another time, or pass.</li>
+          <li><strong>Fill a quiet hour</strong>Post a table, a class or a slot that’s open, and it can answer a request that matches.</li>
+          <li><strong>Host something</strong>A tasting, a run club, a trivia night. People nearby can join.</li>
+          <li><strong>Keep track</strong>Bookings, messages and confirmed visits in one place, on your phone or in a browser.</li>
+        </ul>
     </div>
   </section>
 
-  <section id="not-this">
-    <h2>Nearby isn't another place you have to constantly post.</h2>
-    <div class="not-this-list">
-      <div class="not-this-item">another content calendar</div>
-      <div class="not-this-item">another ad manager</div>
-      <div class="not-this-item">another review site</div>
-      <div class="not-this-item">another coupon book</div>
-      <div class="not-this-item">another complicated CRM</div>
-    </div>
-    <p class="section-close">It's a place where people make plans — and where your business can become part of those plans.</p>
-  </section>
-
-  <section id="how-it-works">
-    <h2>Add your business. Get verified. Make it yours.</h2>
-    <div class="steps">
-      <div class="step">
-        <div class="num">1</div>
-        <h3>Add your business</h3>
-        <p>Right here on this page — name, category, address, and how to reach you. No app or search required.</p>
+  <section id="who" style="padding-top:0">
+    <div class="wide who">
+      <h2>If people make plans around it, it belongs here.</h2>
+      <div>
+        <p class="lede">Restaurants, cafés and bars. Studios, gyms and courts. Bowling, escape rooms and live music. Spas, classes and places to celebrate.</p>
+        <dl class="need"><div><dt>To apply you need</dt><dd>Your business name, category and address, and a phone number you can sign in with.</dd></div><div><dt>Once you’re approved</dt><dd>Your hours, your largest group and what you’re known for. They help decide which requests reach you.</dd></div><div><dt>Language</dt><dd>The dashboard comes in 11 languages, the same ones as the app.</dd></div></dl>
       </div>
-      <div class="step">
-        <div class="num">2</div>
-        <h3>Confirm & complete</h3>
-        <p>Confirm you're authorized to represent it, then tell us what makes your business great.</p>
-      </div>
-      <div class="step">
-        <div class="num">3</div>
-        <h3>Verify for trust</h3>
-        <p>We review every business before it goes live — a real check, so customers know they're dealing with the real thing.</p>
-      </div>
-      <div class="step">
-        <div class="num">4</div>
-        <h3>Go live</h3>
-        <p>Start responding to real requests, hosting gatherings, and posting offers.</p>
-      </div>
-    </div>
-    <div class="steps-cta">
-      <button class="cta-button" id="cta-btn-find">Get Your Business on Nearby</button>
     </div>
   </section>
 
+  <section id="how-it-works" style="padding-top:0">
+    <span id="get-started"></span>
+    <div class="wide">
+      <h2>From application to first request.</h2>
+      <ol class="go">
+        <li><h3>Apply</h3><p>Name, category, address and how to reach you. It’s on this page.</p></li>
+        <li><h3>Review</h3><p>A person checks that the business is real and that you represent it.</p></li>
+        <li><h3>Approval</h3><p>Sign in with the phone number you applied with. Your business is already linked.</p></li>
+        <li><h3>Go live</h3><p>Add your hours and what you can take on, and requests that fit can reach you.</p></li>
+      </ol>
+      <p style="margin:34px 0 0"><button class="cta-button" id="cta-btn-find">Start your application</button></p>
+    </div>
+  </section>
+
+  <div class="wrap">
   <section id="apply" hidden>
     <h2>Get Your Business on Nearby</h2>
     <p class="section-lead">
@@ -871,8 +438,8 @@
         <label for="apply-phone">Your Phone Number</label>
         <input type="tel" id="apply-phone" name="applicantPhone" placeholder="(555) 123-4567" required>
         <p class="hint">
-          Once approved, download Nearby and sign up with this exact phone number — your new
-          business is linked to your account automatically. No separate "claim" step.
+          Nearby is in private testing. When your business is approved and you can sign in, use this
+          exact phone number: your business is linked to your account automatically. No separate "claim" step.
         </p>
       </div>
 
@@ -889,116 +456,75 @@
 
       <div class="apply-submit-row">
         <button type="submit" class="cta-button" id="apply-submit-btn">Submit Application</button>
-        <p class="fine-print">Adding your business takes about 30 seconds. Approval happens after our review.</p>
+        <p class="fine-print">A person reviews every application before a business goes live.</p>
       </div>
     </form>
 
     <div class="apply-success" id="apply-success" hidden>
-      <h3>Application received 🎉</h3>
+      <h3>Application received</h3>
       <p>Thanks — a real person will review it before your business goes live.</p>
       <p>
-        Once approved, download Nearby and sign up with
+        Nearby is in private testing. When your business is approved and you can sign in, use
         <span class="phone-callout" id="apply-success-phone"></span>
-        — your business is automatically linked to your new account.
+        — your business is linked to your account automatically.
       </p>
     </div>
   </section>
+  </div>
 
-  <section id="b2b">
-    <span class="badge-future">Coming to Nearby</span>
-    <h2>Sometimes the best opportunity is another local business.</h2>
-    <div class="b2b-examples">
-      <div class="b2b-example">A restaurant, looking for a nearby activity to pair with date night</div>
-      <div class="b2b-example">A fitness studio, looking for a healthy café nearby to partner with</div>
-      <div class="b2b-example">An event venue, looking for complementary entertainment</div>
+  <section id="pricing" style="padding-top:0">
+    <div class="wide price-row">
+      <div><h2 class="visually-hidden">Pricing</h2><p class="price-big">Free</p><p class="lede">to start. No credit card.</p></div>
+      <div>
+        <ul><li>Business profile</li><li>Answering requests</li><li>Availability and offers</li><li>Hosting gatherings</li><li>Customer messages</li><li>Bookings and results</li></ul>
+        <p class="fine-print">There’s no paid plan today, and you’re never charged automatically.</p>
+      </div>
     </div>
-    <p class="section-close">Nearby can eventually help complementary local businesses discover opportunities to work together around shared customers and experiences.</p>
   </section>
 
-  <section id="pricing">
-    <h2>Pricing</h2>
-    <div class="pricing-card">
-      <div class="price">Free<span> to start</span></div>
-      <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">No credit card required.</p>
-      <ul>
-        <li>Create a business profile</li>
-        <li>Respond to real customer requests</li>
-        <li>Post availability and standing offers</li>
-        <li>Host gatherings and signature experiences</li>
-        <li>Message your followers and community</li>
-        <li>Real dashboard analytics</li>
-      </ul>
+  <section id="faq" style="padding-top:0">
+    <div class="wide">
+      <h2>Questions owners ask</h2>
+      <details class="faq-item"><summary>How does Nearby decide who sees a request?</summary><p>It looks at your category and what you’re known for, your hours, the size of the group and how far away you are. When several replies fit equally well, a business with a record of following through is listed first.</p></details>
+      <details class="faq-item"><summary>Do I need to offer a discount?</summary><p>No. A discount is one option among several, never a requirement.</p></details>
+      <details class="faq-item"><summary>What do customers’ requests tell me?</summary><p>What they want, the day and time, the group size and any budget they gave. You see who it is after they accept your offer.</p></details>
+      <details class="faq-item"><summary>Is what I write checked?</summary><p>Yes. Offers and profile text are checked before they go live, to keep Nearby safe for everyone.</p></details>
+      <details class="faq-item"><summary>What happens after I apply?</summary><p>A person reviews it. Once you’re approved, sign in with the phone number from your application. Nearby is in private testing, so there may be few customers in your area at first. Questions? Email <a href="mailto:support@thisisnearby.com">support@thisisnearby.com</a>.</p></details>
     </div>
-    <p class="pricing-note">
-      As Nearby grows in your area, we may reach out about tailored partnership options — you're
-      never automatically charged for anything.
-    </p>
   </section>
 
-  <section id="control">
-    <h2>Your business. Your presence. Your control.</h2>
-    <div class="control-list">
-      <div class="control-item">Your information</div>
-      <div class="control-item">Your offers</div>
-      <div class="control-item">Your gatherings</div>
-      <div class="control-item">Your experiences</div>
-      <div class="control-item">Your messaging</div>
+  <section class="last">
+    <div class="wide">
+      <div><h2>Be there when they decide.</h2><p>Free to start. Reviewed by a person.</p></div>
+      <button class="cta-button" id="cta-btn-2">Apply for your business</button>
     </div>
-    <p class="section-close">Nearby helps with discovery and matching. You stay in control of everything else.</p>
   </section>
-
-  <section id="faq">
-    <h2>Frequently asked questions</h2>
-    <details class="faq-item">
-      <summary>Is Nearby really free?</summary>
-      <p>Yes. Creating a business profile, responding to requests, hosting gatherings, and running offers are all free to start — there's no credit card required and no self-serve paid plan today.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Do I have to offer a discount to participate?</summary>
-      <p>No. You can participate through gatherings, signature experiences, availability postings, or simply responding to a real request with your usual terms — a discount is one option among several, never a requirement.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Do I have to constantly post to stay visible?</summary>
-      <p>No. Tell Nearby what your business is great for once, and update it whenever something real changes — you're not expected to run a content calendar.</p>
-    </details>
-    <details class="faq-item">
-      <summary>How does matching actually work?</summary>
-      <p>Nearby looks at more than distance — your categories, cuisine and attributes, timing, and how reliably you've followed through on past requests all factor in, so a farther but better-fitting business can genuinely rank above a closer one.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Is my business content reviewed?</summary>
-      <p>Yes. Real business-authored content is checked before certain changes go live, with a periodic re-check afterward too — to help keep what's on the platform safe and legitimate.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Do I need an existing online presence?</summary>
-      <p>No. Add your business right here on this page — name, category, address, and how to reach you. Adding your business takes about 30 seconds. After you submit, a real person reviews the application before it goes live.</p>
-    </details>
-    <details class="faq-item">
-      <summary>What happens after I submit my application?</summary>
-      <p>A real person reviews every application before it goes live. We'll let you know as soon as it's approved.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Can I edit my profile after I'm approved?</summary>
-      <p>Yes — your name, description, logo, category, attributes, and address are all editable any time from your dashboard.</p>
-    </details>
-  </section>
-
-  <section class="bottom-cta">
-    <h2>Be there when people decide what to do.</h2>
-    <p class="sub">Nearby connects local intent with businesses that can make the plan happen.</p>
-    <button class="cta-button" id="cta-btn-2">Get Your Business on Nearby</button>
-    <p class="fine-print">Free to start · No credit card required</p>
-    <p class="signature">People bring the plans. You bring the experience. Nearby connects the two.</p>
-  </section>
-
-  <footer>
-    <p>
-      <a href="index.html">Nearby</a> ·
-      <a href="privacy.html">Privacy Policy</a> ·
-      <a href="terms.html">Terms of Service</a>
-    </p>
-  </footer>
-</div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <div class="about">
+      <a class="site-brand" href="index.html">Near<span>by</span></a>
+      <p class="tagline">Find something to do, the people to do it with, and the places that make it happen.</p>
+    </div>
+    <div><h2>Nearby</h2><ul><li><a href="index.html#how-it-works">How it works</a></li><li><a href="index.html#early-access">Early access</a></li><li><a href="index.html#faq">Questions</a></li></ul></div>
+    <div><h2>Businesses</h2><ul><li><a href="business.html">Nearby for business</a></li><li><a href="business.html#get-started">Apply</a></li><li><a href="business/">Business sign-in</a></li></ul></div>
+    <div><h2>Help &amp; legal</h2><ul><li><a href="support.html">Support</a></li><li><a href="safety.html">Safety</a></li><li><a href="mailto:support@thisisnearby.com">support@thisisnearby.com</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div>
+    <p class="fine">© 2026 Nearby</p>
+  </div>
+</footer>
+<script>
+  (function () {
+    document.documentElement.classList.remove('no-js');
+    var toggle = document.querySelector('.menu-toggle'); var nav = document.getElementById('site-nav'); var header = document.querySelector('.site-header');
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () { var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+      nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); } });
+    }
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 4); };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  })();
+</script>
 
 <script>
   var APPLY_CATEGORIES = [
@@ -1023,7 +549,7 @@
     { key: 'attractions_things_to_see', label: '🎟️ Attractions & Things to See' },
   ];
   var APPLY_TAGS = {"food_drink": ["Coffee", "Foodie", "Cooking", "Wine", "Brunch", "Breakfast", "Pastries", "Bakeries", "Bars & Lounges", "Breweries", "Food Trucks", "Happy Hour", "Restaurants", "Dessert & Ice Cream", "Fine Dining", "Fast Casual", "Takeout & Delivery", "Wineries", "Tea", "Distilleries"], "activities_recreation": ["Bowling", "Walking", "Adventure", "Cars", "Axe Throwing", "Laser Tag", "Go-Karts", "Paintball", "Trampoline Parks", "Horseback Riding", "Recreation Centers"], "sports_fitness": ["Fitness", "Yoga", "Sports", "Running", "Pickleball", "Padel", "Tennis", "Cycling", "Swimming", "Climbing", "Golf", "Gyms", "Pilates", "Basketball", "Soccer", "Volleyball", "Skating", "Martial Arts", "Personal Training"], "entertainment_nightlife": ["Music", "Movies", "Gaming", "Dancing", "Concerts", "Karaoke", "Comedy", "Trivia", "Nightlife", "Live Music", "DJs", "Nightclubs", "Theater", "Performing Arts", "Festivals", "Arcade", "Mini Golf", "Escape Rooms", "Casinos", "Special Events", "Street Events", "Board Games", "D&D"], "dating_social": ["Speed Dating", "Singles Events", "Social Clubs"], "arts_culture_learning": ["Reading", "Art", "Photography", "Crafts", "Art Galleries", "Art Classes", "Pottery", "Cultural Events", "History", "Libraries", "Music Lessons", "Collecting", "Fashion"], "shopping": ["Farmers Markets", "Thrift & Vintage", "Florist", "Party & Event Decor", "Gift Shop", "Boutiques", "Clothing", "Jewelry", "Home & Furniture", "Electronics", "Markets", "Pop-Ups", "Local Shopping", "Camera Shops", "Grocery", "Sporting Goods", "Toys", "Bookstores", "Beauty Supply"], "wellness_beauty": ["Meditation", "Spa Day", "Self-Care", "Massage", "Salons", "Barbers", "Nails", "Skin Care", "Wellness Centers", "Sauna", "Recovery"], "family_kids": ["Family Playdate", "Kids Activity", "Family Events", "Playgrounds", "Indoor Play", "Kids Museums", "Camps", "Kids Sports", "Birthday Activities", "Family Dining"], "outdoors_nature": ["Hiking", "Outdoors", "Camping", "Fishing", "Kayaking", "Parks", "Beaches", "Trails", "Paddleboarding", "Wildlife", "Gardens", "Scenic Views", "Picnics", "Surfing", "Snorkeling", "Diving", "Gardening", "Water Sports", "Boating"], "pets": ["Dogs", "Cats", "Dog Meetup", "Dog Parks", "Pet Events", "Grooming", "Pet Stores", "Pet Boarding", "Dog Walking", "Pet Training", "Veterinary", "Pet Sitting"], "home_local_services": ["Cleaning", "Landscaping", "Plumbing", "Electrical", "HVAC", "Handyman", "Moving", "Pest Control", "Repairs", "Interior Design", "House Painting", "Storage", "Contractors", "Home Security"], "auto_transportation": ["Car Wash", "Detailing", "Auto Repair", "Tires", "Oil Change", "EV Charging", "Car Rental", "Parking", "Towing", "Auto Parts", "Dealerships", "Gas Stations", "Transportation Services"], "business_networking": ["Networking", "Coworking", "Conferences", "Professional Events", "Entrepreneurship", "Career Events", "Real Estate", "Finance"], "community_volunteering": ["Volunteering", "Faith & Spirituality", "Fundraiser", "Charity", "Community Events", "Neighborhood Events", "Cleanups", "Donation Drives"], "travel_experiences": ["Travel", "Day Trip", "Tours", "Excursions", "Boat Tours", "Adventure Experiences", "Local Experiences", "Weekend Getaway", "Staycation", "Road Trip", "Resorts", "Hotels", "Vacation Rentals", "Romantic Getaways", "Spa Resorts", "Family Resorts", "Glamping"], "health_personal_care": ["General Wellness", "Nutrition", "Personal Care", "Dental", "Vision", "Physical Therapy", "Chiropractic", "Medical Services", "Pharmacies"], "education_classes": ["Workshops", "Lectures", "Cooking Class", "Study Group", "Language Exchange", "Tech Meetup", "Classes", "Language Classes", "Technology Classes", "Tutoring", "Adult Education", "Kids Education", "Professional Development", "Certifications", "Dance Classes", "Technology"], "attractions_things_to_see": ["Museums", "Zoos", "Aquariums", "Landmarks", "Amusement Park", "Sightseeing", "Historic Sites", "Observation Decks", "Exhibits", "Tourist Attractions", "Local Attractions"]};
-  var APPLY_SYNONYMS = {"cafe":["Coffee"],"caf":["Coffee"],"coffee shop":["Coffee"],"coffeehouse":["Coffee"],"coffee house":["Coffee"],"coffee bar":["Coffee"],"coffee place":["Coffee"],"specialty coffee":["Coffee"],"espresso":["Coffee"],"espresso bar":["Coffee"],"coffee roaster":["Coffee"],"latte":["Coffee"],"gym":["Gyms","Fitness"],"fitness center":["Gyms","Fitness"],"fitness centre":["Gyms","Fitness"],"health club":["Gyms","Fitness"],"workout":["Gyms","Fitness"],"weight room":["Gyms","Fitness"],"exercise":["Gyms","Fitness"],"happy hour":["Happy Hour","Bars & Lounges"],"drink special":["Happy Hour","Bars & Lounges"],"bar":["Bars & Lounges"],"pub":["Bars & Lounges"],"cocktail bar":["Bars & Lounges"],"lounge":["Bars & Lounges"],"tavern":["Bars & Lounges"],"cocktail":["Bars & Lounges"],"brewery":["Breweries"],"brewpub":["Breweries"],"craft beer":["Breweries"],"taproom":["Breweries"],"tap room":["Breweries"],"beer":["Breweries"],"winery":["Wine","Wineries"],"wine bar":["Wine","Wineries"],"wine tasting":["Wine","Wineries"],"vineyard":["Wine","Wineries"],"bakery":["Bakeries"],"bake shop":["Bakeries"],"patisserie":["Bakeries"],"pastry shop":["Bakeries"],"brunch spot":["Brunch"],"breakfast spot":["Brunch"],"restaurant":["Restaurants"],"eatery":["Restaurants"],"diner":["Restaurants"],"bistro":["Restaurants"],"dinner":["Restaurants"],"lunch":["Restaurants"],"upscale dining":["Fine Dining"],"tasting menu":["Fine Dining"],"fancy dinner":["Fine Dining"],"quick bite":["Fast Casual"],"counter service":["Fast Casual"],"food truck":["Food Trucks"],"street food":["Food Trucks"],"ice cream":["Dessert & Ice Cream"],"gelato":["Dessert & Ice Cream"],"froyo":["Dessert & Ice Cream"],"frozen yogurt":["Dessert & Ice Cream"],"dessert":["Dessert & Ice Cream"],"sweet":["Dessert & Ice Cream"],"creamery":["Dessert & Ice Cream"],"yoga studio":["Yoga"],"hot yoga":["Yoga"],"vinyasa":["Yoga"],"pilate studio":["Pilates"],"reformer":["Pilates"],"karate":["Martial Arts"],"judo":["Martial Arts"],"jiu jitsu":["Martial Arts"],"bjj":["Martial Arts"],"taekwondo":["Martial Arts"],"boxing":["Martial Arts"],"mma":["Martial Arts"],"dojo":["Martial Arts"],"pickle ball":["Pickleball"],"pickleball court":["Pickleball"],"paddle":["Pickleball"],"padel tenni":["Padel"],"padel court":["Padel"],"padel club":["Padel"],"tenni court":["Tennis"],"tenni club":["Tennis"],"paddleboard":["Paddleboarding"],"paddle board":["Paddleboarding"],"paddle boarding":["Paddleboarding"],"stand up paddle":["Paddleboarding"],"sup board":["Paddleboarding"],"kayak":["Kayaking"],"rock climbing":["Climbing"],"bouldering":["Climbing"],"climbing gym":["Climbing"],"miniature golf":["Mini Golf"],"putt putt":["Mini Golf"],"crazy golf":["Mini Golf"],"driving range":["Golf"],"golf course":["Golf"],"indoor golf":["Golf"],"golf simulator":["Golf"],"bowling alley":["Bowling"],"arcade bar":["Arcade"],"video game":["Arcade"],"game room":["Arcade"],"escape room":["Escape Rooms"],"puzzle room":["Escape Rooms"],"live band":["Live Music"],"gig":["Live Music"],"music venue":["Live Music"],"nightclub":["Nightclubs"],"night club":["Nightclubs"],"dance club":["Nightclubs"],"club night":["Nightclubs"],"massage therapy":["Massage"],"spa massage":["Massage"],"hair salon":["Salons"],"hairdresser":["Salons"],"hair stylist":["Salons"],"barber shop":["Barbers"],"barbershop":["Barbers"],"haircut":["Barbers","Salons"],"hair cut":["Barbers","Salons"],"flower":["Florist"],"bouquet":["Florist"],"gift":["Gift Shop"],"present":["Gift Shop"],"dog groomer":["Grooming"],"pet grooming":["Grooming"],"nail salon":["Nails"],"manicure":["Nails"],"pedicure":["Nails"],"day spa":["Spa Day"],"spa":["Spa Day"],"car wash":["Car Wash"],"auto wash":["Car Wash"],"mechanic":["Auto Repair"],"car repair":["Auto Repair"],"auto shop":["Auto Repair"],"garage":["Auto Repair"],"house cleaning":["Cleaning"],"maid service":["Cleaning"],"cleaner":["Cleaning"],"plumber":["Plumbing"],"electrician":["Electrical"],"hotel":["Hotels"],"inn":["Hotels"],"motel":["Hotels"],"lodging":["Hotels"],"boutique hotel":["Hotels"],"museum":["Museums"],"art museum":["Museums"],"dog park":["Dogs","Dog Parks"],"off leash":["Dogs","Dog Parks"],"photo walk":["Photography"],"photographer":["Photography"],"hike":["Hiking"],"trail walk":["Hiking"],"cooking lesson":["Cooking Class"],"culinary class":["Cooking Class"],"certified":["Certifications"],"tea house":["Tea"],"tea room":["Tea"],"bubble tea":["Tea"],"craft spirit":["Distilleries"],"adventure park":["Adventure"],"rope course":["Adventure"],"zipline":["Adventure"],"baseball":["Sports"],"softball":["Sports"],"hockey":["Sports"],"sport club":["Sports"],"athletic club":["Sports"],"crossfit":["Gyms","Fitness"],"dance fitness":["Fitness"],"zumba":["Fitness"],"scenic area":["Scenic Views"],"scenic spot":["Scenic Views"],"viewpoint":["Scenic Views"],"overlook":["Scenic Views"],"water activity":["Water Sports"],"nature center":["Parks","Wildlife"],"nature preserve":["Parks","Wildlife"],"night market":["Markets"],"cinema":["Movies"],"movie theater":["Movies"],"stand up":["Comedy"],"standup":["Comedy"],"nightlife event":["Nightlife"],"gallery":["Art Galleries"],"exhibition":["Exhibits"],"art show":["Art"],"art fair":["Art"],"local event":["Community Events"],"book event":["Reading"],"book signing":["Reading"],"author talk":["Reading"],"book club":["Reading"],"gift store":["Gift Shop"],"thrift store":["Thrift & Vintage"],"thrift shop":["Thrift & Vintage"],"vintage store":["Thrift & Vintage"],"consignment":["Thrift & Vintage"],"furniture":["Home & Furniture"],"home decor":["Home & Furniture"],"home good":["Home & Furniture"],"shoe store":["Clothing"],"shoe":["Clothing"],"sneaker":["Clothing"],"flea market":["Markets"],"swap meet":["Markets"],"grocery store":["Grocery"],"supermarket":["Grocery"],"convenience store":["Grocery"],"bodega":["Grocery"],"corner store":["Grocery"],"sport store":["Sporting Goods"],"sporting good store":["Sporting Goods"],"toy store":["Toys"],"toy shop":["Toys"],"book shop":["Bookstores"],"bookshop":["Bookstores"],"cosmetic":["Beauty Supply"],"makeup store":["Beauty Supply"],"beauty store":["Beauty Supply"],"facial":["Skin Care"],"skincare":["Skin Care"],"beauty salon":["Salons"],"children s activity":["Kids Activity"],"kids class":["Kids Education"],"educational activity":["Kids Education"],"pet shop":["Pet Stores"],"pet supply":["Pet Stores"],"pet food":["Pet Stores"],"vet":["Veterinary"],"vets":["Veterinary"],"veterinarian":["Veterinary"],"animal hospital":["Veterinary"],"pet clinic":["Veterinary"],"kennel":["Pet Boarding"],"doggy daycare":["Pet Boarding"],"dog daycare":["Pet Boarding"],"pet hotel":["Pet Boarding"],"dog walker":["Dog Walking"],"pet sitter":["Pet Sitting"],"cat sitter":["Pet Sitting"],"house sitting for pets":["Pet Sitting"],"pet activity":["Pet Events","Dog Meetup"],"dog training":["Pet Training"],"family getaway":["Family Resorts"],"family vacation":["Family Resorts"],"cruise":["Boat Tours"],"sunset cruise":["Boat Tours"],"dinner cruise":["Boat Tours"],"harbor cruise":["Boat Tours"],"cabin":["Vacation Rentals"],"vacation home":["Vacation Rentals"],"beach house":["Vacation Rentals"],"weekend trip":["Weekend Getaway"],"weekend away":["Weekend Getaway"],"campground":["Camping"],"campsite":["Camping"],"bed and breakfast":["Hotels"],"b and b":["Hotels"],"attraction":["Amusement Park","Aquariums","Exhibits","Historic Sites","Landmarks","Local Attractions","Museums","Observation Decks","Sightseeing","Tourist Attractions","Zoos"],"thing to see":["Amusement Park","Aquariums","Exhibits","Historic Sites","Landmarks","Local Attractions","Museums","Observation Decks","Sightseeing","Tourist Attractions","Zoos"],"maid":["Cleaning"],"housekeeping":["Cleaning"],"house cleaner":["Cleaning"],"landscaper":["Landscaping"],"gardener":["Landscaping"],"lawn care":["Landscaping"],"lawn mowing":["Landscaping"],"mow my lawn":["Landscaping"],"yard work":["Landscaping"],"lawn service":["Landscaping"],"mover":["Moving"],"exterminator":["Pest Control"],"bed bugs":["Pest Control"],"termite":["Pest Control"],"ac repair":["HVAC"],"air conditioning":["HVAC"],"heating":["HVAC"],"furnace":["HVAC"],"ac":["HVAC"],"heat pump":["HVAC"],"house painter":["House Painting"],"painter":["House Painting"],"interior painting":["House Painting"],"exterior painting":["House Painting"],"storage unit":["Storage"],"self storage":["Storage"],"storage space":["Storage"],"general contractor":["Contractors"],"home improvement":["Contractors"],"remodel":["Contractors"],"remodeling":["Contractors"],"renovation":["Contractors"],"roofer":["Contractors"],"roofing":["Contractors"],"security system":["Home Security"],"alarm system":["Home Security"],"security camera":["Home Security"],"body shop":["Auto Repair"],"collision repair":["Auto Repair"],"brake":["Auto Repair"],"smog check":["Auto Repair"],"car inspection":["Auto Repair"],"windshield":["Auto Repair"],"tow truck":["Towing"],"roadside assistance":["Towing"],"car part":["Auto Parts"],"auto part store":["Auto Parts"],"car dealer":["Dealerships"],"used cars":["Dealerships"],"new cars":["Dealerships"],"buy a car":["Dealerships"],"rental car":["Car Rental"],"rent a car":["Car Rental"],"charging station":["EV Charging"],"ev charger":["EV Charging"],"car charger":["EV Charging"],"gas":["Gas Stations"],"fuel":["Gas Stations"],"fill up":["Gas Stations"],"taxi service":["Transportation Services"],"car service":["Transportation Services"],"airport shuttle":["Transportation Services"],"shuttle service":["Transportation Services"],"limo":["Transportation Services"],"limousine":["Transportation Services"],"chauffeur":["Transportation Services"],"party bus":["Transportation Services"],"painting class":["Art Classes"],"drawing class":["Art Classes"],"music class":["Music Lessons"],"guitar lesson":["Music Lessons"],"piano lesson":["Music Lessons"],"voice lesson":["Music Lessons"],"singing lesson":["Music Lessons"],"dance lesson":["Dance Classes"],"salsa lesson":["Dance Classes"],"ballet class":["Dance Classes"],"language lesson":["Language Classes"],"esl":["Language Classes"],"english class":["Language Classes"],"spanish class":["Language Classes"],"spanish lesson":["Language Classes"],"coding class":["Technology Classes"],"coding bootcamp":["Technology Classes"],"computer class":["Technology Classes"],"programming class":["Technology Classes"],"business course":["Professional Development"],"business workshop":["Professional Development"],"entrepreneurship class":["Professional Development"],"job training":["Professional Development"],"skill training":["Professional Development"],"tutor":["Tutoring"],"math tutor":["Tutoring"],"homework help":["Tutoring"],"adult class":["Adult Education"],"volunteer":["Volunteering"],"volunteer opportunity":["Volunteering"],"volunteer work":["Volunteering"],"community service":["Volunteering"],"give back":["Volunteering"],"giving back":["Volunteering"],"nonprofit":["Charity"],"non profit":["Charity"],"food drive":["Donation Drives"],"food bank":["Donation Drives"],"toy drive":["Donation Drives"],"clothing drive":["Donation Drives"],"blood drive":["Donation Drives"],"community meeting":["Community Events"],"town hall":["Community Events"],"public meeting":["Community Events"],"civic event":["Community Events"],"city council meeting":["Community Events"],"public hearing":["Community Events"],"neighborhood meeting":["Neighborhood Events"],"hoa meeting":["Neighborhood Events"],"block party":["Neighborhood Events"],"church":["Faith & Spirituality"],"temple":["Faith & Spirituality"],"mosque":["Faith & Spirituality"],"synagogue":["Faith & Spirituality"],"co working":["Coworking"],"shared office":["Coworking"],"shared workspace":["Coworking"],"seminar":["Professional Events","Lectures"],"business event":["Professional Events"],"industry event":["Professional Events"],"trade show":["Professional Events"],"trade expo":["Professional Events"],"business expo":["Professional Events"],"professional group":["Professional Events"],"professional association":["Professional Events"],"industry group":["Professional Events"],"entrepreneur":["Entrepreneurship"],"startup event":["Entrepreneurship"],"startup meetup":["Entrepreneurship"],"founder meetup":["Entrepreneurship"],"pitch night":["Entrepreneurship"],"career fair":["Career Events"],"job fair":["Career Events"],"hiring event":["Career Events"],"accountant":["Finance"],"accounting":["Finance"],"bookkeeping":["Finance"],"tax preparation":["Finance"],"tax prep":["Finance"],"financial advisor":["Finance"],"realtor":["Real Estate"],"real estate agent":["Real Estate"],"single mixer":["Singles Events"],"single night":["Singles Events"],"single meetup":["Singles Events"],"social group":["Social Clubs"]};
+  var APPLY_SYNONYMS = {"cafe":["Coffee"],"caf":["Coffee"],"coffee shop":["Coffee"],"coffeehouse":["Coffee"],"coffee house":["Coffee"],"coffee bar":["Coffee"],"coffee place":["Coffee"],"specialty coffee":["Coffee"],"espresso":["Coffee"],"espresso bar":["Coffee"],"coffee roaster":["Coffee"],"latte":["Coffee"],"gym":["Gyms","Fitness"],"fitness center":["Gyms","Fitness"],"fitness centre":["Gyms","Fitness"],"health club":["Gyms","Fitness"],"workout":["Gyms","Fitness"],"weight room":["Gyms","Fitness"],"exercise":["Gyms","Fitness"],"happy hour":["Happy Hour","Bars & Lounges"],"drink special":["Happy Hour","Bars & Lounges"],"bar":["Bars & Lounges"],"pub":["Bars & Lounges"],"cocktail bar":["Bars & Lounges"],"lounge":["Bars & Lounges"],"tavern":["Bars & Lounges"],"cocktail":["Bars & Lounges"],"brewery":["Breweries"],"brewpub":["Breweries"],"craft beer":["Breweries"],"taproom":["Breweries"],"tap room":["Breweries"],"beer":["Breweries"],"winery":["Wine","Wineries"],"wine bar":["Wine","Wineries"],"wine tasting":["Wine","Wineries"],"vineyard":["Wine","Wineries"],"bakery":["Bakeries"],"bake shop":["Bakeries"],"patisserie":["Bakeries"],"pastry shop":["Bakeries"],"brunch spot":["Brunch"],"breakfast spot":["Brunch"],"restaurant":["Restaurants"],"eatery":["Restaurants"],"diner":["Restaurants"],"bistro":["Restaurants"],"dinner":["Restaurants"],"lunch":["Restaurants"],"upscale dining":["Fine Dining"],"tasting menu":["Fine Dining"],"fancy dinner":["Fine Dining"],"quick bite":["Fast Casual"],"counter service":["Fast Casual"],"food truck":["Food Trucks"],"street food":["Food Trucks"],"ice cream":["Dessert & Ice Cream"],"gelato":["Dessert & Ice Cream"],"froyo":["Dessert & Ice Cream"],"frozen yogurt":["Dessert & Ice Cream"],"dessert":["Dessert & Ice Cream"],"sweet":["Dessert & Ice Cream"],"creamery":["Dessert & Ice Cream"],"yoga studio":["Yoga"],"hot yoga":["Yoga"],"vinyasa":["Yoga"],"pilate studio":["Pilates"],"reformer":["Pilates"],"karate":["Martial Arts"],"judo":["Martial Arts"],"jiu jitsu":["Martial Arts"],"bjj":["Martial Arts"],"taekwondo":["Martial Arts"],"boxing":["Martial Arts"],"mma":["Martial Arts"],"dojo":["Martial Arts"],"pickle ball":["Pickleball"],"pickleball court":["Pickleball"],"paddle":["Pickleball"],"padel tenni":["Padel"],"padel court":["Padel"],"padel club":["Padel"],"tenni court":["Tennis"],"tenni club":["Tennis"],"paddleboard":["Paddleboarding"],"paddle board":["Paddleboarding"],"paddle boarding":["Paddleboarding"],"stand up paddle":["Paddleboarding"],"sup board":["Paddleboarding"],"kayak":["Kayaking"],"rock climbing":["Climbing"],"bouldering":["Climbing"],"climbing gym":["Climbing"],"miniature golf":["Mini Golf"],"putt putt":["Mini Golf"],"crazy golf":["Mini Golf"],"driving range":["Golf"],"golf course":["Golf"],"indoor golf":["Golf"],"golf simulator":["Golf"],"bowling alley":["Bowling"],"arcade bar":["Arcade"],"video game":["Arcade"],"game room":["Arcade"],"escape room":["Escape Rooms"],"puzzle room":["Escape Rooms"],"live band":["Live Music"],"gig":["Live Music"],"music venue":["Live Music"],"nightclub":["Nightclubs"],"night club":["Nightclubs"],"dance club":["Nightclubs"],"club night":["Nightclubs"],"massage therapy":["Massage"],"spa massage":["Massage"],"hair salon":["Salons"],"hairdresser":["Salons"],"hair stylist":["Salons"],"barber shop":["Barbers"],"barbershop":["Barbers"],"haircut":["Barbers","Salons"],"hair cut":["Barbers","Salons"],"flower":["Florist"],"bouquet":["Florist"],"gift":["Gift Shop"],"present":["Gift Shop"],"dog groomer":["Grooming"],"pet grooming":["Grooming"],"nail salon":["Nails"],"manicure":["Nails"],"pedicure":["Nails"],"day spa":["Spa Day"],"spa":["Spa Day"],"car wash":["Car Wash"],"auto wash":["Car Wash"],"mechanic":["Auto Repair"],"car repair":["Auto Repair"],"auto shop":["Auto Repair"],"garage":["Auto Repair"],"house cleaning":["Cleaning"],"maid service":["Cleaning"],"cleaner":["Cleaning"],"plumber":["Plumbing"],"electrician":["Electrical"],"hotel":["Hotels"],"inn":["Hotels"],"motel":["Hotels"],"lodging":["Hotels"],"boutique hotel":["Hotels"],"museum":["Museums"],"art museum":["Museums"],"dog park":["Dogs","Dog Parks"],"off leash":["Dogs","Dog Parks"],"photo walk":["Photography"],"photographer":["Photography"],"hike":["Hiking"],"trail walk":["Hiking"],"cooking lesson":["Cooking Class"],"culinary class":["Cooking Class"],"certified":["Certifications"],"tea house":["Tea"],"tea room":["Tea"],"bubble tea":["Tea"],"craft spirit":["Distilleries"],"adventure park":["Adventure"],"rope course":["Adventure"],"zipline":["Adventure"],"baseball":["Sports"],"softball":["Sports"],"hockey":["Sports"],"sport club":["Sports"],"athletic club":["Sports"],"crossfit":["Gyms","Fitness"],"dance fitness":["Fitness"],"zumba":["Fitness"],"scenic area":["Scenic Views"],"scenic spot":["Scenic Views"],"viewpoint":["Scenic Views"],"overlook":["Scenic Views"],"water activity":["Water Sports"],"nature center":["Parks","Wildlife"],"nature preserve":["Parks","Wildlife"],"night market":["Markets"],"cinema":["Movies"],"movie theater":["Movies"],"stand up":["Comedy"],"standup":["Comedy"],"nightlife event":["Nightlife"],"gallery":["Art Galleries"],"exhibition":["Exhibits"],"art show":["Art"],"art fair":["Art"],"local event":["Community Events"],"book event":["Reading"],"book signing":["Reading"],"author talk":["Reading"],"book club":["Reading"],"gift store":["Gift Shop"],"thrift store":["Thrift & Vintage"],"thrift shop":["Thrift & Vintage"],"vintage store":["Thrift & Vintage"],"consignment":["Thrift & Vintage"],"furniture":["Home & Furniture"],"home decor":["Home & Furniture"],"home good":["Home & Furniture"],"shoe store":["Clothing"],"shoe":["Clothing"],"sneaker":["Clothing"],"flea market":["Markets"],"swap meet":["Markets"],"grocery store":["Grocery"],"supermarket":["Grocery"],"convenience store":["Grocery"],"bodega":["Grocery"],"corner store":["Grocery"],"sport store":["Sporting Goods"],"sporting good store":["Sporting Goods"],"toy store":["Toys"],"toy shop":["Toys"],"book shop":["Bookstores"],"bookshop":["Bookstores"],"cosmetic":["Beauty Supply"],"makeup store":["Beauty Supply"],"beauty store":["Beauty Supply"],"facial":["Skin Care"],"skincare":["Skin Care"],"beauty salon":["Salons"],"children s activity":["Kids Activity"],"kids class":["Kids Education"],"educational activity":["Kids Education"],"pet shop":["Pet Stores"],"pet supply":["Pet Stores"],"pet food":["Pet Stores"],"vet":["Veterinary"],"vets":["Veterinary"],"veterinarian":["Veterinary"],"animal hospital":["Veterinary"],"pet clinic":["Veterinary"],"kennel":["Pet Boarding"],"doggy daycare":["Pet Boarding"],"dog daycare":["Pet Boarding"],"pet hotel":["Pet Boarding"],"dog walker":["Dog Walking"],"pet sitter":["Pet Sitting"],"cat sitter":["Pet Sitting"],"house sitting for pets":["Pet Sitting"],"pet activity":["Pet Events","Dog Meetup"],"dog training":["Pet Training"],"family getaway":["Family Resorts"],"family vacation":["Family Resorts"],"cruise":["Boat Tours"],"sunset cruise":["Boat Tours"],"dinner cruise":["Boat Tours"],"harbor cruise":["Boat Tours"],"cabin":["Vacation Rentals"],"vacation home":["Vacation Rentals"],"beach house":["Vacation Rentals"],"weekend trip":["Weekend Getaway"],"weekend away":["Weekend Getaway"],"campground":["Camping"],"campsite":["Camping"],"bed and breakfast":["Hotels"],"b and b":["Hotels"],"attraction":["Amusement Park","Aquariums","Exhibits","Historic Sites","Landmarks","Local Attractions","Museums","Observation Decks","Sightseeing","Tourist Attractions","Zoos"],"thing to see":["Amusement Park","Aquariums","Exhibits","Historic Sites","Landmarks","Local Attractions","Museums","Observation Decks","Sightseeing","Tourist Attractions","Zoos"],"maid":["Cleaning"],"housekeeping":["Cleaning"],"house cleaner":["Cleaning"],"landscaper":["Landscaping"],"gardener":["Landscaping"],"lawn care":["Landscaping"],"lawn mowing":["Landscaping"],"mow my lawn":["Landscaping"],"yard work":["Landscaping"],"lawn service":["Landscaping"],"mover":["Moving"],"exterminator":["Pest Control"],"bed bugs":["Pest Control"],"termite":["Pest Control"],"ac repair":["HVAC"],"air conditioning":["HVAC"],"heating":["HVAC"],"furnace":["HVAC"],"ac":["HVAC"],"heat pump":["HVAC"],"my ac":["HVAC"],"the ac":["HVAC"],"ac unit":["HVAC"],"house painter":["House Painting"],"painter":["House Painting"],"interior painting":["House Painting"],"exterior painting":["House Painting"],"storage unit":["Storage"],"self storage":["Storage"],"storage space":["Storage"],"general contractor":["Contractors"],"home improvement":["Contractors"],"remodel":["Contractors"],"remodeling":["Contractors"],"renovation":["Contractors"],"roofer":["Contractors"],"roofing":["Contractors"],"security system":["Home Security"],"alarm system":["Home Security"],"security camera":["Home Security"],"body shop":["Auto Repair"],"collision repair":["Auto Repair"],"brake":["Auto Repair"],"smog check":["Auto Repair"],"car inspection":["Auto Repair"],"windshield":["Auto Repair"],"tow truck":["Towing"],"roadside assistance":["Towing"],"car part":["Auto Parts"],"auto part store":["Auto Parts"],"car dealer":["Dealerships"],"used cars":["Dealerships"],"new cars":["Dealerships"],"buy a car":["Dealerships"],"rental car":["Car Rental"],"rent a car":["Car Rental"],"charging station":["EV Charging"],"ev charger":["EV Charging"],"car charger":["EV Charging"],"gas":["Gas Stations"],"fuel":["Gas Stations"],"fill up":["Gas Stations"],"taxi service":["Transportation Services"],"car service":["Transportation Services"],"airport shuttle":["Transportation Services"],"shuttle service":["Transportation Services"],"limo":["Transportation Services"],"limousine":["Transportation Services"],"chauffeur":["Transportation Services"],"party bus":["Transportation Services"],"painting class":["Art Classes"],"drawing class":["Art Classes"],"music class":["Music Lessons"],"guitar lesson":["Music Lessons"],"piano lesson":["Music Lessons"],"voice lesson":["Music Lessons"],"singing lesson":["Music Lessons"],"dance lesson":["Dance Classes"],"salsa lesson":["Dance Classes"],"ballet class":["Dance Classes"],"language lesson":["Language Classes"],"esl":["Language Classes"],"english class":["Language Classes"],"spanish class":["Language Classes"],"spanish lesson":["Language Classes"],"coding class":["Technology Classes"],"coding bootcamp":["Technology Classes"],"computer class":["Technology Classes"],"programming class":["Technology Classes"],"business course":["Professional Development"],"business workshop":["Professional Development"],"entrepreneurship class":["Professional Development"],"job training":["Professional Development"],"skill training":["Professional Development"],"tutor":["Tutoring"],"math tutor":["Tutoring"],"homework help":["Tutoring"],"adult class":["Adult Education"],"volunteer":["Volunteering"],"volunteer opportunity":["Volunteering"],"volunteer work":["Volunteering"],"community service":["Volunteering"],"give back":["Volunteering"],"giving back":["Volunteering"],"nonprofit":["Charity"],"non profit":["Charity"],"food drive":["Donation Drives"],"food bank":["Donation Drives"],"toy drive":["Donation Drives"],"clothing drive":["Donation Drives"],"blood drive":["Donation Drives"],"community meeting":["Community Events"],"town hall":["Community Events"],"public meeting":["Community Events"],"civic event":["Community Events"],"city council meeting":["Community Events"],"public hearing":["Community Events"],"neighborhood meeting":["Neighborhood Events"],"hoa meeting":["Neighborhood Events"],"block party":["Neighborhood Events"],"church":["Faith & Spirituality"],"temple":["Faith & Spirituality"],"mosque":["Faith & Spirituality"],"synagogue":["Faith & Spirituality"],"co working":["Coworking"],"shared office":["Coworking"],"shared workspace":["Coworking"],"seminar":["Professional Events","Lectures"],"business event":["Professional Events"],"industry event":["Professional Events"],"trade show":["Professional Events"],"trade expo":["Professional Events"],"business expo":["Professional Events"],"professional group":["Professional Events"],"professional association":["Professional Events"],"industry group":["Professional Events"],"entrepreneur":["Entrepreneurship"],"startup event":["Entrepreneurship"],"startup meetup":["Entrepreneurship"],"founder meetup":["Entrepreneurship"],"pitch night":["Entrepreneurship"],"career fair":["Career Events"],"job fair":["Career Events"],"hiring event":["Career Events"],"accountant":["Finance"],"accounting":["Finance"],"bookkeeping":["Finance"],"tax preparation":["Finance"],"tax prep":["Finance"],"financial advisor":["Finance"],"realtor":["Real Estate"],"real estate agent":["Real Estate"],"single mixer":["Singles Events"],"single night":["Singles Events"],"single meetup":["Singles Events"],"social group":["Social Clubs"]};
   var APPLY_GROUP_LABELS = {};
   APPLY_CATEGORIES.forEach(function (c) { APPLY_GROUP_LABELS[c.key] = c.label.replace(/^\S+\s+/, ''); });
   var selectedApplyCategory = null;
@@ -1386,7 +912,6 @@
     } catch (e) {}
   }
   logEvent('landing_viewed');
-  document.getElementById('demo').addEventListener('click', function () { logEvent('demo_opened'); }, { once: true });
   document.getElementById('cta-btn').addEventListener('click', function () { logEvent('cta_clicked'); });
   document.getElementById('cta-btn-2').addEventListener('click', function () { logEvent('cta_clicked'); });
   document.getElementById('cta-btn-find').addEventListener('click', function () { logEvent('cta_clicked'); });

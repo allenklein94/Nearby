@@ -1,19 +1,299 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
+<script>document.documentElement.classList.remove("no-js");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nearby — Legal</title>
+<title>Nearby — What do you want to do nearby?</title>
+<meta name="description" content="Find something to do, someone to do it with and somewhere to make it happen. Say what you're in the mood for and see what's happening around you.">
+<link rel="canonical" href="https://thisisnearby.com/">
+<meta name="theme-color" content="#FBF8F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131215" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/site/nearby-mark.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nearby">
+<meta property="og:title" content="Nearby — What do you want to do nearby?">
+<meta property="og:description" content="Find something to do, someone to do it with and somewhere to make it happen.">
+<meta property="og:url" content="https://thisisnearby.com/">
+<meta property="og:image" content="https://thisisnearby.com/assets/site/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nearby: What do you want to do nearby?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<link rel="preload" as="image" href="assets/site/app-home-light.webp" media="(prefers-color-scheme: light)">
+<link rel="preload" as="image" href="assets/site/app-home-dark.webp" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"Nearby","url":"https://thisisnearby.com/","logo":"https://thisisnearby.com/assets/site/og-home.png","email":"support@thisisnearby.com"}
+</script>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 720px; margin: 0 auto; padding: 60px 20px; text-align: center; }
-  h1 { font-size: 28px; }
-  a { display: inline-block; margin: 12px; padding: 12px 24px; background: #e94560; color: #fff; text-decoration: none; border-radius: 30px; }
+  .wrap { max-width: var(--site-width); margin: 0 auto; padding: 0 20px; }
+  section { padding: clamp(48px, 7vw, 88px) 0; scroll-margin-top: 64px; }
+  h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.08; margin: 0; }
+  h2 { font-size: clamp(30px, 4.6vw, 48px); margin-bottom: 14px; }
+  .lede { font-size: clamp(17px, 1.8vw, 20px); color: var(--text-secondary); max-width: 600px; margin: 0; }
+  .photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 56px; align-items: center; padding: clamp(28px, 5vw, 64px) 0 clamp(40px, 6vw, 72px); }
+  .hero h1 { font-size: clamp(40px, 6.4vw, 76px); font-weight: 800; line-height: 1; }
+  .hero h1 em { font-style: normal; color: var(--coral-large); }
+  .hero .lede { margin: 18px 0 26px; }
+  .hero-scene { position: relative; margin: 0; min-height: 660px; align-self: start; }
+  .hero-scene .backdrop { position: absolute; inset: 0 0 250px 0; border-radius: 32px; overflow: hidden; }
+  .phone { display: block; } .phone img { display: block; width: 100%; height: auto; border-radius: 34px; border: 7px solid #1d1a1c; background: var(--surface); box-shadow: 0 26px 60px rgba(45,36,32,.28); }
+  .hero-scene .phone { position: absolute; right: 36px; top: 150px; width: 250px; }
+
+  .demo { background: var(--surface); border-radius: 26px; box-shadow: var(--shadow); padding: 18px; }
+  .demo-row { display: flex; gap: 10px; }
+  .demo-row input { flex: 1; min-width: 0; font: inherit; font-size: 18px; color: var(--text-primary); background: var(--background); border: 1.5px solid var(--border-strong); border-radius: var(--radius-full); padding: 0 22px; min-height: 58px; }
+  .demo-row input::placeholder { color: var(--text-tertiary); }
+  .demo-row .btn { min-height: 58px; padding: 0 28px; font-size: 17px; }
+  .demo-exs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
+  .demo-ex { font: inherit; font-size: 14px; font-weight: 600; color: var(--text-secondary); background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius-full); padding: 0 14px; min-height: 44px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+  .demo-ex:hover { color: var(--text-primary); background: var(--surface-elevated); }
+  .demo-ex[aria-pressed="true"] { color: var(--text-primary); background: var(--surface-elevated); border-color: transparent; }
+  .demo-out { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); min-height: 268px; }
+  .demo-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+  .demo-label { font-size: 13px; color: var(--text-tertiary); margin-right: 4px; }
+  .chip { font-weight: 700; font-size: 14px; color: var(--text-primary); background: var(--primary-muted); border-radius: var(--radius-full); padding: 5px 13px; }
+  .chip-open { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .demo-paths { list-style: none; margin: 0; padding: 0; }
+  .path { display: grid; padding: 10px 0 10px 18px; position: relative; }
+  .path::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 4px; background: var(--border-strong); }
+  .path-join::before { background: var(--primary); }
+  .path-kicker { font-size: 13px; font-weight: 700; color: var(--primary-text); }
+  .path strong { font-size: 17px; letter-spacing: -.01em; } .path-meta { font-size: 14px; color: var(--text-secondary); }
+  .demo-miss { margin: 0; color: var(--text-secondary); }
+  .demo-note { font-size: 13px; color: var(--text-tertiary); margin: 12px 4px 0; }
+  .demo-in .chip { animation: rise .26s ease-out both; } .demo-in .chip:nth-child(3) { animation-delay: .06s; } .demo-in .chip:nth-child(4) { animation-delay: .12s; } .demo-in .chip:nth-child(5) { animation-delay: .18s; }
+  .demo-in .path { animation: rise .3s ease-out .16s both; }
+  @keyframes rise { from { opacity: .6; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .moods { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 210px; gap: 14px; }
+  .mood { position: relative; overflow: hidden; background: #2A1D1A; border-radius: 26px; margin: 0; }
+  .mood figcaption { position: absolute; inset: auto 0 0 0; padding: 70px 24px 20px; color: #fff; font-weight: 800; font-size: clamp(22px, 2.6vw, 32px); letter-spacing: -.02em; line-height: 1.1; background: linear-gradient(transparent, rgba(20,12,11,.78)); }
+  .mood-a { grid-column: 1 / 8; grid-row: span 2; } .mood-b { grid-column: 8 / 13; } .mood-c { grid-column: 8 / 13; } .mood-d { grid-column: 1 / 13; }
+  .fine-print { font-size: 13px; color: var(--text-tertiary); margin: 12px 0 0; }
+
+  .acts { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 28px; }
+  .act { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  .act .frame { height: 470px; overflow: hidden; display: flex; justify-content: center; border-radius: 30px; background: var(--surface-elevated); padding-top: 40px; }
+  .act .phone { width: 272px; flex: none; }
+  .act h3 { font-size: clamp(28px, 3.6vw, 42px); margin-bottom: 14px; } .act .say > p { margin: 0; color: var(--text-secondary); font-size: 18px; max-width: 460px; }
+  .act-ask { background: #EDE4D8; color: #241E1B; border-radius: 34px; grid-template-columns: 1.1fr .9fr; padding: 0 0 0 64px; overflow: hidden; }
+  .act-ask .frame { order: 2; height: 600px; background: none; border-radius: 0; padding-top: 56px; } .act-ask .phone { width: 300px; } .act-ask .say { padding: 56px 0; } .act-ask .say > p { color: #5C514A; }
+  .reply { margin: 28px 0 0; max-width: 440px; display: grid; gap: 8px; } .reply div { background: #fff; border-radius: 18px; padding: 13px 18px; } .reply .reply-q { background: #241E1B; color: #fff; margin-right: 56px; } .reply div:not(.reply-q) { margin-left: 56px; }
+  .reply dt { font-size: 13px; color: #5C514A; } .reply .reply-q dt { color: #D9CEC6; } .reply dd { margin: 0; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; } .reply dd span { font-weight: 500; color: #5C514A; white-space: nowrap; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .pair .pic { border-radius: 28px; overflow: hidden; aspect-ratio: 5 / 4; }
+  .points { list-style: none; margin: 26px 0 0; padding: 0; }
+  .points li { padding: 16px 0; border-top: 1px solid var(--border); color: var(--text-secondary); }
+  .points strong { display: block; color: var(--text-primary); font-size: 17px; margin-bottom: 2px; }
+  .band { background: #1D1B20; color: #fff; }
+  .band .lede { color: #C9C3CE; } .band .btn { margin-top: 26px; }
+  .band-req { background: #fff; color: #241E1B; border-radius: 22px; padding: 22px 24px; box-shadow: 0 24px 50px rgba(0,0,0,.3); }
+  .band-req + .band-req { margin: -10px 0 0 44px; } .band-req span { display: block; font-size: 13px; color: #5C514A; } .band-req strong { font-size: 18px; letter-spacing: -.01em; }
+
+  .launch { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; }
+  .launch-card { align-self: start; background: var(--surface); border-radius: 26px; box-shadow: var(--shadow); padding: 30px; }
+  .launch-card h3 { font-size: 22px; margin-bottom: 8px; } .launch-card p { margin: 0 0 12px; color: var(--text-secondary); }
+  .launch-card label { display: block; font-weight: 700; margin: 14px 0 6px; } .launch-card input { width: 100%; min-height: 52px; font: inherit; border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 0 16px; background: var(--background); color: var(--text-primary); }
+  .launch-card .btn { width: 100%; margin-top: 16px; } .design-flag { font-size: 13px; font-weight: 700; color: var(--primary-text) !important; }
+
+  .faq { max-width: 760px; margin: 28px 0 0; }
+  .faq details { border-top: 1px solid var(--border); } .faq details:last-child { border-bottom: 1px solid var(--border); }
+  .faq summary { cursor: pointer; font-weight: 700; font-size: 18px; padding: 20px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::-webkit-details-marker { display: none; } .faq summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--text-tertiary); } .faq details[open] summary::after { content: "\2013"; }
+  .faq details p { margin: 0 0 20px; color: var(--text-secondary); max-width: 640px; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; } .hero-scene { min-height: 0; height: 460px; } .hero-scene .backdrop { inset: 0; } .hero-scene .phone { right: 20px; top: 120px; width: 224px; } .hero-scene { overflow: hidden; border-radius: 28px; } .hero-scene .backdrop { bottom: 90px; }
+    .act, .act-ask { grid-template-columns: minmax(0, 1fr); gap: 26px; } .act .frame { height: 420px; } .act-ask { padding: 0 28px; } .act-ask .say { order: -1; padding: 40px 0 0; } .act-ask .frame { height: 440px; padding-top: 12px; } .acts { gap: 48px; } .pair, .launch { grid-template-columns: 1fr; gap: 34px; }
+  }
+  @media (max-width: 600px) {
+    .demo { padding: 14px; border-radius: 22px; } .demo-row { flex-direction: column; } .demo-row input, .demo-row .btn { min-height: 52px; width: 100%; } .demo-row input { flex: none; }
+    .demo-exs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding: 2px 14px 6px; scrollbar-width: none; } .demo-ex { white-space: nowrap; flex: none; }
+    .moods { grid-auto-rows: 180px; } .mood { grid-column: 1 / -1 !important; } .mood-a { grid-row: span 2; } .act .frame { height: 380px; padding-top: 28px; } .act .phone, .act-ask .phone { width: 236px; } .act-ask { padding: 0 20px; border-radius: 26px; } .reply .reply-q { margin-right: 20px; } .reply div:not(.reply-q) { margin-left: 20px; }
+  }
 </style>
 </head>
-<body>
-<h1>Nearby</h1>
-<a href="business.html">For Businesses</a>
-<a href="privacy.html">Privacy Policy</a>
-<a href="terms.html">Terms of Service</a>
+<body class="site">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-brand" href="index.html" aria-label="Nearby home">
+      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="nbMark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#FF5A5F"/><stop offset="1" stop-color="#FFA35C"/></linearGradient></defs><line x1="19.06" y1="39.55" x2="19.06" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><line x1="81.14" y1="39.55" x2="81.14" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><line x1="28.5" y1="39.55" x2="73.91" y2="84.96" stroke="url(#nbMark)" stroke-width="20.09" stroke-linecap="round"/><circle cx="19.26" cy="14.24" r="9.34" fill="url(#nbMark)"/><circle cx="81.34" cy="14.24" r="9.24" fill="url(#nbMark)"/></svg>
+      Near<span>by</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="#how-it-works">How it works</a>
+      <a href="business.html">For businesses</a>
+      <a href="safety.html">Safety</a>
+      <a class="nav-cta" href="#early-access">Early access</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">What do you want to do <em>nearby?</em></h1>
+        <p class="lede">Find something to do, someone to do it with and somewhere to make it happen.</p>
+        <form class="demo" id="demo" autocomplete="off" aria-label="Try the demo">
+          <div class="demo-row">
+            <label class="visually-hidden" for="demo-input">Say what you’re in the mood for</label>
+            <input id="demo-input" type="text" maxlength="80" value="Dinner for 4 tonight at 7" placeholder="Something fun Saturday" enterkeyhint="search">
+            <button class="btn btn-primary" type="submit">Find it</button>
+          </div>
+          <div class="demo-exs" role="group" aria-label="Examples">
+            <button type="button" class="demo-ex" aria-pressed="true">Dinner for 4 tonight at 7</button>
+            <button type="button" class="demo-ex" aria-pressed="false">Coffee tomorrow morning</button>
+            <button type="button" class="demo-ex" aria-pressed="false">Pickleball this weekend</button>
+            <button type="button" class="demo-ex" aria-pressed="false">Something fun Saturday</button>
+          </div>
+          <div class="demo-out" id="demo-out">
+            <p class="demo-chips"><span class="demo-label">What Nearby understood</span><span class="chip">Dinner</span><span class="chip">Tonight</span><span class="chip">7 PM</span><span class="chip">4 people</span></p>
+            <ul class="demo-paths">
+              <li class="path path-join"><span class="path-kicker">Already happening</span><strong>Taco night, new in town</strong><span class="path-meta">Tonight · about 1.8 mi · 5 spots left</span></li>
+              <li class="path path-start"><span class="path-kicker">Start your own</span><strong>Dinner, tonight</strong><span class="path-meta">What you typed is already filled in. Invite friends, or open it to people nearby.</span></li>
+              <li class="path path-ask"><span class="path-kicker">Ask nearby businesses</span><strong>Dinner · Tonight · 7 PM · 4 people</strong><span class="path-meta">Local places that fit can answer with a real offer. You choose, and you’re booked.</span></li>
+            </ul>
+          </div>
+          <p class="visually-hidden" id="demo-said" role="status"></p>
+        </form>
+        <p class="demo-note">A small demo with made-up results. It runs on this page only; what you type isn’t sent or saved.</p>
+      </div>
+      <figure class="hero-scene">
+        <div class="backdrop"><img class="photo" src="assets/site/photos/dinner.webp" width="1400" height="1300" alt="Two friends laughing over wine and pasta at a small restaurant table." decoding="async"></div>
+        <picture class="phone"><source srcset="assets/site/app-home-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/site/app-home-light.webp" width="600" height="1298" alt="Nearby’s Home screen in the evening: “What do you want to do?” above beach volleyball starting in 50 minutes, an open mic night and a trail hike, each with the reason it was picked and a Join button." fetchpriority="high" decoding="async"></picture>
+      </figure>
+    </section>
+  </div>
+
+  <section aria-labelledby="moods-title" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="moods-title">Less planning. More living.</h2>
+      <p class="lede" style="margin-bottom:30px">The group chat that never picks a place. The Saturday that disappears. Nearby is for getting from “we should” to actually there.</p>
+      <div class="moods">
+        <figure class="mood mood-a"><img class="photo" src="assets/site/photos/friends.webp" width="1200" height="900" alt="Four friends laughing with their arms around each other at sunset." loading="lazy" decoding="async"><figcaption>Meet your kind of people.</figcaption></figure>
+        <figure class="mood mood-b"><img class="photo" src="assets/site/photos/coffee.webp" width="1000" height="800" alt="Two people talking over coffee and cake." loading="lazy" decoding="async"><figcaption>Discover somewhere new.</figcaption></figure>
+        <figure class="mood mood-c"><img class="photo" src="assets/site/photos/volleyball.webp" width="1000" height="800" alt="A volleyball net on a sunny beach." loading="lazy" decoding="async"><figcaption>Find something happening.</figcaption></figure>
+        <figure class="mood mood-d"><img class="photo" src="assets/site/photos/night.webp" width="1400" height="900" alt="A crowd holding sparklers at an evening party." loading="lazy" decoding="async"><figcaption>Make tonight a plan.</figcaption></figure>
+      </div>
+      <p class="fine-print">Stock photographs, not Nearby members.</p>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="story" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">Say it. Pick it. Go.</h2>
+      <p class="lede">One thread from the first idea to the night itself.</p>
+      <ol class="acts">
+        <li class="act"><div class="frame"><picture class="phone"><source srcset="assets/site/app-discover-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/site/app-discover-light.webp" width="600" height="1298" alt="Nearby’s Discover screen: what’s happening now and tonight, a coffee walk suggested because you like coffee, and filters for gatherings, communities and perks." loading="lazy" decoding="async"></picture></div><div class="say"><h3>See what fits, and why.</h3><p>What’s on now, tonight and this weekend. Every suggestion says why it’s there, how far it is and when it starts.</p></div></li>
+        <li class="act act-ask"><div class="frame"><picture class="phone"><source srcset="assets/site/app-offers-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/site/app-offers-light.webp" width="600" height="1298" alt="A request in Nearby, brunch for 4 tomorrow at 11, with offers from two local businesses. The first is a patio table with a shared starter at $32 a person." loading="lazy" decoding="async"></picture></div><div class="say"><h3>Nothing fits? Ask once.</h3><p>Start your own plan, or send one request to the local businesses that could do it. They answer you with real offers, and you compare them side by side.</p>
+          <dl class="reply" aria-label="Example, made up: two businesses answering one request."><div class="reply-q"><dt>You asked</dt><dd>Brunch for 4, tomorrow at 11</dd></div><div><dt>The Corner Table</dt><dd>Patio table for 4 <span>$32 a person</span></dd></div><div><dt>Harbor Kitchen</dt><dd>Window table <span>$38 a person</span></dd></div></dl></div></li>
+        <li class="act"><div class="frame"><picture class="phone"><source srcset="assets/site/app-booked-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/site/app-booked-light.webp" width="600" height="1298" alt="A booked plan in Nearby: brunch at The Corner Table tomorrow at 11 AM, 4 people, with buttons to share it, add it to a calendar and get directions." loading="lazy" decoding="async"></picture></div><div class="say"><h3>Then just show up.</h3><p>One plan with the time, the place and who’s coming. Add it to your calendar, get directions and check in when you arrive.</p></div></li>
+      </ol>
+      <p class="fine-print">Real screens from the app, shown with made-up people, places and plans.</p>
+    </div>
+  </section>
+
+  <section id="privacy" aria-labelledby="privacy-title" style="padding-top:0">
+    <div class="wrap pair">
+      <div class="pic"><img class="photo" src="assets/site/photos/sunset.webp" width="1400" height="1120" alt="Four friends watching the sunset from a hilltop." loading="lazy" decoding="async"></div>
+      <div>
+        <h2 id="privacy-title">Meet people on your terms.</h2>
+        <p class="lede">Friends and Dating are separate, optional modes. You appear in one only if you turn it on.</p>
+        <ul class="points">
+          <li><strong>Your exact spot stays private</strong>A gathering’s exact meeting point goes only to the host and people with a confirmed place. Everyone else sees an approximate distance.</li>
+          <li><strong>Interested is just for you</strong>The host sees how many people are interested, never who.</li>
+          <li><strong>Block and report from where you are</strong>A person, a conversation or a gathering. <a href="safety.html">More about safety</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="biz-title">
+    <div class="wrap pair">
+      <div>
+        <h2 id="biz-title">Run a local business?</h2>
+        <p class="lede">People ask Nearby for a table, a class or a place for eight on Friday. If it fits what you offer, you can answer.</p>
+        <a class="btn btn-primary" href="business.html">Nearby for businesses</a>
+      </div>
+      <div role="img" aria-label="Example, made up: a request for dinner for four tonight at 7 PM, and a business answering that it has a table.">
+        <div class="band-req" aria-hidden="true"><span>A request nearby (example)</span><strong>Dinner for 4 tonight · 7 PM</strong></div>
+        <div class="band-req" aria-hidden="true"><span>Your reply</span><strong>We have a table for four at 7 PM.</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="early-access" aria-labelledby="early-title">
+    <div class="wrap launch">
+      <div>
+        <h2 id="early-title">Launch and early access</h2>
+        <p class="lede">Nearby is in private testing on iPhone. It isn’t in the App Store yet.</p>
+        <ul class="points">
+          <li><strong>Where it starts</strong>The first areas haven’t been announced. When they are, they’ll be listed here.</li>
+          <li><strong>Who can use it</strong>Adults 18 and over, on iPhone.</li>
+        </ul>
+      </div>
+      <div class="launch-card" id="early-card">
+        <div data-early="closed"><h3>The early-access list isn’t open yet</h3><p>There’s nothing to sign up for today, so we’re not asking for your email. When the list opens, it will be right here.</p><p style="margin:0">Have a question before then? <a href="support.html">Visit Support</a>.</p></div>
+        <form data-early="form" hidden novalidate><p class="design-flag">Design preview: nothing is sent or saved.</p><h3>Hear when Nearby opens near you</h3><p>One email when it launches in your area. Nothing else.</p><label for="ea-mail">Email</label><input id="ea-mail" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="ea-err"><label for="ea-zip">ZIP code</label><input id="ea-zip" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="So we know where to open"><p id="ea-err" role="alert" style="margin:10px 0 0;color:var(--primary-text)"></p><button class="btn btn-primary" type="submit">Let me know</button></form>
+        <div data-early="done" hidden tabindex="-1"><p class="design-flag">Design preview: nothing was sent or saved.</p><h3>You’re on the list</h3><p>We’ll send one email when Nearby opens in your area. You can leave the list from that email.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details><summary>Is Nearby a dating app?</summary><p>No. Nearby is for finding things to do and people to do them with. Dating is one optional mode that you turn on yourself; Friends is another.</p></details>
+        <details><summary>Does Nearby share my location?</summary><p>Nearby uses your location to show what’s around you. Other people see approximate distances, not where you are. A gathering’s exact meeting point is shared only with people who have a confirmed place. The <a href="privacy.html">Privacy Policy</a> has the details.</p></details>
+        <details><summary>How do businesses get involved?</summary><p>They apply on the <a href="business.html">Nearby for businesses</a> page and a person reviews each one. Once approved, they can answer requests that fit what they offer. Every offer says which business it comes from.</p></details>
+        <details><summary>How do I contact you?</summary><p>The <a href="support.html">Support page</a> answers the common questions, or email <a href="mailto:support@thisisnearby.com">support@thisisnearby.com</a>.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="about">
+      <a class="site-brand" href="index.html">Near<span>by</span></a>
+      <p class="tagline">Find something to do, the people to do it with, and the places that make it happen.</p>
+    </div>
+    <div><h2>Nearby</h2><ul><li><a href="index.html#how-it-works">How it works</a></li><li><a href="index.html#early-access">Early access</a></li><li><a href="index.html#faq">Questions</a></li></ul></div>
+    <div><h2>Businesses</h2><ul><li><a href="business.html">Nearby for business</a></li><li><a href="business.html#get-started">Apply</a></li><li><a href="business/">Business sign-in</a></li></ul></div>
+    <div><h2>Help &amp; legal</h2><ul><li><a href="support.html">Support</a></li><li><a href="safety.html">Safety</a></li><li><a href="mailto:support@thisisnearby.com">support@thisisnearby.com</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div>
+    <p class="fine">© 2026 Nearby</p>
+  </div>
+</footer>
+<script>
+  (function () {
+    document.documentElement.classList.remove('no-js');
+    var toggle = document.querySelector('.menu-toggle'); var nav = document.getElementById('site-nav'); var header = document.querySelector('.site-header');
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () { var open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+      nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); } });
+    }
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 4); };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  })();
+  (function () {
+    if (!/[?&]early-access=design\b/.test(location.search)) return;
+    var part = function (k) { return document.querySelector('[data-early="' + k + '"]'); }, form = part('form');
+    part('closed').hidden = true; form.hidden = false;
+    form.addEventListener('submit', function (e) { e.preventDefault(); var m = document.getElementById('ea-mail'), ok = /^\S+@\S+\.\S+$/.test(m.value);
+      document.getElementById('ea-err').textContent = ok ? '' : 'Enter an email address like name@example.com.'; m.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      if (!ok) { m.focus(); return; } form.reset(); form.hidden = true; part('done').hidden = false; part('done').focus(); });
+  })();
+</script>
+<script src="assets/site/demo.js" defer></script>
 </body>
 </html>
