@@ -749,6 +749,14 @@
     });
   }
   applyAlsoSearch.addEventListener('input', renderApplyAlso);
+  [[applyTypeSearch, 'apply-type-results'], [applyAlsoSearch, 'apply-also-results']].forEach(function (pair) {
+    pair[0].addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      var first = document.getElementById(pair[1]).querySelector('button');
+      if (first && !e.repeat) first.click();
+    });
+  });
   function applyRow() { return { category: selectedApplyCategory, subcategory: selectedApplySubcategory, categories: applyExtraTags, attributes: applyAttributes }; }
   function renderApplyAttrs() {
     var field = document.getElementById('apply-attrs-field');
