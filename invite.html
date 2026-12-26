@@ -21,7 +21,7 @@
     --text-primary: #241E1B;
     --text-secondary: #5C514A;
     --text-tertiary: #A69B92;
-    --success: #4CAF7D;
+    --success: #23734A;
     --border: #E8E0D8;
     --radius-md: 14px;
     --radius-lg: 20px;
@@ -157,6 +157,17 @@
   var notFoundEl = document.getElementById('not-found');
   var loadedEl = document.getElementById('loaded');
 
+  function couldNotLoad() {
+    loadingEl.style.display = 'none';
+    notFoundEl.querySelector('.emoji').textContent = '📶';
+    notFoundEl.querySelector('h1').textContent = "We couldn't load this";
+    notFoundEl.querySelector('.meta-line').textContent = "That's the connection, not your link.";
+    var again = document.getElementById('get-app-btn-notfound');
+    again.textContent = 'Try again'; again.href = '#'; again.onclick = function (e) { e.preventDefault(); window.location.reload(); };
+    notFoundEl.style.display = 'block';
+  }
+  function isServerFault(e) { return !e || !e.status || e.status >= 500 || e.status === 429; }
+
   document.getElementById('get-app-btn-notfound').href = storeUrl();
   document.getElementById('get-app-btn').href = storeUrl();
 
@@ -185,7 +196,7 @@
       },
       body: JSON.stringify({ gathering_id_param: gatheringId }),
     })
-      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (res) { return res.ok ? res.json() : Promise.reject(Object.assign(new Error('request failed'), { status: res.status })); })
       .then(function (preview) {
         loadingEl.style.display = 'none';
         if (!preview) {
@@ -195,7 +206,8 @@
         renderPreview(preview);
         loadedEl.style.display = 'block';
       })
-      .catch(function () {
+      .catch(function (e) {
+        if (isServerFault(e)) return couldNotLoad();
         loadingEl.style.display = 'none';
         notFoundEl.style.display = 'block';
       });

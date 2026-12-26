@@ -21,7 +21,7 @@
     --text-primary: #241E1B;
     --text-secondary: #5C514A;
     --text-tertiary: #A69B92;
-    --success: #4CAF7D;
+    --success: #23734A;
     --border: #E8E0D8;
     --radius-md: 14px;
     --radius-lg: 20px;
@@ -158,6 +158,17 @@
   var loadingEl = document.getElementById('loading');
   var notFoundEl = document.getElementById('not-found');
   var loadedEl = document.getElementById('loaded');
+  function couldNotLoad() {
+    loadingEl.style.display = 'none';
+    notFoundEl.querySelector('.emoji').textContent = '📶';
+    notFoundEl.querySelector('h1').textContent = "We couldn't load this";
+    notFoundEl.querySelector('.meta-line').textContent = "That's the connection, not your link.";
+    var again = document.getElementById('get-app-btn-notfound');
+    again.textContent = 'Try again'; again.href = '#'; again.onclick = function (e) { e.preventDefault(); window.location.reload(); };
+    notFoundEl.style.display = 'block';
+  }
+  function isServerFault(e) { return !e || !e.status || e.status >= 500 || e.status === 429; }
+
   document.getElementById('get-app-btn-notfound').href = storeUrl();
   document.getElementById('get-app-btn').href = storeUrl();
 
@@ -203,14 +214,14 @@
       headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
       body: JSON.stringify({ token_param: token }),
     })
-      .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('request failed')); })
+      .then(function (res) { return res.ok ? res.json() : Promise.reject(Object.assign(new Error('request failed'), { status: res.status })); })
       .then(function (n) {
         if (!n) { fail(); return; }
         render(n);
         loadingEl.style.display = 'none';
         loadedEl.style.display = 'block';
       })
-      .catch(fail);
+      .catch(function (e) { if (isServerFault(e)) couldNotLoad(); else fail(); });
   }
 </script>
 </body>
