@@ -28,7 +28,7 @@
 </script>
 <style>
   .wrap { max-width: var(--site-width); margin: 0 auto; padding: 0 20px; }
-  section { padding: clamp(48px, 7vw, 88px) 0; scroll-margin-top: 64px; }
+  section { padding: clamp(48px, 7vw, 88px) 0; scroll-margin-top: 90px; }
   h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.08; margin: 0; }
   h2 { font-size: clamp(30px, 4.6vw, 48px); margin-bottom: 14px; }
   .lede { font-size: clamp(17px, 1.8vw, 20px); color: var(--text-secondary); max-width: 600px; margin: 0; }
@@ -45,9 +45,12 @@
 
   .demo { background: var(--surface); border-radius: 26px; box-shadow: var(--shadow); padding: 18px; }
   .demo-row { display: flex; gap: 10px; }
-  .demo-row input { flex: 1; min-width: 0; font: inherit; font-size: 18px; color: var(--text-primary); background: var(--background); border: 1.5px solid var(--border-strong); border-radius: var(--radius-full); padding: 0 22px; min-height: 58px; }
+  .demo-tag { margin: 0 4px 10px; font-size: 14px; color: var(--text-secondary); } .demo-tag strong { font-size: 13px; color: var(--text-primary); background: var(--surface-elevated); border-radius: var(--radius-full); padding: 4px 11px; margin-right: 6px; }
+  .demo-box { position: relative; flex: 1; min-width: 0; }
+  .demo-clear { position: absolute; right: 6px; top: 7px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; } .demo-clear[hidden] { display: none; } .demo-clear:hover { color: var(--text-primary); }
+  .demo-row input:focus-visible { border-radius: var(--radius-full); }
+  .demo-row input { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; color: var(--text-primary); background: var(--background); border: 1.5px solid var(--border-strong); border-radius: var(--radius-full); padding: 0 52px 0 22px; min-height: 58px; }
   .demo-row input::placeholder { color: var(--text-tertiary); }
-  .demo-row .btn { min-height: 58px; padding: 0 28px; font-size: 17px; }
   .demo-exs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
   .demo-ex { font: inherit; font-size: 14px; font-weight: 600; color: var(--text-secondary); background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius-full); padding: 0 14px; min-height: 44px; cursor: pointer; transition: background .15s ease, color .15s ease; }
   .demo-ex:hover { color: var(--text-primary); background: var(--surface-elevated); }
@@ -98,6 +101,8 @@
   .launch { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; }
   .launch-card { align-self: start; background: var(--surface); border-radius: 26px; box-shadow: var(--shadow); padding: 30px; }
   .launch-card h3 { font-size: 22px; margin-bottom: 8px; } .launch-card p { margin: 0 0 12px; color: var(--text-secondary); }
+  #sign-in { scroll-margin-top: 130px; }
+  .way { padding: 16px 0 0; margin-top: 16px; border-top: 1px solid var(--border); } .way strong { font-size: 17px; } .way p { margin: 4px 0 0; }
   .launch-card label { display: block; font-weight: 700; margin: 14px 0 6px; } .launch-card input { width: 100%; min-height: 52px; font: inherit; border: 1.5px solid var(--border-strong); border-radius: 14px; padding: 0 16px; background: var(--background); color: var(--text-primary); }
   .launch-card .btn { width: 100%; margin-top: 16px; } .design-flag { font-size: 13px; font-weight: 700; color: var(--primary-text) !important; }
 
@@ -131,6 +136,7 @@
       <a href="#how-it-works">How it works</a>
       <a href="business.html">For businesses</a>
       <a href="safety.html">Safety</a>
+      <a href="#sign-in">Sign in</a>
       <a class="nav-cta" href="#early-access">Early access</a>
     </nav>
   </div>
@@ -142,11 +148,11 @@
       <div>
         <h1 id="hero-title">What do you want to do <em>nearby?</em></h1>
         <p class="lede">Find something to do, someone to do it with and somewhere to make it happen.</p>
-        <form class="demo" id="demo" autocomplete="off" aria-label="Try the demo">
+        <form class="demo" id="demo" autocomplete="off" aria-label="Interactive demo">
+          <p class="demo-tag"><strong>Demo</strong> Try your own words</p>
           <div class="demo-row">
             <label class="visually-hidden" for="demo-input">Say what you’re in the mood for</label>
-            <input id="demo-input" type="text" maxlength="80" value="Dinner for 4 tonight at 7" placeholder="Something fun Saturday" enterkeyhint="search">
-            <button class="btn btn-primary" type="submit">Find it</button>
+            <div class="demo-box"><input id="demo-input" type="text" maxlength="80" value="Dinner for 4 tonight at 7" placeholder="Something fun Saturday" enterkeyhint="done" autocapitalize="sentences" spellcheck="false"><button class="demo-clear" id="demo-clear" type="button" aria-label="Clear">×</button></div>
           </div>
           <div class="demo-exs" role="group" aria-label="Examples">
             <button type="button" class="demo-ex" aria-pressed="true">Dinner for 4 tonight at 7</button>
@@ -157,14 +163,14 @@
           <div class="demo-out" id="demo-out">
             <p class="demo-chips"><span class="demo-label">What Nearby understood</span><span class="chip">Dinner</span><span class="chip">Tonight</span><span class="chip">7 PM</span><span class="chip">4 people</span></p>
             <ul class="demo-paths">
-              <li class="path path-join"><span class="path-kicker">Already happening</span><strong>Taco night, new in town</strong><span class="path-meta">Tonight · about 1.8 mi · 5 spots left</span></li>
+              <li class="path path-join"><span class="path-kicker">Join one</span><strong>Dinner with people nearby</strong><span class="path-meta">If somebody nearby is already hosting it, Nearby shows you and says why it fits.</span></li>
               <li class="path path-start"><span class="path-kicker">Start your own</span><strong>Dinner, tonight</strong><span class="path-meta">What you typed is already filled in. Invite friends, or open it to people nearby.</span></li>
               <li class="path path-ask"><span class="path-kicker">Ask nearby businesses</span><strong>Dinner · Tonight · 7 PM · 4 people</strong><span class="path-meta">Local places that fit can answer with a real offer. You choose, and you’re booked.</span></li>
             </ul>
           </div>
           <p class="visually-hidden" id="demo-said" role="status"></p>
         </form>
-        <p class="demo-note">A small demo with made-up results. It runs on this page only; what you type isn’t sent or saved.</p>
+        <p class="demo-note">This demo shows how Nearby reads you. It doesn’t search real plans, and what you type stays on this page.</p>
       </div>
       <figure class="hero-scene">
         <div class="backdrop"><img class="photo" src="assets/site/photos/dinner.webp" width="1400" height="1300" alt="Two friends laughing over wine and pasta at a small restaurant table." decoding="async"></div>
@@ -238,10 +244,15 @@
         <ul class="points">
           <li><strong>Where it starts</strong>The first areas haven’t been announced. When they are, they’ll be listed here.</li>
           <li><strong>Who can use it</strong>Adults 18 and over, on iPhone.</li>
+          <li><strong>How to get in</strong>There’s no list to join yet, so we’re not asking for your email. When it opens, it will be right here. Questions? <a href="support.html">Visit Support</a>.</li>
         </ul>
       </div>
       <div class="launch-card" id="early-card">
-        <div data-early="closed"><h3>The early-access list isn’t open yet</h3><p>There’s nothing to sign up for today, so we’re not asking for your email. When the list opens, it will be right here.</p><p style="margin:0">Have a question before then? <a href="support.html">Visit Support</a>.</p></div>
+        <div data-early="closed" id="sign-in">
+          <h3>Sign in</h3>
+          <div class="way"><strong>For yourself</strong><p>Nearby is an iPhone app, and you sign in there with your phone number. There’s no website version yet.</p></div>
+          <div class="way"><strong>For your business</strong><p>Your dashboard works in any browser.</p><a class="btn btn-secondary" href="business/">Business sign-in</a></div>
+        </div>
         <form data-early="form" hidden novalidate><p class="design-flag">Design preview: nothing is sent or saved.</p><h3>Hear when Nearby opens near you</h3><p>One email when it launches in your area. Nothing else.</p><label for="ea-mail">Email</label><input id="ea-mail" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="ea-err"><label for="ea-zip">ZIP code</label><input id="ea-zip" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="So we know where to open"><p id="ea-err" role="alert" style="margin:10px 0 0;color:var(--primary-text)"></p><button class="btn btn-primary" type="submit">Let me know</button></form>
         <div data-early="done" hidden tabindex="-1"><p class="design-flag">Design preview: nothing was sent or saved.</p><h3>You’re on the list</h3><p>We’ll send one email when Nearby opens in your area. You can leave the list from that email.</p></div>
       </div>
@@ -267,7 +278,7 @@
       <a class="site-brand" href="index.html">Near<span>by</span></a>
       <p class="tagline">Find something to do, the people to do it with, and the places that make it happen.</p>
     </div>
-    <div><h2>Nearby</h2><ul><li><a href="index.html#how-it-works">How it works</a></li><li><a href="index.html#early-access">Early access</a></li><li><a href="index.html#faq">Questions</a></li></ul></div>
+    <div><h2>Nearby</h2><ul><li><a href="index.html#how-it-works">How it works</a></li><li><a href="index.html#early-access">Early access</a></li><li><a href="index.html#sign-in">Sign in</a></li><li><a href="index.html#faq">Questions</a></li></ul></div>
     <div><h2>Businesses</h2><ul><li><a href="business.html">Nearby for business</a></li><li><a href="business.html#get-started">Apply</a></li><li><a href="business/">Business sign-in</a></li></ul></div>
     <div><h2>Help &amp; legal</h2><ul><li><a href="support.html">Support</a></li><li><a href="safety.html">Safety</a></li><li><a href="mailto:support@thisisnearby.com">support@thisisnearby.com</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div>
     <p class="fine">© 2026 Nearby</p>
